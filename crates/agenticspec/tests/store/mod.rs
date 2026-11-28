@@ -241,32 +241,50 @@ fn touch_all(project: &std::path::Path, n: usize, round: u64) {
     }
 }
 
-/// How many processes whose parent is `pid` run with `arg` on their command line, from `/proc`.
+/// The pids of the processes whose parent is `pid` and that run with `arg` on their command line,
+/// from `/proc`: the children each thread of `pid` lists in `task/<tid>/children`, or, on a
+/// kernel without those files, a scan of every process (about 4.5 ms on a build host of 600
+/// processes, against microseconds).
 #[cfg(target_os = "linux")]
-fn children_running(pid: u32, arg: &str) -> usize {
-    let Ok(dir) = std::fs::read_dir("/proc") else {
-        return 0;
+fn children_running(pid: u32, arg: &str) -> Vec<u32> {
+    let task = PathBuf::from(format!("/proc/{pid}/task"));
+    let candidates: Vec<u32> = if task.join(pid.to_string()).join("children").exists() {
+        std::fs::read_dir(&task)
+            .into_iter()
+            .flatten()
+            .filter_map(Result::ok)
+            .flat_map(|t| {
+                std::fs::read_to_string(t.path().join("children"))
+                    .unwrap_or_default()
+                    .split_whitespace()
+                    .filter_map(|p| p.parse().ok())
+                    .collect::<Vec<u32>>()
+            })
+            .collect()
+    } else {
+        std::fs::read_dir("/proc")
+            .into_iter()
+            .flatten()
+            .filter_map(Result::ok)
+            .filter_map(|e| e.file_name().to_str()?.parse::<u32>().ok())
+            .filter(|p| {
+                let stat = std::fs::read_to_string(format!("/proc/{p}/stat")).unwrap_or_default();
+                // Field 4, after the command name in parentheses, is the parent's pid.
+                let ppid = stat
+                    .rsplit_once(')')
+                    .and_then(|(_, rest)| rest.split_whitespace().nth(1))
+                    .and_then(|p| p.parse::<u32>().ok());
+                ppid == Some(pid)
+            })
+            .collect()
     };
-    dir.filter_map(Result::ok)
-        .filter(|e| {
-            e.file_name()
-                .to_str()
-                .is_some_and(|n| n.parse::<u32>().is_ok())
-        })
-        .filter(|e| {
-            let stat = std::fs::read_to_string(e.path().join("stat")).unwrap_or_default();
-            // Field 4, after the command name in parentheses, is the parent's pid.
-            let ppid = stat
-                .rsplit_once(')')
-                .and_then(|(_, rest)| rest.split_whitespace().nth(1))
-                .and_then(|p| p.parse::<u32>().ok());
-            ppid == Some(pid)
-        })
-        .filter(|e| {
-            let cmd = std::fs::read(e.path().join("cmdline")).unwrap_or_default();
+    candidates
+        .into_iter()
+        .filter(|p| {
+            let cmd = std::fs::read(format!("/proc/{p}/cmdline")).unwrap_or_default();
             cmd.split(|b| *b == 0).any(|a| a == arg.as_bytes())
         })
-        .count()
+        .collect()
 }
 
 /// The server's sync child: `sync` of the server's state directory, root and window, two lifts
@@ -302,7 +320,8 @@ fn the_server_syncs_through_a_child_process() {
 }
 
 /// `agenticspec serve` never lifts a transcript itself: over 8 syncs that each re-lift 48 changed
-/// sessions, a `agenticspec sync` child of the server is seen running, and the server's peak
+/// sessions (a round waits for a sync child that started after its change to end, at most
+/// 300 ms), a `agenticspec sync` child of the server is seen running, and the server's peak
 /// resident memory grows by less than 4 MiB after its first sync. Before the sync ran in a
 /// child, the server kept each re-lift's peak (847 MiB after 3.5 min on a 117-session store).
 #[cfg(target_os = "linux")]
@@ -341,9 +360,19 @@ fn the_server_keeps_no_lift_in_its_own_memory() {
     let mut sync_children = 0;
     for round in 0..8 {
         touch_all(&project, N, round);
+        // A sync child that was not running at the touch started after it and re-lifts the 48
+        // sessions: the round ends when one has run to its end, and after 300 ms at the latest.
+        let at_touch = children_running(child.id(), "sync");
+        let mut relift = None;
         for _ in 0..30 {
             std::thread::sleep(Duration::from_millis(10));
-            sync_children += children_running(child.id(), "sync");
+            let running = children_running(child.id(), "sync");
+            sync_children += running.len();
+            match relift {
+                None => relift = running.iter().copied().find(|p| !at_touch.contains(p)),
+                Some(p) if !running.contains(&p) => break,
+                Some(_) => {}
+            }
         }
     }
     let (end, now) = rss_kib(child.id());
