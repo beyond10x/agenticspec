@@ -3861,7 +3861,8 @@
         "variants": [
           "Outbound",
           "Clock",
-          "Principal"
+          "Principal",
+          "Interface"
         ]
       }
     },

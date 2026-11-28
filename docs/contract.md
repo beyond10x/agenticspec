@@ -32,6 +32,23 @@ protocol: the order those commands may come in.
   **outbound**. A periodic binding gives a **clock** port. A command that creates a row of
   another entity in a final state and guards on the waiting entity's state (a turn of a session,
   a step of a run) reports into that entity's waiting states.
+- **Interface ports.** The runtime UI interface (`ui/runtime.openapi.yaml`) is in the catalogue
+  as five ports of kind **interface** on block `architecture`, one per operation. They come from
+  a fixed table in the generator, not from a lifecycle: no entity of the blocks waits, so they
+  have no intent event and no waiting state. Their `reports` are their answers, names on the wire
+  and never a command of the blocks, so they change no command's role and no actor's `may:`.
+  Every protocol answers `Unauthenticated`: the interface's authentication is part of each.
+
+  | port | operation | protocol |
+  |---|---|---|
+  | `architecture.read` | a named view at a scope answers the rows in scope (R1, R3) | `ReadView (NotFound \| Rows \| Unauthenticated \| ViewNotServed)` |
+  | `architecture.command` | a command a principal issues at a scope answers its row or its refusal (R4) | `IssueCommand (Accepted \| NotFound \| Refused \| Unauthenticated)` |
+  | `architecture.feed` | the events at a scope, in order, resumed after a cursor (R2) | `ResumeAfter (CursorExpired \| Deliver* \| Unauthenticated) \| Subscribe (Deliver* \| Unauthenticated)` |
+  | `architecture.actions` | the action set of the signed-in principal (R5) | `ReadActions (ActionSet \| NoActionSet \| Unauthenticated)` |
+  | `architecture.describe` | what the source serves (R6) | `Describe (Description \| Unauthenticated)` |
+
+  `architecture.command` binds any command a principal issues through the interface: also one
+  that is no intent of a port and no report of a principal port, and one no block declares.
 
 ESS has no kind of actor, so the derivation reads the two actors by name; the blocks declare them
 in `blocks/9-composition/architecture.yaml`.
@@ -44,9 +61,9 @@ in `blocks/9-composition/architecture.yaml`.
 |---|---|
 | `format` | `agenticspec-ports/1` |
 | `ess` | the `ess --version` line the ports were derived with |
-| `sources_sha256` | SHA-256 over the `ess` line, then `<sha256> <path>` for `blocks/ess-inputs.yaml` and every file it lists |
+| `sources_sha256` | SHA-256 over the `ess` line, then `<sha256> <path>` for `blocks/ess-inputs.yaml` and every file it lists, then one `<name> <protocol>` line per row of the table of Interface ports |
 | `bindings` | each binding of the blocks and the command it invokes: the commands no runtime is asked for |
-| `ports` | each port: `name`, `block`, `kind` (`Outbound`, `Clock`, `Principal`), `intent_event`, `waiting_state`, `reports`, `protocol` |
+| `ports` | each port: `name`, `block`, `kind` (`Outbound`, `Clock`, `Principal`, `Interface`), `intent_event` and `waiting_state` (neither on a clock or interface port), `reports`, `protocol` |
 | `actors` | each actor of the blocks and the commands its `may:` lists |
 | `domains` | each domain of the blocks: its `commands`, each with its role (below), its `views` and its `events` |
 

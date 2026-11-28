@@ -2,8 +2,9 @@
 # copied: the port, its block and its protocol. Where the table writes prose instead of a regular
 # expression (`…`, `then`, a remark in parentheses), `protocol` is the nearest expression and
 # `design` the cell as the table writes it. A kind is given where the design's text names it
-# (a principal port, the clock port). `agenticspec sim ports --expect` lists every difference
-# between this list and the derived ports.
+# (a principal port, the clock port). Then the five Interface ports, one per operation of the
+# runtime UI interface (ui/runtime.openapi.yaml). `agenticspec sim ports --expect` lists every
+# difference between this list and the derived ports.
 format: agenticspec-ports-expected/1
 ports:
   - port: model.infer
@@ -58,3 +59,23 @@ ports:
   - port: pool.lease
     block: resource
     protocol: RequestClaim (GrantClaim (ReleaseClaim | ExpireClaim | KillClaim) | WithdrawClaim)
+  - port: architecture.actions
+    block: architecture
+    kind: Interface
+    protocol: ReadActions (ActionSet | NoActionSet | Unauthenticated)
+  - port: architecture.command
+    block: architecture
+    kind: Interface
+    protocol: IssueCommand (Accepted | NotFound | Refused | Unauthenticated)
+  - port: architecture.describe
+    block: architecture
+    kind: Interface
+    protocol: Describe (Description | Unauthenticated)
+  - port: architecture.feed
+    block: architecture
+    kind: Interface
+    protocol: ResumeAfter (CursorExpired | Deliver* | Unauthenticated) | Subscribe (Deliver* | Unauthenticated)
+  - port: architecture.read
+    block: architecture
+    kind: Interface
+    protocol: ReadView (NotFound | Rows | Unauthenticated | ViewNotServed)

@@ -163,14 +163,17 @@ types:
   # Outbound: an exit event leaves its entity in a state whose only way out is an entry command;
   # the world must act and report (InferenceStarted leaves an inference Started, which only
   # FinishInference leaves). Clock: a periodic host cause or a clock-reading attachment of a
-  # binding. Principal: entry commands a principal issues (Answer, ApproveDecision).
+  # binding. Principal: entry commands a principal issues (Answer, ApproveDecision). Interface:
+  # one operation of the runtime UI interface (a view read, a command, the event feed, the action
+  # set, the description of a source), whose reports are its answers on the wire and never a
+  # command of the blocks; no entity of the blocks waits for it.
   # Not a port, and so not a variant: an internal command (a binding causes it, or it decides on
   # recorded facts) and a configuration command (an entry command whose entity has no waiting
   # state: RegisterPrincipal, DefineAgent, DefineKpi), which the deployer issues from the
   # architecture document.
   - name: agentic.architecture.PortKind
     kind: enum
-    variants: [Outbound, Clock, Principal]
+    variants: [Outbound, Clock, Principal, Interface]
 
   # One port one part of the revision uses: the settings of the part that narrow it, and how
   # many instances of the port run (the part's count, times the count of the part it is `per`, as

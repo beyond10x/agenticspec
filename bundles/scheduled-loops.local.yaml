@@ -107,7 +107,7 @@ architecture:
   sha256: sha256:2af94059ae00c1db726e3b40ce42186064d1120bda2b4e26694d29dc14ba76f4
 nested: {}
 contract:
-  digest: sha256:b2d3b72e166fcfa112cabc403cacec7856176a7da2e9dacd30bf6b59d83f70a0
+  digest: sha256:f2f21120b25658c622735635705cfe0e6c7d02f7e127cfa11c15fd79663b1947
   document:
     architecture: scheduled-loops
     border: []
@@ -478,7 +478,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: 7afd895ae08fab3e4cbdc67c51a37318624217025039ec8153c704923213feba
+    ports_digest: b15d64e933666f8197d47725974b75177f483b718749bb8a0d47a781dde929e1
 binding:
   digest: sha256:a93a0a3198ad8beb5db210377ab10586dce8a9daaa188725b1d7c8c28ed64ec6
   document:
@@ -698,4 +698,4 @@ ingress:
 requirements: []
 agents: {}
 runtimes: {}
-digest: sha256:6d5d5f4c4220fb99b516c9b7c007b48f51d6af7113f9a83f71c732d7ec255070
+digest: sha256:9f39ac9510ed0ed8b8348673b479a5604098dc7078c66a9d31c2f3f2ea43fdb2
