@@ -32,11 +32,11 @@ An architecture composes building blocks into one concrete setup: parts (named i
 
 One composed setup, edited as parts, links and a border, frozen by each commit into a revision.
 
-Identified by `architecture_id` (`ArchitectureId`).
+Identified by `architecture_id` ([`ArchitectureId`](../0-foundation/shared.md#type-architectureid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 
 Relations:
 
@@ -52,13 +52,13 @@ Relations:
 
 An immutable snapshot of an architecture's parts, links and border.
 
-Identified by `revision_id` (`ArchitectureRevisionId`).
+Identified by `revision_id` ([`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid)).
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
 | `number` | `integer` |
-| `digest` | `Digest` |
+| `digest` | [`Digest`](#type-digest) |
 
 Always holds: `number >= 1`.
 
@@ -68,16 +68,16 @@ Lifecycle: one state, `Recorded`; a recorded ArchitectureRevision does not chang
 
 The ports one architecture revision uses, narrowed by its settings, with the routing invariants of its links.
 
-Identified by `contract_id` (`ContractId`).
+Identified by `contract_id` ([`ContractId`](../0-foundation/shared.md#type-contractid)).
 
 | field | type |
 |---|---|
-| `revision_id` | `ArchitectureRevisionId` |
-| `digest` | `Digest` |
-| `ports` | `list of ContractPort` |
-| `invariants` | `list of RoutingInvariant` |
-| `border` | `list of PartId` |
-| `ingress` | `list of ContractIngress` |
+| `revision_id` | [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) |
+| `digest` | [`Digest`](#type-digest) |
+| `ports` | `list of` [`ContractPort`](#type-contractport) |
+| `invariants` | `list of` [`RoutingInvariant`](#type-routinginvariant) |
+| `border` | `list of` [`PartId`](../0-foundation/shared.md#type-partid) |
+| `ingress` | `list of` [`ContractIngress`](#type-contractingress) |
 
 Relations:
 
@@ -90,12 +90,12 @@ Lifecycle: one state, `Recorded`; a recorded Contract does not change.
 
 The protocol an ingress's interface is served over.
 
-Identified by `export_id` (`ExportId`).
+Identified by `export_id` ([`ExportId`](../0-foundation/shared.md#type-exportid)).
 
 | field | type |
 |---|---|
-| `ingress_id` | `IngressId` |
-| `protocol` | `ExportProtocol` |
+| `ingress_id` | [`IngressId`](../0-foundation/shared.md#type-ingressid) |
+| `protocol` | [`ExportProtocol`](#type-exportprotocol) |
 
 Lifecycle: one state, `Declared`; a recorded Export does not change.
 
@@ -103,13 +103,13 @@ Lifecycle: one state, `Declared`; a recorded Export does not change.
 
 For whom an architecture is reachable from outside, what that audience may use, and whether callers authenticate.
 
-Identified by `ingress_id` (`IngressId`).
+Identified by `ingress_id` ([`IngressId`](../0-foundation/shared.md#type-ingressid)).
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `name` | `Name` |
-| `audience_part_id` | `PartId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `audience_part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
 | `authenticated` | `boolean` |
 | `interface` | `string` |
 
@@ -124,17 +124,17 @@ Lifecycle: one state, `Declared`; a recorded Ingress does not change.
 
 An allowed call or message from one part to another of the same architecture, carrying one kind of traffic.
 
-Identified by `link_id` (`LinkId`).
+Identified by `link_id` ([`LinkId`](../0-foundation/shared.md#type-linkid)).
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `from_part_id` | `PartId` |
-| `to_part_id` | `PartId` |
-| `carries` | `Carries` |
-| `over_part_id` | `optional PartId` |
-| `from_kind` | `PartKind` |
-| `to_kind` | `PartKind` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `from_part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
+| `to_part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
+| `carries` | [`Carries`](#type-carries) |
+| `over_part_id` | `optional` [`PartId`](../0-foundation/shared.md#type-partid) |
+| `from_kind` | [`PartKind`](#type-partkind) |
+| `to_kind` | [`PartKind`](#type-partkind) |
 
 Relations:
 
@@ -148,19 +148,19 @@ Lifecycle: one state, `Declared`; a recorded Link does not change.
 
 A named instance of a building block inside one architecture.
 
-Identified by `part_id` (`PartId`).
+Identified by `part_id` ([`PartId`](../0-foundation/shared.md#type-partid)).
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `name` | `Name` |
-| `kind` | `PartKind` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`PartKind`](#type-partkind) |
 | `count` | `integer` |
-| `per_part_id` | `optional PartId` |
-| `acts_for_part_id` | `optional PartId` |
-| `settings` | `list of Setting` |
+| `per_part_id` | `optional` [`PartId`](../0-foundation/shared.md#type-partid) |
+| `acts_for_part_id` | `optional` [`PartId`](../0-foundation/shared.md#type-partid) |
+| `settings` | `list of` [`Setting`](#type-setting) |
 | `on_border` | `boolean` |
-| `coordination` | `Coordination` |
+| `coordination` | [`Coordination`](#type-coordination) |
 | `start_stagger` | `optional duration` |
 
 Relations:
@@ -176,13 +176,13 @@ Lifecycle: one state, `Declared`; a recorded Part does not change.
 
 An ordered list of selector and transform rules that changes an architecture as one revision.
 
-Identified by `patch_id` (`PatchId`).
+Identified by `patch_id` ([`PatchId`](../0-foundation/shared.md#type-patchid)).
 
 | field | type |
 |---|---|
-| `name` | `optional Name` |
-| `rules` | `list of PatchRule` |
-| `digest` | `Digest` |
+| `name` | `optional` [`Name`](../0-foundation/shared.md#type-name) |
+| `rules` | `list of` [`PatchRule`](#type-patchrule) |
+| `digest` | [`Digest`](#type-digest) |
 
 Lifecycle: one state, `Recorded`; a recorded Patch does not change.
 
@@ -190,14 +190,14 @@ Lifecycle: one state, `Recorded`; a recorded Patch does not change.
 
 One application of a patch to an architecture, applied as one revision or refused whole with the rule and its error.
 
-Identified by `application_id` (`PatchApplicationId`).
+Identified by `application_id` ([`PatchApplicationId`](../0-foundation/shared.md#type-patchapplicationid)).
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `patch_id` | `PatchId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `patch_id` | [`PatchId`](../0-foundation/shared.md#type-patchid) |
 | `dry_run` | `boolean` |
-| `revision_id` | `optional ArchitectureRevisionId` |
+| `revision_id` | `optional` [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) |
 | `changed_rows` | `optional integer` |
 | `rule_index` | `optional integer` |
 | `error` | `optional string` |
@@ -213,16 +213,16 @@ Relations:
 
 Where one entity of a lower block sits in an architecture: the revision, the part's path, the copy of the part, and the entity's name and id. A row of a block view is in scope of a part when its own id, or an id field of its view one hop away, is placed to that part.
 
-Identified by `placement_id` (`PlacementId`).
+Identified by `placement_id` ([`PlacementId`](../0-foundation/shared.md#type-placementid)).
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `revision_id` | `ArchitectureRevisionId` |
-| `part_id` | `PartId` |
-| `part_path` | `Name` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `revision_id` | [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) |
+| `part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
+| `part_path` | [`Name`](../0-foundation/shared.md#type-name) |
 | `instance` | `optional integer` |
-| `entity_name` | `EntityName` |
+| `entity_name` | [`EntityName`](#type-entityname) |
 | `entity_id` | `uuid` |
 
 Relations:
@@ -237,17 +237,17 @@ Lifecycle: one state, `Recorded`; a recorded Placement does not change.
 
 A leaf of the building blocks with effects outside them, which a runtime must implement.
 
-Identified by `port_id` (`PortId`).
+Identified by `port_id` ([`PortId`](../0-foundation/shared.md#type-portid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `block` | `Name` |
-| `kind` | `PortKind` |
-| `intent_event` | `optional EventName` |
-| `waiting_state` | `optional StateName` |
-| `reports` | `list of CommandName` |
-| `protocol` | `Protocol` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `block` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`PortKind`](#type-portkind) |
+| `intent_event` | `optional` [`EventName`](#type-eventname) |
+| `waiting_state` | `optional` [`StateName`](#type-statename) |
+| `reports` | `list of` [`CommandName`](#type-commandname) |
+| `protocol` | [`Protocol`](#type-protocol) |
 
 Lifecycle: one state, `Declared`; a recorded Port does not change.
 
@@ -259,9 +259,9 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `export_id` | `ExportId` |
-| `ingress_id` | `IngressId` |
-| `protocol` | `ExportProtocol` |
+| `export_id` | [`ExportId`](../0-foundation/shared.md#type-exportid) |
+| `ingress_id` | [`IngressId`](../0-foundation/shared.md#type-ingressid) |
+| `protocol` | [`ExportProtocol`](#type-exportprotocol) |
 
 | outcome | when | result |
 |---|---|---|
@@ -275,10 +275,10 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `ingress_id` | `IngressId` |
-| `architecture_id` | `ArchitectureId` |
-| `name` | `Name` |
-| `audience_part_id` | `PartId` |
+| `ingress_id` | [`IngressId`](../0-foundation/shared.md#type-ingressid) |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `audience_part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
 | `authenticated` | `boolean` |
 | `interface` | `string` |
 
@@ -298,11 +298,11 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `from_part_id` | `PartId` |
-| `to_part_id` | `PartId` |
-| `carries` | `Carries` |
-| `over_part_id` | `optional PartId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `from_part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
+| `to_part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
+| `carries` | [`Carries`](#type-carries) |
+| `over_part_id` | `optional` [`PartId`](../0-foundation/shared.md#type-partid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -328,12 +328,12 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `part_id` | `PartId` |
-| `architecture_id` | `ArchitectureId` |
-| `name` | `Name` |
-| `kind` | `PartKind` |
+| `part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`PartKind`](#type-partkind) |
 | `count` | `integer` |
-| `settings` | `list of Setting` |
+| `settings` | `list of` [`Setting`](#type-setting) |
 
 | outcome | when | result |
 |---|---|---|
@@ -349,8 +349,8 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `patch_id` | `PatchId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `patch_id` | [`PatchId`](../0-foundation/shared.md#type-patchid) |
 | `dry_run` | `boolean` |
 
 | outcome | when | result |
@@ -366,7 +366,7 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -384,7 +384,7 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `name` | `Name` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 
 | outcome | when | result |
 |---|---|---|
@@ -396,13 +396,13 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `block` | `Name` |
-| `kind` | `PortKind` |
-| `intent_event` | `optional EventName` |
-| `waiting_state` | `optional StateName` |
-| `reports` | `list of CommandName` |
-| `protocol` | `Protocol` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `block` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`PortKind`](#type-portkind) |
+| `intent_event` | `optional` [`EventName`](#type-eventname) |
+| `waiting_state` | `optional` [`StateName`](#type-statename) |
+| `reports` | `list of` [`CommandName`](#type-commandname) |
+| `protocol` | [`Protocol`](#type-protocol) |
 
 | outcome | when | result |
 |---|---|---|
@@ -415,11 +415,11 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `revision_id` | `ArchitectureRevisionId` |
-| `part_id` | `PartId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `revision_id` | [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) |
+| `part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
 | `instance` | `optional integer` |
-| `entity_name` | `EntityName` |
+| `entity_name` | [`EntityName`](#type-entityname) |
 | `entity_id` | `uuid` |
 
 | outcome | when | result |
@@ -441,11 +441,11 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `revision_id` | `ArchitectureRevisionId` |
-| `ports` | `list of ContractPort` |
-| `invariants` | `list of RoutingInvariant` |
-| `border` | `list of PartId` |
-| `ingress` | `list of ContractIngress` |
+| `revision_id` | [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) |
+| `ports` | `list of` [`ContractPort`](#type-contractport) |
+| `invariants` | `list of` [`RoutingInvariant`](#type-routinginvariant) |
+| `border` | `list of` [`PartId`](../0-foundation/shared.md#type-partid) |
+| `ingress` | `list of` [`ContractIngress`](#type-contractingress) |
 
 | outcome | when | result |
 |---|---|---|
@@ -460,7 +460,7 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `application_id` | `PatchApplicationId` |
+| `application_id` | [`PatchApplicationId`](../0-foundation/shared.md#type-patchapplicationid) |
 | `changed_rows` | `integer` |
 
 | outcome | when | result |
@@ -476,8 +476,8 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `name` | `optional Name` |
-| `rules` | `list of PatchRule` |
+| `name` | `optional` [`Name`](../0-foundation/shared.md#type-name) |
+| `rules` | `list of` [`PatchRule`](#type-patchrule) |
 
 | outcome | when | result |
 |---|---|---|
@@ -490,8 +490,8 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `application_id` | `PatchApplicationId` |
-| `revision_id` | `ArchitectureRevisionId` |
+| `application_id` | [`PatchApplicationId`](../0-foundation/shared.md#type-patchapplicationid) |
+| `revision_id` | [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) |
 | `changed_rows` | `integer` |
 
 | outcome | when | result |
@@ -507,7 +507,7 @@ Lifecycle: one state, `Declared`; a recorded Port does not change.
 
 | field | type |
 |---|---|
-| `application_id` | `PatchApplicationId` |
+| `application_id` | [`PatchApplicationId`](../0-foundation/shared.md#type-patchapplicationid) |
 | `rule_index` | `optional integer` |
 | `error` | `string` |
 
@@ -526,7 +526,7 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -540,9 +540,9 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `part_id` | `PartId` |
-| `principal_part_id` | `PartId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
+| `principal_part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -563,8 +563,8 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `part_id` | `PartId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -582,9 +582,9 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `part_id` | `PartId` |
-| `per_part_id` | `PartId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
+| `per_part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -603,9 +603,9 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `part_id` | `PartId` |
-| `coordination` | `Coordination` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `part_id` | [`PartId`](../0-foundation/shared.md#type-partid) |
+| `coordination` | [`Coordination`](#type-coordination) |
 | `start_stagger` | `optional duration` |
 
 | outcome | when | result |
@@ -622,64 +622,64 @@ Called by: Deployer.
 
 | event | fields | emitted by |
 |---|---|---|
-| `AgentActsFor` | `part_id` PartId, `principal_part_id` PartId | `SetActsFor` |
-| `ArchitectureCreated` | `architecture_id` ArchitectureId, `name` Name | `CreateArchitecture` |
-| `ArchitectureRetired` | `architecture_id` ArchitectureId | `RetireArchitecture` |
-| `ContractRecorded` | `contract_id` ContractId, `revision_id` ArchitectureRevisionId, `digest` Digest | `RecordContract` |
-| `DryRunApplied` | `application_id` PatchApplicationId, `changed_rows` integer | `RecordDryRunApplied` |
-| `EntityPlaced` | `placement_id` PlacementId, `architecture_id` ArchitectureId, `revision_id` ArchitectureRevisionId, `part_id` PartId, `part_path` Name, `instance` optional integer, `entity_name` EntityName, `entity_id` uuid | `PlaceEntity` |
-| `ExportAdded` | `export_id` ExportId, `ingress_id` IngressId, `protocol` ExportProtocol | `AddExport` |
-| `IngressAdded` | `ingress_id` IngressId, `architecture_id` ArchitectureId, `name` Name, `audience_part_id` PartId | `AddIngress` |
-| `LinkAdded` | `link_id` LinkId, `architecture_id` ArchitectureId, `from_part_id` PartId, `to_part_id` PartId, `carries` Carries | `AddLink` |
-| `PartAdded` | `part_id` PartId, `architecture_id` ArchitectureId, `name` Name, `kind` PartKind, `count` integer | `AddPart` |
-| `PartBordered` | `part_id` PartId, `architecture_id` ArchitectureId | `SetBorder` |
-| `PartPerSet` | `part_id` PartId, `per_part_id` PartId | `SetPer` |
-| `PatchApplied` | `application_id` PatchApplicationId, `revision_id` ArchitectureRevisionId, `changed_rows` integer | `RecordPatchApplied` |
-| `PatchRecorded` | `patch_id` PatchId, `digest` Digest | `RecordPatch` |
-| `PatchRefused` | `application_id` PatchApplicationId, `rule_index` optional integer, `error` string | `RecordPatchRefused` |
-| `PatchRequested` | `application_id` PatchApplicationId, `architecture_id` ArchitectureId, `patch_id` PatchId, `dry_run` boolean | `ApplyPatch` |
-| `PortDeclared` | `port_id` PortId, `name` Name, `block` Name | `DeclarePort` |
-| `RevisionCommitted` | `revision_id` ArchitectureRevisionId, `architecture_id` ArchitectureId, `number` integer, `digest` Digest | `CommitRevision` |
-| `SwarmSet` | `part_id` PartId, `coordination` Coordination, `start_stagger` optional duration | `SetSwarm` |
+| `AgentActsFor` | `part_id` [PartId](../0-foundation/shared.md#type-partid), `principal_part_id` [PartId](../0-foundation/shared.md#type-partid) | `SetActsFor` |
+| `ArchitectureCreated` | `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `name` [Name](../0-foundation/shared.md#type-name) | `CreateArchitecture` |
+| `ArchitectureRetired` | `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid) | `RetireArchitecture` |
+| `ContractRecorded` | `contract_id` [ContractId](../0-foundation/shared.md#type-contractid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `digest` [Digest](#type-digest) | `RecordContract` |
+| `DryRunApplied` | `application_id` [PatchApplicationId](../0-foundation/shared.md#type-patchapplicationid), `changed_rows` integer | `RecordDryRunApplied` |
+| `EntityPlaced` | `placement_id` [PlacementId](../0-foundation/shared.md#type-placementid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `part_id` [PartId](../0-foundation/shared.md#type-partid), `part_path` [Name](../0-foundation/shared.md#type-name), `instance` optional integer, `entity_name` [EntityName](#type-entityname), `entity_id` uuid | `PlaceEntity` |
+| `ExportAdded` | `export_id` [ExportId](../0-foundation/shared.md#type-exportid), `ingress_id` [IngressId](../0-foundation/shared.md#type-ingressid), `protocol` [ExportProtocol](#type-exportprotocol) | `AddExport` |
+| `IngressAdded` | `ingress_id` [IngressId](../0-foundation/shared.md#type-ingressid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `name` [Name](../0-foundation/shared.md#type-name), `audience_part_id` [PartId](../0-foundation/shared.md#type-partid) | `AddIngress` |
+| `LinkAdded` | `link_id` [LinkId](../0-foundation/shared.md#type-linkid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `from_part_id` [PartId](../0-foundation/shared.md#type-partid), `to_part_id` [PartId](../0-foundation/shared.md#type-partid), `carries` [Carries](#type-carries) | `AddLink` |
+| `PartAdded` | `part_id` [PartId](../0-foundation/shared.md#type-partid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `name` [Name](../0-foundation/shared.md#type-name), `kind` [PartKind](#type-partkind), `count` integer | `AddPart` |
+| `PartBordered` | `part_id` [PartId](../0-foundation/shared.md#type-partid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid) | `SetBorder` |
+| `PartPerSet` | `part_id` [PartId](../0-foundation/shared.md#type-partid), `per_part_id` [PartId](../0-foundation/shared.md#type-partid) | `SetPer` |
+| `PatchApplied` | `application_id` [PatchApplicationId](../0-foundation/shared.md#type-patchapplicationid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `changed_rows` integer | `RecordPatchApplied` |
+| `PatchRecorded` | `patch_id` [PatchId](../0-foundation/shared.md#type-patchid), `digest` [Digest](#type-digest) | `RecordPatch` |
+| `PatchRefused` | `application_id` [PatchApplicationId](../0-foundation/shared.md#type-patchapplicationid), `rule_index` optional integer, `error` string | `RecordPatchRefused` |
+| `PatchRequested` | `application_id` [PatchApplicationId](../0-foundation/shared.md#type-patchapplicationid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `patch_id` [PatchId](../0-foundation/shared.md#type-patchid), `dry_run` boolean | `ApplyPatch` |
+| `PortDeclared` | `port_id` [PortId](../0-foundation/shared.md#type-portid), `name` [Name](../0-foundation/shared.md#type-name), `block` [Name](../0-foundation/shared.md#type-name) | `DeclarePort` |
+| `RevisionCommitted` | `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `number` integer, `digest` [Digest](#type-digest) | `CommitRevision` |
+| `SwarmSet` | `part_id` [PartId](../0-foundation/shared.md#type-partid), `coordination` [Coordination](#type-coordination), `start_stagger` optional duration | `SetSwarm` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Architectures` | each **Architecture** | `architecture_id` ArchitectureId, `name` Name, `state` State |
-| `Contracts` | each **Contract** with `revision_id == param.revision_id`<br/>asked with `revision_id` ArchitectureRevisionId | `contract_id` ContractId, `revision_id` ArchitectureRevisionId, `digest` Digest, `ports` list of ContractPort, `invariants` list of RoutingInvariant, `border` list of PartId, `ingress` list of ContractIngress |
-| `Ingresses` | each **Ingress** with `architecture_id == param.architecture_id`<br/>asked with `architecture_id` ArchitectureId | `ingress_id` IngressId, `architecture_id` ArchitectureId, `name` Name, `audience_part_id` PartId, `audience_name` optional Name, `authenticated` boolean, `interface` string |
-| `Parts` | each **Part** | `part_id` PartId, `architecture_id` ArchitectureId, `name` Name, `kind` PartKind, `count` integer, `per_part_id` optional PartId, `acts_for_part_id` optional PartId, `settings` list of Setting, `on_border` boolean, `coordination` Coordination, `start_stagger` optional duration |
-| `PatchApplications` | each **PatchApplication** with `architecture_id == param.architecture_id`<br/>asked with `architecture_id` ArchitectureId | `application_id` PatchApplicationId, `architecture_id` ArchitectureId, `patch_id` PatchId, `dry_run` boolean, `revision_id` optional ArchitectureRevisionId, `changed_rows` optional integer, `rule_index` optional integer, `error` optional string, `state` State |
-| `Patches` | each **Patch** | `patch_id` PatchId, `name` optional Name, `rules` list of PatchRule, `digest` Digest |
-| `Placements` | each **Placement** with `architecture_id == param.architecture_id and (not (defined(param.part_path)) or part_path == param.part_path) and (not (defined(param.instance)) or instance == param.instance) and (not (defined(param.entity_name)) or entity_name == param.entity_name)`<br/>asked with `architecture_id` ArchitectureId, `part_path` optional Name, `instance` optional integer, `entity_name` optional EntityName | `placement_id` PlacementId, `architecture_id` ArchitectureId, `revision_id` ArchitectureRevisionId, `part_id` PartId, `part_path` Name, `instance` optional integer, `entity_name` EntityName, `entity_id` uuid |
-| `Ports` | each **Port** | `port_id` PortId, `name` Name, `block` Name, `kind` PortKind, `intent_event` optional EventName, `waiting_state` optional StateName, `reports` list of CommandName, `protocol` Protocol |
-| `Reach` | each **Link** with `architecture_id == param.architecture_id`<br/>asked with `architecture_id` ArchitectureId | `link_id` LinkId, `architecture_id` ArchitectureId, `from_part_id` PartId, `from_name` optional Name, `to_part_id` PartId, `to_name` optional Name, `carries` Carries, `over_part_id` optional PartId, `from_kind` PartKind, `to_kind` PartKind |
-| `Revisions` | each **ArchitectureRevision** | `revision_id` ArchitectureRevisionId, `architecture_id` ArchitectureId, `number` integer, `digest` Digest |
+| `Architectures` | each **Architecture** | `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `name` [Name](../0-foundation/shared.md#type-name), `state` State |
+| `Contracts` | each **Contract** with `revision_id == param.revision_id`<br/>asked with `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid) | `contract_id` [ContractId](../0-foundation/shared.md#type-contractid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `digest` [Digest](#type-digest), `ports` list of [ContractPort](#type-contractport), `invariants` list of [RoutingInvariant](#type-routinginvariant), `border` list of [PartId](../0-foundation/shared.md#type-partid), `ingress` list of [ContractIngress](#type-contractingress) |
+| `Ingresses` | each **Ingress** with `architecture_id == param.architecture_id`<br/>asked with `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid) | `ingress_id` [IngressId](../0-foundation/shared.md#type-ingressid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `name` [Name](../0-foundation/shared.md#type-name), `audience_part_id` [PartId](../0-foundation/shared.md#type-partid), `audience_name` optional [Name](../0-foundation/shared.md#type-name), `authenticated` boolean, `interface` string |
+| `Parts` | each **Part** | `part_id` [PartId](../0-foundation/shared.md#type-partid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `name` [Name](../0-foundation/shared.md#type-name), `kind` [PartKind](#type-partkind), `count` integer, `per_part_id` optional [PartId](../0-foundation/shared.md#type-partid), `acts_for_part_id` optional [PartId](../0-foundation/shared.md#type-partid), `settings` list of [Setting](#type-setting), `on_border` boolean, `coordination` [Coordination](#type-coordination), `start_stagger` optional duration |
+| `PatchApplications` | each **PatchApplication** with `architecture_id == param.architecture_id`<br/>asked with `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid) | `application_id` [PatchApplicationId](../0-foundation/shared.md#type-patchapplicationid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `patch_id` [PatchId](../0-foundation/shared.md#type-patchid), `dry_run` boolean, `revision_id` optional [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `changed_rows` optional integer, `rule_index` optional integer, `error` optional string, `state` State |
+| `Patches` | each **Patch** | `patch_id` [PatchId](../0-foundation/shared.md#type-patchid), `name` optional [Name](../0-foundation/shared.md#type-name), `rules` list of [PatchRule](#type-patchrule), `digest` [Digest](#type-digest) |
+| `Placements` | each **Placement** with `architecture_id == param.architecture_id and (not (defined(param.part_path)) or part_path == param.part_path) and (not (defined(param.instance)) or instance == param.instance) and (not (defined(param.entity_name)) or entity_name == param.entity_name)`<br/>asked with `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `part_path` optional [Name](../0-foundation/shared.md#type-name), `instance` optional integer, `entity_name` optional [EntityName](#type-entityname) | `placement_id` [PlacementId](../0-foundation/shared.md#type-placementid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `part_id` [PartId](../0-foundation/shared.md#type-partid), `part_path` [Name](../0-foundation/shared.md#type-name), `instance` optional integer, `entity_name` [EntityName](#type-entityname), `entity_id` uuid |
+| `Ports` | each **Port** | `port_id` [PortId](../0-foundation/shared.md#type-portid), `name` [Name](../0-foundation/shared.md#type-name), `block` [Name](../0-foundation/shared.md#type-name), `kind` [PortKind](#type-portkind), `intent_event` optional [EventName](#type-eventname), `waiting_state` optional [StateName](#type-statename), `reports` list of [CommandName](#type-commandname), `protocol` [Protocol](#type-protocol) |
+| `Reach` | each **Link** with `architecture_id == param.architecture_id`<br/>asked with `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid) | `link_id` [LinkId](../0-foundation/shared.md#type-linkid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `from_part_id` [PartId](../0-foundation/shared.md#type-partid), `from_name` optional [Name](../0-foundation/shared.md#type-name), `to_part_id` [PartId](../0-foundation/shared.md#type-partid), `to_name` optional [Name](../0-foundation/shared.md#type-name), `carries` [Carries](#type-carries), `over_part_id` optional [PartId](../0-foundation/shared.md#type-partid), `from_kind` [PartKind](#type-partkind), `to_kind` [PartKind](#type-partkind) |
+| `Revisions` | each **ArchitectureRevision** | `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `number` integer, `digest` [Digest](#type-digest) |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `Carries` | one of | `Prompt`, `Order`, `Question`, `Answer`, `ModelCall`, `ToolCall`, `Claim`, `Message`, `Trigger`, `Review`, `Handoff`, `Call`, `Context`, `Grant`, `Proposal`, `Spec`, `Checkout`, `Result`, `Report`, `Record`, `Read`, `Run` |
-| `CommandName`<br/>The full name of a command of the building blocks. | an identifier or value | `string` |
-| `ContractIngress` | a record | `ingress_id` IngressId, `audience_part_id` PartId, `authenticated` boolean, `protocols` list of ExportProtocol, `operations` list of ContractOperation |
-| `ContractOperation` | a record | `kind` OperationKind, `name` string |
-| `ContractPort` | a record | `port_id` PortId, `part_id` PartId, `settings` list of Setting, `instances` integer |
-| `Coordination` | one of | `Orchestrator`, `Board`, `Mesh`, `None` |
-| `Digest`<br/>Digest of the canonical form of an architecture's parts, links and border. | an identifier or value | `string` |
-| `EntityName`<br/>The qualified name of an entity of a building block, such as agentic.harness.HarnessSession. | an identifier or value | `string` |
-| `EventName`<br/>The full name of an event of the building blocks. | an identifier or value | `string` |
-| `ExportProtocol` | one of | `Http`, `EventStream`, `Cli`, `Tool`, `Agent`, `MetricsScrape`, `Ui` |
-| `OperationKind` | one of | `Command`, `View`, `Feed`, `Metric` |
-| `PartKind` | one of | `Principal`, `Agent`, `Harness`, `Model`, `Gateway`, `Tool`, `Knowledge`, `Channel`, `Workspace`, `Sandbox`, `Runtime`, `Pool`, `Trigger`, `Schedule`, `Authority`, `Work`, `Experiment`, `Kpi`, `Question`, `Process`, `Delegation`, `Architecture` |
-| `PatchRule` | a record | `verb` PatchVerb, `text` string |
-| `PatchVerb` | one of | `Set`, `Add`, `Remove`, `Connect`, `Replicate`, `Wrap`, `Prepend`, `Append`, `Mark`, `Unmark` |
-| `PortKind` | one of | `Outbound`, `Clock`, `Principal`, `Interface` |
-| `Protocol`<br/>A regular expression over the short names of a port's commands, intent first. | an identifier or value | `string` |
-| `RoutingInvariant` | a record | `link_id` LinkId, `port_id` PortId, `within_port_id` optional PortId, `predicate` string |
-| `Setting` | a record | `name` string, `value` string |
-| `StateName`<br/>A lifecycle state of an entity of the building blocks. | an identifier or value | `string` |
+| <Anchor id="type-carries" />`Carries` | one of | `Prompt`, `Order`, `Question`, `Answer`, `ModelCall`, `ToolCall`, `Claim`, `Message`, `Trigger`, `Review`, `Handoff`, `Call`, `Context`, `Grant`, `Proposal`, `Spec`, `Checkout`, `Result`, `Report`, `Record`, `Read`, `Run` |
+| <Anchor id="type-commandname" />`CommandName`<br/>The full name of a command of the building blocks. | an identifier or value | `string` |
+| <Anchor id="type-contractingress" />`ContractIngress` | a record | `ingress_id` [IngressId](../0-foundation/shared.md#type-ingressid), `audience_part_id` [PartId](../0-foundation/shared.md#type-partid), `authenticated` boolean, `protocols` list of [ExportProtocol](#type-exportprotocol), `operations` list of [ContractOperation](#type-contractoperation) |
+| <Anchor id="type-contractoperation" />`ContractOperation` | a record | `kind` [OperationKind](#type-operationkind), `name` string |
+| <Anchor id="type-contractport" />`ContractPort` | a record | `port_id` [PortId](../0-foundation/shared.md#type-portid), `part_id` [PartId](../0-foundation/shared.md#type-partid), `settings` list of [Setting](#type-setting), `instances` integer |
+| <Anchor id="type-coordination" />`Coordination` | one of | `Orchestrator`, `Board`, `Mesh`, `None` |
+| <Anchor id="type-digest" />`Digest`<br/>Digest of the canonical form of an architecture's parts, links and border. | an identifier or value | `string` |
+| <Anchor id="type-entityname" />`EntityName`<br/>The qualified name of an entity of a building block, such as agentic.harness.HarnessSession. | an identifier or value | `string` |
+| <Anchor id="type-eventname" />`EventName`<br/>The full name of an event of the building blocks. | an identifier or value | `string` |
+| <Anchor id="type-exportprotocol" />`ExportProtocol` | one of | `Http`, `EventStream`, `Cli`, `Tool`, `Agent`, `MetricsScrape`, `Ui` |
+| <Anchor id="type-operationkind" />`OperationKind` | one of | `Command`, `View`, `Feed`, `Metric` |
+| <Anchor id="type-partkind" />`PartKind` | one of | `Principal`, `Agent`, `Harness`, `Model`, `Gateway`, `Tool`, `Knowledge`, `Channel`, `Workspace`, `Sandbox`, `Runtime`, `Pool`, `Trigger`, `Schedule`, `Authority`, `Work`, `Experiment`, `Kpi`, `Question`, `Process`, `Delegation`, `Architecture` |
+| <Anchor id="type-patchrule" />`PatchRule` | a record | `verb` [PatchVerb](#type-patchverb), `text` string |
+| <Anchor id="type-patchverb" />`PatchVerb` | one of | `Set`, `Add`, `Remove`, `Connect`, `Replicate`, `Wrap`, `Prepend`, `Append`, `Mark`, `Unmark` |
+| <Anchor id="type-portkind" />`PortKind` | one of | `Outbound`, `Clock`, `Principal`, `Interface` |
+| <Anchor id="type-protocol" />`Protocol`<br/>A regular expression over the short names of a port's commands, intent first. | an identifier or value | `string` |
+| <Anchor id="type-routinginvariant" />`RoutingInvariant` | a record | `link_id` [LinkId](../0-foundation/shared.md#type-linkid), `port_id` [PortId](../0-foundation/shared.md#type-portid), `within_port_id` optional [PortId](../0-foundation/shared.md#type-portid), `predicate` string |
+| <Anchor id="type-setting" />`Setting` | a record | `name` string, `value` string |
+| <Anchor id="type-statename" />`StateName`<br/>A lifecycle state of an entity of the building blocks. | an identifier or value | `string` |
 
 ## KPIs
 
