@@ -436,6 +436,16 @@ in the pool).
   and a 60 s limit stopped it after 479 of 731 tests; the tree after it takes 36 to 51 s.
 - A run of the default profile over 75 s is a defect of the test budget, like a forge run over
   120 s: do not raise the limit or the thread count, find the cost that grew.
+- The test build optimizes the code the tests spend their time in: `Cargo.toml` gives the `dev`
+  profile, which `test` inherits, `opt-level = 1` for every dependency and for
+  `agenticspec-sim`, `agenticspec-render` and `agenticspec-docs`. Debug assertions and overflow
+  checks stay on, the `release` profile is unchanged, and floating point gives the same bits at
+  every opt-level, so the committed results stay the same bytes
+  (`a_catalog_result_is_the_bytes_of_a_fresh_run`). Measured in the build pool at 4 threads on
+  340e013: the step took 42 to 45 s (177 s of summed test time, 99 s of it in `agenticspec-sim`);
+  at `opt-level = 1` 22 to 29 s, and the test build after a one-line change of the simulator
+  took 17 s as at 0. `opt-level = 2` cut the step to 18 to 20 s but that build to 37 s, more than
+  it saved per change; `agenticspec-ui` optimized doubled its build and shortened no test.
 
 ## Commits
 
