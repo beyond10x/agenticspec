@@ -179,6 +179,10 @@ change.
   `fields/<field>/kpis.yaml`: `block` is the core block or pack block whose events it reads, no
   least number per block; a core KPI whose `block` is a field is refused.
   `scripts/check-kpis.sh` checks every catalogue.
+- Every id `agenticspec sim score` emits is a KPI of a catalogue (with `direction` and `gate`) or an
+  entry of `kpis/counts.yaml` (`agenticspec-kpi-counts/1`: `id`, `summary`; load and flow counts a
+  search does not optimise, never also catalogued). A new KPI of the simulator or a new refusal of
+  the check goes into one of them; `tests/cases/score.rs` fails on an id in neither.
 - The docs pages of the packs and fields are generated with the others: `docs/packs/`,
   `docs/fields/`, `website/static/fields/`.
 

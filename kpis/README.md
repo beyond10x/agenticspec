@@ -9,6 +9,10 @@ in `fields/<field>/kpis.yaml`, in the same format: a field's KPI names the core 
 events it reads (`block: workspace`), and the core catalogue never names a field. No KPI here may
 use a word a field lists in `fields/<field>/words.txt` (`task check:neutral`).
 
+`counts.yaml` (format `agenticspec-kpi-counts/1`, entries `id` and `summary`) names the ids
+`agenticspec sim score` emits that are load or flow counts and no KPI: a search does not optimise
+them and reads no direction for them. An id is in the catalogue or in `counts.yaml`, never in both.
+
 ```yaml
 format: agenticspec-kpis/1
 kpis:
