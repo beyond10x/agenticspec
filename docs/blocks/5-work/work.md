@@ -38,13 +38,13 @@ What an agent is asked to do. A task states a goal for a principal and follows a
 
 One agent revision bound to one task for a principal. It is offered, then activated; only activation binds the task, and a task has one Active assignment at a time.
 
-Identified by `assignment_id` (`AssignmentId`).
+Identified by `assignment_id` ([`AssignmentId`](../0-foundation/shared.md#type-assignmentid)).
 
 | field | type |
 |---|---|
-| `task_id` | `TaskId` |
-| `agent_revision_id` | `AgentRevisionId` |
-| `on_behalf_of` | `PrincipalId` |
+| `task_id` | [`TaskId`](../0-foundation/shared.md#type-taskid) |
+| `agent_revision_id` | [`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid) |
+| `on_behalf_of` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `assigned_at` | `timestamp` |
 
 Relations:
@@ -57,16 +57,16 @@ Relations:
 
 What a run hands back for a task, with the records of the evidence that supports it. It is accepted or rejected by a principal; acceptance needs evidence.
 
-Identified by `deliverable_id` (`DeliverableId`).
+Identified by `deliverable_id` ([`DeliverableId`](../0-foundation/shared.md#type-deliverableid)).
 
 | field | type | meaning |
 |---|---|---|
-| `assignment_id` | `AssignmentId` |  |
-| `task_id` | `TaskId` |  |
-| `kind` | `DeliverableKind` |  |
-| `content` | `Content` |  |
-| `artifact_id` | `optional RecordId` | The artifact it hands back, a record of an artifact store; present exactly when the kind is Artifact. |
-| `evidence` | `list of RecordId` | The records and artifacts (`agentic.store`) that support the deliverable. |
+| `assignment_id` | [`AssignmentId`](../0-foundation/shared.md#type-assignmentid) |  |
+| `task_id` | [`TaskId`](../0-foundation/shared.md#type-taskid) |  |
+| `kind` | [`DeliverableKind`](#type-deliverablekind) |  |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) |  |
+| `artifact_id` | `optional` [`RecordId`](../0-foundation/shared.md#type-recordid) | The artifact it hands back, a record of an artifact store; present exactly when the kind is Artifact. |
+| `evidence` | `list of` [`RecordId`](../0-foundation/shared.md#type-recordid) | The records and artifacts (`agentic.store`) that support the deliverable. |
 | `submitted_at` | `timestamp` |  |
 
 Relations:
@@ -81,16 +81,16 @@ Relations:
 
 One bounded period of execution of an assignment in a harness session. It runs, may be suspended and resumed, and ends once with an outcome.
 
-Identified by `run_id` (`RunId`).
+Identified by `run_id` ([`RunId`](../0-foundation/shared.md#type-runid)).
 
 | field | type | meaning |
 |---|---|---|
-| `assignment_id` | `AssignmentId` |  |
-| `harness_session_id` | `HarnessSessionId` |  |
+| `assignment_id` | [`AssignmentId`](../0-foundation/shared.md#type-assignmentid) |  |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |  |
 | `started_at` | `timestamp` |  |
-| `outcome` | `optional RunOutcome` |  |
+| `outcome` | `optional` [`RunOutcome`](#type-runoutcome) |  |
 | `ended_at` | `optional timestamp` |  |
-| `route_id` | `optional RouteId` | The model route the run was started on, when its process picks one for the whole run. |
+| `route_id` | `optional` [`RouteId`](../0-foundation/shared.md#type-routeid) | The model route the run was started on, when its process picks one for the whole run. |
 
 Relations:
 
@@ -104,15 +104,15 @@ Relations:
 
 One step of a run of a process: what it did, who carried it out, and how it ended. The child task of a Child step names the run's task as its parent (Task.parent_task_id).
 
-Identified by `step_id` (`StepId`).
+Identified by `step_id` ([`StepId`](../0-foundation/shared.md#type-stepid)).
 
 | field | type | meaning |
 |---|---|---|
-| `run_id` | `RunId` |  |
-| `action` | `Name` | The step's name in the process. |
-| `kind` | `StepKind` |  |
-| `harness_session_id` | `optional HarnessSessionId` | The session that carried out an Agent step. |
-| `result` | `StepResult` |  |
+| `run_id` | [`RunId`](../0-foundation/shared.md#type-runid) |  |
+| `action` | [`Name`](../0-foundation/shared.md#type-name) | The step's name in the process. |
+| `kind` | [`StepKind`](#type-stepkind) |  |
+| `harness_session_id` | `optional` [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) | The session that carried out an Agent step. |
+| `result` | [`StepResult`](#type-stepresult) |  |
 | `recorded_at` | `timestamp` |  |
 
 Relations:
@@ -125,15 +125,15 @@ Lifecycle: one state, `Recorded`; a recorded Step does not change.
 
 A goal a principal wants reached, under one process. A task may have a parent task it is part of. It is Assigned while one assignment is Active, which is how a second active assignment is refused.
 
-Identified by `task_id` (`TaskId`).
+Identified by `task_id` ([`TaskId`](../0-foundation/shared.md#type-taskid)).
 
 | field | type |
 |---|---|
-| `goal` | `Content` |
-| `requested_by` | `PrincipalId` |
-| `process_id` | `ProcessId` |
-| `parent_task_id` | `optional TaskId` |
-| `closed_as` | `optional TaskEnd` |
+| `goal` | [`Content`](../0-foundation/shared.md#type-content) |
+| `requested_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `process_id` | [`ProcessId`](../0-foundation/shared.md#type-processid) |
+| `parent_task_id` | `optional` [`TaskId`](../0-foundation/shared.md#type-taskid) |
+| `closed_as` | `optional` [`TaskEnd`](#type-taskend) |
 
 Relations:
 
@@ -152,8 +152,8 @@ Called by: Requester.
 
 | field | type |
 |---|---|
-| `deliverable_id` | `DeliverableId` |
-| `accepted_by` | `PrincipalId` |
+| `deliverable_id` | [`DeliverableId`](../0-foundation/shared.md#type-deliverableid) |
+| `accepted_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -171,7 +171,7 @@ Called by: Requester.
 
 | field | type |
 |---|---|
-| `assignment_id` | `AssignmentId` |
+| `assignment_id` | [`AssignmentId`](../0-foundation/shared.md#type-assignmentid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -190,7 +190,7 @@ Called by: Requester.
 
 | field | type |
 |---|---|
-| `task_id` | `TaskId` |
+| `task_id` | [`TaskId`](../0-foundation/shared.md#type-taskid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -207,7 +207,7 @@ Called by: Requester.
 
 | field | type |
 |---|---|
-| `task_id` | `TaskId` |
+| `task_id` | [`TaskId`](../0-foundation/shared.md#type-taskid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -224,10 +224,10 @@ Called by: Requester.
 
 | field | type |
 |---|---|
-| `goal` | `Content` |
-| `requested_by` | `PrincipalId` |
-| `process_id` | `ProcessId` |
-| `parent_task_id` | `optional TaskId` |
+| `goal` | [`Content`](../0-foundation/shared.md#type-content) |
+| `requested_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `process_id` | [`ProcessId`](../0-foundation/shared.md#type-processid) |
+| `parent_task_id` | `optional` [`TaskId`](../0-foundation/shared.md#type-taskid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -246,8 +246,8 @@ Called by: Requester.
 
 | field | type |
 |---|---|
-| `assignment_id` | `AssignmentId` |
-| `outcome` | `AssignmentEnd` |
+| `assignment_id` | [`AssignmentId`](../0-foundation/shared.md#type-assignmentid) |
+| `outcome` | [`AssignmentEnd`](#type-assignmentend) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -265,8 +265,8 @@ Called by: Worker.
 
 | field | type |
 |---|---|
-| `run_id` | `RunId` |
-| `outcome` | `RunOutcome` |
+| `run_id` | [`RunId`](../0-foundation/shared.md#type-runid) |
+| `outcome` | [`RunOutcome`](#type-runoutcome) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -283,10 +283,10 @@ Called by: Requester.
 
 | field | type |
 |---|---|
-| `assignment_id` | `AssignmentId` |
-| `task_id` | `TaskId` |
-| `agent_revision_id` | `AgentRevisionId` |
-| `on_behalf_of` | `PrincipalId` |
+| `assignment_id` | [`AssignmentId`](../0-foundation/shared.md#type-assignmentid) |
+| `task_id` | [`TaskId`](../0-foundation/shared.md#type-taskid) |
+| `agent_revision_id` | [`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid) |
+| `on_behalf_of` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -302,12 +302,12 @@ Called by: Worker.
 
 | field | type |
 |---|---|
-| `step_id` | `StepId` |
-| `run_id` | `RunId` |
-| `action` | `Name` |
-| `kind` | `StepKind` |
-| `harness_session_id` | `optional HarnessSessionId` |
-| `result` | `StepResult` |
+| `step_id` | [`StepId`](../0-foundation/shared.md#type-stepid) |
+| `run_id` | [`RunId`](../0-foundation/shared.md#type-runid) |
+| `action` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`StepKind`](#type-stepkind) |
+| `harness_session_id` | `optional` [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
+| `result` | [`StepResult`](#type-stepresult) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -324,8 +324,8 @@ Called by: Requester.
 
 | field | type |
 |---|---|
-| `deliverable_id` | `DeliverableId` |
-| `rejected_by` | `PrincipalId` |
+| `deliverable_id` | [`DeliverableId`](../0-foundation/shared.md#type-deliverableid) |
+| `rejected_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -342,7 +342,7 @@ Called by: Worker.
 
 | field | type |
 |---|---|
-| `run_id` | `RunId` |
+| `run_id` | [`RunId`](../0-foundation/shared.md#type-runid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -359,9 +359,9 @@ Called by: Worker.
 
 | field | type |
 |---|---|
-| `assignment_id` | `AssignmentId` |
-| `harness_session_id` | `HarnessSessionId` |
-| `route_id` | `optional RouteId` |
+| `assignment_id` | [`AssignmentId`](../0-foundation/shared.md#type-assignmentid) |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
+| `route_id` | `optional` [`RouteId`](../0-foundation/shared.md#type-routeid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -378,11 +378,11 @@ Called by: Worker.
 
 | field | type |
 |---|---|
-| `assignment_id` | `AssignmentId` |
-| `kind` | `DeliverableKind` |
-| `content` | `Content` |
-| `artifact_id` | `optional RecordId` |
-| `evidence` | `list of RecordId` |
+| `assignment_id` | [`AssignmentId`](../0-foundation/shared.md#type-assignmentid) |
+| `kind` | [`DeliverableKind`](#type-deliverablekind) |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) |
+| `artifact_id` | `optional` [`RecordId`](../0-foundation/shared.md#type-recordid) |
+| `evidence` | `list of` [`RecordId`](../0-foundation/shared.md#type-recordid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -400,8 +400,8 @@ Called by: Worker.
 
 | field | type |
 |---|---|
-| `run_id` | `RunId` |
-| `reason` | `SuspendReason` |
+| `run_id` | [`RunId`](../0-foundation/shared.md#type-runid) |
+| `reason` | [`SuspendReason`](#type-suspendreason) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -414,42 +414,42 @@ Called by: Worker.
 
 | event | fields | emitted by |
 |---|---|---|
-| `AssignmentActivated` | `assignment_id` AssignmentId, `task_id` TaskId, `at` timestamp | `ActivateAssignment` |
-| `AssignmentEnded` | `assignment_id` AssignmentId, `outcome` AssignmentEnd, `at` timestamp | `EndAssignment` |
-| `AssignmentOffered` | `assignment_id` AssignmentId, `task_id` TaskId, `agent_revision_id` AgentRevisionId, `on_behalf_of` PrincipalId, `at` timestamp | `OfferAssignment` |
-| `DeliverableAccepted` | `deliverable_id` DeliverableId, `accepted_by` PrincipalId, `at` timestamp | `AcceptDeliverable` |
-| `DeliverableRejected` | `deliverable_id` DeliverableId, `rejected_by` PrincipalId, `at` timestamp | `RejectDeliverable` |
-| `DeliverableSubmitted` | `deliverable_id` DeliverableId, `assignment_id` AssignmentId, `kind` DeliverableKind, `content` Content, `artifact_id` optional RecordId, `evidence` list of RecordId, `at` timestamp | `SubmitDeliverable` |
-| `RunEnded` | `run_id` RunId, `outcome` RunOutcome, `at` timestamp | `EndRun` |
-| `RunResumed` | `run_id` RunId, `at` timestamp | `ResumeRun` |
-| `RunStarted` | `run_id` RunId, `assignment_id` AssignmentId, `harness_session_id` HarnessSessionId, `route_id` optional RouteId, `at` timestamp | `StartRun` |
-| `RunSuspended` | `run_id` RunId, `reason` SuspendReason, `at` timestamp | `SuspendRun` |
-| `StepRecorded` | `step_id` StepId, `run_id` RunId, `action` Name, `kind` StepKind, `result` StepResult, `at` timestamp | `RecordStep` |
-| `TaskCancelled` | `task_id` TaskId, `at` timestamp | `CancelTask` |
-| `TaskCompleted` | `task_id` TaskId, `at` timestamp | `CompleteTask` |
-| `TaskCreated` | `task_id` TaskId, `goal` Content, `requested_by` PrincipalId, `process_id` ProcessId, `parent_task_id` optional TaskId, `at` timestamp | `CreateTask` |
+| `AssignmentActivated` | `assignment_id` [AssignmentId](../0-foundation/shared.md#type-assignmentid), `task_id` [TaskId](../0-foundation/shared.md#type-taskid), `at` timestamp | `ActivateAssignment` |
+| `AssignmentEnded` | `assignment_id` [AssignmentId](../0-foundation/shared.md#type-assignmentid), `outcome` [AssignmentEnd](#type-assignmentend), `at` timestamp | `EndAssignment` |
+| `AssignmentOffered` | `assignment_id` [AssignmentId](../0-foundation/shared.md#type-assignmentid), `task_id` [TaskId](../0-foundation/shared.md#type-taskid), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `on_behalf_of` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `OfferAssignment` |
+| `DeliverableAccepted` | `deliverable_id` [DeliverableId](../0-foundation/shared.md#type-deliverableid), `accepted_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `AcceptDeliverable` |
+| `DeliverableRejected` | `deliverable_id` [DeliverableId](../0-foundation/shared.md#type-deliverableid), `rejected_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `RejectDeliverable` |
+| `DeliverableSubmitted` | `deliverable_id` [DeliverableId](../0-foundation/shared.md#type-deliverableid), `assignment_id` [AssignmentId](../0-foundation/shared.md#type-assignmentid), `kind` [DeliverableKind](#type-deliverablekind), `content` [Content](../0-foundation/shared.md#type-content), `artifact_id` optional [RecordId](../0-foundation/shared.md#type-recordid), `evidence` list of [RecordId](../0-foundation/shared.md#type-recordid), `at` timestamp | `SubmitDeliverable` |
+| `RunEnded` | `run_id` [RunId](../0-foundation/shared.md#type-runid), `outcome` [RunOutcome](#type-runoutcome), `at` timestamp | `EndRun` |
+| `RunResumed` | `run_id` [RunId](../0-foundation/shared.md#type-runid), `at` timestamp | `ResumeRun` |
+| `RunStarted` | `run_id` [RunId](../0-foundation/shared.md#type-runid), `assignment_id` [AssignmentId](../0-foundation/shared.md#type-assignmentid), `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `route_id` optional [RouteId](../0-foundation/shared.md#type-routeid), `at` timestamp | `StartRun` |
+| `RunSuspended` | `run_id` [RunId](../0-foundation/shared.md#type-runid), `reason` [SuspendReason](#type-suspendreason), `at` timestamp | `SuspendRun` |
+| `StepRecorded` | `step_id` [StepId](../0-foundation/shared.md#type-stepid), `run_id` [RunId](../0-foundation/shared.md#type-runid), `action` [Name](../0-foundation/shared.md#type-name), `kind` [StepKind](#type-stepkind), `result` [StepResult](#type-stepresult), `at` timestamp | `RecordStep` |
+| `TaskCancelled` | `task_id` [TaskId](../0-foundation/shared.md#type-taskid), `at` timestamp | `CancelTask` |
+| `TaskCompleted` | `task_id` [TaskId](../0-foundation/shared.md#type-taskid), `at` timestamp | `CompleteTask` |
+| `TaskCreated` | `task_id` [TaskId](../0-foundation/shared.md#type-taskid), `goal` [Content](../0-foundation/shared.md#type-content), `requested_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `process_id` [ProcessId](../0-foundation/shared.md#type-processid), `parent_task_id` optional [TaskId](../0-foundation/shared.md#type-taskid), `at` timestamp | `CreateTask` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Assignments`<br/>Assignments | each **Assignment** | `assignment_id` AssignmentId, `task_id` TaskId, `agent_revision_id` AgentRevisionId, `on_behalf_of` PrincipalId, `assigned_at` timestamp, `state` State |
-| `Deliverables`<br/>Deliverables | each **Deliverable** | `deliverable_id` DeliverableId, `assignment_id` AssignmentId, `task_id` TaskId, `kind` DeliverableKind, `artifact_id` optional RecordId, `evidence` list of RecordId, `state` State |
-| `Runs`<br/>Runs | each **Run** | `run_id` RunId, `assignment_id` AssignmentId, `harness_session_id` HarnessSessionId, `started_at` timestamp, `outcome` optional RunOutcome, `ended_at` optional timestamp, `route_id` optional RouteId, `state` State |
-| `Steps`<br/>Steps | each **Step** | `step_id` StepId, `run_id` RunId, `action` Name, `kind` StepKind, `harness_session_id` optional HarnessSessionId, `result` StepResult, `recorded_at` timestamp, `state` State |
-| `Tasks`<br/>Tasks | each **Task** | `task_id` TaskId, `goal` Content, `requested_by` PrincipalId, `process_id` ProcessId, `parent_task_id` optional TaskId, `closed_as` optional TaskEnd, `state` State |
+| `Assignments`<br/>Assignments | each **Assignment** | `assignment_id` [AssignmentId](../0-foundation/shared.md#type-assignmentid), `task_id` [TaskId](../0-foundation/shared.md#type-taskid), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `on_behalf_of` [PrincipalId](../0-foundation/shared.md#type-principalid), `assigned_at` timestamp, `state` State |
+| `Deliverables`<br/>Deliverables | each **Deliverable** | `deliverable_id` [DeliverableId](../0-foundation/shared.md#type-deliverableid), `assignment_id` [AssignmentId](../0-foundation/shared.md#type-assignmentid), `task_id` [TaskId](../0-foundation/shared.md#type-taskid), `kind` [DeliverableKind](#type-deliverablekind), `artifact_id` optional [RecordId](../0-foundation/shared.md#type-recordid), `evidence` list of [RecordId](../0-foundation/shared.md#type-recordid), `state` State |
+| `Runs`<br/>Runs | each **Run** | `run_id` [RunId](../0-foundation/shared.md#type-runid), `assignment_id` [AssignmentId](../0-foundation/shared.md#type-assignmentid), `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `started_at` timestamp, `outcome` optional [RunOutcome](#type-runoutcome), `ended_at` optional timestamp, `route_id` optional [RouteId](../0-foundation/shared.md#type-routeid), `state` State |
+| `Steps`<br/>Steps | each **Step** | `step_id` [StepId](../0-foundation/shared.md#type-stepid), `run_id` [RunId](../0-foundation/shared.md#type-runid), `action` [Name](../0-foundation/shared.md#type-name), `kind` [StepKind](#type-stepkind), `harness_session_id` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `result` [StepResult](#type-stepresult), `recorded_at` timestamp, `state` State |
+| `Tasks`<br/>Tasks | each **Task** | `task_id` [TaskId](../0-foundation/shared.md#type-taskid), `goal` [Content](../0-foundation/shared.md#type-content), `requested_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `process_id` [ProcessId](../0-foundation/shared.md#type-processid), `parent_task_id` optional [TaskId](../0-foundation/shared.md#type-taskid), `closed_as` optional [TaskEnd](#type-taskend), `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `AssignmentEnd`<br/>Completed means the agent finished its part and the task stays assigned until it is completed. Released means the binding was given up and the task is open again. | one of | `Completed`, `Released` |
-| `DeliverableKind`<br/>A proposal asks for a decision or a merge; an artifact is a finished thing. | one of | `Proposal`, `Artifact` |
-| `RunOutcome`<br/>How a run ended. Done means it reached the end of what it was asked. Failed means it could not. Stopped means a principal or the runtime stopped it, or its assignment ended under it. BudgetExhausted means a budget ran out. | one of | `Done`, `Failed`, `Stopped`, `BudgetExhausted` |
-| `StepKind`<br/>Who carries out one step of a run: a program, an agent (a harness session), a person (the run waits on a question meanwhile, SuspendReason AwaitingAnswer), or a child task whose own runs do the work. | one of | `Program`, `Agent`, `Person`, `Child` |
-| `StepResult` | one of | `Passed`, `Failed`, `Skipped` |
-| `SuspendReason`<br/>Why a run waits. It is carried by the event, not stored on the run. | one of | `AwaitingApproval`, `AwaitingAnswer`, `AwaitingResource`, `Requested` |
-| `TaskEnd`<br/>How a closed task ended. Whether a task may be completed without an accepted deliverable is the rule of its process, judged by the process's evaluator; this block does not decide it. | one of | `Done`, `Cancelled` |
+| <Anchor id="type-assignmentend" />`AssignmentEnd`<br/>Completed means the agent finished its part and the task stays assigned until it is completed. Released means the binding was given up and the task is open again. | one of | `Completed`, `Released` |
+| <Anchor id="type-deliverablekind" />`DeliverableKind`<br/>A proposal asks for a decision or a merge; an artifact is a finished thing. | one of | `Proposal`, `Artifact` |
+| <Anchor id="type-runoutcome" />`RunOutcome`<br/>How a run ended. Done means it reached the end of what it was asked. Failed means it could not. Stopped means a principal or the runtime stopped it, or its assignment ended under it. BudgetExhausted means a budget ran out. | one of | `Done`, `Failed`, `Stopped`, `BudgetExhausted` |
+| <Anchor id="type-stepkind" />`StepKind`<br/>Who carries out one step of a run: a program, an agent (a harness session), a person (the run waits on a question meanwhile, SuspendReason AwaitingAnswer), or a child task whose own runs do the work. | one of | `Program`, `Agent`, `Person`, `Child` |
+| <Anchor id="type-stepresult" />`StepResult` | one of | `Passed`, `Failed`, `Skipped` |
+| <Anchor id="type-suspendreason" />`SuspendReason`<br/>Why a run waits. It is carried by the event, not stored on the run. | one of | `AwaitingApproval`, `AwaitingAnswer`, `AwaitingResource`, `Requested` |
+| <Anchor id="type-taskend" />`TaskEnd`<br/>How a closed task ended. Whether a task may be completed without an accepted deliverable is the rule of its process, judged by the process's evaluator; this block does not decide it. | one of | `Done`, `Cancelled` |
 
 ## KPIs
 

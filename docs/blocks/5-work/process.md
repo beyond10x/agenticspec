@@ -31,11 +31,11 @@ The procedure a task follows, held by identifier only. A process has a name, a v
 
 One published version of a procedure. A task names it by ProcessId; the source itself lives with the evaluator and is known here by its digest.
 
-Identified by `process_id` (`ProcessId`).
+Identified by `process_id` ([`ProcessId`](../0-foundation/shared.md#type-processid)).
 
 | field | type | meaning |
 |---|---|---|
-| `name` | `Name` |  |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |  |
 | `version` | `integer` |  |
 | `source_digest` | `string` | sha256 of the process source, lower-case hex. |
 
@@ -49,8 +49,8 @@ Identified by `process_id` (`ProcessId`).
 
 | field | type |
 |---|---|
-| `process_id` | `ProcessId` |
-| `name` | `Name` |
+| `process_id` | [`ProcessId`](../0-foundation/shared.md#type-processid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 | `version` | `integer` |
 | `source_digest` | `string` |
 | `at` | `timestamp` |
@@ -67,7 +67,7 @@ Identified by `process_id` (`ProcessId`).
 
 | field | type |
 |---|---|
-| `process_id` | `ProcessId` |
+| `process_id` | [`ProcessId`](../0-foundation/shared.md#type-processid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -80,14 +80,14 @@ Identified by `process_id` (`ProcessId`).
 
 | event | fields | emitted by |
 |---|---|---|
-| `ProcessPublished` | `process_id` ProcessId, `name` Name, `version` integer, `source_digest` string, `at` timestamp | `PublishProcess` |
-| `ProcessWithdrawn` | `process_id` ProcessId, `at` timestamp | `WithdrawProcess` |
+| `ProcessPublished` | `process_id` [ProcessId](../0-foundation/shared.md#type-processid), `name` [Name](../0-foundation/shared.md#type-name), `version` integer, `source_digest` string, `at` timestamp | `PublishProcess` |
+| `ProcessWithdrawn` | `process_id` [ProcessId](../0-foundation/shared.md#type-processid), `at` timestamp | `WithdrawProcess` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Processes`<br/>Processes | each **Process** | `process_id` ProcessId, `name` Name, `version` integer, `source_digest` string, `state` State |
+| `Processes`<br/>Processes | each **Process** | `process_id` [ProcessId](../0-foundation/shared.md#type-processid), `name` [Name](../0-foundation/shared.md#type-name), `version` integer, `source_digest` string, `state` State |
 
 ## KPIs
 

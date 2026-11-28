@@ -33,22 +33,22 @@ No block depends on this one.
 
 One question from one party to another.
 
-Identified by `question_id` (`QuestionId`).
+Identified by `question_id` ([`QuestionId`](../0-foundation/shared.md#type-questionid)).
 
 | field | type | meaning |
 |---|---|---|
-| `kind` | `QuestionKind` |  |
-| `asked_by` | `PartyId` |  |
-| `addressee` | `PartyId` |  |
-| `text` | `Content` |  |
-| `options` | `list of AnswerOption` |  |
-| `default_option` | `OptionLetter` |  |
+| `kind` | [`QuestionKind`](#type-questionkind) |  |
+| `asked_by` | [`PartyId`](channel.md#type-partyid) |  |
+| `addressee` | [`PartyId`](channel.md#type-partyid) |  |
+| `text` | [`Content`](../0-foundation/shared.md#type-content) |  |
+| `options` | `list of` [`AnswerOption`](#type-answeroption) |  |
+| `default_option` | [`OptionLetter`](#type-optionletter) |  |
 | `deadline` | `timestamp` |  |
-| `chosen` | `optional OptionLetter` | The option answered, or the default once taken. |
-| `answered_by` | `optional PartyId` |  |
-| `answered_via` | `optional DelegationId` | The delegation the answering party acted under, when it is not the addressee. |
-| `topic` | `optional Name` | What the decision is about (money, architecture, text for outside readers), by which rules choose its addressee. The default option is the option the asker recommends. |
-| `run_id` | `optional RunId` | The run that waits on the question, suspended AwaitingAnswer, when a step of a run asks it. |
+| `chosen` | `optional` [`OptionLetter`](#type-optionletter) | The option answered, or the default once taken. |
+| `answered_by` | `optional` [`PartyId`](channel.md#type-partyid) |  |
+| `answered_via` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) | The delegation the answering party acted under, when it is not the addressee. |
+| `topic` | `optional` [`Name`](../0-foundation/shared.md#type-name) | What the decision is about (money, architecture, text for outside readers), by which rules choose its addressee. The default option is the option the asker recommends. |
+| `run_id` | `optional` [`RunId`](../0-foundation/shared.md#type-runid) | The run that waits on the question, suspended AwaitingAnswer, when a step of a run asks it. |
 | `read_failure` | `optional string` | Why the reply could not be read, when it could not (CouldNotRead). The question then has no chosen option: an unreadable reply is never read as empty or as the default. |
 
 Relations:
@@ -67,9 +67,9 @@ Called by: Answerer.
 
 | field | type |
 |---|---|
-| `question_id` | `QuestionId` |
-| `option` | `OptionLetter` |
-| `delegation_id` | `optional DelegationId` |
+| `question_id` | [`QuestionId`](../0-foundation/shared.md#type-questionid) |
+| `option` | [`OptionLetter`](#type-optionletter) |
+| `delegation_id` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -88,14 +88,14 @@ Called by: Asker.
 
 | field | type |
 |---|---|
-| `addressee` | `PartyId` |
-| `kind` | `QuestionKind` |
-| `text` | `Content` |
-| `options` | `list of AnswerOption` |
-| `default_option` | `OptionLetter` |
+| `addressee` | [`PartyId`](channel.md#type-partyid) |
+| `kind` | [`QuestionKind`](#type-questionkind) |
+| `text` | [`Content`](../0-foundation/shared.md#type-content) |
+| `options` | `list of` [`AnswerOption`](#type-answeroption) |
+| `default_option` | [`OptionLetter`](#type-optionletter) |
 | `deadline` | `timestamp` |
-| `topic` | `optional Name` |
-| `run_id` | `optional RunId` |
+| `topic` | `optional` [`Name`](../0-foundation/shared.md#type-name) |
+| `run_id` | `optional` [`RunId`](../0-foundation/shared.md#type-runid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -115,9 +115,9 @@ Called by: Answerer.
 
 | field | type |
 |---|---|
-| `question_id` | `QuestionId` |
+| `question_id` | [`QuestionId`](../0-foundation/shared.md#type-questionid) |
 | `read_failure` | `string` |
-| `delegation_id` | `optional DelegationId` |
+| `delegation_id` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -135,7 +135,7 @@ Called by: Clock.
 
 | field | type |
 |---|---|
-| `question_id` | `QuestionId` |
+| `question_id` | [`QuestionId`](../0-foundation/shared.md#type-questionid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -152,7 +152,7 @@ Called by: Asker.
 
 | field | type |
 |---|---|
-| `question_id` | `QuestionId` |
+| `question_id` | [`QuestionId`](../0-foundation/shared.md#type-questionid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -165,27 +165,27 @@ Called by: Asker.
 
 | event | fields | emitted by |
 |---|---|---|
-| `AnswerNotRead` | `question_id` QuestionId, `read_failure` string, `answered_by` PartyId, `answered_via` optional DelegationId | `RecordUnreadableAnswer` |
-| `DefaultTaken` | `question_id` QuestionId, `option` OptionLetter | `TakeDefault` |
-| `QuestionAnswered` | `question_id` QuestionId, `option` OptionLetter, `answered_by` PartyId, `answered_via` optional DelegationId | `Answer` |
-| `QuestionAsked` | `question_id` QuestionId, `kind` QuestionKind, `asked_by` PartyId, `addressee` PartyId, `default_option` OptionLetter, `deadline` timestamp, `topic` optional Name, `run_id` optional RunId | `Ask` |
-| `QuestionWithdrawn` | `question_id` QuestionId | `Withdraw` |
+| `AnswerNotRead` | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `read_failure` string, `answered_by` [PartyId](channel.md#type-partyid), `answered_via` optional [DelegationId](../0-foundation/shared.md#type-delegationid) | `RecordUnreadableAnswer` |
+| `DefaultTaken` | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `option` [OptionLetter](#type-optionletter) | `TakeDefault` |
+| `QuestionAnswered` | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `option` [OptionLetter](#type-optionletter), `answered_by` [PartyId](channel.md#type-partyid), `answered_via` optional [DelegationId](../0-foundation/shared.md#type-delegationid) | `Answer` |
+| `QuestionAsked` | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `kind` [QuestionKind](#type-questionkind), `asked_by` [PartyId](channel.md#type-partyid), `addressee` [PartyId](channel.md#type-partyid), `default_option` [OptionLetter](#type-optionletter), `deadline` timestamp, `topic` optional [Name](../0-foundation/shared.md#type-name), `run_id` optional [RunId](../0-foundation/shared.md#type-runid) | `Ask` |
+| `QuestionWithdrawn` | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid) | `Withdraw` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `OpenQuestions`<br/>Open questions of an addressee | each **Question** with `state == Open and addressee == param.addressee`<br/>asked with `addressee` PartyId | `question_id` QuestionId, `asked_by` PartyId, `kind` QuestionKind, `default_option` OptionLetter, `deadline` timestamp |
-| `Questions`<br/>Questions | each **Question** | `question_id` QuestionId, `kind` QuestionKind, `asked_by` PartyId, `addressee` PartyId, `text` Content, `options` list of AnswerOption, `default_option` OptionLetter, `deadline` timestamp, `chosen` optional OptionLetter, `answered_by` optional PartyId, `answered_via` optional DelegationId, `topic` optional Name, `run_id` optional RunId, `read_failure` optional string, `state` State |
+| `OpenQuestions`<br/>Open questions of an addressee | each **Question** with `state == Open and addressee == param.addressee`<br/>asked with `addressee` [PartyId](channel.md#type-partyid) | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `asked_by` [PartyId](channel.md#type-partyid), `kind` [QuestionKind](#type-questionkind), `default_option` [OptionLetter](#type-optionletter), `deadline` timestamp |
+| `Questions`<br/>Questions | each **Question** | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `kind` [QuestionKind](#type-questionkind), `asked_by` [PartyId](channel.md#type-partyid), `addressee` [PartyId](channel.md#type-partyid), `text` [Content](../0-foundation/shared.md#type-content), `options` list of [AnswerOption](#type-answeroption), `default_option` [OptionLetter](#type-optionletter), `deadline` timestamp, `chosen` optional [OptionLetter](#type-optionletter), `answered_by` optional [PartyId](channel.md#type-partyid), `answered_via` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `topic` optional [Name](../0-foundation/shared.md#type-name), `run_id` optional [RunId](../0-foundation/shared.md#type-runid), `read_failure` optional string, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `AnswerOption` | a record | `letter` OptionLetter, `label` string, `meaning` OptionMeaning, `binds` optional Content |
-| `OptionLetter`<br/>The letter an option is chosen by. | an identifier or value | `string` |
-| `OptionMeaning`<br/>An approval's two options mean Approve and Reject; every other option is a Choice. | one of | `Approve`, `Reject`, `Choice` |
-| `QuestionKind` | one of | `Choice`, `Approval` |
+| <Anchor id="type-answeroption" />`AnswerOption` | a record | `letter` [OptionLetter](#type-optionletter), `label` string, `meaning` [OptionMeaning](#type-optionmeaning), `binds` optional [Content](../0-foundation/shared.md#type-content) |
+| <Anchor id="type-optionletter" />`OptionLetter`<br/>The letter an option is chosen by. | an identifier or value | `string` |
+| <Anchor id="type-optionmeaning" />`OptionMeaning`<br/>An approval's two options mean Approve and Reject; every other option is a Choice. | one of | `Approve`, `Reject`, `Choice` |
+| <Anchor id="type-questionkind" />`QuestionKind` | one of | `Choice`, `Approval` |
 
 ## KPIs
 

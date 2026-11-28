@@ -33,15 +33,15 @@ No block depends on this one.
 
 One issue or task in a queue, waiting, claimed, done or withdrawn.
 
-Identified by `item_id` (`QueueItemId`).
+Identified by `item_id` ([`QueueItemId`](#type-queueitemid)).
 
 | field | type |
 |---|---|
-| `queue_id` | `QueueId` |
-| `issue_id` | `optional IssueId` |
-| `task_id` | `optional TaskId` |
+| `queue_id` | [`QueueId`](#type-queueid) |
+| `issue_id` | `optional` [`IssueId`](issue.md#type-issueid) |
+| `task_id` | `optional` [`TaskId`](../../blocks/0-foundation/shared.md#type-taskid) |
 | `enqueued_at` | `timestamp` |
-| `claimed_by` | `optional PrincipalId` |
+| `claimed_by` | `optional` [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `claimed_at` | `optional timestamp` |
 
 Relations:
@@ -56,12 +56,12 @@ Relations:
 
 One queue of work.
 
-Identified by `queue_id` (`QueueId`).
+Identified by `queue_id` ([`QueueId`](#type-queueid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `owner` | `PrincipalId` |
+| `name` | [`Name`](../../blocks/0-foundation/shared.md#type-name) |
+| `owner` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `created_at` | `timestamp` |
 
 Relations:
@@ -81,8 +81,8 @@ Called by: Taker.
 
 | field | type |
 |---|---|
-| `item_id` | `QueueItemId` |
-| `by` | `PrincipalId` |
+| `item_id` | [`QueueItemId`](#type-queueitemid) |
+| `by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -100,7 +100,7 @@ Called by: Dispatcher.
 
 | field | type |
 |---|---|
-| `queue_id` | `QueueId` |
+| `queue_id` | [`QueueId`](#type-queueid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -117,9 +117,9 @@ Called by: Dispatcher.
 
 | field | type |
 |---|---|
-| `queue_id` | `QueueId` |
-| `name` | `Name` |
-| `owner` | `PrincipalId` |
+| `queue_id` | [`QueueId`](#type-queueid) |
+| `name` | [`Name`](../../blocks/0-foundation/shared.md#type-name) |
+| `owner` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -136,10 +136,10 @@ Called by: Dispatcher.
 
 | field | type |
 |---|---|
-| `item_id` | `QueueItemId` |
-| `queue_id` | `QueueId` |
-| `issue_id` | `optional IssueId` |
-| `task_id` | `optional TaskId` |
+| `item_id` | [`QueueItemId`](#type-queueitemid) |
+| `queue_id` | [`QueueId`](#type-queueid) |
+| `issue_id` | `optional` [`IssueId`](issue.md#type-issueid) |
+| `task_id` | `optional` [`TaskId`](../../blocks/0-foundation/shared.md#type-taskid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -161,8 +161,8 @@ Called by: Taker.
 
 | field | type |
 |---|---|
-| `item_id` | `QueueItemId` |
-| `by` | `PrincipalId` |
+| `item_id` | [`QueueItemId`](#type-queueitemid) |
+| `by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -180,8 +180,8 @@ Called by: Taker.
 
 | field | type |
 |---|---|
-| `item_id` | `QueueItemId` |
-| `by` | `PrincipalId` |
+| `item_id` | [`QueueItemId`](#type-queueitemid) |
+| `by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -199,7 +199,7 @@ Called by: Dispatcher.
 
 | field | type |
 |---|---|
-| `item_id` | `QueueItemId` |
+| `item_id` | [`QueueItemId`](#type-queueitemid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -212,27 +212,27 @@ Called by: Dispatcher.
 
 | event | fields | emitted by |
 |---|---|---|
-| `ItemClaimed` | `item_id` QueueItemId, `by` PrincipalId, `at` timestamp | `Claim` |
-| `ItemEnqueued` | `item_id` QueueItemId, `queue_id` QueueId, `issue_id` optional IssueId, `task_id` optional TaskId, `at` timestamp | `Enqueue` |
-| `ItemFinished` | `item_id` QueueItemId, `by` PrincipalId, `at` timestamp | `Finish` |
-| `ItemReleased` | `item_id` QueueItemId, `by` PrincipalId, `at` timestamp | `Release` |
-| `ItemWithdrawn` | `item_id` QueueItemId, `at` timestamp | `Withdraw` |
-| `QueueClosedEvent` | `queue_id` QueueId, `at` timestamp | `CloseQueue` |
-| `QueueCreated` | `queue_id` QueueId, `name` Name, `owner` PrincipalId, `at` timestamp | `CreateQueue` |
+| `ItemClaimed` | `item_id` [QueueItemId](#type-queueitemid), `by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `Claim` |
+| `ItemEnqueued` | `item_id` [QueueItemId](#type-queueitemid), `queue_id` [QueueId](#type-queueid), `issue_id` optional [IssueId](issue.md#type-issueid), `task_id` optional [TaskId](../../blocks/0-foundation/shared.md#type-taskid), `at` timestamp | `Enqueue` |
+| `ItemFinished` | `item_id` [QueueItemId](#type-queueitemid), `by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `Finish` |
+| `ItemReleased` | `item_id` [QueueItemId](#type-queueitemid), `by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `Release` |
+| `ItemWithdrawn` | `item_id` [QueueItemId](#type-queueitemid), `at` timestamp | `Withdraw` |
+| `QueueClosedEvent` | `queue_id` [QueueId](#type-queueid), `at` timestamp | `CloseQueue` |
+| `QueueCreated` | `queue_id` [QueueId](#type-queueid), `name` [Name](../../blocks/0-foundation/shared.md#type-name), `owner` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `CreateQueue` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `QueueItems`<br/>Queue items | each **QueueItem** | `item_id` QueueItemId, `queue_id` QueueId, `issue_id` optional IssueId, `task_id` optional TaskId, `enqueued_at` timestamp, `claimed_by` optional PrincipalId, `claimed_at` optional timestamp, `state` State |
-| `WorkQueues`<br/>Work queues | each **WorkQueue** | `queue_id` QueueId, `name` Name, `owner` PrincipalId, `created_at` timestamp, `state` State |
+| `QueueItems`<br/>Queue items | each **QueueItem** | `item_id` [QueueItemId](#type-queueitemid), `queue_id` [QueueId](#type-queueid), `issue_id` optional [IssueId](issue.md#type-issueid), `task_id` optional [TaskId](../../blocks/0-foundation/shared.md#type-taskid), `enqueued_at` timestamp, `claimed_by` optional [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `claimed_at` optional timestamp, `state` State |
+| `WorkQueues`<br/>Work queues | each **WorkQueue** | `queue_id` [QueueId](#type-queueid), `name` [Name](../../blocks/0-foundation/shared.md#type-name), `owner` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `created_at` timestamp, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `QueueId` | an identifier or value | `uuid` |
-| `QueueItemId` | an identifier or value | `uuid` |
+| <Anchor id="type-queueid" />`QueueId` | an identifier or value | `uuid` |
+| <Anchor id="type-queueitemid" />`QueueItemId` | an identifier or value | `uuid` |
 
 ## KPIs
 

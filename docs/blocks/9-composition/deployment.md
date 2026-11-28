@@ -33,18 +33,18 @@ No block depends on this one.
 
 One run of an installed architecture revision for one subject, pinned to the revision and binding of its installation. Queued, then Running and Waiting in turn, and Done, Failed or Cancelled once.
 
-Identified by `run_id` (`ArchitectureRunId`).
+Identified by `run_id` ([`ArchitectureRunId`](../0-foundation/shared.md#type-architecturerunid)).
 
 | field | type | meaning |
 |---|---|---|
-| `installation_id` | `InstallationId` |  |
-| `revision_id` | `ArchitectureRevisionId` | The architecture revision of its installation when it was queued. |
-| `binding` | `BindingDigest` | The binding of its installation when it was queued. |
+| `installation_id` | [`InstallationId`](../0-foundation/shared.md#type-installationid) |  |
+| `revision_id` | [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) | The architecture revision of its installation when it was queued. |
+| `binding` | [`BindingDigest`](#type-bindingdigest) | The binding of its installation when it was queued. |
 | `subject_key` | `optional string` | What the run is for (the subject of the event or the firing that started it), so runs of one subject can be found. |
-| `task_id` | `optional TaskId` | The task the run works on; the agent runs of that task are its work (agentic.work Run). |
+| `task_id` | `optional` [`TaskId`](../0-foundation/shared.md#type-taskid) | The task the run works on; the agent runs of that task are its work (agentic.work Run). |
 | `queued_at` | `timestamp` |  |
 | `failure` | `optional string` | Why it failed, as the runner reports it. |
-| `cancelled_for` | `optional CancelReason` |  |
+| `cancelled_for` | `optional` [`CancelReason`](#type-cancelreason) |  |
 
 Relations:
 
@@ -58,23 +58,23 @@ Relations:
 
 One architecture revision on one target, from its request to its end.
 
-Identified by `deployment_id` (`DeploymentId`).
+Identified by `deployment_id` ([`DeploymentId`](../0-foundation/shared.md#type-deploymentid)).
 
 | field | type | meaning |
 |---|---|---|
-| `architecture_id` | `ArchitectureId` |  |
-| `revision_id` | `optional ArchitectureRevisionId` | The released revision; absent only for an in-process run of a draft. |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |  |
+| `revision_id` | `optional` [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) | The released revision; absent only for an in-process run of a draft. |
 | `in_process` | `boolean` | The run is the in-process runtime of the local test, which needs no release. |
-| `target` | `Name` |  |
-| `scope` | `Name` |  |
-| `contract_digest` | `Digest` |  |
-| `binding_digest` | `Digest` |  |
-| `packing_digest` | `Digest` |  |
-| `bundle_digest` | `optional Digest` |  |
-| `translation_digest` | `optional Digest` |  |
-| `promoted_from` | `optional DeploymentId` | The deployment of the same revision this one was promoted from. |
-| `refusal` | `optional Refusal` |  |
-| `findings` | `list of Finding` |  |
+| `target` | [`Name`](../0-foundation/shared.md#type-name) |  |
+| `scope` | [`Name`](../0-foundation/shared.md#type-name) |  |
+| `contract_digest` | [`Digest`](architecture.md#type-digest) |  |
+| `binding_digest` | [`Digest`](architecture.md#type-digest) |  |
+| `packing_digest` | [`Digest`](architecture.md#type-digest) |  |
+| `bundle_digest` | `optional` [`Digest`](architecture.md#type-digest) |  |
+| `translation_digest` | `optional` [`Digest`](architecture.md#type-digest) |  |
+| `promoted_from` | `optional` [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) | The deployment of the same revision this one was promoted from. |
+| `refusal` | `optional` [`Refusal`](#type-refusal) |  |
+| `findings` | `list of` [`Finding`](#type-finding) |  |
 | `reason` | `optional string` |  |
 
 Relations:
@@ -90,16 +90,16 @@ Relations:
 
 One unit of a deployment, as its bundle names it and its target observes it.
 
-Identified by `unit_id` (`DeploymentUnitId`).
+Identified by `unit_id` ([`DeploymentUnitId`](../0-foundation/shared.md#type-deploymentunitid)).
 
 | field | type | meaning |
 |---|---|---|
-| `deployment_id` | `DeploymentId` |  |
-| `name` | `Name` |  |
-| `kind` | `UnitKind` |  |
-| `parts` | `list of Name` | The part instances of the unit, by path. |
+| `deployment_id` | [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |  |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |  |
+| `kind` | [`UnitKind`](#type-unitkind) |  |
+| `parts` | `list of` [`Name`](../0-foundation/shared.md#type-name) | The part instances of the unit, by path. |
 | `replicas` | `optional integer` | The desired copies; absent for a job or scheduled unit, which runs on demand. |
-| `workload_id` | `optional WorkloadId` | The workload the unit runs as, once mapped. |
+| `workload_id` | `optional` [`WorkloadId`](../0-foundation/shared.md#type-workloadid) | The workload the unit runs as, once mapped. |
 | `target_object` | `optional string` | The object of the target's architecture the translator mapped the unit to, by value. |
 | `ready` | `integer` |  |
 | `last_failure` | `optional string` |  |
@@ -116,14 +116,14 @@ Always holds: `ready >= 0`.
 
 One architecture revision put on one runtime with a binding. Active while it takes runs; Draining takes no new run; Drained once its last run ended; RolledBack when a rollback ended it. It names the installation it replaced, which a rollback makes Active again.
 
-Identified by `installation_id` (`InstallationId`).
+Identified by `installation_id` ([`InstallationId`](../0-foundation/shared.md#type-installationid)).
 
 | field | type | meaning |
 |---|---|---|
-| `runtime_id` | `RuntimeId` |  |
-| `revision_id` | `ArchitectureRevisionId` |  |
-| `binding` | `BindingDigest` |  |
-| `replaces` | `optional InstallationId` | The installation of the same runtime this one took over from; a rollback returns to it. |
+| `runtime_id` | [`RuntimeId`](../0-foundation/shared.md#type-runtimeid) |  |
+| `revision_id` | [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) |  |
+| `binding` | [`BindingDigest`](#type-bindingdigest) |  |
+| `replaces` | `optional` [`InstallationId`](../0-foundation/shared.md#type-installationid) | The installation of the same runtime this one took over from; a rollback returns to it. |
 | `installed_at` | `timestamp` |  |
 
 Relations:
@@ -144,8 +144,8 @@ Called by: Requester, Runner.
 
 | field | type |
 |---|---|
-| `run_id` | `ArchitectureRunId` |
-| `reason` | `CancelReason` |
+| `run_id` | [`ArchitectureRunId`](../0-foundation/shared.md#type-architecturerunid) |
+| `reason` | [`CancelReason`](#type-cancelreason) |
 
 | outcome | when | result |
 |---|---|---|
@@ -161,7 +161,7 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `installation_id` | `InstallationId` |
+| `installation_id` | [`InstallationId`](../0-foundation/shared.md#type-installationid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -177,7 +177,7 @@ Called by: Runner.
 
 | field | type |
 |---|---|
-| `run_id` | `ArchitectureRunId` |
+| `run_id` | [`ArchitectureRunId`](../0-foundation/shared.md#type-architecturerunid) |
 | `failure` | `string` |
 
 | outcome | when | result |
@@ -194,7 +194,7 @@ Called by: Runner.
 
 | field | type |
 |---|---|
-| `run_id` | `ArchitectureRunId` |
+| `run_id` | [`ArchitectureRunId`](../0-foundation/shared.md#type-architecturerunid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -210,10 +210,10 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `runtime_id` | `RuntimeId` |
-| `revision_id` | `ArchitectureRevisionId` |
-| `binding` | `BindingDigest` |
-| `replaces` | `optional InstallationId` |
+| `runtime_id` | [`RuntimeId`](../0-foundation/shared.md#type-runtimeid) |
+| `revision_id` | [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) |
+| `binding` | [`BindingDigest`](#type-bindingdigest) |
+| `replaces` | `optional` [`InstallationId`](../0-foundation/shared.md#type-installationid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -233,9 +233,9 @@ Called by: Translator.
 
 | field | type |
 |---|---|
-| `unit_id` | `DeploymentUnitId` |
+| `unit_id` | [`DeploymentUnitId`](../0-foundation/shared.md#type-deploymentunitid) |
 | `target_object` | `string` |
-| `workload_id` | `optional WorkloadId` |
+| `workload_id` | `optional` [`WorkloadId`](../0-foundation/shared.md#type-workloadid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -251,7 +251,7 @@ Called by: Target.
 
 | field | type |
 |---|---|
-| `unit_id` | `DeploymentUnitId` |
+| `unit_id` | [`DeploymentUnitId`](../0-foundation/shared.md#type-deploymentunitid) |
 | `ready` | `integer` |
 | `last_failure` | `optional string` |
 
@@ -270,10 +270,10 @@ Called by: Runner.
 
 | field | type | meaning |
 |---|---|---|
-| `run_id` | `ArchitectureRunId` | Chosen by the caller once per intent; a repeat with the same identity starts nothing. |
-| `installation_id` | `InstallationId` |  |
+| `run_id` | [`ArchitectureRunId`](../0-foundation/shared.md#type-architecturerunid) | Chosen by the caller once per intent; a repeat with the same identity starts nothing. |
+| `installation_id` | [`InstallationId`](../0-foundation/shared.md#type-installationid) |  |
 | `subject_key` | `optional string` |  |
-| `task_id` | `optional TaskId` |  |
+| `task_id` | `optional` [`TaskId`](../0-foundation/shared.md#type-taskid) |  |
 
 | outcome | when | result |
 |---|---|---|
@@ -292,8 +292,8 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `deployment_id` | `DeploymentId` |
-| `bundle_digest` | `Digest` |
+| `deployment_id` | [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |
+| `bundle_digest` | [`Digest`](architecture.md#type-digest) |
 
 | outcome | when | result |
 |---|---|---|
@@ -309,8 +309,8 @@ Called by: Translator.
 
 | field | type |
 |---|---|
-| `deployment_id` | `DeploymentId` |
-| `translation_digest` | `Digest` |
+| `deployment_id` | [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |
+| `translation_digest` | [`Digest`](architecture.md#type-digest) |
 
 | outcome | when | result |
 |---|---|---|
@@ -326,10 +326,10 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `deployment_id` | `DeploymentId` |
-| `name` | `Name` |
-| `kind` | `UnitKind` |
-| `parts` | `list of Name` |
+| `deployment_id` | [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`UnitKind`](#type-unitkind) |
+| `parts` | `list of` [`Name`](../0-foundation/shared.md#type-name) |
 | `replicas` | `optional integer` |
 
 | outcome | when | result |
@@ -346,8 +346,8 @@ Called by: Translator.
 
 | field | type |
 |---|---|
-| `deployment_id` | `DeploymentId` |
-| `findings` | `list of Finding` |
+| `deployment_id` | [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |
+| `findings` | `list of` [`Finding`](#type-finding) |
 
 | outcome | when | result |
 |---|---|---|
@@ -364,8 +364,8 @@ Called by: Target.
 
 | field | type |
 |---|---|
-| `deployment_id` | `DeploymentId` |
-| `findings` | `list of Finding` |
+| `deployment_id` | [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |
+| `findings` | `list of` [`Finding`](#type-finding) |
 
 | outcome | when | result |
 |---|---|---|
@@ -382,7 +382,7 @@ Called by: Target.
 
 | field | type |
 |---|---|
-| `deployment_id` | `DeploymentId` |
+| `deployment_id` | [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |
 | `reason` | `string` |
 
 | outcome | when | result |
@@ -398,7 +398,7 @@ Called by: Target.
 
 | field | type |
 |---|---|
-| `deployment_id` | `DeploymentId` |
+| `deployment_id` | [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |
 | `reason` | `string` |
 
 | outcome | when | result |
@@ -414,7 +414,7 @@ Called by: Target.
 
 | field | type |
 |---|---|
-| `deployment_id` | `DeploymentId` |
+| `deployment_id` | [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -429,7 +429,7 @@ Called by: Runner.
 
 | field | type |
 |---|---|
-| `installation_id` | `InstallationId` |
+| `installation_id` | [`InstallationId`](../0-foundation/shared.md#type-installationid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -446,16 +446,16 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `revision_id` | `optional ArchitectureRevisionId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `revision_id` | `optional` [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) |
 | `in_process` | `boolean` |
-| `target` | `Name` |
-| `scope` | `Name` |
-| `contract_digest` | `Digest` |
-| `binding_digest` | `Digest` |
-| `packing_digest` | `Digest` |
-| `findings` | `list of Finding` |
-| `promoted_from` | `optional DeploymentId` |
+| `target` | [`Name`](../0-foundation/shared.md#type-name) |
+| `scope` | [`Name`](../0-foundation/shared.md#type-name) |
+| `contract_digest` | [`Digest`](architecture.md#type-digest) |
+| `binding_digest` | [`Digest`](architecture.md#type-digest) |
+| `packing_digest` | [`Digest`](architecture.md#type-digest) |
+| `findings` | `list of` [`Finding`](#type-finding) |
+| `promoted_from` | `optional` [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -472,7 +472,7 @@ Called by: Runner.
 
 | field | type |
 |---|---|
-| `run_id` | `ArchitectureRunId` |
+| `run_id` | [`ArchitectureRunId`](../0-foundation/shared.md#type-architecturerunid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -488,7 +488,7 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `installation_id` | `InstallationId` |
+| `installation_id` | [`InstallationId`](../0-foundation/shared.md#type-installationid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -506,7 +506,7 @@ Called by: Target.
 
 | field | type |
 |---|---|
-| `deployment_id` | `DeploymentId` |
+| `deployment_id` | [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -522,7 +522,7 @@ Called by: Runner.
 
 | field | type |
 |---|---|
-| `run_id` | `ArchitectureRunId` |
+| `run_id` | [`ArchitectureRunId`](../0-foundation/shared.md#type-architecturerunid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -539,7 +539,7 @@ Called by: Deployer.
 
 | field | type |
 |---|---|
-| `deployment_id` | `DeploymentId` |
+| `deployment_id` | [`DeploymentId`](../0-foundation/shared.md#type-deploymentid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -555,8 +555,8 @@ Called by: Runner.
 
 | field | type |
 |---|---|
-| `run_id` | `ArchitectureRunId` |
-| `reason` | `WaitReason` |
+| `run_id` | [`ArchitectureRunId`](../0-foundation/shared.md#type-architecturerunid) |
+| `reason` | [`WaitReason`](#type-waitreason) |
 
 | outcome | when | result |
 |---|---|---|
@@ -568,52 +568,52 @@ Called by: Runner.
 
 | event | fields | emitted by |
 |---|---|---|
-| `DeploymentBundled` | `deployment_id` DeploymentId, `bundle_digest` Digest | `RecordBundle` |
-| `DeploymentDegraded` | `deployment_id` DeploymentId, `reason` string | `ReportDeploymentDegraded` |
-| `DeploymentFailed` | `deployment_id` DeploymentId, `reason` string | `ReportDeploymentFailed` |
-| `DeploymentRefused` | `deployment_id` DeploymentId, `refusal` Refusal, `findings` list of Finding | `RefuseCoverage`, `RefuseOnTarget` |
-| `DeploymentRequested` | `deployment_id` DeploymentId, `architecture_id` ArchitectureId, `revision_id` optional ArchitectureRevisionId, `target` Name, `scope` Name | `RequestDeployment` |
-| `DeploymentRunning` | `deployment_id` DeploymentId | `ReportDeploymentRunning` |
-| `DeploymentStopped` | `deployment_id` DeploymentId | `StopDeployment` |
-| `DeploymentTranslated` | `deployment_id` DeploymentId, `translation_digest` Digest | `RecordTranslation` |
-| `DrainStarted` | `installation_id` InstallationId | `DrainInstallation` |
-| `InstallationDrained` | `installation_id` InstallationId | `ReportDrained` |
-| `InstallationRolledBack` | `installation_id` InstallationId, `reactivated` optional InstallationId | `RollBack` |
-| `RealizingStarted` | `deployment_id` DeploymentId | `StartRealizing` |
-| `RevisionInstalled` | `installation_id` InstallationId, `runtime_id` RuntimeId, `revision_id` ArchitectureRevisionId, `binding` BindingDigest, `replaces` optional InstallationId | `InstallRevision` |
-| `RunCancelled` | `run_id` ArchitectureRunId, `reason` CancelReason | `CancelRun` |
-| `RunDone` | `run_id` ArchitectureRunId | `FinishRun` |
-| `RunFailed` | `run_id` ArchitectureRunId, `failure` string | `FailRun` |
-| `RunQueued` | `run_id` ArchitectureRunId, `installation_id` InstallationId, `revision_id` ArchitectureRevisionId, `binding` BindingDigest, `subject_key` optional string, `task_id` optional TaskId | `QueueRun` |
-| `RunResumed` | `run_id` ArchitectureRunId | `ResumeRun` |
-| `RunStarted` | `run_id` ArchitectureRunId | `StartRun` |
-| `RunWaiting` | `run_id` ArchitectureRunId, `reason` WaitReason | `WaitRun` |
-| `UnitMapped` | `unit_id` DeploymentUnitId, `target_object` string | `MapUnit` |
-| `UnitObserved` | `unit_id` DeploymentUnitId, `ready` integer, `last_failure` optional string | `ObserveUnit` |
-| `UnitRecorded` | `unit_id` DeploymentUnitId, `deployment_id` DeploymentId, `name` Name, `kind` UnitKind | `RecordUnit` |
+| `DeploymentBundled` | `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid), `bundle_digest` [Digest](architecture.md#type-digest) | `RecordBundle` |
+| `DeploymentDegraded` | `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid), `reason` string | `ReportDeploymentDegraded` |
+| `DeploymentFailed` | `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid), `reason` string | `ReportDeploymentFailed` |
+| `DeploymentRefused` | `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid), `refusal` [Refusal](#type-refusal), `findings` list of [Finding](#type-finding) | `RefuseCoverage`, `RefuseOnTarget` |
+| `DeploymentRequested` | `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `revision_id` optional [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `target` [Name](../0-foundation/shared.md#type-name), `scope` [Name](../0-foundation/shared.md#type-name) | `RequestDeployment` |
+| `DeploymentRunning` | `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid) | `ReportDeploymentRunning` |
+| `DeploymentStopped` | `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid) | `StopDeployment` |
+| `DeploymentTranslated` | `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid), `translation_digest` [Digest](architecture.md#type-digest) | `RecordTranslation` |
+| `DrainStarted` | `installation_id` [InstallationId](../0-foundation/shared.md#type-installationid) | `DrainInstallation` |
+| `InstallationDrained` | `installation_id` [InstallationId](../0-foundation/shared.md#type-installationid) | `ReportDrained` |
+| `InstallationRolledBack` | `installation_id` [InstallationId](../0-foundation/shared.md#type-installationid), `reactivated` optional [InstallationId](../0-foundation/shared.md#type-installationid) | `RollBack` |
+| `RealizingStarted` | `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid) | `StartRealizing` |
+| `RevisionInstalled` | `installation_id` [InstallationId](../0-foundation/shared.md#type-installationid), `runtime_id` [RuntimeId](../0-foundation/shared.md#type-runtimeid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `binding` [BindingDigest](#type-bindingdigest), `replaces` optional [InstallationId](../0-foundation/shared.md#type-installationid) | `InstallRevision` |
+| `RunCancelled` | `run_id` [ArchitectureRunId](../0-foundation/shared.md#type-architecturerunid), `reason` [CancelReason](#type-cancelreason) | `CancelRun` |
+| `RunDone` | `run_id` [ArchitectureRunId](../0-foundation/shared.md#type-architecturerunid) | `FinishRun` |
+| `RunFailed` | `run_id` [ArchitectureRunId](../0-foundation/shared.md#type-architecturerunid), `failure` string | `FailRun` |
+| `RunQueued` | `run_id` [ArchitectureRunId](../0-foundation/shared.md#type-architecturerunid), `installation_id` [InstallationId](../0-foundation/shared.md#type-installationid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `binding` [BindingDigest](#type-bindingdigest), `subject_key` optional string, `task_id` optional [TaskId](../0-foundation/shared.md#type-taskid) | `QueueRun` |
+| `RunResumed` | `run_id` [ArchitectureRunId](../0-foundation/shared.md#type-architecturerunid) | `ResumeRun` |
+| `RunStarted` | `run_id` [ArchitectureRunId](../0-foundation/shared.md#type-architecturerunid) | `StartRun` |
+| `RunWaiting` | `run_id` [ArchitectureRunId](../0-foundation/shared.md#type-architecturerunid), `reason` [WaitReason](#type-waitreason) | `WaitRun` |
+| `UnitMapped` | `unit_id` [DeploymentUnitId](../0-foundation/shared.md#type-deploymentunitid), `target_object` string | `MapUnit` |
+| `UnitObserved` | `unit_id` [DeploymentUnitId](../0-foundation/shared.md#type-deploymentunitid), `ready` integer, `last_failure` optional string | `ObserveUnit` |
+| `UnitRecorded` | `unit_id` [DeploymentUnitId](../0-foundation/shared.md#type-deploymentunitid), `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid), `name` [Name](../0-foundation/shared.md#type-name), `kind` [UnitKind](#type-unitkind) | `RecordUnit` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `ArchitectureRuns`<br/>Architecture runs | each **ArchitectureRun** | `run_id` ArchitectureRunId, `installation_id` InstallationId, `revision_id` ArchitectureRevisionId, `binding` BindingDigest, `subject_key` optional string, `task_id` optional TaskId, `queued_at` timestamp, `failure` optional string, `cancelled_for` optional CancelReason, `state` State |
-| `Deployments`<br/>Deployments | each **Deployment** | `deployment_id` DeploymentId, `architecture_id` ArchitectureId, `revision_id` optional ArchitectureRevisionId, `in_process` boolean, `target` Name, `scope` Name, `contract_digest` Digest, `binding_digest` Digest, `packing_digest` Digest, `bundle_digest` optional Digest, `translation_digest` optional Digest, `promoted_from` optional DeploymentId, `refusal` optional Refusal, `findings` list of Finding, `reason` optional string, `state` State |
-| `Installations`<br/>Installations | each **Installation** | `installation_id` InstallationId, `runtime_id` RuntimeId, `revision_id` ArchitectureRevisionId, `binding` BindingDigest, `replaces` optional InstallationId, `installed_at` timestamp, `state` State |
-| `InstallationsOfRuntime`<br/>Installations of a runtime | each **Installation** with `runtime_id == param.runtime_id`<br/>asked with `runtime_id` RuntimeId | `installation_id` InstallationId, `revision_id` ArchitectureRevisionId, `replaces` optional InstallationId, `installed_at` timestamp, `state` State |
-| `RunsOfInstallation`<br/>Runs of an installation | each **ArchitectureRun** with `installation_id == param.installation_id`<br/>asked with `installation_id` InstallationId | `run_id` ArchitectureRunId, `revision_id` ArchitectureRevisionId, `subject_key` optional string, `queued_at` timestamp, `state` State |
-| `RunsOfSubject`<br/>Runs of a subject | each **ArchitectureRun** with `subject_key == param.subject_key`<br/>asked with `subject_key` string | `run_id` ArchitectureRunId, `installation_id` InstallationId, `revision_id` ArchitectureRevisionId, `queued_at` timestamp, `state` State |
-| `Units`<br/>Units | each **DeploymentUnit** with `deployment_id == param.deployment_id`<br/>asked with `deployment_id` DeploymentId | `unit_id` DeploymentUnitId, `deployment_id` DeploymentId, `name` Name, `kind` UnitKind, `parts` list of Name, `replicas` optional integer, `ready` integer, `last_failure` optional string, `workload_id` optional WorkloadId, `target_object` optional string, `state` State |
+| `ArchitectureRuns`<br/>Architecture runs | each **ArchitectureRun** | `run_id` [ArchitectureRunId](../0-foundation/shared.md#type-architecturerunid), `installation_id` [InstallationId](../0-foundation/shared.md#type-installationid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `binding` [BindingDigest](#type-bindingdigest), `subject_key` optional string, `task_id` optional [TaskId](../0-foundation/shared.md#type-taskid), `queued_at` timestamp, `failure` optional string, `cancelled_for` optional [CancelReason](#type-cancelreason), `state` State |
+| `Deployments`<br/>Deployments | each **Deployment** | `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `revision_id` optional [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `in_process` boolean, `target` [Name](../0-foundation/shared.md#type-name), `scope` [Name](../0-foundation/shared.md#type-name), `contract_digest` [Digest](architecture.md#type-digest), `binding_digest` [Digest](architecture.md#type-digest), `packing_digest` [Digest](architecture.md#type-digest), `bundle_digest` optional [Digest](architecture.md#type-digest), `translation_digest` optional [Digest](architecture.md#type-digest), `promoted_from` optional [DeploymentId](../0-foundation/shared.md#type-deploymentid), `refusal` optional [Refusal](#type-refusal), `findings` list of [Finding](#type-finding), `reason` optional string, `state` State |
+| `Installations`<br/>Installations | each **Installation** | `installation_id` [InstallationId](../0-foundation/shared.md#type-installationid), `runtime_id` [RuntimeId](../0-foundation/shared.md#type-runtimeid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `binding` [BindingDigest](#type-bindingdigest), `replaces` optional [InstallationId](../0-foundation/shared.md#type-installationid), `installed_at` timestamp, `state` State |
+| `InstallationsOfRuntime`<br/>Installations of a runtime | each **Installation** with `runtime_id == param.runtime_id`<br/>asked with `runtime_id` [RuntimeId](../0-foundation/shared.md#type-runtimeid) | `installation_id` [InstallationId](../0-foundation/shared.md#type-installationid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `replaces` optional [InstallationId](../0-foundation/shared.md#type-installationid), `installed_at` timestamp, `state` State |
+| `RunsOfInstallation`<br/>Runs of an installation | each **ArchitectureRun** with `installation_id == param.installation_id`<br/>asked with `installation_id` [InstallationId](../0-foundation/shared.md#type-installationid) | `run_id` [ArchitectureRunId](../0-foundation/shared.md#type-architecturerunid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `subject_key` optional string, `queued_at` timestamp, `state` State |
+| `RunsOfSubject`<br/>Runs of a subject | each **ArchitectureRun** with `subject_key == param.subject_key`<br/>asked with `subject_key` string | `run_id` [ArchitectureRunId](../0-foundation/shared.md#type-architecturerunid), `installation_id` [InstallationId](../0-foundation/shared.md#type-installationid), `revision_id` [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `queued_at` timestamp, `state` State |
+| `Units`<br/>Units | each **DeploymentUnit** with `deployment_id == param.deployment_id`<br/>asked with `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid) | `unit_id` [DeploymentUnitId](../0-foundation/shared.md#type-deploymentunitid), `deployment_id` [DeploymentId](../0-foundation/shared.md#type-deploymentid), `name` [Name](../0-foundation/shared.md#type-name), `kind` [UnitKind](#type-unitkind), `parts` list of [Name](../0-foundation/shared.md#type-name), `replicas` optional integer, `ready` integer, `last_failure` optional string, `workload_id` optional [WorkloadId](../0-foundation/shared.md#type-workloadid), `target_object` optional string, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `BindingDigest`<br/>Digest of the binding document (agenticspec-binding/1) that says which concrete thing plays each part of the architecture on this runtime. | an identifier or value | `string` |
-| `CancelReason`<br/>Why a run was cancelled: a principal asked for it, a trigger's Replace policy started another run for its subject, or its installation was rolled back. Recorded as the caller states it; no guard checks it. | one of | `Requested`, `Replaced`, `RolledBack` |
-| `Finding`<br/>One finding of a refusal, by the name of its rule, with what it is about. | a record | `name` string, `detail` string |
-| `Refusal`<br/>Why a recorded deployment was refused after its bundle was handed over. | one of | `CoverageRefused`, `TargetRefused` |
-| `UnitKind` | one of | `Core`, `Agent`, `Service`, `Job`, `Scheduled`, `Store`, `Model` |
-| `WaitReason`<br/>Why a run waits: on a decision, on a principal's answer, on a shared resource, or because it was asked to. Carried by the event, not stored on the run. | one of | `Approval`, `Answer`, `Resource`, `Requested` |
+| <Anchor id="type-bindingdigest" />`BindingDigest`<br/>Digest of the binding document (agenticspec-binding/1) that says which concrete thing plays each part of the architecture on this runtime. | an identifier or value | `string` |
+| <Anchor id="type-cancelreason" />`CancelReason`<br/>Why a run was cancelled: a principal asked for it, a trigger's Replace policy started another run for its subject, or its installation was rolled back. Recorded as the caller states it; no guard checks it. | one of | `Requested`, `Replaced`, `RolledBack` |
+| <Anchor id="type-finding" />`Finding`<br/>One finding of a refusal, by the name of its rule, with what it is about. | a record | `name` string, `detail` string |
+| <Anchor id="type-refusal" />`Refusal`<br/>Why a recorded deployment was refused after its bundle was handed over. | one of | `CoverageRefused`, `TargetRefused` |
+| <Anchor id="type-unitkind" />`UnitKind` | one of | `Core`, `Agent`, `Service`, `Job`, `Scheduled`, `Store`, `Model` |
+| <Anchor id="type-waitreason" />`WaitReason`<br/>Why a run waits: on a decision, on a principal's answer, on a shared resource, or because it was asked to. Carried by the event, not stored on the run. | one of | `Approval`, `Answer`, `Resource`, `Requested` |
 
 ## KPIs
 

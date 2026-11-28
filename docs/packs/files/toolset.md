@@ -31,15 +31,15 @@ No block depends on this one.
 
 One file in one workspace, with the digest of its content.
 
-Identified by `file_id` (`FileId`).
+Identified by `file_id` ([`FileId`](#type-fileid)).
 
 | field | type | meaning |
 |---|---|---|
-| `workspace_id` | `WorkspaceId` |  |
-| `path` | `Path` |  |
-| `content` | `Content` |  |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |  |
+| `path` | [`Path`](../../blocks/8-place/workspace.md#type-path) |  |
+| `content` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |  |
 | `executable` | `boolean` |  |
-| `last_lease_id` | `LeaseId` | The lease the last write was made under. |
+| `last_lease_id` | [`LeaseId`](../../blocks/0-foundation/shared.md#type-leaseid) | The lease the last write was made under. |
 
 Relations:
 
@@ -58,11 +58,11 @@ Called by: File tool.
 
 | field | type |
 |---|---|
-| `file_id` | `FileId` |
-| `source_file_id` | `FileId` |
-| `workspace_id` | `WorkspaceId` |
-| `lease_id` | `LeaseId` |
-| `to` | `Path` |
+| `file_id` | [`FileId`](#type-fileid) |
+| `source_file_id` | [`FileId`](#type-fileid) |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |
+| `lease_id` | [`LeaseId`](../../blocks/0-foundation/shared.md#type-leaseid) |
+| `to` | [`Path`](../../blocks/8-place/workspace.md#type-path) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -84,9 +84,9 @@ Called by: File tool.
 
 | field | type |
 |---|---|
-| `file_id` | `FileId` |
-| `workspace_id` | `WorkspaceId` |
-| `lease_id` | `LeaseId` |
+| `file_id` | [`FileId`](#type-fileid) |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |
+| `lease_id` | [`LeaseId`](../../blocks/0-foundation/shared.md#type-leaseid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -106,11 +106,11 @@ Called by: File tool.
 
 | field | type | meaning |
 |---|---|---|
-| `file_id` | `FileId` |  |
-| `workspace_id` | `WorkspaceId` |  |
-| `lease_id` | `LeaseId` |  |
+| `file_id` | [`FileId`](#type-fileid) |  |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |  |
+| `lease_id` | [`LeaseId`](../../blocks/0-foundation/shared.md#type-leaseid) |  |
 | `expected` | `string` | The digest of the content the edit was made against. |
-| `edit` | `Edit` |  |
+| `edit` | [`Edit`](#type-edit) |  |
 | `at` | `timestamp` |  |
 
 | outcome | when | result |
@@ -132,8 +132,8 @@ Called by: File tool.
 
 | field | type |
 |---|---|
-| `workspace_id` | `WorkspaceId` |
-| `directory` | `Path` |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |
+| `directory` | [`Path`](../../blocks/8-place/workspace.md#type-path) |
 
 | outcome | when | result |
 |---|---|---|
@@ -148,10 +148,10 @@ Called by: File tool.
 
 | field | type |
 |---|---|
-| `file_id` | `FileId` |
-| `workspace_id` | `WorkspaceId` |
-| `lease_id` | `LeaseId` |
-| `to` | `Path` |
+| `file_id` | [`FileId`](#type-fileid) |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |
+| `lease_id` | [`LeaseId`](../../blocks/0-foundation/shared.md#type-leaseid) |
+| `to` | [`Path`](../../blocks/8-place/workspace.md#type-path) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -171,7 +171,7 @@ Called by: File tool.
 
 | field | type |
 |---|---|
-| `file_id` | `FileId` |
+| `file_id` | [`FileId`](#type-fileid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -186,9 +186,9 @@ Called by: File tool.
 
 | field | type |
 |---|---|
-| `workspace_id` | `WorkspaceId` |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |
 | `pattern` | `string` |
-| `under` | `optional Path` |
+| `under` | `optional` [`Path`](../../blocks/8-place/workspace.md#type-path) |
 
 | outcome | when | result |
 |---|---|---|
@@ -203,11 +203,11 @@ Called by: File tool.
 
 | field | type |
 |---|---|
-| `file_id` | `FileId` |
-| `workspace_id` | `WorkspaceId` |
-| `lease_id` | `LeaseId` |
-| `path` | `Path` |
-| `content` | `Content` |
+| `file_id` | [`FileId`](#type-fileid) |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |
+| `lease_id` | [`LeaseId`](../../blocks/0-foundation/shared.md#type-leaseid) |
+| `path` | [`Path`](../../blocks/8-place/workspace.md#type-path) |
+| `content` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
 | `executable` | `boolean` |
 | `at` | `timestamp` |
 
@@ -224,29 +224,29 @@ Called by: File tool.
 
 | event | fields | emitted by |
 |---|---|---|
-| `FileCopied` | `file_id` FileId, `source_file_id` FileId, `lease_id` LeaseId, `to` Path, `at` timestamp | `CopyFile` |
-| `FileDeleted` | `file_id` FileId, `lease_id` LeaseId, `at` timestamp | `DeleteFile` |
-| `FileEdited` | `file_id` FileId, `lease_id` LeaseId, `before` Content, `at` timestamp | `EditFile` |
-| `FileMoved` | `file_id` FileId, `lease_id` LeaseId, `from` Path, `to` Path, `at` timestamp | `MoveFile` |
-| `FileWritten` | `file_id` FileId, `workspace_id` WorkspaceId, `lease_id` LeaseId, `path` Path, `content` Content, `at` timestamp | `WriteFile` |
+| `FileCopied` | `file_id` [FileId](#type-fileid), `source_file_id` [FileId](#type-fileid), `lease_id` [LeaseId](../../blocks/0-foundation/shared.md#type-leaseid), `to` [Path](../../blocks/8-place/workspace.md#type-path), `at` timestamp | `CopyFile` |
+| `FileDeleted` | `file_id` [FileId](#type-fileid), `lease_id` [LeaseId](../../blocks/0-foundation/shared.md#type-leaseid), `at` timestamp | `DeleteFile` |
+| `FileEdited` | `file_id` [FileId](#type-fileid), `lease_id` [LeaseId](../../blocks/0-foundation/shared.md#type-leaseid), `before` [Content](../../blocks/0-foundation/shared.md#type-content), `at` timestamp | `EditFile` |
+| `FileMoved` | `file_id` [FileId](#type-fileid), `lease_id` [LeaseId](../../blocks/0-foundation/shared.md#type-leaseid), `from` [Path](../../blocks/8-place/workspace.md#type-path), `to` [Path](../../blocks/8-place/workspace.md#type-path), `at` timestamp | `MoveFile` |
+| `FileWritten` | `file_id` [FileId](#type-fileid), `workspace_id` [WorkspaceId](../../blocks/0-foundation/shared.md#type-workspaceid), `lease_id` [LeaseId](../../blocks/0-foundation/shared.md#type-leaseid), `path` [Path](../../blocks/8-place/workspace.md#type-path), `content` [Content](../../blocks/0-foundation/shared.md#type-content), `at` timestamp | `WriteFile` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Files`<br/>Files | each **File** | `file_id` FileId, `workspace_id` WorkspaceId, `path` Path, `content` Content, `executable` boolean, `last_lease_id` LeaseId, `state` State |
+| `Files`<br/>Files | each **File** | `file_id` [FileId](#type-fileid), `workspace_id` [WorkspaceId](../../blocks/0-foundation/shared.md#type-workspaceid), `path` [Path](../../blocks/8-place/workspace.md#type-path), `content` [Content](../../blocks/0-foundation/shared.md#type-content), `executable` boolean, `last_lease_id` [LeaseId](../../blocks/0-foundation/shared.md#type-leaseid), `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `AnchoredEdit`<br/>Replace the text `anchor`, which must occur exactly once in the file, with `replacement`. | a record | `anchor` Content, `replacement` Content |
-| `DirectoryEntry` | a record | `path` Path, `kind` EntryKind |
-| `Edit` | exactly one of | `Anchor` AnchoredEdit, `Range` RangeEdit, `Whole` Content |
-| `EntryKind` | one of | `File`, `Directory` |
-| `FileId` | an identifier or value | `uuid` |
-| `RangeEdit`<br/>Replace the lines from `first_line` to `last_line`, both included, counted from 1. | a record | `first_line` integer, `last_line` integer, `replacement` Content |
-| `SearchMatch` | a record | `path` Path, `line` integer, `excerpt` string |
+| <Anchor id="type-anchorededit" />`AnchoredEdit`<br/>Replace the text `anchor`, which must occur exactly once in the file, with `replacement`. | a record | `anchor` [Content](../../blocks/0-foundation/shared.md#type-content), `replacement` [Content](../../blocks/0-foundation/shared.md#type-content) |
+| <Anchor id="type-directoryentry" />`DirectoryEntry` | a record | `path` [Path](../../blocks/8-place/workspace.md#type-path), `kind` [EntryKind](#type-entrykind) |
+| <Anchor id="type-edit" />`Edit` | exactly one of | `Anchor` [AnchoredEdit](#type-anchorededit), `Range` [RangeEdit](#type-rangeedit), `Whole` [Content](../../blocks/0-foundation/shared.md#type-content) |
+| <Anchor id="type-entrykind" />`EntryKind` | one of | `File`, `Directory` |
+| <Anchor id="type-fileid" />`FileId` | an identifier or value | `uuid` |
+| <Anchor id="type-rangeedit" />`RangeEdit`<br/>Replace the lines from `first_line` to `last_line`, both included, counted from 1. | a record | `first_line` integer, `last_line` integer, `replacement` [Content](../../blocks/0-foundation/shared.md#type-content) |
+| <Anchor id="type-searchmatch" />`SearchMatch` | a record | `path` [Path](../../blocks/8-place/workspace.md#type-path), `line` integer, `excerpt` string |
 
 ## KPIs
 

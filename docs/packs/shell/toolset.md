@@ -33,20 +33,20 @@ No block depends on this one.
 
 One run of one command line in one workspace.
 
-Identified by `command_run_id` (`CommandRunId`).
+Identified by `command_run_id` ([`CommandRunId`](#type-commandrunid)).
 
 | field | type | meaning |
 |---|---|---|
-| `workspace_id` | `WorkspaceId` |  |
-| `lease_id` | `LeaseId` |  |
-| `command` | `Content` | The digest of the command line, never the text. |
-| `directory` | `Path` | The working directory, inside the workspace. |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |  |
+| `lease_id` | [`LeaseId`](../../blocks/0-foundation/shared.md#type-leaseid) |  |
+| `command` | [`Content`](../../blocks/0-foundation/shared.md#type-content) | The digest of the command line, never the text. |
+| `directory` | [`Path`](../../blocks/8-place/workspace.md#type-path) | The working directory, inside the workspace. |
 | `time_limit_seconds` | `integer` |  |
-| `tool_call_id` | `optional ToolCallId` |  |
-| `run_id` | `optional RunId` |  |
+| `tool_call_id` | `optional` [`ToolCallId`](../../blocks/0-foundation/shared.md#type-toolcallid) |  |
+| `run_id` | `optional` [`RunId`](../../blocks/0-foundation/shared.md#type-runid) |  |
 | `started_at` | `timestamp` |  |
 | `exit_code` | `optional integer` |  |
-| `output` | `optional Content` | The digest of what the command wrote, standard output and error together. |
+| `output` | `optional` [`Content`](../../blocks/0-foundation/shared.md#type-content) | The digest of what the command wrote, standard output and error together. |
 | `ended_at` | `optional timestamp` |  |
 
 Relations:
@@ -70,7 +70,7 @@ Called by: Shell tool.
 
 | field | type |
 |---|---|
-| `command_run_id` | `CommandRunId` |
+| `command_run_id` | [`CommandRunId`](#type-commandrunid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -87,9 +87,9 @@ Called by: Shell tool.
 
 | field | type |
 |---|---|
-| `command_run_id` | `CommandRunId` |
+| `command_run_id` | [`CommandRunId`](#type-commandrunid) |
 | `exit_code` | `integer` |
-| `output` | `Content` |
+| `output` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -106,8 +106,8 @@ Called by: Shell tool.
 
 | field | type |
 |---|---|
-| `command_run_id` | `CommandRunId` |
-| `output` | `Content` |
+| `command_run_id` | [`CommandRunId`](#type-commandrunid) |
+| `output` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -124,14 +124,14 @@ Called by: Shell tool.
 
 | field | type |
 |---|---|
-| `command_run_id` | `CommandRunId` |
-| `workspace_id` | `WorkspaceId` |
-| `lease_id` | `LeaseId` |
-| `command` | `Content` |
-| `directory` | `Path` |
+| `command_run_id` | [`CommandRunId`](#type-commandrunid) |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |
+| `lease_id` | [`LeaseId`](../../blocks/0-foundation/shared.md#type-leaseid) |
+| `command` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
+| `directory` | [`Path`](../../blocks/8-place/workspace.md#type-path) |
 | `time_limit_seconds` | `integer` |
-| `tool_call_id` | `optional ToolCallId` |
-| `run_id` | `optional RunId` |
+| `tool_call_id` | `optional` [`ToolCallId`](../../blocks/0-foundation/shared.md#type-toolcallid) |
+| `run_id` | `optional` [`RunId`](../../blocks/0-foundation/shared.md#type-runid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -150,21 +150,21 @@ Called by: Shell tool.
 
 | event | fields | emitted by |
 |---|---|---|
-| `CommandEnded` | `command_run_id` CommandRunId, `end` CommandEnd, `exit_code` optional integer, `at` timestamp | `KillCommand`, `ReportExit`, `ReportTimeout` |
-| `CommandStarted` | `command_run_id` CommandRunId, `workspace_id` WorkspaceId, `lease_id` LeaseId, `command` Content, `time_limit_seconds` integer, `tool_call_id` optional ToolCallId, `run_id` optional RunId, `at` timestamp | `RunCommand` |
+| `CommandEnded` | `command_run_id` [CommandRunId](#type-commandrunid), `end` [CommandEnd](#type-commandend), `exit_code` optional integer, `at` timestamp | `KillCommand`, `ReportExit`, `ReportTimeout` |
+| `CommandStarted` | `command_run_id` [CommandRunId](#type-commandrunid), `workspace_id` [WorkspaceId](../../blocks/0-foundation/shared.md#type-workspaceid), `lease_id` [LeaseId](../../blocks/0-foundation/shared.md#type-leaseid), `command` [Content](../../blocks/0-foundation/shared.md#type-content), `time_limit_seconds` integer, `tool_call_id` optional [ToolCallId](../../blocks/0-foundation/shared.md#type-toolcallid), `run_id` optional [RunId](../../blocks/0-foundation/shared.md#type-runid), `at` timestamp | `RunCommand` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `CommandRuns`<br/>Command runs | each **CommandRun** | `command_run_id` CommandRunId, `workspace_id` WorkspaceId, `lease_id` LeaseId, `command` Content, `directory` Path, `time_limit_seconds` integer, `tool_call_id` optional ToolCallId, `run_id` optional RunId, `started_at` timestamp, `exit_code` optional integer, `output` optional Content, `ended_at` optional timestamp, `state` State |
+| `CommandRuns`<br/>Command runs | each **CommandRun** | `command_run_id` [CommandRunId](#type-commandrunid), `workspace_id` [WorkspaceId](../../blocks/0-foundation/shared.md#type-workspaceid), `lease_id` [LeaseId](../../blocks/0-foundation/shared.md#type-leaseid), `command` [Content](../../blocks/0-foundation/shared.md#type-content), `directory` [Path](../../blocks/8-place/workspace.md#type-path), `time_limit_seconds` integer, `tool_call_id` optional [ToolCallId](../../blocks/0-foundation/shared.md#type-toolcallid), `run_id` optional [RunId](../../blocks/0-foundation/shared.md#type-runid), `started_at` timestamp, `exit_code` optional integer, `output` optional [Content](../../blocks/0-foundation/shared.md#type-content), `ended_at` optional timestamp, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `CommandEnd`<br/>Exited means the command ended by itself with an exit code. TimedOut means it ran past its time limit and was stopped. Killed means a principal or the runtime stopped it. | one of | `Exited`, `TimedOut`, `Killed` |
-| `CommandRunId` | an identifier or value | `uuid` |
+| <Anchor id="type-commandend" />`CommandEnd`<br/>Exited means the command ended by itself with an exit code. TimedOut means it ran past its time limit and was stopped. Killed means a principal or the runtime stopped it. | one of | `Exited`, `TimedOut`, `Killed` |
+| <Anchor id="type-commandrunid" />`CommandRunId` | an identifier or value | `uuid` |
 
 ## KPIs
 

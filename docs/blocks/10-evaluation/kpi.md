@@ -31,15 +31,15 @@ A KPI as data: its name, unit, kind, the block it belongs to, the events it read
 
 One KPI definition, read by the code that scores a simulated and an observed run alike.
 
-Identified by `kpi_id` (`KpiId`).
+Identified by `kpi_id` ([`KpiId`](../0-foundation/shared.md#type-kpiid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `unit` | `Unit` |
-| `block` | `Block` |
-| `reads` | `list of EventName` |
-| `kind` | `KpiKind` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `unit` | [`Unit`](#type-unit) |
+| `block` | [`Block`](#type-block) |
+| `reads` | `list of` [`EventName`](#type-eventname) |
+| `kind` | [`KpiKind`](#type-kpikind) |
 | `percentile` | `optional integer` |
 | `gate` | `boolean` |
 
@@ -49,15 +49,15 @@ Identified by `kpi_id` (`KpiId`).
 
 One value of a KPI for an architecture revision or an observed window.
 
-Identified by `measurement_id` (`MeasurementId`).
+Identified by `measurement_id` ([`MeasurementId`](#type-measurementid)).
 
 | field | type |
 |---|---|
-| `kpi_id` | `KpiId` |
-| `revision_id` | `optional ArchitectureRevisionId` |
-| `window` | `optional Window` |
+| `kpi_id` | [`KpiId`](../0-foundation/shared.md#type-kpiid) |
+| `revision_id` | `optional` [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) |
+| `window` | `optional` [`Window`](#type-window) |
 | `value` | `decimal` |
-| `source` | `Source` |
+| `source` | [`Source`](#type-source) |
 
 Relations:
 
@@ -70,12 +70,12 @@ Lifecycle: one state, `Recorded`; a recorded Measurement does not change.
 
 A way of working (autonomous, pairing, review) under which each KPI has a direction.
 
-Identified by `work_mode_id` (`WorkModeId`).
+Identified by `work_mode_id` ([`WorkModeId`](../0-foundation/shared.md#type-workmodeid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `kind` | `WorkModeKind` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`WorkModeKind`](#type-workmodekind) |
 
 Relations:
 
@@ -87,13 +87,13 @@ Lifecycle: one state, `Active`; a recorded WorkMode does not change.
 
 The direction one KPI has under one work mode.
 
-Identified by `direction_id` (`DirectionId`).
+Identified by `direction_id` ([`DirectionId`](#type-directionid)).
 
 | field | type |
 |---|---|
-| `work_mode_id` | `WorkModeId` |
-| `kpi_id` | `KpiId` |
-| `direction` | `Direction` |
+| `work_mode_id` | [`WorkModeId`](../0-foundation/shared.md#type-workmodeid) |
+| `kpi_id` | [`KpiId`](../0-foundation/shared.md#type-kpiid) |
+| `direction` | [`Direction`](#type-direction) |
 
 Relations:
 
@@ -109,8 +109,8 @@ Lifecycle: one state, `Set`; a recorded WorkModeDirection does not change.
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `kind` | `WorkModeKind` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`WorkModeKind`](#type-workmodekind) |
 
 | outcome | when | result |
 |---|---|---|
@@ -123,11 +123,11 @@ Lifecycle: one state, `Set`; a recorded WorkModeDirection does not change.
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `unit` | `Unit` |
-| `block` | `Block` |
-| `reads` | `list of EventName` |
-| `kind` | `KpiKind` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `unit` | [`Unit`](#type-unit) |
+| `block` | [`Block`](#type-block) |
+| `reads` | `list of` [`EventName`](#type-eventname) |
+| `kind` | [`KpiKind`](#type-kpikind) |
 | `percentile` | `optional integer` |
 | `gate` | `boolean` |
 
@@ -145,11 +145,11 @@ Lifecycle: one state, `Set`; a recorded WorkModeDirection does not change.
 
 | field | type |
 |---|---|
-| `kpi_id` | `KpiId` |
-| `revision_id` | `optional ArchitectureRevisionId` |
-| `window` | `optional Window` |
+| `kpi_id` | [`KpiId`](../0-foundation/shared.md#type-kpiid) |
+| `revision_id` | `optional` [`ArchitectureRevisionId`](../0-foundation/shared.md#type-architecturerevisionid) |
+| `window` | `optional` [`Window`](#type-window) |
 | `value` | `decimal` |
-| `source` | `Source` |
+| `source` | [`Source`](#type-source) |
 
 | outcome | when | result |
 |---|---|---|
@@ -167,7 +167,7 @@ Lifecycle: one state, `Set`; a recorded WorkModeDirection does not change.
 
 | field | type |
 |---|---|
-| `kpi_id` | `KpiId` |
+| `kpi_id` | [`KpiId`](../0-foundation/shared.md#type-kpiid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -181,9 +181,9 @@ Lifecycle: one state, `Set`; a recorded WorkModeDirection does not change.
 
 | field | type |
 |---|---|
-| `work_mode_id` | `WorkModeId` |
-| `kpi_id` | `KpiId` |
-| `direction` | `Direction` |
+| `work_mode_id` | [`WorkModeId`](../0-foundation/shared.md#type-workmodeid) |
+| `kpi_id` | [`KpiId`](../0-foundation/shared.md#type-kpiid) |
+| `direction` | [`Direction`](#type-direction) |
 
 | outcome | when | result |
 |---|---|---|
@@ -197,34 +197,34 @@ Lifecycle: one state, `Set`; a recorded WorkModeDirection does not change.
 
 | event | fields | emitted by |
 |---|---|---|
-| `DirectionSet` | `direction_id` DirectionId, `work_mode_id` WorkModeId, `kpi_id` KpiId, `direction` Direction | `SetDirection` |
-| `KpiDefined` | `kpi_id` KpiId, `name` Name, `block` Block, `kind` KpiKind, `gate` boolean | `DefineKpi` |
-| `KpiRetired` | `kpi_id` KpiId | `RetireKpi` |
-| `MeasurementRecorded` | `measurement_id` MeasurementId, `kpi_id` KpiId, `value` decimal, `source` Source | `RecordMeasurement` |
-| `WorkModeCreated` | `work_mode_id` WorkModeId, `name` Name, `kind` WorkModeKind | `CreateWorkMode` |
+| `DirectionSet` | `direction_id` [DirectionId](#type-directionid), `work_mode_id` [WorkModeId](../0-foundation/shared.md#type-workmodeid), `kpi_id` [KpiId](../0-foundation/shared.md#type-kpiid), `direction` [Direction](#type-direction) | `SetDirection` |
+| `KpiDefined` | `kpi_id` [KpiId](../0-foundation/shared.md#type-kpiid), `name` [Name](../0-foundation/shared.md#type-name), `block` [Block](#type-block), `kind` [KpiKind](#type-kpikind), `gate` boolean | `DefineKpi` |
+| `KpiRetired` | `kpi_id` [KpiId](../0-foundation/shared.md#type-kpiid) | `RetireKpi` |
+| `MeasurementRecorded` | `measurement_id` [MeasurementId](#type-measurementid), `kpi_id` [KpiId](../0-foundation/shared.md#type-kpiid), `value` decimal, `source` [Source](#type-source) | `RecordMeasurement` |
+| `WorkModeCreated` | `work_mode_id` [WorkModeId](../0-foundation/shared.md#type-workmodeid), `name` [Name](../0-foundation/shared.md#type-name), `kind` [WorkModeKind](#type-workmodekind) | `CreateWorkMode` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Directions` | each **WorkModeDirection** with `work_mode_id == param.work_mode_id`<br/>asked with `work_mode_id` WorkModeId | `direction_id` DirectionId, `work_mode_id` WorkModeId, `kpi_id` KpiId, `direction` Direction |
-| `Kpis` | each **Kpi** | `kpi_id` KpiId, `name` Name, `unit` Unit, `block` Block, `reads` list of EventName, `kind` KpiKind, `percentile` optional integer, `gate` boolean, `state` State |
-| `Measurements` | each **Measurement** with `kpi_id == param.kpi_id`<br/>asked with `kpi_id` KpiId | `measurement_id` MeasurementId, `kpi_id` KpiId, `revision_id` optional ArchitectureRevisionId, `window` optional Window, `value` decimal, `source` Source |
+| `Directions` | each **WorkModeDirection** with `work_mode_id == param.work_mode_id`<br/>asked with `work_mode_id` [WorkModeId](../0-foundation/shared.md#type-workmodeid) | `direction_id` [DirectionId](#type-directionid), `work_mode_id` [WorkModeId](../0-foundation/shared.md#type-workmodeid), `kpi_id` [KpiId](../0-foundation/shared.md#type-kpiid), `direction` [Direction](#type-direction) |
+| `Kpis` | each **Kpi** | `kpi_id` [KpiId](../0-foundation/shared.md#type-kpiid), `name` [Name](../0-foundation/shared.md#type-name), `unit` [Unit](#type-unit), `block` [Block](#type-block), `reads` list of [EventName](#type-eventname), `kind` [KpiKind](#type-kpikind), `percentile` optional integer, `gate` boolean, `state` State |
+| `Measurements` | each **Measurement** with `kpi_id == param.kpi_id`<br/>asked with `kpi_id` [KpiId](../0-foundation/shared.md#type-kpiid) | `measurement_id` [MeasurementId](#type-measurementid), `kpi_id` [KpiId](../0-foundation/shared.md#type-kpiid), `revision_id` optional [ArchitectureRevisionId](../0-foundation/shared.md#type-architecturerevisionid), `window` optional [Window](#type-window), `value` decimal, `source` [Source](#type-source) |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `Block` | one of | `Principal`, `Delegation`, `Model`, `Gateway`, `Tool`, `Knowledge`, `Agent`, `Harness`, `Work`, `Process`, `Authority`, `Channel`, `Question`, `Workspace`, `Sandbox`, `Runtime`, `Resource`, `Architecture`, `Run` |
-| `Direction` | one of | `Higher`, `Lower`, `Ignore` |
-| `DirectionId` | an identifier or value | `uuid` |
-| `EventName` | an identifier or value | `string` |
-| `KpiKind` | one of | `Count`, `Sum`, `Ratio`, `Duration`, `Percentile` |
-| `MeasurementId` | an identifier or value | `uuid` |
-| `Source` | one of | `Simulated`, `Observed` |
-| `Unit`<br/>The unit a value is in (seconds, tokens, micro-USD, a share). | an identifier or value | `string` |
-| `Window` | a record | `from` timestamp, `to` timestamp |
-| `WorkModeKind` | one of | `Autonomous`, `Pairing`, `Review` |
+| <Anchor id="type-block" />`Block` | one of | `Principal`, `Delegation`, `Model`, `Gateway`, `Tool`, `Knowledge`, `Agent`, `Harness`, `Work`, `Process`, `Authority`, `Channel`, `Question`, `Workspace`, `Sandbox`, `Runtime`, `Resource`, `Architecture`, `Run` |
+| <Anchor id="type-direction" />`Direction` | one of | `Higher`, `Lower`, `Ignore` |
+| <Anchor id="type-directionid" />`DirectionId` | an identifier or value | `uuid` |
+| <Anchor id="type-eventname" />`EventName` | an identifier or value | `string` |
+| <Anchor id="type-kpikind" />`KpiKind` | one of | `Count`, `Sum`, `Ratio`, `Duration`, `Percentile` |
+| <Anchor id="type-measurementid" />`MeasurementId` | an identifier or value | `uuid` |
+| <Anchor id="type-source" />`Source` | one of | `Simulated`, `Observed` |
+| <Anchor id="type-unit" />`Unit`<br/>The unit a value is in (seconds, tokens, micro-USD, a share). | an identifier or value | `string` |
+| <Anchor id="type-window" />`Window` | a record | `from` timestamp, `to` timestamp |
+| <Anchor id="type-workmodekind" />`WorkModeKind` | one of | `Autonomous`, `Pairing`, `Review` |
 
 ## KPIs
 

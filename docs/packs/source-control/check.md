@@ -33,17 +33,17 @@ No block depends on this one.
 
 One run of one named check on one revision.
 
-Identified by `check_run_id` (`CheckRunId`).
+Identified by `check_run_id` ([`CheckRunId`](#type-checkrunid)).
 
 | field | type | meaning |
 |---|---|---|
-| `repository_id` | `RepositoryId` |  |
-| `revision` | `Revision` | The revision the check judges. |
-| `name` | `Name` | The check's name, the same for every run of it. |
+| `repository_id` | [`RepositoryId`](repository.md#type-repositoryid) |  |
+| `revision` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) | The revision the check judges. |
+| `name` | [`Name`](../../blocks/0-foundation/shared.md#type-name) | The check's name, the same for every run of it. |
 | `queued_at` | `timestamp` |  |
-| `instance_id` | `optional InstanceId` | The running copy of the workload that carries out the check, when it runs as one. |
-| `outcome` | `optional CheckOutcome` |  |
-| `report` | `optional Content` | The digest of the check's report. |
+| `instance_id` | `optional` [`InstanceId`](../../blocks/0-foundation/shared.md#type-instanceid) | The running copy of the workload that carries out the check, when it runs as one. |
+| `outcome` | `optional` [`CheckOutcome`](#type-checkoutcome) |  |
+| `report` | `optional` [`Content`](../../blocks/0-foundation/shared.md#type-content) | The digest of the check's report. |
 | `completed_at` | `optional timestamp` |  |
 
 Relations:
@@ -63,7 +63,7 @@ Called by: Check runner.
 
 | field | type |
 |---|---|
-| `check_run_id` | `CheckRunId` |
+| `check_run_id` | [`CheckRunId`](#type-checkrunid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -80,9 +80,9 @@ Called by: Check runner.
 
 | field | type |
 |---|---|
-| `check_run_id` | `CheckRunId` |
-| `outcome` | `CheckOutcome` |
-| `report` | `Content` |
+| `check_run_id` | [`CheckRunId`](#type-checkrunid) |
+| `outcome` | [`CheckOutcome`](#type-checkoutcome) |
+| `report` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -99,10 +99,10 @@ Called by: Check runner.
 
 | field | type |
 |---|---|
-| `check_run_id` | `CheckRunId` |
-| `repository_id` | `RepositoryId` |
-| `revision` | `Revision` |
-| `name` | `Name` |
+| `check_run_id` | [`CheckRunId`](#type-checkrunid) |
+| `repository_id` | [`RepositoryId`](repository.md#type-repositoryid) |
+| `revision` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `name` | [`Name`](../../blocks/0-foundation/shared.md#type-name) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -120,8 +120,8 @@ Called by: Check runner.
 
 | field | type |
 |---|---|
-| `check_run_id` | `CheckRunId` |
-| `instance_id` | `optional InstanceId` |
+| `check_run_id` | [`CheckRunId`](#type-checkrunid) |
+| `instance_id` | `optional` [`InstanceId`](../../blocks/0-foundation/shared.md#type-instanceid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -135,23 +135,23 @@ Called by: Check runner.
 
 | event | fields | emitted by |
 |---|---|---|
-| `CheckCancelled` | `check_run_id` CheckRunId, `at` timestamp | `CancelCheck` |
-| `CheckCompleted` | `check_run_id` CheckRunId, `repository_id` RepositoryId, `revision` Revision, `name` Name, `outcome` CheckOutcome, `at` timestamp | `CompleteCheck` |
-| `CheckQueued` | `check_run_id` CheckRunId, `repository_id` RepositoryId, `revision` Revision, `name` Name, `at` timestamp | `QueueCheck` |
-| `CheckStarted` | `check_run_id` CheckRunId, `instance_id` optional InstanceId, `at` timestamp | `StartCheck` |
+| `CheckCancelled` | `check_run_id` [CheckRunId](#type-checkrunid), `at` timestamp | `CancelCheck` |
+| `CheckCompleted` | `check_run_id` [CheckRunId](#type-checkrunid), `repository_id` [RepositoryId](repository.md#type-repositoryid), `revision` [Revision](../../blocks/8-place/workspace.md#type-revision), `name` [Name](../../blocks/0-foundation/shared.md#type-name), `outcome` [CheckOutcome](#type-checkoutcome), `at` timestamp | `CompleteCheck` |
+| `CheckQueued` | `check_run_id` [CheckRunId](#type-checkrunid), `repository_id` [RepositoryId](repository.md#type-repositoryid), `revision` [Revision](../../blocks/8-place/workspace.md#type-revision), `name` [Name](../../blocks/0-foundation/shared.md#type-name), `at` timestamp | `QueueCheck` |
+| `CheckStarted` | `check_run_id` [CheckRunId](#type-checkrunid), `instance_id` optional [InstanceId](../../blocks/0-foundation/shared.md#type-instanceid), `at` timestamp | `StartCheck` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `CheckRuns`<br/>Check runs | each **CheckRun** | `check_run_id` CheckRunId, `repository_id` RepositoryId, `revision` Revision, `name` Name, `queued_at` timestamp, `instance_id` optional InstanceId, `outcome` optional CheckOutcome, `report` optional Content, `completed_at` optional timestamp, `state` State |
+| `CheckRuns`<br/>Check runs | each **CheckRun** | `check_run_id` [CheckRunId](#type-checkrunid), `repository_id` [RepositoryId](repository.md#type-repositoryid), `revision` [Revision](../../blocks/8-place/workspace.md#type-revision), `name` [Name](../../blocks/0-foundation/shared.md#type-name), `queued_at` timestamp, `instance_id` optional [InstanceId](../../blocks/0-foundation/shared.md#type-instanceid), `outcome` optional [CheckOutcome](#type-checkoutcome), `report` optional [Content](../../blocks/0-foundation/shared.md#type-content), `completed_at` optional timestamp, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `CheckOutcome`<br/>Passed means the revision met the check. Failed means it did not. Errored means the check itself could not judge (its runner broke), which says nothing about the revision. | one of | `Passed`, `Failed`, `Errored` |
-| `CheckRunId` | an identifier or value | `uuid` |
+| <Anchor id="type-checkoutcome" />`CheckOutcome`<br/>Passed means the revision met the check. Failed means it did not. Errored means the check itself could not judge (its runner broke), which says nothing about the revision. | one of | `Passed`, `Failed`, `Errored` |
+| <Anchor id="type-checkrunid" />`CheckRunId` | an identifier or value | `uuid` |
 
 ## KPIs
 

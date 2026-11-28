@@ -32,19 +32,19 @@ No block depends on this one.
 
 One search over variants of a committed architecture, under a load, faults, a work mode and a profile.
 
-Identified by `experiment_id` (`ExperimentId`).
+Identified by `experiment_id` ([`ExperimentId`](../0-foundation/shared.md#type-experimentid)).
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `work_mode_id` | `WorkModeId` |
-| `profile_id` | `ProfileId` |
-| `load` | `Load` |
-| `faults` | `list of Fault` |
-| `mutations` | `list of Mutation` |
-| `mode` | `SearchMode` |
-| `weights` | `list of Weight` |
-| `gates` | `list of KpiId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `work_mode_id` | [`WorkModeId`](../0-foundation/shared.md#type-workmodeid) |
+| `profile_id` | [`ProfileId`](../0-foundation/shared.md#type-profileid) |
+| `load` | [`Load`](#type-load) |
+| `faults` | `list of` [`Fault`](#type-fault) |
+| `mutations` | `list of` [`Mutation`](#type-mutation) |
+| `mode` | [`SearchMode`](#type-searchmode) |
+| `weights` | `list of` [`Weight`](#type-weight) |
+| `gates` | `list of` [`KpiId`](../0-foundation/shared.md#type-kpiid) |
 | `failure` | `optional string` |
 
 Relations:
@@ -60,13 +60,13 @@ Relations:
 
 One point of a search, with the values it changed, its measured KPIs, its fitness and whether it is feasible.
 
-Identified by `variant_id` (`VariantId`).
+Identified by `variant_id` ([`VariantId`](#type-variantid)).
 
 | field | type |
 |---|---|
-| `experiment_id` | `ExperimentId` |
-| `values` | `list of Assignment` |
-| `measurements` | `list of Score` |
+| `experiment_id` | [`ExperimentId`](../0-foundation/shared.md#type-experimentid) |
+| `values` | `list of` [`Assignment`](#type-assignment) |
+| `measurements` | `list of` [`Score`](#type-score) |
 | `fitness` | `decimal` |
 | `feasible` | `boolean` |
 
@@ -80,7 +80,7 @@ Lifecycle: one state, `Recorded`; a recorded Variant does not change.
 
 | field | type |
 |---|---|
-| `experiment_id` | `ExperimentId` |
+| `experiment_id` | [`ExperimentId`](../0-foundation/shared.md#type-experimentid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -95,7 +95,7 @@ Lifecycle: one state, `Recorded`; a recorded Variant does not change.
 
 | field | type |
 |---|---|
-| `experiment_id` | `ExperimentId` |
+| `experiment_id` | [`ExperimentId`](../0-foundation/shared.md#type-experimentid) |
 | `reason` | `string` |
 
 | outcome | when | result |
@@ -110,15 +110,15 @@ Lifecycle: one state, `Recorded`; a recorded Variant does not change.
 
 | field | type |
 |---|---|
-| `architecture_id` | `ArchitectureId` |
-| `work_mode_id` | `WorkModeId` |
-| `profile_id` | `ProfileId` |
-| `load` | `Load` |
-| `faults` | `list of Fault` |
-| `mutations` | `list of Mutation` |
-| `mode` | `SearchMode` |
-| `weights` | `list of Weight` |
-| `gates` | `list of KpiId` |
+| `architecture_id` | [`ArchitectureId`](../0-foundation/shared.md#type-architectureid) |
+| `work_mode_id` | [`WorkModeId`](../0-foundation/shared.md#type-workmodeid) |
+| `profile_id` | [`ProfileId`](../0-foundation/shared.md#type-profileid) |
+| `load` | [`Load`](#type-load) |
+| `faults` | `list of` [`Fault`](#type-fault) |
+| `mutations` | `list of` [`Mutation`](#type-mutation) |
+| `mode` | [`SearchMode`](#type-searchmode) |
+| `weights` | `list of` [`Weight`](#type-weight) |
+| `gates` | `list of` [`KpiId`](../0-foundation/shared.md#type-kpiid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -137,9 +137,9 @@ Lifecycle: one state, `Recorded`; a recorded Variant does not change.
 
 | field | type |
 |---|---|
-| `experiment_id` | `ExperimentId` |
-| `values` | `list of Assignment` |
-| `measurements` | `list of Score` |
+| `experiment_id` | [`ExperimentId`](../0-foundation/shared.md#type-experimentid) |
+| `values` | `list of` [`Assignment`](#type-assignment) |
+| `measurements` | `list of` [`Score`](#type-score) |
 | `fitness` | `decimal` |
 | `feasible` | `boolean` |
 
@@ -156,7 +156,7 @@ Lifecycle: one state, `Recorded`; a recorded Variant does not change.
 
 | field | type |
 |---|---|
-| `experiment_id` | `ExperimentId` |
+| `experiment_id` | [`ExperimentId`](../0-foundation/shared.md#type-experimentid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -168,33 +168,33 @@ Lifecycle: one state, `Recorded`; a recorded Variant does not change.
 
 | event | fields | emitted by |
 |---|---|---|
-| `ExperimentDone` | `experiment_id` ExperimentId | `CompleteExperiment` |
-| `ExperimentFailed` | `experiment_id` ExperimentId, `reason` string | `FailExperiment` |
-| `ExperimentPlanned` | `experiment_id` ExperimentId, `architecture_id` ArchitectureId, `work_mode_id` WorkModeId, `profile_id` ProfileId, `mode` SearchMode | `PlanExperiment` |
-| `ExperimentStarted` | `experiment_id` ExperimentId | `StartExperiment` |
-| `VariantRecorded` | `variant_id` VariantId, `experiment_id` ExperimentId, `fitness` decimal, `feasible` boolean | `RecordVariant` |
+| `ExperimentDone` | `experiment_id` [ExperimentId](../0-foundation/shared.md#type-experimentid) | `CompleteExperiment` |
+| `ExperimentFailed` | `experiment_id` [ExperimentId](../0-foundation/shared.md#type-experimentid), `reason` string | `FailExperiment` |
+| `ExperimentPlanned` | `experiment_id` [ExperimentId](../0-foundation/shared.md#type-experimentid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `work_mode_id` [WorkModeId](../0-foundation/shared.md#type-workmodeid), `profile_id` [ProfileId](../0-foundation/shared.md#type-profileid), `mode` [SearchMode](#type-searchmode) | `PlanExperiment` |
+| `ExperimentStarted` | `experiment_id` [ExperimentId](../0-foundation/shared.md#type-experimentid) | `StartExperiment` |
+| `VariantRecorded` | `variant_id` [VariantId](#type-variantid), `experiment_id` [ExperimentId](../0-foundation/shared.md#type-experimentid), `fitness` decimal, `feasible` boolean | `RecordVariant` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `BestVariant` | each **Variant** with `experiment_id == param.experiment_id and feasible == true`<br/>asked with `experiment_id` ExperimentId, `page` optional integer, `size` optional integer | `variant_id` VariantId, `experiment_id` ExperimentId, `values` list of Assignment, `fitness` decimal |
-| `Experiments` | each **Experiment** | `experiment_id` ExperimentId, `architecture_id` ArchitectureId, `work_mode_id` WorkModeId, `profile_id` ProfileId, `load` Load, `mode` SearchMode, `failure` optional string, `state` State |
-| `Variants` | each **Variant** with `experiment_id == param.experiment_id`<br/>asked with `experiment_id` ExperimentId | `variant_id` VariantId, `experiment_id` ExperimentId, `values` list of Assignment, `measurements` list of Score, `fitness` decimal, `feasible` boolean |
+| `BestVariant` | each **Variant** with `experiment_id == param.experiment_id and feasible == true`<br/>asked with `experiment_id` [ExperimentId](../0-foundation/shared.md#type-experimentid), `page` optional integer, `size` optional integer | `variant_id` [VariantId](#type-variantid), `experiment_id` [ExperimentId](../0-foundation/shared.md#type-experimentid), `values` list of [Assignment](#type-assignment), `fitness` decimal |
+| `Experiments` | each **Experiment** | `experiment_id` [ExperimentId](../0-foundation/shared.md#type-experimentid), `architecture_id` [ArchitectureId](../0-foundation/shared.md#type-architectureid), `work_mode_id` [WorkModeId](../0-foundation/shared.md#type-workmodeid), `profile_id` [ProfileId](../0-foundation/shared.md#type-profileid), `load` [Load](#type-load), `mode` [SearchMode](#type-searchmode), `failure` optional string, `state` State |
+| `Variants` | each **Variant** with `experiment_id == param.experiment_id`<br/>asked with `experiment_id` [ExperimentId](../0-foundation/shared.md#type-experimentid) | `variant_id` [VariantId](#type-variantid), `experiment_id` [ExperimentId](../0-foundation/shared.md#type-experimentid), `values` list of [Assignment](#type-assignment), `measurements` list of [Score](#type-score), `fitness` decimal, `feasible` boolean |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `Assignment` | a record | `part` optional Name, `field` string, `value` string |
-| `Fault` | a record | `kind` FaultKind, `part` Name, `from` duration, `lasts` duration |
-| `FaultKind` | one of | `PrincipalAway`, `PoolEmpty`, `ChannelDrop`, `RateLimited` |
-| `Load` | a record | `tasks_per_hour` integer |
-| `Mutation` | a record | `part` optional Name, `field` string, `values` list of string |
-| `Score` | a record | `kpi_id` KpiId, `value` decimal |
-| `SearchMode` | one of | `Exhaustive`, `Fit` |
-| `VariantId` | an identifier or value | `uuid` |
-| `Weight` | a record | `kpi_id` KpiId, `weight` decimal |
+| <Anchor id="type-assignment" />`Assignment` | a record | `part` optional [Name](../0-foundation/shared.md#type-name), `field` string, `value` string |
+| <Anchor id="type-fault" />`Fault` | a record | `kind` [FaultKind](#type-faultkind), `part` [Name](../0-foundation/shared.md#type-name), `from` duration, `lasts` duration |
+| <Anchor id="type-faultkind" />`FaultKind` | one of | `PrincipalAway`, `PoolEmpty`, `ChannelDrop`, `RateLimited` |
+| <Anchor id="type-load" />`Load` | a record | `tasks_per_hour` integer |
+| <Anchor id="type-mutation" />`Mutation` | a record | `part` optional [Name](../0-foundation/shared.md#type-name), `field` string, `values` list of string |
+| <Anchor id="type-score" />`Score` | a record | `kpi_id` [KpiId](../0-foundation/shared.md#type-kpiid), `value` decimal |
+| <Anchor id="type-searchmode" />`SearchMode` | one of | `Exhaustive`, `Fit` |
+| <Anchor id="type-variantid" />`VariantId` | an identifier or value | `uuid` |
+| <Anchor id="type-weight" />`Weight` | a record | `kpi_id` [KpiId](../0-foundation/shared.md#type-kpiid), `weight` decimal |
 
 ## KPIs
 

@@ -34,18 +34,18 @@ A piece of work or a problem somebody wrote down: opened by a principal, assigne
 
 One issue, open or closed.
 
-Identified by `issue_id` (`IssueId`).
+Identified by `issue_id` ([`IssueId`](#type-issueid)).
 
 | field | type | meaning |
 |---|---|---|
-| `title` | `Content` |  |
-| `body` | `Content` |  |
-| `opened_by` | `PrincipalId` |  |
+| `title` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |  |
+| `body` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |  |
+| `opened_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |  |
 | `opened_at` | `timestamp` |  |
-| `assignee` | `optional PrincipalId` |  |
-| `labels` | `list of Label` |  |
-| `task_id` | `optional TaskId` | The task the issue became, when work on it was asked for. |
-| `closed_as` | `optional Resolution` |  |
+| `assignee` | `optional` [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |  |
+| `labels` | `list of` [`Label`](#type-label) |  |
+| `task_id` | `optional` [`TaskId`](../../blocks/0-foundation/shared.md#type-taskid) | The task the issue became, when work on it was asked for. |
+| `closed_as` | `optional` [`Resolution`](#type-resolution) |  |
 
 Relations:
 
@@ -60,14 +60,14 @@ Relations:
 
 A link from an issue to a change request.
 
-Identified by `link_id` (`IssueLinkId`).
+Identified by `link_id` ([`IssueLinkId`](#type-issuelinkid)).
 
 | field | type |
 |---|---|
-| `issue_id` | `IssueId` |
-| `change_request_id` | `ChangeRequestId` |
-| `kind` | `LinkKind` |
-| `linked_by` | `PrincipalId` |
+| `issue_id` | [`IssueId`](#type-issueid) |
+| `change_request_id` | [`ChangeRequestId`](../source-control/change.md#type-changerequestid) |
+| `kind` | [`LinkKind`](#type-linkkind) |
+| `linked_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `linked_at` | `timestamp` |
 
 Relations:
@@ -87,8 +87,8 @@ Called by: Triager.
 
 | field | type |
 |---|---|
-| `issue_id` | `IssueId` |
-| `assignee` | `PrincipalId` |
+| `issue_id` | [`IssueId`](#type-issueid) |
+| `assignee` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -107,8 +107,8 @@ Called by: Triager.
 
 | field | type |
 |---|---|
-| `issue_id` | `IssueId` |
-| `resolution` | `Resolution` |
+| `issue_id` | [`IssueId`](#type-issueid) |
+| `resolution` | [`Resolution`](#type-resolution) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -125,8 +125,8 @@ Called by: Reporter, Triager.
 
 | field | type |
 |---|---|
-| `issue_id` | `IssueId` |
-| `label` | `Label` |
+| `issue_id` | [`IssueId`](#type-issueid) |
+| `label` | [`Label`](#type-label) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -142,11 +142,11 @@ Called by: Reporter.
 
 | field | type |
 |---|---|
-| `link_id` | `IssueLinkId` |
-| `issue_id` | `IssueId` |
-| `change_request_id` | `ChangeRequestId` |
-| `kind` | `LinkKind` |
-| `linked_by` | `PrincipalId` |
+| `link_id` | [`IssueLinkId`](#type-issuelinkid) |
+| `issue_id` | [`IssueId`](#type-issueid) |
+| `change_request_id` | [`ChangeRequestId`](../source-control/change.md#type-changerequestid) |
+| `kind` | [`LinkKind`](#type-linkkind) |
+| `linked_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -165,12 +165,12 @@ Called by: Reporter.
 
 | field | type |
 |---|---|
-| `issue_id` | `IssueId` |
-| `title` | `Content` |
-| `body` | `Content` |
-| `opened_by` | `PrincipalId` |
-| `labels` | `list of Label` |
-| `task_id` | `optional TaskId` |
+| `issue_id` | [`IssueId`](#type-issueid) |
+| `title` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
+| `body` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
+| `opened_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
+| `labels` | `list of` [`Label`](#type-label) |
+| `task_id` | `optional` [`TaskId`](../../blocks/0-foundation/shared.md#type-taskid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -188,7 +188,7 @@ Called by: Triager.
 
 | field | type |
 |---|---|
-| `issue_id` | `IssueId` |
+| `issue_id` | [`IssueId`](#type-issueid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -205,8 +205,8 @@ Called by: Reporter, Triager.
 
 | field | type |
 |---|---|
-| `issue_id` | `IssueId` |
-| `labels` | `list of Label` |
+| `issue_id` | [`IssueId`](#type-issueid) |
+| `labels` | `list of` [`Label`](#type-label) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -222,7 +222,7 @@ Called by: Triager.
 
 | field | type |
 |---|---|
-| `issue_id` | `IssueId` |
+| `issue_id` | [`IssueId`](#type-issueid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -238,7 +238,7 @@ Called by: Reporter.
 
 | field | type |
 |---|---|
-| `link_id` | `IssueLinkId` |
+| `link_id` | [`IssueLinkId`](#type-issuelinkid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -251,32 +251,32 @@ Called by: Reporter.
 
 | event | fields | emitted by |
 |---|---|---|
-| `ChangeRequestLinked` | `link_id` IssueLinkId, `issue_id` IssueId, `change_request_id` ChangeRequestId, `kind` LinkKind, `at` timestamp | `LinkChangeRequest` |
-| `ChangeRequestUnlinked` | `link_id` IssueLinkId, `at` timestamp | `UnlinkChangeRequest` |
-| `IssueAssigned` | `issue_id` IssueId, `assignee` PrincipalId, `at` timestamp | `AssignIssue` |
-| `IssueClosed` | `issue_id` IssueId, `resolution` Resolution, `at` timestamp | `CloseIssue` |
-| `IssueLabelled` | `issue_id` IssueId, `label` Label, `at` timestamp | `LabelIssue` |
-| `IssueLabelsSet` | `issue_id` IssueId, `labels` list of Label, `at` timestamp | `SetLabels` |
-| `IssueOpened` | `issue_id` IssueId, `opened_by` PrincipalId, `labels` list of Label, `task_id` optional TaskId, `at` timestamp | `OpenIssue` |
-| `IssueReopened` | `issue_id` IssueId, `at` timestamp | `ReopenIssue` |
-| `IssueUnassigned` | `issue_id` IssueId, `at` timestamp | `UnassignIssue` |
+| `ChangeRequestLinked` | `link_id` [IssueLinkId](#type-issuelinkid), `issue_id` [IssueId](#type-issueid), `change_request_id` [ChangeRequestId](../source-control/change.md#type-changerequestid), `kind` [LinkKind](#type-linkkind), `at` timestamp | `LinkChangeRequest` |
+| `ChangeRequestUnlinked` | `link_id` [IssueLinkId](#type-issuelinkid), `at` timestamp | `UnlinkChangeRequest` |
+| `IssueAssigned` | `issue_id` [IssueId](#type-issueid), `assignee` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `AssignIssue` |
+| `IssueClosed` | `issue_id` [IssueId](#type-issueid), `resolution` [Resolution](#type-resolution), `at` timestamp | `CloseIssue` |
+| `IssueLabelled` | `issue_id` [IssueId](#type-issueid), `label` [Label](#type-label), `at` timestamp | `LabelIssue` |
+| `IssueLabelsSet` | `issue_id` [IssueId](#type-issueid), `labels` list of [Label](#type-label), `at` timestamp | `SetLabels` |
+| `IssueOpened` | `issue_id` [IssueId](#type-issueid), `opened_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `labels` list of [Label](#type-label), `task_id` optional [TaskId](../../blocks/0-foundation/shared.md#type-taskid), `at` timestamp | `OpenIssue` |
+| `IssueReopened` | `issue_id` [IssueId](#type-issueid), `at` timestamp | `ReopenIssue` |
+| `IssueUnassigned` | `issue_id` [IssueId](#type-issueid), `at` timestamp | `UnassignIssue` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `IssueLinks`<br/>Issue links | each **IssueLink** | `link_id` IssueLinkId, `issue_id` IssueId, `change_request_id` ChangeRequestId, `kind` LinkKind, `linked_by` PrincipalId, `linked_at` timestamp, `state` State |
-| `Issues`<br/>Issues | each **Issue** | `issue_id` IssueId, `title` Content, `body` Content, `opened_by` PrincipalId, `opened_at` timestamp, `assignee` optional PrincipalId, `labels` list of Label, `task_id` optional TaskId, `closed_as` optional Resolution, `state` State |
+| `IssueLinks`<br/>Issue links | each **IssueLink** | `link_id` [IssueLinkId](#type-issuelinkid), `issue_id` [IssueId](#type-issueid), `change_request_id` [ChangeRequestId](../source-control/change.md#type-changerequestid), `kind` [LinkKind](#type-linkkind), `linked_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `linked_at` timestamp, `state` State |
+| `Issues`<br/>Issues | each **Issue** | `issue_id` [IssueId](#type-issueid), `title` [Content](../../blocks/0-foundation/shared.md#type-content), `body` [Content](../../blocks/0-foundation/shared.md#type-content), `opened_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `opened_at` timestamp, `assignee` optional [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `labels` list of [Label](#type-label), `task_id` optional [TaskId](../../blocks/0-foundation/shared.md#type-taskid), `closed_as` optional [Resolution](#type-resolution), `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `IssueId` | an identifier or value | `uuid` |
-| `IssueLinkId` | an identifier or value | `uuid` |
-| `Label`<br/>A short tag that sorts issues, such as `defect` or `area/docs`. | an identifier or value | `string` |
-| `LinkKind`<br/>Fixes means merging the change request resolves the issue; RelatesTo is a pointer only. | one of | `Fixes`, `RelatesTo` |
-| `Resolution`<br/>Resolved means the work was done or the problem fixed; Declined means it will not be. | one of | `Resolved`, `Declined` |
+| <Anchor id="type-issueid" />`IssueId` | an identifier or value | `uuid` |
+| <Anchor id="type-issuelinkid" />`IssueLinkId` | an identifier or value | `uuid` |
+| <Anchor id="type-label" />`Label`<br/>A short tag that sorts issues, such as `defect` or `area/docs`. | an identifier or value | `string` |
+| <Anchor id="type-linkkind" />`LinkKind`<br/>Fixes means merging the change request resolves the issue; RelatesTo is a pointer only. | one of | `Fixes`, `RelatesTo` |
+| <Anchor id="type-resolution" />`Resolution`<br/>Resolved means the work was done or the problem fixed; Declined means it will not be. | one of | `Resolved`, `Declined` |
 
 ## KPIs
 

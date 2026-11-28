@@ -36,12 +36,12 @@ The definition of an agent. An agent is a principal of kind Agent with a name. I
 
 A named agent and the principal it answers as. Active until retired; retiring it retires every revision.
 
-Identified by `agent_id` (`AgentId`).
+Identified by `agent_id` ([`AgentId`](../0-foundation/shared.md#type-agentid)).
 
 | field | type | meaning |
 |---|---|---|
-| `principal_id` | `PrincipalId` | The principal of kind Agent this definition stands for. |
-| `name` | `Name` |  |
+| `principal_id` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) | The principal of kind Agent this definition stands for. |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |  |
 | `defined_at` | `timestamp` |  |
 
 Relations:
@@ -54,18 +54,18 @@ Relations:
 
 One immutable definition of an agent. No command changes its fields after it is published; only its state moves, from Published to Retired.
 
-Identified by `agent_revision_id` (`AgentRevisionId`).
+Identified by `agent_revision_id` ([`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid)).
 
 | field | type | meaning |
 |---|---|---|
-| `agent_id` | `AgentId` |  |
+| `agent_id` | [`AgentId`](../0-foundation/shared.md#type-agentid) |  |
 | `number` | `integer` | The revision's place in the agent's history, counted from 1. |
-| `role` | `Name` | What the agent is for, for example operator or reviewer. |
-| `instructions` | `Content` |  |
-| `models` | `list of ModelBinding` |  |
-| `tools` | `list of ToolId` | The tools the agent may call; a tool not listed is not granted. |
-| `knowledge` | `list of KnowledgeId` |  |
-| `budget` | `BudgetLimits` |  |
+| `role` | [`Name`](../0-foundation/shared.md#type-name) | What the agent is for, for example operator or reviewer. |
+| `instructions` | [`Content`](../0-foundation/shared.md#type-content) |  |
+| `models` | `list of` [`ModelBinding`](#type-modelbinding) |  |
+| `tools` | `list of` [`ToolId`](../0-foundation/shared.md#type-toolid) | The tools the agent may call; a tool not listed is not granted. |
+| `knowledge` | `list of` [`KnowledgeId`](../0-foundation/shared.md#type-knowledgeid) |  |
+| `budget` | [`BudgetLimits`](#type-budgetlimits) |  |
 | `published_at` | `timestamp` |  |
 
 Relations:
@@ -78,11 +78,11 @@ Relations:
 
 One use of a revision, kept apart from the revision so that the revision stays as it was published. Each use records one; the newest of a revision is its last use.
 
-Identified by `usage_id` (`RevisionUsageId`).
+Identified by `usage_id` ([`RevisionUsageId`](#type-revisionusageid)).
 
 | field | type |
 |---|---|
-| `agent_revision_id` | `AgentRevisionId` |
+| `agent_revision_id` | [`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid) |
 | `used_at` | `timestamp` |
 
 Relations:
@@ -99,9 +99,9 @@ Lifecycle: one state, `Recorded`; a recorded RevisionUsage does not change.
 
 | field | type |
 |---|---|
-| `agent_id` | `AgentId` |
-| `principal_id` | `PrincipalId` |
-| `name` | `Name` |
+| `agent_id` | [`AgentId`](../0-foundation/shared.md#type-agentid) |
+| `principal_id` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -117,15 +117,15 @@ Lifecycle: one state, `Recorded`; a recorded RevisionUsage does not change.
 
 | field | type |
 |---|---|
-| `agent_revision_id` | `AgentRevisionId` |
-| `agent_id` | `AgentId` |
+| `agent_revision_id` | [`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid) |
+| `agent_id` | [`AgentId`](../0-foundation/shared.md#type-agentid) |
 | `number` | `integer` |
-| `role` | `Name` |
-| `instructions` | `Content` |
-| `models` | `list of ModelBinding` |
-| `tools` | `list of ToolId` |
-| `knowledge` | `list of KnowledgeId` |
-| `budget` | `BudgetLimits` |
+| `role` | [`Name`](../0-foundation/shared.md#type-name) |
+| `instructions` | [`Content`](../0-foundation/shared.md#type-content) |
+| `models` | `list of` [`ModelBinding`](#type-modelbinding) |
+| `tools` | `list of` [`ToolId`](../0-foundation/shared.md#type-toolid) |
+| `knowledge` | `list of` [`KnowledgeId`](../0-foundation/shared.md#type-knowledgeid) |
+| `budget` | [`BudgetLimits`](#type-budgetlimits) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -142,7 +142,7 @@ Lifecycle: one state, `Recorded`; a recorded RevisionUsage does not change.
 
 | field | type |
 |---|---|
-| `agent_id` | `AgentId` |
+| `agent_id` | [`AgentId`](../0-foundation/shared.md#type-agentid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -157,7 +157,7 @@ Lifecycle: one state, `Recorded`; a recorded RevisionUsage does not change.
 
 | field | type |
 |---|---|
-| `agent_revision_id` | `AgentRevisionId` |
+| `agent_revision_id` | [`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -172,7 +172,7 @@ Lifecycle: one state, `Recorded`; a recorded RevisionUsage does not change.
 
 | field | type |
 |---|---|
-| `agent_revision_id` | `AgentRevisionId` |
+| `agent_revision_id` | [`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -185,29 +185,29 @@ Lifecycle: one state, `Recorded`; a recorded RevisionUsage does not change.
 
 | event | fields | emitted by |
 |---|---|---|
-| `AgentDefined` | `agent_id` AgentId, `principal_id` PrincipalId, `name` Name, `at` timestamp | `DefineAgent` |
-| `AgentRetired` | `agent_id` AgentId, `at` timestamp | `RetireAgent` |
-| `AgentRevisionPublished` | `agent_revision_id` AgentRevisionId, `agent_id` AgentId, `number` integer, `role` Name, `at` timestamp | `PublishRevision` |
-| `AgentRevisionRetired` | `agent_revision_id` AgentRevisionId, `at` timestamp | `RetireRevision` |
-| `AgentRevisionUsed` | `usage_id` RevisionUsageId, `agent_revision_id` AgentRevisionId, `at` timestamp | `UseRevision` |
+| `AgentDefined` | `agent_id` [AgentId](../0-foundation/shared.md#type-agentid), `principal_id` [PrincipalId](../0-foundation/shared.md#type-principalid), `name` [Name](../0-foundation/shared.md#type-name), `at` timestamp | `DefineAgent` |
+| `AgentRetired` | `agent_id` [AgentId](../0-foundation/shared.md#type-agentid), `at` timestamp | `RetireAgent` |
+| `AgentRevisionPublished` | `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `agent_id` [AgentId](../0-foundation/shared.md#type-agentid), `number` integer, `role` [Name](../0-foundation/shared.md#type-name), `at` timestamp | `PublishRevision` |
+| `AgentRevisionRetired` | `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `at` timestamp | `RetireRevision` |
+| `AgentRevisionUsed` | `usage_id` [RevisionUsageId](#type-revisionusageid), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `at` timestamp | `UseRevision` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `AgentRevisions`<br/>Agent revisions | each **AgentRevision** | `agent_revision_id` AgentRevisionId, `agent_id` AgentId, `number` integer, `role` Name, `instructions` Content, `models` list of ModelBinding, `tools` list of ToolId, `knowledge` list of KnowledgeId, `budget` BudgetLimits, `published_at` timestamp, `state` State |
-| `Agents`<br/>Agents | each **Agent** | `agent_id` AgentId, `principal_id` PrincipalId, `name` Name, `defined_at` timestamp, `state` State |
-| `RevisionUsages`<br/>Revision usages | each **RevisionUsage** | `usage_id` RevisionUsageId, `agent_revision_id` AgentRevisionId, `used_at` timestamp, `state` State |
+| `AgentRevisions`<br/>Agent revisions | each **AgentRevision** | `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `agent_id` [AgentId](../0-foundation/shared.md#type-agentid), `number` integer, `role` [Name](../0-foundation/shared.md#type-name), `instructions` [Content](../0-foundation/shared.md#type-content), `models` list of [ModelBinding](#type-modelbinding), `tools` list of [ToolId](../0-foundation/shared.md#type-toolid), `knowledge` list of [KnowledgeId](../0-foundation/shared.md#type-knowledgeid), `budget` [BudgetLimits](#type-budgetlimits), `published_at` timestamp, `state` State |
+| `Agents`<br/>Agents | each **Agent** | `agent_id` [AgentId](../0-foundation/shared.md#type-agentid), `principal_id` [PrincipalId](../0-foundation/shared.md#type-principalid), `name` [Name](../0-foundation/shared.md#type-name), `defined_at` timestamp, `state` State |
+| `RevisionUsages`<br/>Revision usages | each **RevisionUsage** | `usage_id` [RevisionUsageId](#type-revisionusageid), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `used_at` timestamp, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `BudgetLimits`<br/>Ceilings on one run of the agent. An absent limit is no limit, which a gate or an architecture may refuse. | a record | `max_turns` optional integer, `max_output_tokens` optional integer, `max_cost` optional Money, `max_subagent_depth` optional integer |
-| `ModelBinding`<br/>The model an agent uses for one use. | a record | `use` ModelUse, `target` ModelTarget |
-| `ModelTarget`<br/>What a model use points at: one model directly, or a route that resolves to a model at call time. Exactly one, by construction. | exactly one of | `Model` ModelId, `Route` RouteId |
-| `ModelUse`<br/>What a model is used for inside the agent: the main loop, cheap side calls such as titles and summaries, or a second opinion on the agent's own work. | one of | `Primary`, `Fast`, `Review` |
-| `RevisionUsageId`<br/>The identity of one use of a revision. | an identifier or value | `uuid` |
+| <Anchor id="type-budgetlimits" />`BudgetLimits`<br/>Ceilings on one run of the agent. An absent limit is no limit, which a gate or an architecture may refuse. | a record | `max_turns` optional integer, `max_output_tokens` optional integer, `max_cost` optional [Money](../0-foundation/shared.md#type-money), `max_subagent_depth` optional integer |
+| <Anchor id="type-modelbinding" />`ModelBinding`<br/>The model an agent uses for one use. | a record | `use` [ModelUse](#type-modeluse), `target` [ModelTarget](#type-modeltarget) |
+| <Anchor id="type-modeltarget" />`ModelTarget`<br/>What a model use points at: one model directly, or a route that resolves to a model at call time. Exactly one, by construction. | exactly one of | `Model` [ModelId](../0-foundation/shared.md#type-modelid), `Route` [RouteId](../0-foundation/shared.md#type-routeid) |
+| <Anchor id="type-modeluse" />`ModelUse`<br/>What a model is used for inside the agent: the main loop, cheap side calls such as titles and summaries, or a second opinion on the agent's own work. | one of | `Primary`, `Fast`, `Review` |
+| <Anchor id="type-revisionusageid" />`RevisionUsageId`<br/>The identity of one use of a revision. | an identifier or value | `uuid` |
 
 ## KPIs
 

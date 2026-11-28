@@ -36,22 +36,22 @@ How parties exchange messages. A direct channel joins exactly two parties, each 
 
 A channel between two parties, or a shared channel its subscribers read.
 
-Identified by `channel_id` (`ChannelId`).
+Identified by `channel_id` ([`ChannelId`](../0-foundation/shared.md#type-channelid)).
 
 | field | type | meaning |
 |---|---|---|
-| `kind` | `ChannelKind` |  |
-| `distribution` | `Distribution` |  |
-| `party_a` | `PartyId` | The party that opened the channel. |
-| `party_a_kind` | `PartyKind` |  |
-| `party_b` | `optional PartyId` | The other party of a direct channel; absent on a shared channel. |
-| `party_b_kind` | `optional PartyKind` |  |
+| `kind` | [`ChannelKind`](#type-channelkind) |  |
+| `distribution` | [`Distribution`](#type-distribution) |  |
+| `party_a` | [`PartyId`](#type-partyid) | The party that opened the channel. |
+| `party_a_kind` | [`PartyKind`](#type-partykind) |  |
+| `party_b` | `optional` [`PartyId`](#type-partyid) | The other party of a direct channel; absent on a shared channel. |
+| `party_b_kind` | `optional` [`PartyKind`](#type-partykind) |  |
 | `ordered` | `boolean` | Messages arrive in the order they were sent. |
 | `may_lose` | `boolean` | A sent message may never arrive; it then ends Lost. |
-| `entry_limits` | `optional EntryLimits` | The length limit of each entry kind; required on a board, and read on no other channel. |
-| `owner` | `optional PrincipalId` |  |
-| `delegation_id` | `optional DelegationId` |  |
-| `audience` | `optional Audience` | Who reads what is sent on the channel; absent when nobody said. |
+| `entry_limits` | `optional` [`EntryLimits`](#type-entrylimits) | The length limit of each entry kind; required on a board, and read on no other channel. |
+| `owner` | `optional` [`PrincipalId`](../0-foundation/shared.md#type-principalid) |  |
+| `delegation_id` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |  |
+| `audience` | `optional` [`Audience`](#type-audience) | Who reads what is sent on the channel; absent when nobody said. |
 
 Relations:
 
@@ -64,23 +64,23 @@ Relations:
 
 One message sent over a direct channel from one party to the other.
 
-Identified by `message_id` (`MessageId`).
+Identified by `message_id` ([`MessageId`](../0-foundation/shared.md#type-messageid)).
 
 | field | type | meaning |
 |---|---|---|
-| `channel_id` | `ChannelId` |  |
-| `from` | `PartyId` |  |
-| `to` | `PartyId` |  |
-| `act` | `Act` |  |
-| `content` | `Content` |  |
-| `in_reply_to` | `optional MessageId` |  |
+| `channel_id` | [`ChannelId`](../0-foundation/shared.md#type-channelid) |  |
+| `from` | [`PartyId`](#type-partyid) |  |
+| `to` | [`PartyId`](#type-partyid) |  |
+| `act` | [`Act`](#type-act) |  |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) |  |
+| `in_reply_to` | `optional` [`MessageId`](../0-foundation/shared.md#type-messageid) |  |
 | `sent_at` | `timestamp` |  |
 | `delivered_at` | `optional timestamp` |  |
 | `read_at` | `optional timestamp` |  |
-| `delegation_id` | `optional DelegationId` | The delegation under which the sender sends for its delegator; the message then counts as the delegator's, and absent it counts as the sender's own. |
-| `proof` | `optional Proof` |  |
-| `sent_by_call` | `optional ToolCallId` | The tool call of the sending session that sent the message, so the two records join. |
-| `received_in_turn` | `optional TurnId` | The turn of the receiving session that read the message, when the recipient is a session; it joins the message to what that turn did. |
+| `delegation_id` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) | The delegation under which the sender sends for its delegator; the message then counts as the delegator's, and absent it counts as the sender's own. |
+| `proof` | `optional` [`Proof`](#type-proof) |  |
+| `sent_by_call` | `optional` [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) | The tool call of the sending session that sent the message, so the two records join. |
+| `received_in_turn` | `optional` [`TurnId`](../0-foundation/shared.md#type-turnid) | The turn of the receiving session that read the message, when the recipient is a session; it joins the message to what that turn did. |
 
 Relations:
 
@@ -96,21 +96,21 @@ Relations:
 
 One post on a topic, a queue or a board, by a party subscribed to it.
 
-Identified by `post_id` (`PostId`).
+Identified by `post_id` ([`PostId`](../0-foundation/shared.md#type-postid)).
 
 | field | type | meaning |
 |---|---|---|
-| `channel_id` | `ChannelId` |  |
-| `from` | `PartyId` |  |
-| `act` | `Act` |  |
-| `entry` | `optional EntryKind` | The entry kind of a board post; absent on a topic or a queue. |
-| `content` | `Content` |  |
-| `in_reply_to` | `optional PostId` |  |
+| `channel_id` | [`ChannelId`](../0-foundation/shared.md#type-channelid) |  |
+| `from` | [`PartyId`](#type-partyid) |  |
+| `act` | [`Act`](#type-act) |  |
+| `entry` | `optional` [`EntryKind`](#type-entrykind) | The entry kind of a board post; absent on a topic or a queue. |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) |  |
+| `in_reply_to` | `optional` [`PostId`](../0-foundation/shared.md#type-postid) |  |
 | `posted_at` | `timestamp` |  |
-| `taken_by` | `optional PartyId` | The subscriber that took a queue post. |
+| `taken_by` | `optional` [`PartyId`](#type-partyid) | The subscriber that took a queue post. |
 | `taken_at` | `optional timestamp` |  |
-| `delegation_id` | `optional DelegationId` | The delegation under which the poster posts for its delegator: in the delegator's name, a person's own account for instance. Absent, it posts in its own name. |
-| `proof` | `optional Proof` |  |
+| `delegation_id` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) | The delegation under which the poster posts for its delegator: in the delegator's name, a person's own account for instance. Absent, it posts in its own name. |
+| `proof` | `optional` [`Proof`](#type-proof) |  |
 
 Relations:
 
@@ -124,18 +124,18 @@ Relations:
 
 One party subscribed to one shared channel, with an optional filter.
 
-Identified by `subscription_id` (`SubscriptionId`).
+Identified by `subscription_id` ([`SubscriptionId`](../0-foundation/shared.md#type-subscriptionid)).
 
 | field | type | meaning |
 |---|---|---|
-| `channel_id` | `ChannelId` |  |
-| `party` | `PartyId` |  |
-| `party_kind` | `PartyKind` |  |
-| `filter_act` | `optional Act` |  |
-| `filter_entry` | `optional EntryKind` |  |
+| `channel_id` | [`ChannelId`](../0-foundation/shared.md#type-channelid) |  |
+| `party` | [`PartyId`](#type-partyid) |  |
+| `party_kind` | [`PartyKind`](#type-partykind) |  |
+| `filter_act` | `optional` [`Act`](#type-act) |  |
+| `filter_entry` | `optional` [`EntryKind`](#type-entrykind) |  |
 | `filter_scope` | `optional string` |  |
 | `subscribed_at` | `timestamp` |  |
-| `relays_for` | `optional PrincipalId` | The principal whose posts this subscription carries into the subscribed session, as a watcher relays a human's chat: a turn they start counts as the principal's, and waiting for them is waiting on that principal. |
+| `relays_for` | `optional` [`PrincipalId`](../0-foundation/shared.md#type-principalid) | The principal whose posts this subscription carries into the subscribed session, as a watcher relays a human's chat: a turn they start counts as the principal's, and waiting for them is waiting on that principal. |
 | `last_beat_at` | `optional timestamp` | The last heartbeat of the subscribed party. Whether it is online is a reader's threshold over this instant, not stored. |
 
 Relations:
@@ -155,8 +155,8 @@ Called by: Participant.
 
 | field | type |
 |---|---|
-| `subscription_id` | `SubscriptionId` |
-| `party` | `PartyId` |
+| `subscription_id` | [`SubscriptionId`](../0-foundation/shared.md#type-subscriptionid) |
+| `party` | [`PartyId`](#type-partyid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -174,7 +174,7 @@ Called by: Participant.
 
 | field | type |
 |---|---|
-| `channel_id` | `ChannelId` |
+| `channel_id` | [`ChannelId`](../0-foundation/shared.md#type-channelid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -192,7 +192,7 @@ Called by: Participant.
 
 | field | type |
 |---|---|
-| `channel_id` | `ChannelId` |
+| `channel_id` | [`ChannelId`](../0-foundation/shared.md#type-channelid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -210,8 +210,8 @@ Called by: Participant.
 
 | field | type |
 |---|---|
-| `subscription_id` | `SubscriptionId` |
-| `party` | `PartyId` |
+| `subscription_id` | [`SubscriptionId`](../0-foundation/shared.md#type-subscriptionid) |
+| `party` | [`PartyId`](#type-partyid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -229,7 +229,7 @@ Called by: Transport.
 
 | field | type |
 |---|---|
-| `message_id` | `MessageId` |
+| `message_id` | [`MessageId`](../0-foundation/shared.md#type-messageid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -245,7 +245,7 @@ Called by: Transport.
 
 | field | type |
 |---|---|
-| `message_id` | `MessageId` |
+| `message_id` | [`MessageId`](../0-foundation/shared.md#type-messageid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -262,9 +262,9 @@ Called by: Participant.
 
 | field | type | meaning |
 |---|---|---|
-| `message_id` | `MessageId` |  |
-| `reader` | `PartyId` |  |
-| `turn_id` | `optional TurnId` | The turn in which a reading session read the message. |
+| `message_id` | [`MessageId`](../0-foundation/shared.md#type-messageid) |  |
+| `reader` | [`PartyId`](#type-partyid) |  |
+| `turn_id` | `optional` [`TurnId`](../0-foundation/shared.md#type-turnid) | The turn in which a reading session read the message. |
 
 | outcome | when | result |
 |---|---|---|
@@ -282,14 +282,14 @@ Called by: Participant.
 
 | field | type |
 |---|---|
-| `kind` | `ChannelKind` |
-| `peer` | `PartyId` |
-| `peer_kind` | `PartyKind` |
+| `kind` | [`ChannelKind`](#type-channelkind) |
+| `peer` | [`PartyId`](#type-partyid) |
+| `peer_kind` | [`PartyKind`](#type-partykind) |
 | `ordered` | `boolean` |
 | `may_lose` | `boolean` |
-| `owner` | `optional PrincipalId` |
-| `delegation_id` | `optional DelegationId` |
-| `audience` | `optional Audience` |
+| `owner` | `optional` [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `delegation_id` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
+| `audience` | `optional` [`Audience`](#type-audience) |
 
 | outcome | when | result |
 |---|---|---|
@@ -305,12 +305,12 @@ Called by: Participant.
 
 | field | type |
 |---|---|
-| `kind` | `ChannelKind` |
-| `distribution` | `Distribution` |
+| `kind` | [`ChannelKind`](#type-channelkind) |
+| `distribution` | [`Distribution`](#type-distribution) |
 | `ordered` | `boolean` |
 | `may_lose` | `boolean` |
-| `entry_limits` | `optional EntryLimits` |
-| `audience` | `optional Audience` |
+| `entry_limits` | `optional` [`EntryLimits`](#type-entrylimits) |
+| `audience` | `optional` [`Audience`](#type-audience) |
 
 | outcome | when | result |
 |---|---|---|
@@ -326,14 +326,14 @@ Called by: Participant.
 
 | field | type |
 |---|---|
-| `channel_id` | `ChannelId` |
-| `from` | `PartyId` |
-| `act` | `Act` |
-| `entry` | `optional EntryKind` |
-| `content` | `Content` |
-| `in_reply_to` | `optional PostId` |
-| `delegation_id` | `optional DelegationId` |
-| `proof` | `optional Proof` |
+| `channel_id` | [`ChannelId`](../0-foundation/shared.md#type-channelid) |
+| `from` | [`PartyId`](#type-partyid) |
+| `act` | [`Act`](#type-act) |
+| `entry` | `optional` [`EntryKind`](#type-entrykind) |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) |
+| `in_reply_to` | `optional` [`PostId`](../0-foundation/shared.md#type-postid) |
+| `delegation_id` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
+| `proof` | `optional` [`Proof`](#type-proof) |
 
 | outcome | when | result |
 |---|---|---|
@@ -354,15 +354,15 @@ Called by: Participant.
 
 | field | type |
 |---|---|
-| `channel_id` | `ChannelId` |
-| `from` | `PartyId` |
-| `to` | `PartyId` |
-| `act` | `Act` |
-| `content` | `Content` |
-| `in_reply_to` | `optional MessageId` |
-| `delegation_id` | `optional DelegationId` |
-| `proof` | `optional Proof` |
-| `sent_by_call` | `optional ToolCallId` |
+| `channel_id` | [`ChannelId`](../0-foundation/shared.md#type-channelid) |
+| `from` | [`PartyId`](#type-partyid) |
+| `to` | [`PartyId`](#type-partyid) |
+| `act` | [`Act`](#type-act) |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) |
+| `in_reply_to` | `optional` [`MessageId`](../0-foundation/shared.md#type-messageid) |
+| `delegation_id` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
+| `proof` | `optional` [`Proof`](#type-proof) |
+| `sent_by_call` | `optional` [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -382,12 +382,12 @@ Called by: Participant.
 
 | field | type |
 |---|---|
-| `channel_id` | `ChannelId` |
-| `party` | `PartyId` |
-| `filter_act` | `optional Act` |
-| `filter_entry` | `optional EntryKind` |
+| `channel_id` | [`ChannelId`](../0-foundation/shared.md#type-channelid) |
+| `party` | [`PartyId`](#type-partyid) |
+| `filter_act` | `optional` [`Act`](#type-act) |
+| `filter_entry` | `optional` [`EntryKind`](#type-entrykind) |
 | `filter_scope` | `optional string` |
-| `relays_for` | `optional PrincipalId` |
+| `relays_for` | `optional` [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -405,8 +405,8 @@ Called by: Participant.
 
 | field | type |
 |---|---|
-| `post_id` | `PostId` |
-| `reader` | `PartyId` |
+| `post_id` | [`PostId`](../0-foundation/shared.md#type-postid) |
+| `reader` | [`PartyId`](#type-partyid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -421,43 +421,43 @@ Called by: Participant.
 
 | event | fields | emitted by |
 |---|---|---|
-| `ChannelClosed` | `channel_id` ChannelId | `CloseChannel`, `CloseSharedChannel` |
-| `ChannelOpened` | `channel_id` ChannelId, `kind` ChannelKind, `party_a` PartyId, `party_b` PartyId | `OpenChannel` |
-| `HeartbeatRecorded` | `subscription_id` SubscriptionId | `Beat` |
-| `MessageDelivered` | `message_id` MessageId | `MarkDelivered` |
-| `MessageLost` | `message_id` MessageId | `MarkLost` |
-| `MessageRead` | `message_id` MessageId, `turn_id` optional TurnId | `MarkRead` |
-| `MessageSent` | `message_id` MessageId, `channel_id` ChannelId, `from` PartyId, `to` PartyId, `act` Act, `content` Content, `in_reply_to` optional MessageId, `delegation_id` optional DelegationId, `proof` optional Proof, `sent_by_call` optional ToolCallId | `SendMessage` |
-| `PostTaken` | `post_id` PostId, `reader` PartyId | `TakePost` |
-| `Posted` | `post_id` PostId, `channel_id` ChannelId, `from` PartyId, `act` Act, `entry` optional EntryKind, `content` Content, `in_reply_to` optional PostId, `delegation_id` optional DelegationId, `proof` optional Proof | `PostMessage` |
-| `SharedChannelOpened` | `channel_id` ChannelId, `kind` ChannelKind, `distribution` Distribution, `party_a` PartyId | `OpenSharedChannel` |
-| `Subscribed` | `subscription_id` SubscriptionId, `channel_id` ChannelId, `party` PartyId, `relays_for` optional PrincipalId | `Subscribe` |
-| `SubscriptionEnded` | `subscription_id` SubscriptionId | `EndSubscription` |
+| `ChannelClosed` | `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid) | `CloseChannel`, `CloseSharedChannel` |
+| `ChannelOpened` | `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid), `kind` [ChannelKind](#type-channelkind), `party_a` [PartyId](#type-partyid), `party_b` [PartyId](#type-partyid) | `OpenChannel` |
+| `HeartbeatRecorded` | `subscription_id` [SubscriptionId](../0-foundation/shared.md#type-subscriptionid) | `Beat` |
+| `MessageDelivered` | `message_id` [MessageId](../0-foundation/shared.md#type-messageid) | `MarkDelivered` |
+| `MessageLost` | `message_id` [MessageId](../0-foundation/shared.md#type-messageid) | `MarkLost` |
+| `MessageRead` | `message_id` [MessageId](../0-foundation/shared.md#type-messageid), `turn_id` optional [TurnId](../0-foundation/shared.md#type-turnid) | `MarkRead` |
+| `MessageSent` | `message_id` [MessageId](../0-foundation/shared.md#type-messageid), `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid), `from` [PartyId](#type-partyid), `to` [PartyId](#type-partyid), `act` [Act](#type-act), `content` [Content](../0-foundation/shared.md#type-content), `in_reply_to` optional [MessageId](../0-foundation/shared.md#type-messageid), `delegation_id` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `proof` optional [Proof](#type-proof), `sent_by_call` optional [ToolCallId](../0-foundation/shared.md#type-toolcallid) | `SendMessage` |
+| `PostTaken` | `post_id` [PostId](../0-foundation/shared.md#type-postid), `reader` [PartyId](#type-partyid) | `TakePost` |
+| `Posted` | `post_id` [PostId](../0-foundation/shared.md#type-postid), `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid), `from` [PartyId](#type-partyid), `act` [Act](#type-act), `entry` optional [EntryKind](#type-entrykind), `content` [Content](../0-foundation/shared.md#type-content), `in_reply_to` optional [PostId](../0-foundation/shared.md#type-postid), `delegation_id` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `proof` optional [Proof](#type-proof) | `PostMessage` |
+| `SharedChannelOpened` | `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid), `kind` [ChannelKind](#type-channelkind), `distribution` [Distribution](#type-distribution), `party_a` [PartyId](#type-partyid) | `OpenSharedChannel` |
+| `Subscribed` | `subscription_id` [SubscriptionId](../0-foundation/shared.md#type-subscriptionid), `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid), `party` [PartyId](#type-partyid), `relays_for` optional [PrincipalId](../0-foundation/shared.md#type-principalid) | `Subscribe` |
+| `SubscriptionEnded` | `subscription_id` [SubscriptionId](../0-foundation/shared.md#type-subscriptionid) | `EndSubscription` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `ChannelMessages`<br/>Messages of a channel | each **Message** with `channel_id == param.channel_id`<br/>asked with `channel_id` ChannelId | `message_id` MessageId, `from` PartyId, `to` PartyId, `act` Act, `sent_at` timestamp, `state` State |
-| `ChannelPosts`<br/>Posts of a channel | each **Post** with `channel_id == param.channel_id`<br/>asked with `channel_id` ChannelId | `post_id` PostId, `from` PartyId, `act` Act, `entry` optional EntryKind, `posted_at` timestamp, `taken_by` optional PartyId, `state` State |
-| `Channels`<br/>Channels | each **Channel** | `channel_id` ChannelId, `kind` ChannelKind, `distribution` Distribution, `party_a` PartyId, `party_a_kind` PartyKind, `party_b` optional PartyId, `party_b_kind` optional PartyKind, `ordered` boolean, `may_lose` boolean, `entry_limits` optional EntryLimits, `owner` optional PrincipalId, `delegation_id` optional DelegationId, `audience` optional Audience, `state` State |
-| `Messages`<br/>Messages | each **Message** | `message_id` MessageId, `channel_id` ChannelId, `from` PartyId, `to` PartyId, `act` Act, `content` Content, `in_reply_to` optional MessageId, `sent_at` timestamp, `delivered_at` optional timestamp, `read_at` optional timestamp, `delegation_id` optional DelegationId, `proof` optional Proof, `sent_by_call` optional ToolCallId, `state` State |
-| `Posts`<br/>Posts | each **Post** | `post_id` PostId, `channel_id` ChannelId, `from` PartyId, `act` Act, `entry` optional EntryKind, `content` Content, `in_reply_to` optional PostId, `posted_at` timestamp, `taken_by` optional PartyId, `taken_at` optional timestamp, `delegation_id` optional DelegationId, `proof` optional Proof, `state` State |
-| `Subscriptions`<br/>Subscriptions | each **Subscription** | `subscription_id` SubscriptionId, `channel_id` ChannelId, `party` PartyId, `party_kind` PartyKind, `filter_act` optional Act, `filter_entry` optional EntryKind, `filter_scope` optional string, `subscribed_at` timestamp, `relays_for` optional PrincipalId, `last_beat_at` optional timestamp, `state` State |
+| `ChannelMessages`<br/>Messages of a channel | each **Message** with `channel_id == param.channel_id`<br/>asked with `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid) | `message_id` [MessageId](../0-foundation/shared.md#type-messageid), `from` [PartyId](#type-partyid), `to` [PartyId](#type-partyid), `act` [Act](#type-act), `sent_at` timestamp, `state` State |
+| `ChannelPosts`<br/>Posts of a channel | each **Post** with `channel_id == param.channel_id`<br/>asked with `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid) | `post_id` [PostId](../0-foundation/shared.md#type-postid), `from` [PartyId](#type-partyid), `act` [Act](#type-act), `entry` optional [EntryKind](#type-entrykind), `posted_at` timestamp, `taken_by` optional [PartyId](#type-partyid), `state` State |
+| `Channels`<br/>Channels | each **Channel** | `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid), `kind` [ChannelKind](#type-channelkind), `distribution` [Distribution](#type-distribution), `party_a` [PartyId](#type-partyid), `party_a_kind` [PartyKind](#type-partykind), `party_b` optional [PartyId](#type-partyid), `party_b_kind` optional [PartyKind](#type-partykind), `ordered` boolean, `may_lose` boolean, `entry_limits` optional [EntryLimits](#type-entrylimits), `owner` optional [PrincipalId](../0-foundation/shared.md#type-principalid), `delegation_id` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `audience` optional [Audience](#type-audience), `state` State |
+| `Messages`<br/>Messages | each **Message** | `message_id` [MessageId](../0-foundation/shared.md#type-messageid), `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid), `from` [PartyId](#type-partyid), `to` [PartyId](#type-partyid), `act` [Act](#type-act), `content` [Content](../0-foundation/shared.md#type-content), `in_reply_to` optional [MessageId](../0-foundation/shared.md#type-messageid), `sent_at` timestamp, `delivered_at` optional timestamp, `read_at` optional timestamp, `delegation_id` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `proof` optional [Proof](#type-proof), `sent_by_call` optional [ToolCallId](../0-foundation/shared.md#type-toolcallid), `state` State |
+| `Posts`<br/>Posts | each **Post** | `post_id` [PostId](../0-foundation/shared.md#type-postid), `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid), `from` [PartyId](#type-partyid), `act` [Act](#type-act), `entry` optional [EntryKind](#type-entrykind), `content` [Content](../0-foundation/shared.md#type-content), `in_reply_to` optional [PostId](../0-foundation/shared.md#type-postid), `posted_at` timestamp, `taken_by` optional [PartyId](#type-partyid), `taken_at` optional timestamp, `delegation_id` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `proof` optional [Proof](#type-proof), `state` State |
+| `Subscriptions`<br/>Subscriptions | each **Subscription** | `subscription_id` [SubscriptionId](../0-foundation/shared.md#type-subscriptionid), `channel_id` [ChannelId](../0-foundation/shared.md#type-channelid), `party` [PartyId](#type-partyid), `party_kind` [PartyKind](#type-partykind), `filter_act` optional [Act](#type-act), `filter_entry` optional [EntryKind](#type-entrykind), `filter_scope` optional string, `subscribed_at` timestamp, `relays_for` optional [PrincipalId](../0-foundation/shared.md#type-principalid), `last_beat_at` optional timestamp, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `Act`<br/>Request asks the recipient to act; Inform only tells it something. | one of | `Request`, `Inform` |
-| `Audience`<br/>Who reads what is sent on a channel: only parties of the owner's organization, readers outside it, one person alone, or not known. | one of | `Internal`, `External`, `Private`, `Unknown` |
-| `ChannelKind`<br/>Prompt is a human typing into a session; Operator a human's private channel to the agent that acts for it; AgentMessage a message between agents on one host; AgentToAgent the same over a network; Chat a chat adapter; Notification one-way news to a party; Control a page or panel outside any session where a human acts by a button (send, pick, run, retry), each act one Request message or post; Screen a page of a user interface that shows a party what the system holds, each page shown one post. | one of | `Prompt`, `Operator`, `AgentMessage`, `AgentToAgent`, `Chat`, `Notification`, `Control`, `Screen` |
-| `Distribution`<br/>Direct joins two fixed parties. Topic delivers each post to every subscriber; Queue gives each post to the one subscriber that takes it; Board holds typed entries every subscriber reads, each entry kind with a length limit. | one of | `Direct`, `Topic`, `Queue`, `Board` |
-| `EntryKind` | one of | `Observed`, `Fact`, `Fail`, `Claim`, `PatchSummary` |
-| `EntryLimits`<br/>The longest content, in the unit of agentic.shared.Content.length, each entry kind of a board admits. | a record | `observed` integer, `fact` integer, `fail` integer, `claim` integer, `patch_summary` integer |
-| `PartyId`<br/>One party: the value of an agentic.shared.PrincipalId or of an agentic.shared.HarnessSessionId, as the party's kind says. | an identifier or value | `uuid` |
-| `PartyKind` | one of | `Principal`, `Session` |
-| `Proof`<br/>How a message or post is shown to come from the party it names. None: nothing beyond the channel. ClientRecord: the record carries marks only the party's own client writes (a user and a client message id, and no application or bot id). ProcessIdentity: the sending process was checked to be the party's session. Passkey: the party confirmed the act with a passkey. UNMAPPED: the four kinds come from one consumer's setup (consumer gap G1); other kinds (a signature) may be needed. | one of | `None`, `ClientRecord`, `ProcessIdentity`, `Passkey` |
+| <Anchor id="type-act" />`Act`<br/>Request asks the recipient to act; Inform only tells it something. | one of | `Request`, `Inform` |
+| <Anchor id="type-audience" />`Audience`<br/>Who reads what is sent on a channel: only parties of the owner's organization, readers outside it, one person alone, or not known. | one of | `Internal`, `External`, `Private`, `Unknown` |
+| <Anchor id="type-channelkind" />`ChannelKind`<br/>Prompt is a human typing into a session; Operator a human's private channel to the agent that acts for it; AgentMessage a message between agents on one host; AgentToAgent the same over a network; Chat a chat adapter; Notification one-way news to a party; Control a page or panel outside any session where a human acts by a button (send, pick, run, retry), each act one Request message or post; Screen a page of a user interface that shows a party what the system holds, each page shown one post. | one of | `Prompt`, `Operator`, `AgentMessage`, `AgentToAgent`, `Chat`, `Notification`, `Control`, `Screen` |
+| <Anchor id="type-distribution" />`Distribution`<br/>Direct joins two fixed parties. Topic delivers each post to every subscriber; Queue gives each post to the one subscriber that takes it; Board holds typed entries every subscriber reads, each entry kind with a length limit. | one of | `Direct`, `Topic`, `Queue`, `Board` |
+| <Anchor id="type-entrykind" />`EntryKind` | one of | `Observed`, `Fact`, `Fail`, `Claim`, `PatchSummary` |
+| <Anchor id="type-entrylimits" />`EntryLimits`<br/>The longest content, in the unit of agentic.shared.Content.length, each entry kind of a board admits. | a record | `observed` integer, `fact` integer, `fail` integer, `claim` integer, `patch_summary` integer |
+| <Anchor id="type-partyid" />`PartyId`<br/>One party: the value of an agentic.shared.PrincipalId or of an agentic.shared.HarnessSessionId, as the party's kind says. | an identifier or value | `uuid` |
+| <Anchor id="type-partykind" />`PartyKind` | one of | `Principal`, `Session` |
+| <Anchor id="type-proof" />`Proof`<br/>How a message or post is shown to come from the party it names. None: nothing beyond the channel. ClientRecord: the record carries marks only the party's own client writes (a user and a client message id, and no application or bot id). ProcessIdentity: the sending process was checked to be the party's session. Passkey: the party confirmed the act with a passkey. UNMAPPED: the four kinds come from one consumer's setup (consumer gap G1); other kinds (a signature) may be needed. | one of | `None`, `ClientRecord`, `ProcessIdentity`, `Passkey` |
 
 ## KPIs
 

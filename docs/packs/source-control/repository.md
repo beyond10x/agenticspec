@@ -34,13 +34,13 @@ A history of files kept by a forge. A repository holds revisions, each a snapsho
 
 A workspace that holds a repository's files at a reference. Its writes leave the workspace as a proposal (`agentic.workspace`) or as a revision pushed to a reference.
 
-Identified by `checkout_id` (`CheckoutId`).
+Identified by `checkout_id` ([`CheckoutId`](#type-checkoutid)).
 
 | field | type |
 |---|---|
-| `repository_id` | `RepositoryId` |
-| `workspace_id` | `WorkspaceId` |
-| `reference` | `ReferenceName` |
+| `repository_id` | [`RepositoryId`](#type-repositoryid) |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |
+| `reference` | [`ReferenceName`](#type-referencename) |
 | `checked_out_at` | `timestamp` |
 
 Relations:
@@ -54,15 +54,15 @@ Relations:
 
 A name in the repository that points at one revision.
 
-Identified by `reference_id` (`ReferenceId`).
+Identified by `reference_id` ([`ReferenceId`](#type-referenceid)).
 
 | field | type |
 |---|---|
-| `repository_id` | `RepositoryId` |
-| `name` | `ReferenceName` |
-| `kind` | `ReferenceKind` |
-| `target` | `Revision` |
-| `moved_by` | `PrincipalId` |
+| `repository_id` | [`RepositoryId`](#type-repositoryid) |
+| `name` | [`ReferenceName`](#type-referencename) |
+| `kind` | [`ReferenceKind`](#type-referencekind) |
+| `target` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `moved_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `moved_at` | `timestamp` |
 
 Relations:
@@ -75,14 +75,14 @@ Relations:
 
 One repository on one forge.
 
-Identified by `repository_id` (`RepositoryId`).
+Identified by `repository_id` ([`RepositoryId`](#type-repositoryid)).
 
 | field | type | meaning |
 |---|---|---|
-| `forge_id` | `ForgeId` |  |
-| `name` | `Name` |  |
-| `default_reference` | `ReferenceName` | The reference a new checkout and a new change request target unless told otherwise. |
-| `created_by` | `PrincipalId` |  |
+| `forge_id` | [`ForgeId`](forge.md#type-forgeid) |  |
+| `name` | [`Name`](../../blocks/0-foundation/shared.md#type-name) |  |
+| `default_reference` | [`ReferenceName`](#type-referencename) | The reference a new checkout and a new change request target unless told otherwise. |
+| `created_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |  |
 | `created_at` | `timestamp` |  |
 
 Relations:
@@ -98,17 +98,17 @@ Relations:
 
 One snapshot of the repository's files. It is recorded once and never changes; its name is the version control system's, its tree digest says what files it holds.
 
-Identified by `revision_id` (`RevisionId`).
+Identified by `revision_id` ([`RevisionId`](#type-revisionid)).
 
 | field | type |
 |---|---|
-| `repository_id` | `RepositoryId` |
-| `revision` | `Revision` |
-| `tree_digest` | `TreeDigest` |
-| `tree` | `list of TreeEntry` |
-| `parents` | `list of Revision` |
-| `authored_by` | `PrincipalId` |
-| `message` | `Content` |
+| `repository_id` | [`RepositoryId`](#type-repositoryid) |
+| `revision` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `tree_digest` | [`TreeDigest`](#type-treedigest) |
+| `tree` | `list of` [`TreeEntry`](#type-treeentry) |
+| `parents` | `list of` [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `authored_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
+| `message` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
 | `recorded_at` | `timestamp` |
 
 Relations:
@@ -127,7 +127,7 @@ Called by: Repository manager.
 
 | field | type |
 |---|---|
-| `repository_id` | `RepositoryId` |
+| `repository_id` | [`RepositoryId`](#type-repositoryid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -144,10 +144,10 @@ Called by: Repository manager.
 
 | field | type |
 |---|---|
-| `checkout_id` | `CheckoutId` |
-| `repository_id` | `RepositoryId` |
-| `workspace_id` | `WorkspaceId` |
-| `reference` | `ReferenceName` |
+| `checkout_id` | [`CheckoutId`](#type-checkoutid) |
+| `repository_id` | [`RepositoryId`](#type-repositoryid) |
+| `workspace_id` | [`WorkspaceId`](../../blocks/0-foundation/shared.md#type-workspaceid) |
+| `reference` | [`ReferenceName`](#type-referencename) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -165,12 +165,12 @@ Called by: Committer.
 
 | field | type |
 |---|---|
-| `reference_id` | `ReferenceId` |
-| `repository_id` | `RepositoryId` |
-| `name` | `ReferenceName` |
-| `kind` | `ReferenceKind` |
-| `target` | `Revision` |
-| `by` | `PrincipalId` |
+| `reference_id` | [`ReferenceId`](#type-referenceid) |
+| `repository_id` | [`RepositoryId`](#type-repositoryid) |
+| `name` | [`ReferenceName`](#type-referencename) |
+| `kind` | [`ReferenceKind`](#type-referencekind) |
+| `target` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -189,11 +189,11 @@ Called by: Repository manager.
 
 | field | type |
 |---|---|
-| `repository_id` | `RepositoryId` |
-| `forge_id` | `ForgeId` |
-| `name` | `Name` |
-| `default_reference` | `ReferenceName` |
-| `created_by` | `PrincipalId` |
+| `repository_id` | [`RepositoryId`](#type-repositoryid) |
+| `forge_id` | [`ForgeId`](forge.md#type-forgeid) |
+| `name` | [`Name`](../../blocks/0-foundation/shared.md#type-name) |
+| `default_reference` | [`ReferenceName`](#type-referencename) |
+| `created_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -211,7 +211,7 @@ Called by: Committer.
 
 | field | type |
 |---|---|
-| `reference_id` | `ReferenceId` |
+| `reference_id` | [`ReferenceId`](#type-referenceid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -229,10 +229,10 @@ Called by: Committer.
 
 | field | type |
 |---|---|
-| `reference_id` | `ReferenceId` |
-| `expected` | `Revision` |
-| `to` | `Revision` |
-| `by` | `PrincipalId` |
+| `reference_id` | [`ReferenceId`](#type-referenceid) |
+| `expected` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `to` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -252,14 +252,14 @@ Called by: Committer.
 
 | field | type |
 |---|---|
-| `revision_id` | `RevisionId` |
-| `repository_id` | `RepositoryId` |
-| `revision` | `Revision` |
-| `tree_digest` | `TreeDigest` |
-| `tree` | `list of TreeEntry` |
-| `parents` | `list of Revision` |
-| `authored_by` | `PrincipalId` |
-| `message` | `Content` |
+| `revision_id` | [`RevisionId`](#type-revisionid) |
+| `repository_id` | [`RepositoryId`](#type-repositoryid) |
+| `revision` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `tree_digest` | [`TreeDigest`](#type-treedigest) |
+| `tree` | `list of` [`TreeEntry`](#type-treeentry) |
+| `parents` | `list of` [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `authored_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
+| `message` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -278,7 +278,7 @@ Called by: Repository manager.
 
 | field | type |
 |---|---|
-| `checkout_id` | `CheckoutId` |
+| `checkout_id` | [`CheckoutId`](#type-checkoutid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -295,7 +295,7 @@ Called by: Repository manager.
 
 | field | type |
 |---|---|
-| `repository_id` | `RepositoryId` |
+| `repository_id` | [`RepositoryId`](#type-repositoryid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -308,37 +308,37 @@ Called by: Repository manager.
 
 | event | fields | emitted by |
 |---|---|---|
-| `CheckedOut` | `checkout_id` CheckoutId, `repository_id` RepositoryId, `workspace_id` WorkspaceId, `reference` ReferenceName, `at` timestamp | `CheckOut` |
-| `CheckoutRemoved` | `checkout_id` CheckoutId, `at` timestamp | `RemoveCheckout` |
-| `ReferenceCreated` | `reference_id` ReferenceId, `repository_id` RepositoryId, `name` ReferenceName, `kind` ReferenceKind, `target` Revision, `by` PrincipalId, `at` timestamp | `CreateReference` |
-| `ReferenceDeleted` | `reference_id` ReferenceId, `at` timestamp | `DeleteReference` |
-| `ReferenceMovedEvent` | `reference_id` ReferenceId, `from` Revision, `to` Revision, `by` PrincipalId, `at` timestamp | `MoveReference` |
-| `RepositoryArchivedEvent` | `repository_id` RepositoryId, `at` timestamp | `ArchiveRepository` |
-| `RepositoryCreated` | `repository_id` RepositoryId, `forge_id` ForgeId, `name` Name, `default_reference` ReferenceName, `created_by` PrincipalId, `at` timestamp | `CreateRepository` |
-| `RepositoryUnarchived` | `repository_id` RepositoryId, `at` timestamp | `UnarchiveRepository` |
-| `RevisionRecorded` | `revision_id` RevisionId, `repository_id` RepositoryId, `revision` Revision, `tree_digest` TreeDigest, `parents` list of Revision, `authored_by` PrincipalId, `at` timestamp | `RecordRevision` |
+| `CheckedOut` | `checkout_id` [CheckoutId](#type-checkoutid), `repository_id` [RepositoryId](#type-repositoryid), `workspace_id` [WorkspaceId](../../blocks/0-foundation/shared.md#type-workspaceid), `reference` [ReferenceName](#type-referencename), `at` timestamp | `CheckOut` |
+| `CheckoutRemoved` | `checkout_id` [CheckoutId](#type-checkoutid), `at` timestamp | `RemoveCheckout` |
+| `ReferenceCreated` | `reference_id` [ReferenceId](#type-referenceid), `repository_id` [RepositoryId](#type-repositoryid), `name` [ReferenceName](#type-referencename), `kind` [ReferenceKind](#type-referencekind), `target` [Revision](../../blocks/8-place/workspace.md#type-revision), `by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `CreateReference` |
+| `ReferenceDeleted` | `reference_id` [ReferenceId](#type-referenceid), `at` timestamp | `DeleteReference` |
+| `ReferenceMovedEvent` | `reference_id` [ReferenceId](#type-referenceid), `from` [Revision](../../blocks/8-place/workspace.md#type-revision), `to` [Revision](../../blocks/8-place/workspace.md#type-revision), `by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `MoveReference` |
+| `RepositoryArchivedEvent` | `repository_id` [RepositoryId](#type-repositoryid), `at` timestamp | `ArchiveRepository` |
+| `RepositoryCreated` | `repository_id` [RepositoryId](#type-repositoryid), `forge_id` [ForgeId](forge.md#type-forgeid), `name` [Name](../../blocks/0-foundation/shared.md#type-name), `default_reference` [ReferenceName](#type-referencename), `created_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `CreateRepository` |
+| `RepositoryUnarchived` | `repository_id` [RepositoryId](#type-repositoryid), `at` timestamp | `UnarchiveRepository` |
+| `RevisionRecorded` | `revision_id` [RevisionId](#type-revisionid), `repository_id` [RepositoryId](#type-repositoryid), `revision` [Revision](../../blocks/8-place/workspace.md#type-revision), `tree_digest` [TreeDigest](#type-treedigest), `parents` list of [Revision](../../blocks/8-place/workspace.md#type-revision), `authored_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `RecordRevision` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Checkouts`<br/>Checkouts | each **Checkout** | `checkout_id` CheckoutId, `repository_id` RepositoryId, `workspace_id` WorkspaceId, `reference` ReferenceName, `checked_out_at` timestamp, `state` State |
-| `References`<br/>References | each **Reference** | `reference_id` ReferenceId, `repository_id` RepositoryId, `name` ReferenceName, `kind` ReferenceKind, `target` Revision, `moved_by` PrincipalId, `moved_at` timestamp, `state` State |
-| `Repositories`<br/>Repositories | each **Repository** | `repository_id` RepositoryId, `forge_id` ForgeId, `name` Name, `default_reference` ReferenceName, `created_by` PrincipalId, `created_at` timestamp, `state` State |
-| `Revisions`<br/>Revisions | each **Revision** | `revision_id` RevisionId, `repository_id` RepositoryId, `revision` Revision, `tree_digest` TreeDigest, `tree` list of TreeEntry, `parents` list of Revision, `authored_by` PrincipalId, `message` Content, `recorded_at` timestamp, `state` State |
+| `Checkouts`<br/>Checkouts | each **Checkout** | `checkout_id` [CheckoutId](#type-checkoutid), `repository_id` [RepositoryId](#type-repositoryid), `workspace_id` [WorkspaceId](../../blocks/0-foundation/shared.md#type-workspaceid), `reference` [ReferenceName](#type-referencename), `checked_out_at` timestamp, `state` State |
+| `References`<br/>References | each **Reference** | `reference_id` [ReferenceId](#type-referenceid), `repository_id` [RepositoryId](#type-repositoryid), `name` [ReferenceName](#type-referencename), `kind` [ReferenceKind](#type-referencekind), `target` [Revision](../../blocks/8-place/workspace.md#type-revision), `moved_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `moved_at` timestamp, `state` State |
+| `Repositories`<br/>Repositories | each **Repository** | `repository_id` [RepositoryId](#type-repositoryid), `forge_id` [ForgeId](forge.md#type-forgeid), `name` [Name](../../blocks/0-foundation/shared.md#type-name), `default_reference` [ReferenceName](#type-referencename), `created_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `created_at` timestamp, `state` State |
+| `Revisions`<br/>Revisions | each **Revision** | `revision_id` [RevisionId](#type-revisionid), `repository_id` [RepositoryId](#type-repositoryid), `revision` [Revision](../../blocks/8-place/workspace.md#type-revision), `tree_digest` [TreeDigest](#type-treedigest), `tree` list of [TreeEntry](#type-treeentry), `parents` list of [Revision](../../blocks/8-place/workspace.md#type-revision), `authored_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `message` [Content](../../blocks/0-foundation/shared.md#type-content), `recorded_at` timestamp, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `CheckoutId` | an identifier or value | `uuid` |
-| `ReferenceId` | an identifier or value | `uuid` |
-| `ReferenceKind`<br/>Movable is moved to later revisions (a branch); Fixed names one revision for good (a tag). | one of | `Movable`, `Fixed` |
-| `ReferenceName`<br/>The name of a reference inside its repository, such as `main` or `release/1.2`. | an identifier or value | `string` |
-| `RepositoryId` | an identifier or value | `uuid` |
-| `RevisionId` | an identifier or value | `uuid` |
-| `TreeDigest`<br/>The digest of a revision's tree: every path and the digest of its content, in path order. Two revisions with the same tree digest hold the same files. | an identifier or value | `string` |
-| `TreeEntry` | a record | `path` Path, `content` Content, `executable` boolean |
+| <Anchor id="type-checkoutid" />`CheckoutId` | an identifier or value | `uuid` |
+| <Anchor id="type-referenceid" />`ReferenceId` | an identifier or value | `uuid` |
+| <Anchor id="type-referencekind" />`ReferenceKind`<br/>Movable is moved to later revisions (a branch); Fixed names one revision for good (a tag). | one of | `Movable`, `Fixed` |
+| <Anchor id="type-referencename" />`ReferenceName`<br/>The name of a reference inside its repository, such as `main` or `release/1.2`. | an identifier or value | `string` |
+| <Anchor id="type-repositoryid" />`RepositoryId` | an identifier or value | `uuid` |
+| <Anchor id="type-revisionid" />`RevisionId` | an identifier or value | `uuid` |
+| <Anchor id="type-treedigest" />`TreeDigest`<br/>The digest of a revision's tree: every path and the digest of its content, in path order. Two revisions with the same tree digest hold the same files. | an identifier or value | `string` |
+| <Anchor id="type-treeentry" />`TreeEntry` | a record | `path` [Path](../../blocks/8-place/workspace.md#type-path), `content` [Content](../../blocks/0-foundation/shared.md#type-content), `executable` boolean |
 
 ## KPIs
 

@@ -33,13 +33,13 @@ No block depends on this one.
 
 One board and its columns, left to right.
 
-Identified by `board_id` (`BoardId`).
+Identified by `board_id` ([`BoardId`](#type-boardid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `columns` | `list of ColumnName` |
-| `owner` | `PrincipalId` |
+| `name` | [`Name`](../../blocks/0-foundation/shared.md#type-name) |
+| `columns` | `list of` [`ColumnName`](#type-columnname) |
+| `owner` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `created_at` | `timestamp` |
 
 Relations:
@@ -53,16 +53,16 @@ Relations:
 
 One issue or task on a board, in one column at one position.
 
-Identified by `card_id` (`CardId`).
+Identified by `card_id` ([`CardId`](#type-cardid)).
 
 | field | type | meaning |
 |---|---|---|
-| `board_id` | `BoardId` |  |
-| `column` | `ColumnName` |  |
+| `board_id` | [`BoardId`](#type-boardid) |  |
+| `column` | [`ColumnName`](#type-columnname) |  |
 | `position` | `integer` | The card's place in its column, 0 at the top. |
-| `issue_id` | `optional IssueId` |  |
-| `task_id` | `optional TaskId` |  |
-| `added_by` | `PrincipalId` |  |
+| `issue_id` | `optional` [`IssueId`](issue.md#type-issueid) |  |
+| `task_id` | `optional` [`TaskId`](../../blocks/0-foundation/shared.md#type-taskid) |  |
+| `added_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |  |
 | `added_at` | `timestamp` |  |
 
 Relations:
@@ -85,13 +85,13 @@ Called by: Board keeper.
 
 | field | type |
 |---|---|
-| `card_id` | `CardId` |
-| `board_id` | `BoardId` |
-| `column` | `ColumnName` |
+| `card_id` | [`CardId`](#type-cardid) |
+| `board_id` | [`BoardId`](#type-boardid) |
+| `column` | [`ColumnName`](#type-columnname) |
 | `position` | `integer` |
-| `issue_id` | `optional IssueId` |
-| `task_id` | `optional TaskId` |
-| `added_by` | `PrincipalId` |
+| `issue_id` | `optional` [`IssueId`](issue.md#type-issueid) |
+| `task_id` | `optional` [`TaskId`](../../blocks/0-foundation/shared.md#type-taskid) |
+| `added_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -115,7 +115,7 @@ Called by: Board keeper.
 
 | field | type |
 |---|---|
-| `board_id` | `BoardId` |
+| `board_id` | [`BoardId`](#type-boardid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -132,10 +132,10 @@ Called by: Board keeper.
 
 | field | type |
 |---|---|
-| `board_id` | `BoardId` |
-| `name` | `Name` |
-| `columns` | `list of ColumnName` |
-| `owner` | `PrincipalId` |
+| `board_id` | [`BoardId`](#type-boardid) |
+| `name` | [`Name`](../../blocks/0-foundation/shared.md#type-name) |
+| `columns` | `list of` [`ColumnName`](#type-columnname) |
+| `owner` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -153,8 +153,8 @@ Called by: Board keeper.
 
 | field | type |
 |---|---|
-| `card_id` | `CardId` |
-| `column` | `ColumnName` |
+| `card_id` | [`CardId`](#type-cardid) |
+| `column` | [`ColumnName`](#type-columnname) |
 | `position` | `integer` |
 | `at` | `timestamp` |
 
@@ -175,7 +175,7 @@ Called by: Board keeper.
 
 | field | type |
 |---|---|
-| `card_id` | `CardId` |
+| `card_id` | [`CardId`](#type-cardid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -188,26 +188,26 @@ Called by: Board keeper.
 
 | event | fields | emitted by |
 |---|---|---|
-| `BoardArchivedEvent` | `board_id` BoardId, `at` timestamp | `ArchiveBoard` |
-| `BoardCreated` | `board_id` BoardId, `name` Name, `columns` list of ColumnName, `owner` PrincipalId, `at` timestamp | `CreateBoard` |
-| `CardAdded` | `card_id` CardId, `board_id` BoardId, `column` ColumnName, `position` integer, `issue_id` optional IssueId, `task_id` optional TaskId, `at` timestamp | `AddCard` |
-| `CardMoved` | `card_id` CardId, `from` ColumnName, `to` ColumnName, `position` integer, `at` timestamp | `MoveCard` |
-| `CardRemoved` | `card_id` CardId, `at` timestamp | `RemoveCard` |
+| `BoardArchivedEvent` | `board_id` [BoardId](#type-boardid), `at` timestamp | `ArchiveBoard` |
+| `BoardCreated` | `board_id` [BoardId](#type-boardid), `name` [Name](../../blocks/0-foundation/shared.md#type-name), `columns` list of [ColumnName](#type-columnname), `owner` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `CreateBoard` |
+| `CardAdded` | `card_id` [CardId](#type-cardid), `board_id` [BoardId](#type-boardid), `column` [ColumnName](#type-columnname), `position` integer, `issue_id` optional [IssueId](issue.md#type-issueid), `task_id` optional [TaskId](../../blocks/0-foundation/shared.md#type-taskid), `at` timestamp | `AddCard` |
+| `CardMoved` | `card_id` [CardId](#type-cardid), `from` [ColumnName](#type-columnname), `to` [ColumnName](#type-columnname), `position` integer, `at` timestamp | `MoveCard` |
+| `CardRemoved` | `card_id` [CardId](#type-cardid), `at` timestamp | `RemoveCard` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Boards`<br/>Boards | each **Board** | `board_id` BoardId, `name` Name, `columns` list of ColumnName, `owner` PrincipalId, `created_at` timestamp, `state` State |
-| `Cards`<br/>Cards | each **Card** | `card_id` CardId, `board_id` BoardId, `column` ColumnName, `position` integer, `issue_id` optional IssueId, `task_id` optional TaskId, `added_by` PrincipalId, `added_at` timestamp, `state` State |
+| `Boards`<br/>Boards | each **Board** | `board_id` [BoardId](#type-boardid), `name` [Name](../../blocks/0-foundation/shared.md#type-name), `columns` list of [ColumnName](#type-columnname), `owner` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `created_at` timestamp, `state` State |
+| `Cards`<br/>Cards | each **Card** | `card_id` [CardId](#type-cardid), `board_id` [BoardId](#type-boardid), `column` [ColumnName](#type-columnname), `position` integer, `issue_id` optional [IssueId](issue.md#type-issueid), `task_id` optional [TaskId](../../blocks/0-foundation/shared.md#type-taskid), `added_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `added_at` timestamp, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `BoardId` | an identifier or value | `uuid` |
-| `CardId` | an identifier or value | `uuid` |
-| `ColumnName`<br/>The name of a column, such as `todo`, `doing` or `done`. | an identifier or value | `string` |
+| <Anchor id="type-boardid" />`BoardId` | an identifier or value | `uuid` |
+| <Anchor id="type-cardid" />`CardId` | an identifier or value | `uuid` |
+| <Anchor id="type-columnname" />`ColumnName`<br/>The name of a column, such as `todo`, `doing` or `done`. | an identifier or value | `string` |
 
 ## KPIs
 
