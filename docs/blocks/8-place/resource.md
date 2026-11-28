@@ -31,12 +31,12 @@ No block depends on this one.
 
 One party's claim on one unit of a pool, for at most its time limit.
 
-Identified by `claim_id` (`ClaimId`).
+Identified by `claim_id` ([`ClaimId`](../0-foundation/shared.md#type-claimid)).
 
 | field | type | meaning |
 |---|---|---|
-| `pool_id` | `PoolId` |  |
-| `holder` | `PartyId` |  |
+| `pool_id` | [`PoolId`](../0-foundation/shared.md#type-poolid) |  |
+| `holder` | [`PartyId`](../7-collaboration/channel.md#type-partyid) |  |
 | `time_limit_seconds` | `integer` |  |
 | `queued_at` | `timestamp` | When the claim joined the queue; the pool grants queued claims in this order. |
 | `held_until` | `optional timestamp` |  |
@@ -53,12 +53,12 @@ Always holds: `time_limit_seconds > 0`.
 
 A shared resource with a fixed number of units, each held by one claim at a time.
 
-Identified by `pool_id` (`PoolId`).
+Identified by `pool_id` ([`PoolId`](../0-foundation/shared.md#type-poolid)).
 
 | field | type | meaning |
 |---|---|---|
-| `name` | `Name` |  |
-| `kind` | `PoolKind` |  |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |  |
+| `kind` | [`PoolKind`](#type-poolkind) |  |
 | `capacity` | `integer` |  |
 | `held` | `integer` | The claims holding a unit now. |
 
@@ -76,8 +76,8 @@ Called by: Scheduler.
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `kind` | `PoolKind` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`PoolKind`](#type-poolkind) |
 | `capacity` | `integer` |
 
 | outcome | when | result |
@@ -93,8 +93,8 @@ Called by: Scheduler.
 
 | field | type |
 |---|---|
-| `pool_id` | `PoolId` |
-| `claim_id` | `ClaimId` |
+| `pool_id` | [`PoolId`](../0-foundation/shared.md#type-poolid) |
+| `claim_id` | [`ClaimId`](../0-foundation/shared.md#type-claimid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -113,8 +113,8 @@ Called by: Scheduler.
 
 | field | type |
 |---|---|
-| `pool_id` | `PoolId` |
-| `claim_id` | `ClaimId` |
+| `pool_id` | [`PoolId`](../0-foundation/shared.md#type-poolid) |
+| `claim_id` | [`ClaimId`](../0-foundation/shared.md#type-claimid) |
 | `held_until` | `timestamp` |
 
 | outcome | when | result |
@@ -134,8 +134,8 @@ Called by: Scheduler.
 
 | field | type |
 |---|---|
-| `pool_id` | `PoolId` |
-| `claim_id` | `ClaimId` |
+| `pool_id` | [`PoolId`](../0-foundation/shared.md#type-poolid) |
+| `claim_id` | [`ClaimId`](../0-foundation/shared.md#type-claimid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -153,9 +153,9 @@ Called by: Claimant.
 
 | field | type |
 |---|---|
-| `pool_id` | `PoolId` |
-| `claim_id` | `ClaimId` |
-| `holder` | `PartyId` |
+| `pool_id` | [`PoolId`](../0-foundation/shared.md#type-poolid) |
+| `claim_id` | [`ClaimId`](../0-foundation/shared.md#type-claimid) |
+| `holder` | [`PartyId`](../7-collaboration/channel.md#type-partyid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -175,7 +175,7 @@ Called by: Claimant.
 
 | field | type |
 |---|---|
-| `pool_id` | `PoolId` |
+| `pool_id` | [`PoolId`](../0-foundation/shared.md#type-poolid) |
 | `time_limit_seconds` | `integer` |
 
 | outcome | when | result |
@@ -192,8 +192,8 @@ Called by: Claimant.
 
 | field | type |
 |---|---|
-| `claim_id` | `ClaimId` |
-| `holder` | `PartyId` |
+| `claim_id` | [`ClaimId`](../0-foundation/shared.md#type-claimid) |
+| `holder` | [`PartyId`](../7-collaboration/channel.md#type-partyid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -207,27 +207,27 @@ Called by: Claimant.
 
 | event | fields | emitted by |
 |---|---|---|
-| `ClaimExpired` | `claim_id` ClaimId, `pool_id` PoolId | `ExpireClaim` |
-| `ClaimGranted` | `claim_id` ClaimId, `pool_id` PoolId, `held_until` timestamp | `GrantClaim` |
-| `ClaimKilled` | `claim_id` ClaimId, `pool_id` PoolId | `KillClaim` |
-| `ClaimQueued` | `claim_id` ClaimId, `pool_id` PoolId, `holder` PartyId, `time_limit_seconds` integer | `RequestClaim` |
-| `ClaimReleased` | `claim_id` ClaimId, `pool_id` PoolId | `ReleaseClaim` |
-| `ClaimWithdrawn` | `claim_id` ClaimId | `WithdrawClaim` |
-| `PoolCreated` | `pool_id` PoolId, `kind` PoolKind, `capacity` integer | `CreatePool` |
+| `ClaimExpired` | `claim_id` [ClaimId](../0-foundation/shared.md#type-claimid), `pool_id` [PoolId](../0-foundation/shared.md#type-poolid) | `ExpireClaim` |
+| `ClaimGranted` | `claim_id` [ClaimId](../0-foundation/shared.md#type-claimid), `pool_id` [PoolId](../0-foundation/shared.md#type-poolid), `held_until` timestamp | `GrantClaim` |
+| `ClaimKilled` | `claim_id` [ClaimId](../0-foundation/shared.md#type-claimid), `pool_id` [PoolId](../0-foundation/shared.md#type-poolid) | `KillClaim` |
+| `ClaimQueued` | `claim_id` [ClaimId](../0-foundation/shared.md#type-claimid), `pool_id` [PoolId](../0-foundation/shared.md#type-poolid), `holder` [PartyId](../7-collaboration/channel.md#type-partyid), `time_limit_seconds` integer | `RequestClaim` |
+| `ClaimReleased` | `claim_id` [ClaimId](../0-foundation/shared.md#type-claimid), `pool_id` [PoolId](../0-foundation/shared.md#type-poolid) | `ReleaseClaim` |
+| `ClaimWithdrawn` | `claim_id` [ClaimId](../0-foundation/shared.md#type-claimid) | `WithdrawClaim` |
+| `PoolCreated` | `pool_id` [PoolId](../0-foundation/shared.md#type-poolid), `kind` [PoolKind](#type-poolkind), `capacity` integer | `CreatePool` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Claims`<br/>Claims | each **Claim** | `claim_id` ClaimId, `pool_id` PoolId, `holder` PartyId, `time_limit_seconds` integer, `held_until` optional timestamp, `queued_at` timestamp, `state` State |
-| `Pools`<br/>Pools | each **Pool** | `pool_id` PoolId, `name` Name, `kind` PoolKind, `capacity` integer, `held` integer, `state` State |
-| `Queue`<br/>Queue of a pool | each **Claim** with `pool_id == param.pool_id and state == Queued`<br/>asked with `pool_id` PoolId | `claim_id` ClaimId, `holder` PartyId, `time_limit_seconds` integer, `queued_at` timestamp |
+| `Claims`<br/>Claims | each **Claim** | `claim_id` [ClaimId](../0-foundation/shared.md#type-claimid), `pool_id` [PoolId](../0-foundation/shared.md#type-poolid), `holder` [PartyId](../7-collaboration/channel.md#type-partyid), `time_limit_seconds` integer, `held_until` optional timestamp, `queued_at` timestamp, `state` State |
+| `Pools`<br/>Pools | each **Pool** | `pool_id` [PoolId](../0-foundation/shared.md#type-poolid), `name` [Name](../0-foundation/shared.md#type-name), `kind` [PoolKind](#type-poolkind), `capacity` integer, `held` integer, `state` State |
+| `Queue`<br/>Queue of a pool | each **Claim** with `pool_id == param.pool_id and state == Queued`<br/>asked with `pool_id` [PoolId](../0-foundation/shared.md#type-poolid) | `claim_id` [ClaimId](../0-foundation/shared.md#type-claimid), `holder` [PartyId](../7-collaboration/channel.md#type-partyid), `time_limit_seconds` integer, `queued_at` timestamp |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `PoolKind`<br/>What a pool hands out: build slots, calls under a rate limit, cache entries, seats of a licence, or the places of a work queue whose claims are the items waiting to be taken. | one of | `BuildSlots`, `RateLimit`, `Cache`, `Seats`, `Queue` |
+| <Anchor id="type-poolkind" />`PoolKind`<br/>What a pool hands out: build slots, calls under a rate limit, cache entries, seats of a licence, or the places of a work queue whose claims are the items waiting to be taken. | one of | `BuildSlots`, `RateLimit`, `Cache`, `Seats`, `Queue` |
 
 ## KPIs
 

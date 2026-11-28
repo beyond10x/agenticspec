@@ -33,14 +33,14 @@ What runs a workload. A runtime says which kinds of workload it runs and the lea
 
 One running copy of a workload.
 
-Identified by `instance_id` (`InstanceId`).
+Identified by `instance_id` ([`InstanceId`](../0-foundation/shared.md#type-instanceid)).
 
 | field | type | meaning |
 |---|---|---|
-| `workload_id` | `WorkloadId` |  |
+| `workload_id` | [`WorkloadId`](../0-foundation/shared.md#type-workloadid) |  |
 | `exit_code` | `optional integer` |  |
 | `reason` | `optional string` | Why the instance failed, as the runtime reports it. |
-| `budget_id` | `optional BudgetId` | The budget the start cost was booked against (agentic.authority RecordSpend) before the start. A booking refused over the limit (OverLimit) is a start refused at a cap; a caller that finds an instance of the workload Pending or Running joins it and starts none. |
+| `budget_id` | `optional` [`BudgetId`](../0-foundation/shared.md#type-budgetid) | The budget the start cost was booked against (agentic.authority RecordSpend) before the start. A booking refused over the limit (OverLimit) is a start refused at a cap; a caller that finds an instance of the workload Pending or Running joins it and starts none. |
 
 Relations:
 
@@ -53,13 +53,13 @@ Relations:
 
 One place that runs workloads of the kinds it names.
 
-Identified by `runtime_id` (`RuntimeId`).
+Identified by `runtime_id` ([`RuntimeId`](../0-foundation/shared.md#type-runtimeid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `kinds` | `list of WorkloadKind` |
-| `min_isolation` | `IsolationLevel` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kinds` | `list of` [`WorkloadKind`](#type-workloadkind) |
+| `min_isolation` | [`IsolationLevel`](../0-foundation/shared.md#type-isolationlevel) |
 
 Lifecycle: one state, `Available`; a recorded Runtime does not change.
 
@@ -67,17 +67,17 @@ Lifecycle: one state, `Available`; a recorded Runtime does not change.
 
 A package placed on one runtime, with its shape and its sandbox.
 
-Identified by `workload_id` (`WorkloadId`).
+Identified by `workload_id` ([`WorkloadId`](../0-foundation/shared.md#type-workloadid)).
 
 | field | type | meaning |
 |---|---|---|
-| `runtime_id` | `RuntimeId` |  |
-| `kind` | `WorkloadKind` |  |
-| `package` | `PackageDigest` |  |
-| `shape` | `Shape` |  |
-| `sandbox_id` | `SandboxId` |  |
-| `endpoint_id` | `optional EndpointId` | The endpoint a Model workload serves. |
-| `start_cost` | `optional Money` | What one start of an instance costs before it does any work, as a rented model server does. |
+| `runtime_id` | [`RuntimeId`](../0-foundation/shared.md#type-runtimeid) |  |
+| `kind` | [`WorkloadKind`](#type-workloadkind) |  |
+| `package` | [`PackageDigest`](#type-packagedigest) |  |
+| `shape` | [`Shape`](#type-shape) |  |
+| `sandbox_id` | [`SandboxId`](../0-foundation/shared.md#type-sandboxid) |  |
+| `endpoint_id` | `optional` [`EndpointId`](../0-foundation/shared.md#type-endpointid) | The endpoint a Model workload serves. |
+| `start_cost` | `optional` [`Money`](../0-foundation/shared.md#type-money) | What one start of an instance costs before it does any work, as a rented model server does. |
 
 Relations:
 
@@ -97,13 +97,13 @@ Called by: Operator.
 
 | field | type |
 |---|---|
-| `runtime_id` | `RuntimeId` |
-| `kind` | `WorkloadKind` |
-| `package` | `PackageDigest` |
-| `shape` | `Shape` |
-| `sandbox_id` | `SandboxId` |
-| `endpoint_id` | `optional EndpointId` |
-| `start_cost` | `optional Money` |
+| `runtime_id` | [`RuntimeId`](../0-foundation/shared.md#type-runtimeid) |
+| `kind` | [`WorkloadKind`](#type-workloadkind) |
+| `package` | [`PackageDigest`](#type-packagedigest) |
+| `shape` | [`Shape`](#type-shape) |
+| `sandbox_id` | [`SandboxId`](../0-foundation/shared.md#type-sandboxid) |
+| `endpoint_id` | `optional` [`EndpointId`](../0-foundation/shared.md#type-endpointid) |
+| `start_cost` | `optional` [`Money`](../0-foundation/shared.md#type-money) |
 
 | outcome | when | result |
 |---|---|---|
@@ -125,9 +125,9 @@ Called by: Operator.
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `kinds` | `list of WorkloadKind` |
-| `min_isolation` | `IsolationLevel` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kinds` | `list of` [`WorkloadKind`](#type-workloadkind) |
+| `min_isolation` | [`IsolationLevel`](../0-foundation/shared.md#type-isolationlevel) |
 
 | outcome | when | result |
 |---|---|---|
@@ -142,7 +142,7 @@ Called by: Host.
 
 | field | type |
 |---|---|
-| `instance_id` | `InstanceId` |
+| `instance_id` | [`InstanceId`](../0-foundation/shared.md#type-instanceid) |
 | `exit_code` | `integer` |
 
 | outcome | when | result |
@@ -159,7 +159,7 @@ Called by: Host.
 
 | field | type |
 |---|---|
-| `instance_id` | `InstanceId` |
+| `instance_id` | [`InstanceId`](../0-foundation/shared.md#type-instanceid) |
 | `reason` | `string` |
 
 | outcome | when | result |
@@ -176,7 +176,7 @@ Called by: Host.
 
 | field | type |
 |---|---|
-| `instance_id` | `InstanceId` |
+| `instance_id` | [`InstanceId`](../0-foundation/shared.md#type-instanceid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -192,8 +192,8 @@ Called by: Operator.
 
 | field | type |
 |---|---|
-| `workload_id` | `WorkloadId` |
-| `budget_id` | `optional BudgetId` |
+| `workload_id` | [`WorkloadId`](../0-foundation/shared.md#type-workloadid) |
+| `budget_id` | `optional` [`BudgetId`](../0-foundation/shared.md#type-budgetid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -208,7 +208,7 @@ Called by: Operator.
 
 | field | type |
 |---|---|
-| `instance_id` | `InstanceId` |
+| `instance_id` | [`InstanceId`](../0-foundation/shared.md#type-instanceid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -220,29 +220,29 @@ Called by: Operator.
 
 | event | fields | emitted by |
 |---|---|---|
-| `InstanceExited` | `instance_id` InstanceId, `exit_code` integer | `ReportExited` |
-| `InstanceFailed` | `instance_id` InstanceId, `reason` string | `ReportFailed` |
-| `InstanceRunning` | `instance_id` InstanceId | `ReportRunning` |
-| `InstanceStarted` | `instance_id` InstanceId, `workload_id` WorkloadId, `budget_id` optional BudgetId | `StartInstance` |
-| `InstanceStopped` | `instance_id` InstanceId | `StopInstance` |
-| `RuntimeRegistered` | `runtime_id` RuntimeId, `name` Name, `min_isolation` IsolationLevel | `RegisterRuntime` |
-| `WorkloadDefined` | `workload_id` WorkloadId, `runtime_id` RuntimeId, `kind` WorkloadKind, `package` PackageDigest, `sandbox_id` SandboxId, `endpoint_id` optional EndpointId | `DefineWorkload` |
+| `InstanceExited` | `instance_id` [InstanceId](../0-foundation/shared.md#type-instanceid), `exit_code` integer | `ReportExited` |
+| `InstanceFailed` | `instance_id` [InstanceId](../0-foundation/shared.md#type-instanceid), `reason` string | `ReportFailed` |
+| `InstanceRunning` | `instance_id` [InstanceId](../0-foundation/shared.md#type-instanceid) | `ReportRunning` |
+| `InstanceStarted` | `instance_id` [InstanceId](../0-foundation/shared.md#type-instanceid), `workload_id` [WorkloadId](../0-foundation/shared.md#type-workloadid), `budget_id` optional [BudgetId](../0-foundation/shared.md#type-budgetid) | `StartInstance` |
+| `InstanceStopped` | `instance_id` [InstanceId](../0-foundation/shared.md#type-instanceid) | `StopInstance` |
+| `RuntimeRegistered` | `runtime_id` [RuntimeId](../0-foundation/shared.md#type-runtimeid), `name` [Name](../0-foundation/shared.md#type-name), `min_isolation` [IsolationLevel](../0-foundation/shared.md#type-isolationlevel) | `RegisterRuntime` |
+| `WorkloadDefined` | `workload_id` [WorkloadId](../0-foundation/shared.md#type-workloadid), `runtime_id` [RuntimeId](../0-foundation/shared.md#type-runtimeid), `kind` [WorkloadKind](#type-workloadkind), `package` [PackageDigest](#type-packagedigest), `sandbox_id` [SandboxId](../0-foundation/shared.md#type-sandboxid), `endpoint_id` optional [EndpointId](../0-foundation/shared.md#type-endpointid) | `DefineWorkload` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Instances`<br/>Instances | each **Instance** | `instance_id` InstanceId, `workload_id` WorkloadId, `exit_code` optional integer, `reason` optional string, `budget_id` optional BudgetId, `state` State |
-| `Runtimes`<br/>Runtimes | each **Runtime** | `runtime_id` RuntimeId, `name` Name, `kinds` list of WorkloadKind, `min_isolation` IsolationLevel, `state` State |
-| `Workloads`<br/>Workloads | each **Workload** | `workload_id` WorkloadId, `runtime_id` RuntimeId, `kind` WorkloadKind, `package` PackageDigest, `shape` Shape, `sandbox_id` SandboxId, `endpoint_id` optional EndpointId, `start_cost` optional Money, `state` State |
+| `Instances`<br/>Instances | each **Instance** | `instance_id` [InstanceId](../0-foundation/shared.md#type-instanceid), `workload_id` [WorkloadId](../0-foundation/shared.md#type-workloadid), `exit_code` optional integer, `reason` optional string, `budget_id` optional [BudgetId](../0-foundation/shared.md#type-budgetid), `state` State |
+| `Runtimes`<br/>Runtimes | each **Runtime** | `runtime_id` [RuntimeId](../0-foundation/shared.md#type-runtimeid), `name` [Name](../0-foundation/shared.md#type-name), `kinds` list of [WorkloadKind](#type-workloadkind), `min_isolation` [IsolationLevel](../0-foundation/shared.md#type-isolationlevel), `state` State |
+| `Workloads`<br/>Workloads | each **Workload** | `workload_id` [WorkloadId](../0-foundation/shared.md#type-workloadid), `runtime_id` [RuntimeId](../0-foundation/shared.md#type-runtimeid), `kind` [WorkloadKind](#type-workloadkind), `package` [PackageDigest](#type-packagedigest), `shape` [Shape](#type-shape), `sandbox_id` [SandboxId](../0-foundation/shared.md#type-sandboxid), `endpoint_id` optional [EndpointId](../0-foundation/shared.md#type-endpointid), `start_cost` optional [Money](../0-foundation/shared.md#type-money), `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `PackageDigest`<br/>The content digest of the package a workload runs. | an identifier or value | `string` |
-| `Shape` | a record | `cpu_millis` integer, `memory_mib` integer |
-| `WorkloadKind` | one of | `Agent`, `Service`, `Job`, `Model`, `Snippet` |
+| <Anchor id="type-packagedigest" />`PackageDigest`<br/>The content digest of the package a workload runs. | an identifier or value | `string` |
+| <Anchor id="type-shape" />`Shape` | a record | `cpu_millis` integer, `memory_mib` integer |
+| <Anchor id="type-workloadkind" />`WorkloadKind` | one of | `Agent`, `Service`, `Job`, `Model`, `Snippet` |
 
 ## KPIs
 

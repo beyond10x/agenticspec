@@ -135,13 +135,14 @@ the units, their part instances and the links that cross units; a refusal lists 
 | `durable_state_unplaceable` | a runtime part with `durable_state: true` (K7, R88) in a `job`, `scheduled` or `model` unit, which runs until done or serves a model and holds no volume; or whose state volume's name, `<part>-state`, is the name of a part of the document |
 | `volume_mount_missing` | a volume a unit claims (a workspace's, or a runtime part's durable state) that no part of the unit mounts (`parts.<p>.volumes[].mount`, matched by name), or mounts at a relative path; there is no default path |
 | `unit_config_conflict` | two sources of one unit (its `packing.units` entry, its parts) give one environment variable two different values, or two parts of one unit both give `args`; K20 |
-| `unit_config_invalid` | a unit's `env`, `args` or `secret_files` of the wrong form (a name that is not `[A-Z_][A-Z0-9_]*`, a value that is neither a scalar nor `{secret: <name>}`, `args` not a list of strings, a secret file that is not `{secret, key?, path}` with an absolute `path`, on a part in no unit; K22); in a written bundle, also a `config` of the wrong form or not the one the carried binding resolves; K20 |
+| `unit_config_invalid` | a unit's `env`, `args` or `secret_files` of the wrong form (a name that is not `[A-Z_][A-Z0-9_]*`, a value that is neither a scalar, `{secret: <name>}` nor `{served_names: host_port}`, `served_names` of a unit that serves nothing (R129), `args` not a list of strings, a secret file that is not `{secret, key?, path}` with an absolute `path`, on a part in no unit; K22); in a written bundle, also a `config` of the wrong form or not the one the carried binding resolves; K20 |
 | `unit_scratch_invalid` | a unit's `scratch` of the wrong form (not a list of `{mount, size}`, a `mount` missing or not an absolute path in normal form, a `size` that is not text, another key, on a part in no unit); in a written bundle, also a `scratch` of the wrong form or not the one the carried binding resolves; K21 |
 | `unit_mount_collision` | a mount of a unit's own, a scratch directory (K21) or a secret file (K22), at the mount of another mount of the unit (a volume a part of it mounts under `parts.<p>.volumes[]`, another mount of its own), holding it or inside it, by path segment; in a written bundle, also against the volume mounts the unit carries; K21 |
 | `ui_upstream_unknown` | a UI unit (K17) reads the adapter of a unit (`ui.<ui>.upstream.unit`) the packing does not have; in a written bundle, a UI unit's `upstream.unit` that is no other unit of the bundle |
 | `ui_upstream_path_invalid` | a UI unit's (K17) base path of its upstream's adapter (`ui.<ui>.upstream.path`, text) does not start with `/`; in a written bundle, a UI unit's `upstream.path` that is not text starting with `/`. A `path` that is no text is a binding of the wrong form |
 | `nested_document_missing` | in a written bundle (`deploy check`) only: a part of block `architecture`, at any depth, pins a digest the bundle's `nested` carries no document of |
 | `nested_document_mismatch` | in a written bundle (`deploy check`) only: a carried nested document whose `content_base64` is not its `sha256`, does not parse to its `document`, or whose canonical digest is not its key |
+| `unit_ports_mismatch` | in a written bundle (`deploy check`) only: a unit's Interface ports are not the ones the ingress entries the carried contract, binding and packing give it; names the unit and the port |
 | `requirement_kpi_unknown`, `requirement_invalid` | a requirement (K12) names a KPI no stage knows, or is not `{kpi, at_least \| at_most \| equals, part?, window?}` with one number; `sim check` refuses both as `architecture_refused` |
 | `ui_archive_mismatch` | at bundle time, the archive a UI of the consumer's own names (`ui.<name>.source.archive`) is not its `digest`; in a written bundle (`deploy check`), a UI unit's archive is not in `files`, or its SHA-256 is not the unit's `code.digest` |
 | `ui_export_unknown` | a UI serves an export (`ui.<name>.export`; `operator.ui` for the built-in UIs) that no ingress of the architecture has |
@@ -190,13 +191,13 @@ Each entry of `units`:
 | `checks` | `startup`, `ready`, `alive`, each with its kind and path or command, and `port` (an integer) where the binding gives one (`checks.<unit>.<check>.port`). An agent unit with `expose.a2a` uses Loom's readiness and liveness probes (`loom:README.md:727`); without it, `b10x-loom agent check` is its startup command |
 | `schedule` | for `scheduled`: the cron rule the binding gives (K18) |
 | `clock` | for `scheduled`: the trigger and schedule that wake it, its `policy` and `max_parallel` as the overlap rule |
-| `upstream` | for a UI unit (K17): `{unit, port, path}`, the unit whose adapter the page reads and the `api_base` of its `config.json` |
+| `upstream` | for a UI unit (K17): `{unit, port, path, secret?}`, the unit whose adapter the page reads, the `api_base` of its `config.json` and the name of the credential it presents there |
 | `config` | the non-secret configuration the binding gives the unit (K20): `env`, variable names sorted, each value text or `{secret: <name>}`, `args`, and `secret_files` (K22), `{path, secret, key?}` sorted by `path`; absent when it gives none |
 | `scratch` | the scratch directories the binding gives the unit (K21): `{mount, size}` each, sorted by `mount`; no claim, absent when it gives none |
 | `secrets` | every secret by name; never a value |
 | `egress` | every destination by name: another unit's link with transport and protocol, or an `external` dependency. Each entry carries `name`, the string the target resolves: an external part's reach name (or its address, when the reach is one), the target unit's name for a crossing, the declared name for a named destination; and `address` when the binding resolves one (a named destination's `address`, a CIDR block or `<host>:<port>` or `{namespace, labels}`; an external part's reach address). A named destination the binding does not resolve carries `unresolved: true`. Nothing undeclared is granted (`weft:docs/domain-sketch.md:364-365`) |
 | `roles` | the abstract roles the unit needs (below) |
-| `ports` | the contract ports its parts use, by their derived names (`agenticspec sim contract`, `blocks/ports.json`), with the settings that narrow them; cloudspec holds them unchanged, and a target matches a runtime against them, more than one runtime per role being possible |
+| `ports` | the contract ports its parts use, by their derived names (`agenticspec sim contract`, `blocks/ports.json`), with the settings that narrow them, and the Interface ports of each export of an ingress the unit serves (`architecture.read`, `.command`, `.actions`, `.describe` over `http`, `architecture.feed` over `event_stream`, as the interface uses them; settings `{ingress, protocol}`); cloudspec holds them unchanged, and a target matches a runtime against them, more than one runtime per role being possible |
 | `source` | bundle digest, unit name, part paths: carried into every object translated from the unit and every observation of it (C3) |
 
 **Durable state of a runtime part (R88).** A workspace is files at a base revision (Checkout,
@@ -403,7 +404,7 @@ semantics, `on_message` and `on_event` triggers, spawned sub-agents, principal p
 ## K17 A UI is a unit of its own
 
 Settled with the translator, names exact. A binding asks for a UI under `ui:`:
-`ui: {operator: {port, bind, upstream: {unit, port, path}}}`, every key optional. Without `ui:` the
+`ui: {operator: {port, bind, upstream: {unit, port, path, secret}}}`, every key optional. Without `ui:` the
 bundle is the bundle it was (K16's fixtures keep their bytes); with it, the bundle stays `/1`: the
 additions are a unit, the optional member `files` and the unit of one ingress entry.
 
@@ -423,6 +424,14 @@ additions are a unit, the optional member `files` and the unit of one ingress en
   is served by the same unit; `path`, the binding's `upstream.path` (`/api/` when absent), the
   `api_base` of a built-in UI's `config.json` (the archive of a UI of the consumer's own is
   carried as it is). A binding without `path` gives the bundle it gave before.
+- `upstream.secret` (R128) is the name of the credential the UI presents to its upstream, the
+  `bearer` credential of the runtime UI interface, never a value. A part of the upstream unit
+  declares it (`parts.<part>.secrets`), as a secret of any unit is declared; the UI unit carries it
+  in `upstream.secret` and in `secrets`, so the client and its upstream share one declared secret.
+  A name that is none is `secret_value`; one no part of the upstream unit declares, or that the
+  UI unit's `secrets` does not list, is `secret_undeclared`, at bundle and at check. A binding
+  without it gives the bundle it gave before. How a target mounts the secret into the static
+  server is the target's.
 - Its claims and check ports come from the binding as for any other unit, by the unit's name:
   `claims.operator-ui` (500 millicores, 512 MiB and no accelerator when absent) and
   `checks.operator-ui.<ready|alive>.port` (the export's port when absent).
@@ -516,7 +525,17 @@ without configuration keeps its bytes.
 
 - **Binding.** `parts.<p>.env: {NAME: value}` and `parts.<p>.args: [string]`, and the same `env`
   and `args` on a unit `packing.units` lists. `NAME` is `[A-Z_][A-Z0-9_]*`; a value is text, a
-  number or a boolean taken as its text, or `{secret: <name>}`.
+  number or a boolean taken as its text, `{secret: <name>}`, or `{served_names: host_port}`.
+- **Served names (R129).** `{served_names: host_port}` is filled in by the bundle with the
+  comma-joined, sorted, deduplicated list of `<unit name>:<port>` for each port the unit serves
+  (each `ingress` entry of the bundle whose `unit` it is and that has a `port`, and the `port` the
+  `upstream` of a UI names for it), and each `address` the binding gives an export it serves, as
+  written. The unit's name is the name a target resolves inside its scope (K7); a name the target
+  adds inside its scope (a namespace-qualified service name) is the translator's. The variable is
+  the one the program reads, chosen by the binding. A unit that serves no port and no address is
+  refused: an empty list would allow no Host. Resolution runs after the `ingress` entries and the
+  UI units exist; the bundle carries text, so `deploy check` compares it with what the carried
+  `ingress` and `units` give.
 - **Secrets.** `{secret: <name>}` is a reference through the secrets of the unit
   (`deploy/grants.rs`): the name is a secret name (`secret_value`) that a part of the unit
   declares (`secret_undeclared`). The bundle carries the reference, never a value.
@@ -525,7 +544,9 @@ without configuration keeps its bytes.
   Each member is left out when empty, and `config` when both are.
 - **Refusals.** `unit_config_conflict`: two sources of one unit give one variable two different
   values, or two parts of one unit both give `args`. `unit_config_invalid`: a name that is no
-  variable name, a value of another kind (a list, a mapping other than `{secret}`, null), an `env`
+  variable name, a value of another kind (a list, a mapping other than `{secret}` and
+  `{served_names: host_port}`, null), `served_names` of another form or of a unit that serves
+  nothing, an `env`
   that is no mapping, `args` that are not a list of strings, `env` or `args` on a part in no unit.
   A finding names the unit, the source and the variable, never a value.
 - **Check.** `deploy check` reads each unit's `config` back: one of the wrong form, or one that is

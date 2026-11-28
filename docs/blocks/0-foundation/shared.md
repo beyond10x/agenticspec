@@ -49,85 +49,85 @@ Nothing: this block is the foundation.
 
 | type | is | values or fields |
 |---|---|---|
-| `AgentId` | an identifier or value | `uuid` |
-| `AgentRevisionId` | an identifier or value | `uuid` |
-| `ArchitectureId` | an identifier or value | `uuid` |
-| `ArchitectureRevisionId` | an identifier or value | `uuid` |
-| `ArchitectureRunId` | an identifier or value | `uuid` |
-| `AssignmentId` | an identifier or value | `uuid` |
-| `Attribution` | one of | `Known`, `Inferred`, `NotRecorded` |
-| `BudgetId` | an identifier or value | `uuid` |
-| `ChannelId` | an identifier or value | `uuid` |
-| `ClaimId` | an identifier or value | `uuid` |
-| `Content` | a record | `digest` string, `length` integer, `class` string |
-| `ContractId` | an identifier or value | `uuid` |
-| `Decider` | one of | `PermissionMode`, `Classifier`, `Hook`, `Rule`, `Delegate`, `Human`, `NotRecorded` |
-| `DecisionId` | an identifier or value | `uuid` |
-| `DelegationId` | an identifier or value | `uuid` |
-| `DeliverableId` | an identifier or value | `uuid` |
-| `DeploymentId` | an identifier or value | `uuid` |
-| `DeploymentUnitId` | an identifier or value | `uuid` |
-| `EndpointId` | an identifier or value | `uuid` |
-| `ExperimentId` | an identifier or value | `uuid` |
-| `ExportId` | an identifier or value | `uuid` |
-| `FiringId` | an identifier or value | `uuid` |
-| `GatewayId` | an identifier or value | `uuid` |
-| `GrantId` | an identifier or value | `uuid` |
-| `HarnessId` | an identifier or value | `uuid` |
-| `HarnessSessionId` | an identifier or value | `uuid` |
-| `InferenceId` | an identifier or value | `uuid` |
-| `IngressId` | an identifier or value | `uuid` |
-| `InstallationId` | an identifier or value | `uuid` |
-| `InstanceId` | an identifier or value | `uuid` |
-| `IsolationLevel` | one of | `None`, `Process`, `Container`, `UserKernel`, `MicroVm` |
-| `KnowledgeId` | an identifier or value | `uuid` |
-| `KpiId` | an identifier or value | `uuid` |
-| `LeaseId` | an identifier or value | `uuid` |
-| `LinkId` | an identifier or value | `uuid` |
-| `MessageId` | an identifier or value | `uuid` |
-| `ModelId` | an identifier or value | `uuid` |
-| `Money` | a record | `micro_usd` integer |
-| `Name` | an identifier or value | `string` |
-| `PartId` | an identifier or value | `uuid` |
-| `PatchApplicationId` | an identifier or value | `uuid` |
-| `PatchId` | an identifier or value | `uuid` |
-| `PermissionModeId` | an identifier or value | `uuid` |
-| `PlacementId` | an identifier or value | `uuid` |
-| `PoolId` | an identifier or value | `uuid` |
-| `PortId` | an identifier or value | `uuid` |
-| `PostId` | an identifier or value | `uuid` |
-| `PrincipalId` | an identifier or value | `uuid` |
-| `PrincipalKind` | one of | `Human`, `Organization`, `Service`, `Agent` |
-| `ProcessId` | an identifier or value | `uuid` |
-| `ProfileId` | an identifier or value | `uuid` |
-| `ProposalId` | an identifier or value | `uuid` |
-| `ProviderId` | an identifier or value | `uuid` |
-| `QueryId` | an identifier or value | `uuid` |
-| `QuestionId` | an identifier or value | `uuid` |
-| `ReadId` | an identifier or value | `uuid` |
-| `RecordId` | an identifier or value | `uuid` |
-| `RouteId` | an identifier or value | `uuid` |
-| `RunId` | an identifier or value | `uuid` |
-| `RuntimeId` | an identifier or value | `uuid` |
-| `SandboxId` | an identifier or value | `uuid` |
-| `ScheduleId` | an identifier or value | `uuid` |
-| `Sharing` | one of | `Exclusive`, `SharedReadOnly`, `SharedReadWrite` |
-| `StepId` | an identifier or value | `uuid` |
-| `StoreId` | an identifier or value | `uuid` |
-| `SubscriptionId` | an identifier or value | `uuid` |
-| `TaskId` | an identifier or value | `uuid` |
-| `ToolCallId` | an identifier or value | `uuid` |
-| `ToolCategory` | one of | `Read`, `Search`, `Edit`, `Execute`, `Network`, `Spawn`, `Message`, `Plan`, `Other` |
-| `ToolId` | an identifier or value | `uuid` |
-| `ToolProviderId` | an identifier or value | `uuid` |
-| `TriggerId` | an identifier or value | `uuid` |
-| `TurnId` | an identifier or value | `uuid` |
-| `UpstreamId` | an identifier or value | `uuid` |
-| `Usage` | a record | `input_tokens` integer, `cache_read_tokens` integer, `cache_write_tokens` integer, `output_tokens` integer |
-| `Verdict` | one of | `Allow`, `Deny`, `ApprovalRequired` |
-| `WorkModeId` | an identifier or value | `uuid` |
-| `WorkloadId` | an identifier or value | `uuid` |
-| `WorkspaceId` | an identifier or value | `uuid` |
+| <Anchor id="type-agentid" />`AgentId` | an identifier or value | `uuid` |
+| <Anchor id="type-agentrevisionid" />`AgentRevisionId` | an identifier or value | `uuid` |
+| <Anchor id="type-architectureid" />`ArchitectureId` | an identifier or value | `uuid` |
+| <Anchor id="type-architecturerevisionid" />`ArchitectureRevisionId` | an identifier or value | `uuid` |
+| <Anchor id="type-architecturerunid" />`ArchitectureRunId` | an identifier or value | `uuid` |
+| <Anchor id="type-assignmentid" />`AssignmentId` | an identifier or value | `uuid` |
+| <Anchor id="type-attribution" />`Attribution` | one of | `Known`, `Inferred`, `NotRecorded` |
+| <Anchor id="type-budgetid" />`BudgetId` | an identifier or value | `uuid` |
+| <Anchor id="type-channelid" />`ChannelId` | an identifier or value | `uuid` |
+| <Anchor id="type-claimid" />`ClaimId` | an identifier or value | `uuid` |
+| <Anchor id="type-content" />`Content` | a record | `digest` string, `length` integer, `class` string |
+| <Anchor id="type-contractid" />`ContractId` | an identifier or value | `uuid` |
+| <Anchor id="type-decider" />`Decider` | one of | `PermissionMode`, `Classifier`, `Hook`, `Rule`, `Delegate`, `Human`, `NotRecorded` |
+| <Anchor id="type-decisionid" />`DecisionId` | an identifier or value | `uuid` |
+| <Anchor id="type-delegationid" />`DelegationId` | an identifier or value | `uuid` |
+| <Anchor id="type-deliverableid" />`DeliverableId` | an identifier or value | `uuid` |
+| <Anchor id="type-deploymentid" />`DeploymentId` | an identifier or value | `uuid` |
+| <Anchor id="type-deploymentunitid" />`DeploymentUnitId` | an identifier or value | `uuid` |
+| <Anchor id="type-endpointid" />`EndpointId` | an identifier or value | `uuid` |
+| <Anchor id="type-experimentid" />`ExperimentId` | an identifier or value | `uuid` |
+| <Anchor id="type-exportid" />`ExportId` | an identifier or value | `uuid` |
+| <Anchor id="type-firingid" />`FiringId` | an identifier or value | `uuid` |
+| <Anchor id="type-gatewayid" />`GatewayId` | an identifier or value | `uuid` |
+| <Anchor id="type-grantid" />`GrantId` | an identifier or value | `uuid` |
+| <Anchor id="type-harnessid" />`HarnessId` | an identifier or value | `uuid` |
+| <Anchor id="type-harnesssessionid" />`HarnessSessionId` | an identifier or value | `uuid` |
+| <Anchor id="type-inferenceid" />`InferenceId` | an identifier or value | `uuid` |
+| <Anchor id="type-ingressid" />`IngressId` | an identifier or value | `uuid` |
+| <Anchor id="type-installationid" />`InstallationId` | an identifier or value | `uuid` |
+| <Anchor id="type-instanceid" />`InstanceId` | an identifier or value | `uuid` |
+| <Anchor id="type-isolationlevel" />`IsolationLevel` | one of | `None`, `Process`, `Container`, `UserKernel`, `MicroVm` |
+| <Anchor id="type-knowledgeid" />`KnowledgeId` | an identifier or value | `uuid` |
+| <Anchor id="type-kpiid" />`KpiId` | an identifier or value | `uuid` |
+| <Anchor id="type-leaseid" />`LeaseId` | an identifier or value | `uuid` |
+| <Anchor id="type-linkid" />`LinkId` | an identifier or value | `uuid` |
+| <Anchor id="type-messageid" />`MessageId` | an identifier or value | `uuid` |
+| <Anchor id="type-modelid" />`ModelId` | an identifier or value | `uuid` |
+| <Anchor id="type-money" />`Money` | a record | `micro_usd` integer |
+| <Anchor id="type-name" />`Name` | an identifier or value | `string` |
+| <Anchor id="type-partid" />`PartId` | an identifier or value | `uuid` |
+| <Anchor id="type-patchapplicationid" />`PatchApplicationId` | an identifier or value | `uuid` |
+| <Anchor id="type-patchid" />`PatchId` | an identifier or value | `uuid` |
+| <Anchor id="type-permissionmodeid" />`PermissionModeId` | an identifier or value | `uuid` |
+| <Anchor id="type-placementid" />`PlacementId` | an identifier or value | `uuid` |
+| <Anchor id="type-poolid" />`PoolId` | an identifier or value | `uuid` |
+| <Anchor id="type-portid" />`PortId` | an identifier or value | `uuid` |
+| <Anchor id="type-postid" />`PostId` | an identifier or value | `uuid` |
+| <Anchor id="type-principalid" />`PrincipalId` | an identifier or value | `uuid` |
+| <Anchor id="type-principalkind" />`PrincipalKind` | one of | `Human`, `Organization`, `Service`, `Agent` |
+| <Anchor id="type-processid" />`ProcessId` | an identifier or value | `uuid` |
+| <Anchor id="type-profileid" />`ProfileId` | an identifier or value | `uuid` |
+| <Anchor id="type-proposalid" />`ProposalId` | an identifier or value | `uuid` |
+| <Anchor id="type-providerid" />`ProviderId` | an identifier or value | `uuid` |
+| <Anchor id="type-queryid" />`QueryId` | an identifier or value | `uuid` |
+| <Anchor id="type-questionid" />`QuestionId` | an identifier or value | `uuid` |
+| <Anchor id="type-readid" />`ReadId` | an identifier or value | `uuid` |
+| <Anchor id="type-recordid" />`RecordId` | an identifier or value | `uuid` |
+| <Anchor id="type-routeid" />`RouteId` | an identifier or value | `uuid` |
+| <Anchor id="type-runid" />`RunId` | an identifier or value | `uuid` |
+| <Anchor id="type-runtimeid" />`RuntimeId` | an identifier or value | `uuid` |
+| <Anchor id="type-sandboxid" />`SandboxId` | an identifier or value | `uuid` |
+| <Anchor id="type-scheduleid" />`ScheduleId` | an identifier or value | `uuid` |
+| <Anchor id="type-sharing" />`Sharing` | one of | `Exclusive`, `SharedReadOnly`, `SharedReadWrite` |
+| <Anchor id="type-stepid" />`StepId` | an identifier or value | `uuid` |
+| <Anchor id="type-storeid" />`StoreId` | an identifier or value | `uuid` |
+| <Anchor id="type-subscriptionid" />`SubscriptionId` | an identifier or value | `uuid` |
+| <Anchor id="type-taskid" />`TaskId` | an identifier or value | `uuid` |
+| <Anchor id="type-toolcallid" />`ToolCallId` | an identifier or value | `uuid` |
+| <Anchor id="type-toolcategory" />`ToolCategory` | one of | `Read`, `Search`, `Edit`, `Execute`, `Network`, `Spawn`, `Message`, `Plan`, `Other` |
+| <Anchor id="type-toolid" />`ToolId` | an identifier or value | `uuid` |
+| <Anchor id="type-toolproviderid" />`ToolProviderId` | an identifier or value | `uuid` |
+| <Anchor id="type-triggerid" />`TriggerId` | an identifier or value | `uuid` |
+| <Anchor id="type-turnid" />`TurnId` | an identifier or value | `uuid` |
+| <Anchor id="type-upstreamid" />`UpstreamId` | an identifier or value | `uuid` |
+| <Anchor id="type-usage" />`Usage` | a record | `input_tokens` integer, `cache_read_tokens` integer, `cache_write_tokens` integer, `output_tokens` integer |
+| <Anchor id="type-verdict" />`Verdict` | one of | `Allow`, `Deny`, `ApprovalRequired` |
+| <Anchor id="type-workmodeid" />`WorkModeId` | an identifier or value | `uuid` |
+| <Anchor id="type-workloadid" />`WorkloadId` | an identifier or value | `uuid` |
+| <Anchor id="type-workspaceid" />`WorkspaceId` | an identifier or value | `uuid` |
 
 ## KPIs
 

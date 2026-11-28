@@ -7,7 +7,7 @@ use agenticspec_sim::check::check;
 use agenticspec_sim::cli::{self, CheckOptions, ContractOptions};
 use agenticspec_sim::contract::derive::{self, Contract};
 use agenticspec_sim::contract::ingress::{self, ContractIngress, Kpis, OpKind, RULES};
-use agenticspec_sim::contract::ports::{PortsFile, Role};
+use agenticspec_sim::contract::ports::{Kind, PortsFile, Role};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
@@ -258,6 +258,36 @@ fn the_audience_of_an_ingress_counts_as_reached() {
     bare.as_object_mut().unwrap().remove("ingress");
     let unreached: Vec<String> = check(&bare).iter().map(|r| r.part().to_owned()).collect();
     assert_eq!(unreached, ["admin", "monitor"]);
+}
+
+/// An Interface port's answers are no commands, so the check of `plays` is blind to it: every
+/// fixture whose ingress plays an actor gets the same refusals and operations with the Interface
+/// ports of the ports file as without them.
+#[test]
+fn an_interface_port_leaves_the_check_of_plays_as_it_was() {
+    let with = ports();
+    let mut without = with.clone();
+    without.ports.retain(|p| p.kind != Kind::Interface);
+    assert_eq!(with.ports.len() - without.ports.len(), 5);
+    let mut played = 0;
+    for name in RULES.iter().copied().chain(["accepted"]) {
+        let doc = load(&fixture(name));
+        if !serde_json::to_string(&doc).unwrap().contains("\"plays\"") {
+            continue;
+        }
+        played += 1;
+        let run = |ports: &PortsFile| {
+            let contract = derive::derive(&doc, ports).unwrap();
+            let (resolved, refusals) = ingress::resolve(&doc, &contract, ports, &kpis());
+            let ops: Vec<Vec<String>> = resolved
+                .iter()
+                .map(|i| i.operations.iter().map(|o| o.name.clone()).collect())
+                .collect();
+            (ops, refusals)
+        };
+        assert_eq!(run(&with), run(&without), "{name}");
+    }
+    assert!(played >= 4, "{played} fixtures play an actor");
 }
 
 #[test]

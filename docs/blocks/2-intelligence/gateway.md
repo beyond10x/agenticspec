@@ -32,18 +32,18 @@ No block depends on this one.
 
 The record of one call, under the InferenceId it carries into `agentic.model`. Every call has one, whether it was admitted or not. Recorded until a call that was admitted completes; a refused call stays Recorded.
 
-Identified by `inference_id` (`InferenceId`).
+Identified by `inference_id` ([`InferenceId`](../0-foundation/shared.md#type-inferenceid)).
 
 | field | type | meaning |
 |---|---|---|
-| `gateway_id` | `GatewayId` |  |
-| `caller` | `PrincipalId` |  |
-| `route_id` | `RouteId` |  |
-| `admission` | `Admission` |  |
-| `budget_left` | `Money` | What the caller's budget held when the call was decided. |
-| `upstream_id` | `UpstreamId` | The upstream the gateway named for the route; for a no-upstream call it may name nothing that exists. |
-| `usage` | `optional Usage` |  |
-| `outcome` | `optional InferenceOutcome` |  |
+| `gateway_id` | [`GatewayId`](../0-foundation/shared.md#type-gatewayid) |  |
+| `caller` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |  |
+| `route_id` | [`RouteId`](../0-foundation/shared.md#type-routeid) |  |
+| `admission` | [`Admission`](#type-admission) |  |
+| `budget_left` | [`Money`](../0-foundation/shared.md#type-money) | What the caller's budget held when the call was decided. |
+| `upstream_id` | [`UpstreamId`](../0-foundation/shared.md#type-upstreamid) | The upstream the gateway named for the route; for a no-upstream call it may name nothing that exists. |
+| `usage` | `optional` [`Usage`](../0-foundation/shared.md#type-usage) |  |
+| `outcome` | `optional` [`InferenceOutcome`](model.md#type-inferenceoutcome) |  |
 
 Relations:
 
@@ -56,11 +56,11 @@ Relations:
 
 One gateway. Serving admits calls, Draining finishes what runs and admits nothing, Stopped is final.
 
-Identified by `gateway_id` (`GatewayId`).
+Identified by `gateway_id` ([`GatewayId`](../0-foundation/shared.md#type-gatewayid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 
 Relations:
 
@@ -73,12 +73,12 @@ Relations:
 
 An endpoint behind one gateway. Attached takes calls, Saturated has reached its rate limit and takes none until it recovers, Detached is gone.
 
-Identified by `upstream_id` (`UpstreamId`).
+Identified by `upstream_id` ([`UpstreamId`](../0-foundation/shared.md#type-upstreamid)).
 
 | field | type |
 |---|---|
-| `gateway_id` | `GatewayId` |
-| `endpoint_id` | `EndpointId` |
+| `gateway_id` | [`GatewayId`](../0-foundation/shared.md#type-gatewayid) |
+| `endpoint_id` | [`EndpointId`](../0-foundation/shared.md#type-endpointid) |
 
 Relations:
 
@@ -96,13 +96,13 @@ Called by: Gateway.
 
 | field | type |
 |---|---|
-| `inference_id` | `InferenceId` |
-| `gateway_id` | `GatewayId` |
-| `caller` | `PrincipalId` |
-| `route_id` | `RouteId` |
-| `upstream_id` | `UpstreamId` |
-| `budget_left` | `Money` |
-| `request` | `Content` |
+| `inference_id` | [`InferenceId`](../0-foundation/shared.md#type-inferenceid) |
+| `gateway_id` | [`GatewayId`](../0-foundation/shared.md#type-gatewayid) |
+| `caller` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `route_id` | [`RouteId`](../0-foundation/shared.md#type-routeid) |
+| `upstream_id` | [`UpstreamId`](../0-foundation/shared.md#type-upstreamid) |
+| `budget_left` | [`Money`](../0-foundation/shared.md#type-money) |
+| `request` | [`Content`](../0-foundation/shared.md#type-content) |
 
 | outcome | when | result |
 |---|---|---|
@@ -123,9 +123,9 @@ Called by: Gateway operator.
 
 | field | type |
 |---|---|
-| `upstream_id` | `UpstreamId` |
-| `gateway_id` | `GatewayId` |
-| `endpoint_id` | `EndpointId` |
+| `upstream_id` | [`UpstreamId`](../0-foundation/shared.md#type-upstreamid) |
+| `gateway_id` | [`GatewayId`](../0-foundation/shared.md#type-gatewayid) |
+| `endpoint_id` | [`EndpointId`](../0-foundation/shared.md#type-endpointid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -142,9 +142,9 @@ Called by: Gateway.
 
 | field | type |
 |---|---|
-| `inference_id` | `InferenceId` |
-| `outcome` | `InferenceOutcome` |
-| `usage` | `Usage` |
+| `inference_id` | [`InferenceId`](../0-foundation/shared.md#type-inferenceid) |
+| `outcome` | [`InferenceOutcome`](model.md#type-inferenceoutcome) |
+| `usage` | [`Usage`](../0-foundation/shared.md#type-usage) |
 
 | outcome | when | result |
 |---|---|---|
@@ -160,7 +160,7 @@ Called by: Gateway operator.
 
 | field | type |
 |---|---|
-| `upstream_id` | `UpstreamId` |
+| `upstream_id` | [`UpstreamId`](../0-foundation/shared.md#type-upstreamid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -175,7 +175,7 @@ Called by: Gateway operator.
 
 | field | type |
 |---|---|
-| `gateway_id` | `GatewayId` |
+| `gateway_id` | [`GatewayId`](../0-foundation/shared.md#type-gatewayid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -190,8 +190,8 @@ Called by: Gateway operator.
 
 | field | type |
 |---|---|
-| `gateway_id` | `GatewayId` |
-| `name` | `Name` |
+| `gateway_id` | [`GatewayId`](../0-foundation/shared.md#type-gatewayid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 
 | outcome | when | result |
 |---|---|---|
@@ -205,7 +205,7 @@ Called by: Gateway.
 
 | field | type |
 |---|---|
-| `upstream_id` | `UpstreamId` |
+| `upstream_id` | [`UpstreamId`](../0-foundation/shared.md#type-upstreamid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -220,7 +220,7 @@ Called by: Gateway.
 
 | field | type |
 |---|---|
-| `upstream_id` | `UpstreamId` |
+| `upstream_id` | [`UpstreamId`](../0-foundation/shared.md#type-upstreamid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -235,7 +235,7 @@ Called by: Gateway operator.
 
 | field | type |
 |---|---|
-| `gateway_id` | `GatewayId` |
+| `gateway_id` | [`GatewayId`](../0-foundation/shared.md#type-gatewayid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -246,29 +246,29 @@ Called by: Gateway operator.
 
 | event | fields | emitted by |
 |---|---|---|
-| `CallCompleted` | `inference_id` InferenceId, `outcome` InferenceOutcome, `usage` Usage | `CompleteCall` |
-| `CallDecided` | `inference_id` InferenceId, `gateway_id` GatewayId, `caller` PrincipalId, `route_id` RouteId, `admission` Admission, `upstream_id` UpstreamId, `request` Content | `AdmitCall` |
-| `GatewayDrained` | `gateway_id` GatewayId | `DrainGateway` |
-| `GatewayOpened` | `gateway_id` GatewayId, `name` Name | `OpenGateway` |
-| `GatewayStopped` | `gateway_id` GatewayId | `StopGateway` |
-| `UpstreamAttached` | `upstream_id` UpstreamId, `gateway_id` GatewayId, `endpoint_id` EndpointId | `AttachUpstream` |
-| `UpstreamDetached` | `upstream_id` UpstreamId | `DetachUpstream` |
-| `UpstreamRestored` | `upstream_id` UpstreamId | `RestoreUpstream` |
-| `UpstreamSaturated` | `upstream_id` UpstreamId | `SaturateUpstream` |
+| `CallCompleted` | `inference_id` [InferenceId](../0-foundation/shared.md#type-inferenceid), `outcome` [InferenceOutcome](model.md#type-inferenceoutcome), `usage` [Usage](../0-foundation/shared.md#type-usage) | `CompleteCall` |
+| `CallDecided` | `inference_id` [InferenceId](../0-foundation/shared.md#type-inferenceid), `gateway_id` [GatewayId](../0-foundation/shared.md#type-gatewayid), `caller` [PrincipalId](../0-foundation/shared.md#type-principalid), `route_id` [RouteId](../0-foundation/shared.md#type-routeid), `admission` [Admission](#type-admission), `upstream_id` [UpstreamId](../0-foundation/shared.md#type-upstreamid), `request` [Content](../0-foundation/shared.md#type-content) | `AdmitCall` |
+| `GatewayDrained` | `gateway_id` [GatewayId](../0-foundation/shared.md#type-gatewayid) | `DrainGateway` |
+| `GatewayOpened` | `gateway_id` [GatewayId](../0-foundation/shared.md#type-gatewayid), `name` [Name](../0-foundation/shared.md#type-name) | `OpenGateway` |
+| `GatewayStopped` | `gateway_id` [GatewayId](../0-foundation/shared.md#type-gatewayid) | `StopGateway` |
+| `UpstreamAttached` | `upstream_id` [UpstreamId](../0-foundation/shared.md#type-upstreamid), `gateway_id` [GatewayId](../0-foundation/shared.md#type-gatewayid), `endpoint_id` [EndpointId](../0-foundation/shared.md#type-endpointid) | `AttachUpstream` |
+| `UpstreamDetached` | `upstream_id` [UpstreamId](../0-foundation/shared.md#type-upstreamid) | `DetachUpstream` |
+| `UpstreamRestored` | `upstream_id` [UpstreamId](../0-foundation/shared.md#type-upstreamid) | `RestoreUpstream` |
+| `UpstreamSaturated` | `upstream_id` [UpstreamId](../0-foundation/shared.md#type-upstreamid) | `SaturateUpstream` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Calls`<br/>Calls | each **Call** | `inference_id` InferenceId, `gateway_id` GatewayId, `caller` PrincipalId, `route_id` RouteId, `admission` Admission, `budget_left` Money, `upstream_id` UpstreamId, `usage` optional Usage, `outcome` optional InferenceOutcome, `state` State |
-| `Gateways`<br/>Gateways | each **Gateway** | `gateway_id` GatewayId, `name` Name, `state` State |
-| `Upstreams`<br/>Upstreams | each **Upstream** | `upstream_id` UpstreamId, `gateway_id` GatewayId, `endpoint_id` EndpointId, `state` State |
+| `Calls`<br/>Calls | each **Call** | `inference_id` [InferenceId](../0-foundation/shared.md#type-inferenceid), `gateway_id` [GatewayId](../0-foundation/shared.md#type-gatewayid), `caller` [PrincipalId](../0-foundation/shared.md#type-principalid), `route_id` [RouteId](../0-foundation/shared.md#type-routeid), `admission` [Admission](#type-admission), `budget_left` [Money](../0-foundation/shared.md#type-money), `upstream_id` [UpstreamId](../0-foundation/shared.md#type-upstreamid), `usage` optional [Usage](../0-foundation/shared.md#type-usage), `outcome` optional [InferenceOutcome](model.md#type-inferenceoutcome), `state` State |
+| `Gateways`<br/>Gateways | each **Gateway** | `gateway_id` [GatewayId](../0-foundation/shared.md#type-gatewayid), `name` [Name](../0-foundation/shared.md#type-name), `state` State |
+| `Upstreams`<br/>Upstreams | each **Upstream** | `upstream_id` [UpstreamId](../0-foundation/shared.md#type-upstreamid), `gateway_id` [GatewayId](../0-foundation/shared.md#type-gatewayid), `endpoint_id` [EndpointId](../0-foundation/shared.md#type-endpointid), `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `Admission`<br/>How the gateway decided one call. | one of | `Admitted`, `OverBudget`, `RateLimited`, `NoUpstream` |
+| <Anchor id="type-admission" />`Admission`<br/>How the gateway decided one call. | one of | `Admitted`, `OverBudget`, `RateLimited`, `NoUpstream` |
 
 ## KPIs
 

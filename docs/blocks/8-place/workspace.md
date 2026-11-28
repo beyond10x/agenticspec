@@ -33,13 +33,13 @@ No block depends on this one.
 
 A party's right to work in a workspace until it expires.
 
-Identified by `lease_id` (`LeaseId`).
+Identified by `lease_id` ([`LeaseId`](../0-foundation/shared.md#type-leaseid)).
 
 | field | type | meaning |
 |---|---|---|
-| `workspace_id` | `WorkspaceId` |  |
-| `holder` | `PartyId` |  |
-| `sharing` | `Sharing` | The workspace's sharing when the lease was requested. |
+| `workspace_id` | [`WorkspaceId`](../0-foundation/shared.md#type-workspaceid) |  |
+| `holder` | [`PartyId`](../7-collaboration/channel.md#type-partyid) |  |
+| `sharing` | [`Sharing`](../0-foundation/shared.md#type-sharing) | The workspace's sharing when the lease was requested. |
 | `expires_at` | `timestamp` |  |
 | `writes` | `integer` |  |
 
@@ -55,20 +55,20 @@ Always holds: `writes >= 0`.
 
 A change leaving a workspace, made under a live lease.
 
-Identified by `proposal_id` (`ProposalId`).
+Identified by `proposal_id` ([`ProposalId`](../0-foundation/shared.md#type-proposalid)).
 
 | field | type | meaning |
 |---|---|---|
-| `workspace_id` | `WorkspaceId` |  |
-| `lease_id` | `LeaseId` |  |
-| `proposed_by` | `PartyId` |  |
-| `base_revision` | `Revision` |  |
-| `change` | `Content` |  |
-| `merged_revision` | `optional Revision` |  |
-| `superseded_by` | `optional ProposalId` |  |
-| `handback` | `optional RecordId` | The artifact the change is handed back as, a record of an artifact store (`agentic.store`). |
-| `head_revision` | `optional Revision` | The revision the change ends at when it was proposed. |
-| `merged_under` | `optional GrantId` | The standing grant under which it was merged without asking, when one was. |
+| `workspace_id` | [`WorkspaceId`](../0-foundation/shared.md#type-workspaceid) |  |
+| `lease_id` | [`LeaseId`](../0-foundation/shared.md#type-leaseid) |  |
+| `proposed_by` | [`PartyId`](../7-collaboration/channel.md#type-partyid) |  |
+| `base_revision` | [`Revision`](#type-revision) |  |
+| `change` | [`Content`](../0-foundation/shared.md#type-content) |  |
+| `merged_revision` | `optional` [`Revision`](#type-revision) |  |
+| `superseded_by` | `optional` [`ProposalId`](../0-foundation/shared.md#type-proposalid) |  |
+| `handback` | `optional` [`RecordId`](../0-foundation/shared.md#type-recordid) | The artifact the change is handed back as, a record of an artifact store (`agentic.store`). |
+| `head_revision` | `optional` [`Revision`](#type-revision) | The revision the change ends at when it was proposed. |
+| `merged_under` | `optional` [`GrantId`](../0-foundation/shared.md#type-grantid) | The standing grant under which it was merged without asking, when one was. |
 
 Relations:
 
@@ -84,13 +84,13 @@ Relations:
 
 One set of files at a base revision, shared as its sharing says.
 
-Identified by `workspace_id` (`WorkspaceId`).
+Identified by `workspace_id` ([`WorkspaceId`](../0-foundation/shared.md#type-workspaceid)).
 
 | field | type |
 |---|---|
-| `kind` | `WorkspaceKind` |
-| `sharing` | `Sharing` |
-| `base_revision` | `Revision` |
+| `kind` | [`WorkspaceKind`](#type-workspacekind) |
+| `sharing` | [`Sharing`](../0-foundation/shared.md#type-sharing) |
+| `base_revision` | [`Revision`](#type-revision) |
 
 <Lifecycle entity={"Workspace"} initial={"Ready"} states={["Held","Ready"]} terminal={[]} transitions={[{"from":["Ready"],"name":"hold","to":"Held"},{"from":["Held"],"name":"free","to":"Ready"}]} />
 
@@ -104,9 +104,9 @@ Called by: Worker.
 
 | field | type |
 |---|---|
-| `kind` | `WorkspaceKind` |
-| `sharing` | `Sharing` |
-| `base_revision` | `Revision` |
+| `kind` | [`WorkspaceKind`](#type-workspacekind) |
+| `sharing` | [`Sharing`](../0-foundation/shared.md#type-sharing) |
+| `base_revision` | [`Revision`](#type-revision) |
 
 | outcome | when | result |
 |---|---|---|
@@ -120,7 +120,7 @@ Called by: Keeper.
 
 | field | type |
 |---|---|
-| `lease_id` | `LeaseId` |
+| `lease_id` | [`LeaseId`](../0-foundation/shared.md#type-leaseid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -137,7 +137,7 @@ Called by: Keeper.
 
 | field | type |
 |---|---|
-| `lease_id` | `LeaseId` |
+| `lease_id` | [`LeaseId`](../0-foundation/shared.md#type-leaseid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -155,9 +155,9 @@ Called by: Keeper.
 
 | field | type |
 |---|---|
-| `proposal_id` | `ProposalId` |
-| `merged_revision` | `Revision` |
-| `merged_under` | `optional GrantId` |
+| `proposal_id` | [`ProposalId`](../0-foundation/shared.md#type-proposalid) |
+| `merged_revision` | [`Revision`](#type-revision) |
+| `merged_under` | `optional` [`GrantId`](../0-foundation/shared.md#type-grantid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -173,12 +173,12 @@ Called by: Worker.
 
 | field | type |
 |---|---|
-| `lease_id` | `LeaseId` |
-| `holder` | `PartyId` |
-| `base_revision` | `Revision` |
-| `change` | `Content` |
-| `handback` | `optional RecordId` |
-| `head_revision` | `optional Revision` |
+| `lease_id` | [`LeaseId`](../0-foundation/shared.md#type-leaseid) |
+| `holder` | [`PartyId`](../7-collaboration/channel.md#type-partyid) |
+| `base_revision` | [`Revision`](#type-revision) |
+| `change` | [`Content`](../0-foundation/shared.md#type-content) |
+| `handback` | `optional` [`RecordId`](../0-foundation/shared.md#type-recordid) |
+| `head_revision` | `optional` [`Revision`](#type-revision) |
 
 | outcome | when | result |
 |---|---|---|
@@ -197,8 +197,8 @@ Called by: Worker.
 
 | field | type |
 |---|---|
-| `lease_id` | `LeaseId` |
-| `path` | `Path` |
+| `lease_id` | [`LeaseId`](../0-foundation/shared.md#type-leaseid) |
+| `path` | [`Path`](#type-path) |
 
 | outcome | when | result |
 |---|---|---|
@@ -217,7 +217,7 @@ Called by: Keeper.
 
 | field | type |
 |---|---|
-| `proposal_id` | `ProposalId` |
+| `proposal_id` | [`ProposalId`](../0-foundation/shared.md#type-proposalid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -233,7 +233,7 @@ Called by: Worker.
 
 | field | type |
 |---|---|
-| `lease_id` | `LeaseId` |
+| `lease_id` | [`LeaseId`](../0-foundation/shared.md#type-leaseid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -250,7 +250,7 @@ Called by: Worker.
 
 | field | type |
 |---|---|
-| `workspace_id` | `WorkspaceId` |
+| `workspace_id` | [`WorkspaceId`](../0-foundation/shared.md#type-workspaceid) |
 | `expires_at` | `timestamp` |
 
 | outcome | when | result |
@@ -266,8 +266,8 @@ Called by: Keeper.
 
 | field | type |
 |---|---|
-| `proposal_id` | `ProposalId` |
-| `superseded_by` | `ProposalId` |
+| `proposal_id` | [`ProposalId`](../0-foundation/shared.md#type-proposalid) |
+| `superseded_by` | [`ProposalId`](../0-foundation/shared.md#type-proposalid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -281,32 +281,32 @@ Called by: Keeper.
 
 | event | fields | emitted by |
 |---|---|---|
-| `ChangeProposed` | `proposal_id` ProposalId, `lease_id` LeaseId, `proposed_by` PartyId, `base_revision` Revision, `handback` optional RecordId, `head_revision` optional Revision | `Propose` |
-| `LeaseExpired` | `lease_id` LeaseId | `ExpireLease` |
-| `LeaseGranted` | `lease_id` LeaseId, `workspace_id` WorkspaceId | `GrantLease` |
-| `LeaseReleased` | `lease_id` LeaseId | `ReleaseLease` |
-| `LeaseRequested` | `lease_id` LeaseId, `workspace_id` WorkspaceId, `holder` PartyId, `expires_at` timestamp | `RequestLease` |
-| `PathWritten` | `lease_id` LeaseId, `workspace_id` WorkspaceId, `path` Path | `RecordWrite` |
-| `ProposalMerged` | `proposal_id` ProposalId, `merged_revision` Revision, `merged_under` optional GrantId | `MergeProposal` |
-| `ProposalRejected` | `proposal_id` ProposalId | `RejectProposal` |
-| `ProposalSuperseded` | `proposal_id` ProposalId, `superseded_by` ProposalId | `SupersedeProposal` |
-| `WorkspaceCreated` | `workspace_id` WorkspaceId, `kind` WorkspaceKind, `sharing` Sharing, `base_revision` Revision | `CreateWorkspace` |
+| `ChangeProposed` | `proposal_id` [ProposalId](../0-foundation/shared.md#type-proposalid), `lease_id` [LeaseId](../0-foundation/shared.md#type-leaseid), `proposed_by` [PartyId](../7-collaboration/channel.md#type-partyid), `base_revision` [Revision](#type-revision), `handback` optional [RecordId](../0-foundation/shared.md#type-recordid), `head_revision` optional [Revision](#type-revision) | `Propose` |
+| `LeaseExpired` | `lease_id` [LeaseId](../0-foundation/shared.md#type-leaseid) | `ExpireLease` |
+| `LeaseGranted` | `lease_id` [LeaseId](../0-foundation/shared.md#type-leaseid), `workspace_id` [WorkspaceId](../0-foundation/shared.md#type-workspaceid) | `GrantLease` |
+| `LeaseReleased` | `lease_id` [LeaseId](../0-foundation/shared.md#type-leaseid) | `ReleaseLease` |
+| `LeaseRequested` | `lease_id` [LeaseId](../0-foundation/shared.md#type-leaseid), `workspace_id` [WorkspaceId](../0-foundation/shared.md#type-workspaceid), `holder` [PartyId](../7-collaboration/channel.md#type-partyid), `expires_at` timestamp | `RequestLease` |
+| `PathWritten` | `lease_id` [LeaseId](../0-foundation/shared.md#type-leaseid), `workspace_id` [WorkspaceId](../0-foundation/shared.md#type-workspaceid), `path` [Path](#type-path) | `RecordWrite` |
+| `ProposalMerged` | `proposal_id` [ProposalId](../0-foundation/shared.md#type-proposalid), `merged_revision` [Revision](#type-revision), `merged_under` optional [GrantId](../0-foundation/shared.md#type-grantid) | `MergeProposal` |
+| `ProposalRejected` | `proposal_id` [ProposalId](../0-foundation/shared.md#type-proposalid) | `RejectProposal` |
+| `ProposalSuperseded` | `proposal_id` [ProposalId](../0-foundation/shared.md#type-proposalid), `superseded_by` [ProposalId](../0-foundation/shared.md#type-proposalid) | `SupersedeProposal` |
+| `WorkspaceCreated` | `workspace_id` [WorkspaceId](../0-foundation/shared.md#type-workspaceid), `kind` [WorkspaceKind](#type-workspacekind), `sharing` [Sharing](../0-foundation/shared.md#type-sharing), `base_revision` [Revision](#type-revision) | `CreateWorkspace` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Leases`<br/>Leases | each **Lease** | `lease_id` LeaseId, `workspace_id` WorkspaceId, `holder` PartyId, `sharing` Sharing, `expires_at` timestamp, `writes` integer, `state` State |
-| `Proposals`<br/>Proposals | each **Proposal** | `proposal_id` ProposalId, `workspace_id` WorkspaceId, `lease_id` LeaseId, `proposed_by` PartyId, `base_revision` Revision, `change` Content, `merged_revision` optional Revision, `superseded_by` optional ProposalId, `handback` optional RecordId, `head_revision` optional Revision, `merged_under` optional GrantId, `state` State |
-| `Workspaces`<br/>Workspaces | each **Workspace** | `workspace_id` WorkspaceId, `kind` WorkspaceKind, `sharing` Sharing, `base_revision` Revision, `state` State |
+| `Leases`<br/>Leases | each **Lease** | `lease_id` [LeaseId](../0-foundation/shared.md#type-leaseid), `workspace_id` [WorkspaceId](../0-foundation/shared.md#type-workspaceid), `holder` [PartyId](../7-collaboration/channel.md#type-partyid), `sharing` [Sharing](../0-foundation/shared.md#type-sharing), `expires_at` timestamp, `writes` integer, `state` State |
+| `Proposals`<br/>Proposals | each **Proposal** | `proposal_id` [ProposalId](../0-foundation/shared.md#type-proposalid), `workspace_id` [WorkspaceId](../0-foundation/shared.md#type-workspaceid), `lease_id` [LeaseId](../0-foundation/shared.md#type-leaseid), `proposed_by` [PartyId](../7-collaboration/channel.md#type-partyid), `base_revision` [Revision](#type-revision), `change` [Content](../0-foundation/shared.md#type-content), `merged_revision` optional [Revision](#type-revision), `superseded_by` optional [ProposalId](../0-foundation/shared.md#type-proposalid), `handback` optional [RecordId](../0-foundation/shared.md#type-recordid), `head_revision` optional [Revision](#type-revision), `merged_under` optional [GrantId](../0-foundation/shared.md#type-grantid), `state` State |
+| `Workspaces`<br/>Workspaces | each **Workspace** | `workspace_id` [WorkspaceId](../0-foundation/shared.md#type-workspaceid), `kind` [WorkspaceKind](#type-workspacekind), `sharing` [Sharing](../0-foundation/shared.md#type-sharing), `base_revision` [Revision](#type-revision), `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `Path`<br/>A path inside the workspace. | an identifier or value | `string` |
-| `Revision`<br/>A revision of the files, as the version control system names it. | an identifier or value | `string` |
-| `WorkspaceKind` | one of | `Checkout`, `ScratchCopy`, `Worktree` |
+| <Anchor id="type-path" />`Path`<br/>A path inside the workspace. | an identifier or value | `string` |
+| <Anchor id="type-revision" />`Revision`<br/>A revision of the files, as the version control system names it. | an identifier or value | `string` |
+| <Anchor id="type-workspacekind" />`WorkspaceKind` | one of | `Checkout`, `ScratchCopy`, `Worktree` |
 
 ## KPIs
 

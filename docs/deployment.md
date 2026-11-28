@@ -32,7 +32,7 @@ but `format` and `binding` is optional.
 | `claims` | per unit name: `cpu_millis`, `memory_mib`, `accelerators` (500, 512 and 0 when absent; a model unit takes one accelerator). The operator UI's unit is `operator-ui`, the control-plane UI's `control-plane-ui` |
 | `checks` | per unit name, the `port` of its `startup`, `ready` or `alive` check: `{core: {ready: {port: 8080}, alive: {port: 8080}}}`. A unit has only the checks of its kind (below); the UI units, `operator-ui` and `control-plane-ui`, have `ready` and `alive` |
 | `ingress` | per ingress of the contract and per protocol it exports, where it listens: `{operator: {exports: {http: {port: 8080, bind: all}}}}`. `port` (1 to 65535), `bind` (`loopback`, the default, or `all`), `address` (the address it is reached at, text) and `part` (a part of a unit that serves it, when not the control plane of the core) |
-| `ui` | the UIs to deploy as units of their own: `{operator: {port, bind, upstream: {unit, port, path}}, control-plane: {port, bind, upstream: {unit, port, path}}}`, every key optional (`ui: {operator: {}}`). See [the operator UI in a bundle](#the-operator-ui-in-a-bundle) and [the control-plane UI](#the-control-plane-ui) |
+| `ui` | the UIs to deploy as units of their own: `{operator: {port, bind, upstream: {unit, port, path, secret}}, control-plane: {port, bind, upstream: {unit, port, path, secret}}}`, every key optional (`ui: {operator: {}}`). See [the operator UI in a bundle](#the-operator-ui-in-a-bundle) and [the control-plane UI](#the-control-plane-ui) |
 | `packing` | the packing section below |
 
 A binding never changes the architecture: promoting a revision to another target is a new binding
@@ -97,6 +97,30 @@ parts:
       MODEL_CREDENTIAL: {secret: model-api-key}
     args: [--log-format, json]
 ```
+
+A server that checks the Host of a request needs the names it is reached under. Write the value as
+`{served_names: host_port}` and the bundle fills it in: the comma-joined, sorted list of
+`<unit name>:<port>` for each port the unit serves (an `ingress` export it serves with a `port`,
+and the port a UI's `upstream` names for it) and each `address` the binding gives an export it
+serves, as written. The variable is the one your program reads. Any other form under
+`served_names`, and a unit that serves nothing (an empty list would allow no Host), are refused as
+`unit_config_invalid`. A target that adds names inside its scope, such as a namespace-qualified
+service name, adds them itself.
+
+```yaml
+ingress:
+  operator: {exports: {http: {port: 8080}}}
+  metrics: {exports: {metrics_scrape: {port: 9090}}}
+packing:
+  units:
+    - name: core
+      kind: core
+      parts: [lead]
+      env:
+        ALLOWED_HOSTS: {served_names: host_port}
+```
+
+The bundle carries `ALLOWED_HOSTS: core:8080,core:9090` for the `core` unit.
 
 A secret can also reach the program as a read-only file: `secret_files`, a list of
 `{secret: <name>, key: <key>, path: <absolute path>}`. `secret` is the secret's name, which a part
@@ -261,6 +285,7 @@ order of the table, and writes nothing.
 | `unit_image_conflict` | parts of one core or service unit name different images under `parts.<part>.image`, and the unit names none under `packing.units` |
 | `unit_image_missing` | a core or service unit holds a runtime part (block `runtime`) and has no image: neither its own, its parts', nor, for the core unit, `runtimes.core`. The finding names the unit and its runtime parts |
 | `unit_runtime_mismatch` | a core or service unit's `code.runtime` names an image the bundle's `runtimes` do not carry, or is not the image the binding resolves for the unit (none for a unit that names the role `core-runtime`). At bundle time this is two images under one digest with different names: the bundle carries one entry per digest, so give them one name. The finding names the unit, the image found and the image expected |
+| `unit_ports_mismatch` | in a written bundle (`deploy check`) only: a unit's Interface ports (`architecture.*`) are not the ones the bundle's ingress entries give it, derived again from the contract, the binding and the packing; names the unit and each port lost or gained, with its part, ingress and protocol |
 | `durable_state_unplaceable` | a runtime part with `durable_state: true` is in a `job`, `scheduled` or `model` unit, which runs until done or serves a model and holds no volume (place it in a core, service, agent or store unit), or a part of the document has the name of its state volume, `<part>-state` |
 | `volume_mount_missing` | a unit claims a workspace's volume or a runtime part's durable state volume and no part of the unit mounts it, or mounts it at a path that is not absolute; there is no default path |
 | `unit_config_conflict` | two sources of one unit (its entry under `packing.units`, its parts) give one environment variable two different values, or two parts of one unit both give `args` (see [configuration of a unit](#configuration-of-a-unit)) |
@@ -322,13 +347,13 @@ Each unit:
 | `checks` | how the target sees it start and stay up: an agent, job or scheduled unit has a `startup` check (its agent runtime checks its agent document before it runs); the core and service units answer `/ready` and `/alive` over HTTP; a model unit has a `ready` check. Each check carries the `port` the binding gives it |
 | `schedule` | a scheduled unit's cron rule: the one the binding gives (`packing.parts.<part>.schedule`), else the one that states its schedule's `every` exactly ([Packing](#packing)); absent when it has neither |
 | `clock` | a scheduled unit's clock in the architecture: the trigger and schedule that wake it, `every`, `next_fire_at`, and the trigger's `policy` and `max_parallel` as the rule for overlapping runs |
-| `upstream` | a UI unit only: the unit whose adapter the page reads (`unit`), its `port` when known, and `path`, the `api_base` of the UI's `config.json` (the binding's `ui.<ui>.upstream.path`, else `/api/`) |
+| `upstream` | a UI unit only: the unit whose adapter the page reads (`unit`), its `port` when known, and `path`, the `api_base` of the UI's `config.json` (the binding's `ui.<ui>.upstream.path`, else `/api/`), and `secret`, the name of the credential it presents there (the binding's `ui.<ui>.upstream.secret`, when given; the unit lists it in `secrets` too) |
 | `config` | the configuration the binding gives the unit, when it gives any: `env`, its environment variables with their keys sorted, each value text or `{secret: <name>}`, `args`, a list of strings, and `secret_files`, the secrets it reads as read-only files, `{path, secret, key}` each by the secret's name, sorted by `path`; merged from the unit's entry under `packing.units`, then its parts by name (see [configuration of a unit](#configuration-of-a-unit)) |
 | `scratch` | the scratch directories the binding gives the unit, when it gives any: `{mount, size}` each, `size` when given, sorted by `mount`; writable, empty when an instance starts, and claimed as no volume (see [scratch directories of a unit](#scratch-directories-of-a-unit)) |
 | `secrets` | the secret names its parts declare, never a value |
 | `egress` | every destination its parts declare, each with the part it starts at (`from`), the secret it authenticates with, when declared (`secret`), and `name`, what the target resolves: a link to another unit, with its transport, named by that unit; a link to an external part (`external: true`), named by its reach (its name, or its address, which is then also `address`); or a destination outside the architecture (`named: true`, no link), named by its own name, with the `address` the binding gives it, else `unresolved: true`. Nothing that is not listed is granted |
 | `roles` | what the unit needs from its target, never a provider: `agent-runtime`, `core-runtime` (a core or service unit without an image), `start-jobs` (the core, when a job unit exists), `model-server`, `store`, `model-route:<route>` for each hosted model route it calls, `operator-ui` for the operator UI's unit, `control-plane-ui` for the control-plane UI's unit |
-| `ports` | the contract ports its parts use, by their derived names, with their settings and instances |
+| `ports` | the contract ports its parts use, by their derived names, with their settings and instances; and, for each export of an ingress the unit serves, each Interface port the export's protocol carries and the ingress's interface uses (`http`: `architecture.read` with views, `architecture.command` and `architecture.actions` with commands, `architecture.describe`; `event_stream`: `architecture.feed` with feeds; other protocols none), as `{port, part, instances: 1, settings: {ingress, protocol}}` with the part that serves the export; sorted by part, then port |
 | `source` | the unit and its parts, carried into what the translator makes of it |
 
 ### Volume access
@@ -429,7 +454,8 @@ that enforces no network policy, and a scheduled unit whose `schedule` is not th
 binding or of its schedule's `every` (`schedule_not_cron`). Of a UI unit it hashes the archive the bundle carries and refuses
 an archive that is missing or whose SHA-256 is not the unit's `digest` (`ui_archive_mismatch`),
 an `upstream` that names no other unit of the bundle (`ui_upstream_unknown`), and an `upstream.path`
-that does not start with `/` (`ui_upstream_path_invalid`). A refusal exits
+that does not start with `/` (`ui_upstream_path_invalid`), and an `upstream.secret` that is no name (`secret_value`), that
+its unit's `secrets` does not list or that no part of its upstream unit declares (`secret_undeclared`). A refusal exits
 1 with `not_admitted` and names every finding.
 
 ```sh
@@ -505,11 +531,12 @@ contract, and the archive is the same bytes as `ui build --archive` writes for t
 | `upstream.unit` | the unit whose adapter (the runtime interface, `ui/runtime.openapi.yaml`) the page reads; the unit that serves the operator ingress's `http` export (the core) when absent |
 | `upstream.port` | its port; the `http` export's port when absent and that export is served by the same unit |
 | `upstream.path` | the path the page reads that adapter at, starting with `/`: the `api_base` of the UI's `config.json` and the unit's `upstream.path` (`/api/` when absent). A UI of your own carries its archive as it is; only its unit's `upstream.path` says the path |
+| `upstream.secret` | the name of the credential the UI presents to its upstream as the `bearer` credential of the runtime interface, never a value: a name (`^[a-z][a-z0-9-]*$`, words of at most 20 characters, else `secret_value`) that a part of the upstream unit declares in `parts.<part>.secrets` (else `secret_undeclared`, naming the UI and the unit). The UI unit carries it in `upstream.secret` and in `secrets`, so the client and its upstream share one declared secret. How a target mounts it into the static server is the target's. Absent, the unit is as before |
 
 The bundle then has:
 
 - a unit `operator-ui`, `kind: service`, `roles: [operator-ui]`, no parts, `code: {kind: static,
-  archive: operator-ui.tar, digest: sha256:<hex>}`, `upstream: {unit, port, path}`, and
+  archive: operator-ui.tar, digest: sha256:<hex>}`, `upstream: {unit, port, path, secret?}`, and
   `ready` and `alive` checks over HTTP at `/` on the export's port, or on the port of
   `checks.operator-ui.<check>.port`, and the claims of `claims.operator-ui` (500 millicores and
   512 MiB when absent);

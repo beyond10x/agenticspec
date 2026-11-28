@@ -1,8 +1,9 @@
-//! The fixture source: an adapter that answers R1-R5 of the runtime interface
+//! The fixture source: an adapter that answers R1-R6 of the runtime interface
 //! (`ui/runtime.openapi.yaml`) at a scope, from the panels' fixtures (`ui/views/fixtures/`, a file
 //! per view and a script per channel) and the fixture source file (`ui/views/source/source.json`:
 //! the principals by token, the placements, the architecture's parts, the grants, the action class
-//! of each command and the answers of the commands). It listens on 127.0.0.1 only, on a port the
+//! of each command, the answers of the commands, the first cursor a channel still holds and what R6
+//! describes: the ingress and the ports each part uses). It listens on 127.0.0.1 only, on a port the
 //! system picks, and stands in for a runtime in tests and in `agenticspec ui conform`.
 //!
 //! [`Faults`] makes it break one obligation at a time, so a test proves the conformance suite
@@ -111,6 +112,27 @@ struct SourceFile {
     grants: Vec<Grant>,
     #[serde(default)]
     commands: Vec<CommandFixture>,
+    /// The first cursor each channel still holds; a channel not named holds every event.
+    #[serde(default)]
+    retained_from: BTreeMap<String, usize>,
+    /// What R6 describes; without it the source has no R6.
+    #[serde(default)]
+    describe: Option<DescribeFile>,
+}
+
+/// The ingress the source answers for and the ports each part uses, as a contract binds them.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DescribeFile {
+    ingress: String,
+    ports: Vec<PortUse>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PortUse {
+    port: String,
+    part: String,
 }
 
 #[derive(Deserialize)]
@@ -203,10 +225,18 @@ pub struct Faults {
     pub drop_row: Option<String>,
     /// A reconnect gets the event of its cursor again.
     pub resend_on_resume: bool,
+    /// A reconnect from a cursor the channel no longer holds is streamed what it still holds,
+    /// not answered 410 `cursor_expired`.
+    pub stream_expired: bool,
     /// R5 allows every command, whatever the grants.
     pub allow_everything: bool,
     /// A request without credentials is answered as the first principal.
     pub open: bool,
+    /// R1 of this view answers 404 `view_not_served`, while R6 still marks it served.
+    pub unserve_view: Option<String>,
+    /// The source has no R6: describe answers 404, which conformance skips (no fault of the
+    /// interface, which makes R6 optional).
+    pub no_describe: bool,
 }
 
 /// A scope of a request: `{architecture}[/{part}[/{instance}]]`.
@@ -370,7 +400,8 @@ impl Shared {
             ("GET", "channels") if !name.is_empty() => return self.stream(r, &scope, name, out),
             ("POST", "commands") if !name.is_empty() => self.command(r, &scope, name, &principal),
             ("GET", "actions") if name.is_empty() => self.actions(&scope, &principal),
-            (_, "views" | "channels" | "commands" | "actions") => {
+            ("GET", "describe") if name.is_empty() => self.describe(&scope),
+            (_, "views" | "channels" | "commands" | "actions" | "describe") => {
                 error(405, "MethodNotAllowed", format!("{} {}", r.method, r.path))
             }
             _ => error(
@@ -490,6 +521,12 @@ impl Shared {
     }
 
     fn read(&self, scope: &Scope, view: &str) -> (u16, String) {
+        if self.faults.unserve_view.as_deref() == Some(view) {
+            return (
+                404,
+                json!({"error": interface::view_not_served(), "view": view}).to_string(),
+            );
+        }
         let Some(mut rows) = self.rows_in_scope(scope, view) else {
             return error(404, "NoSuchView", format!("no fixture answers {view}"));
         };
@@ -525,19 +562,33 @@ impl Shared {
             return wire::write_json(out, s, &[], &b);
         };
         let placed = self.placed(scope);
-        let after = r
-            .header(&interface::cursor_header())
-            .and_then(|v| v.trim().parse::<usize>().ok());
+        let header = r.header(&interface::cursor_header()).map(str::trim);
+        let after = header.and_then(|v| v.parse::<usize>().ok());
+        // The events before this cursor are gone; a reconnect that needs one of them is refused.
+        let first = self
+            .data
+            .file
+            .retained_from
+            .get(channel)
+            .copied()
+            .unwrap_or(1);
+        if let (Some(c), Some(text)) = (after, header)
+            && c + 1 < first
+            && !self.faults.stream_expired
+        {
+            return wire::write_json(out, 410, &[], &interface::cursor_expired_body(text));
+        }
         out.write_all(
             b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n",
         )?;
         for (i, (event, payload)) in script.iter().enumerate() {
             let cursor = i + 1;
-            let skip = match after {
-                Some(c) if self.faults.resend_on_resume => cursor < c,
-                Some(c) => cursor <= c,
-                None => false,
-            };
+            let skip = cursor < first
+                || match after {
+                    Some(c) if self.faults.resend_on_resume => cursor < c,
+                    Some(c) => cursor <= c,
+                    None => false,
+                };
             let Some(obj) = payload.as_object() else {
                 continue;
             };
@@ -634,4 +685,125 @@ impl Shared {
             .collect();
         (200, Value::Array(list).to_string())
     }
+
+    /// R6: the architecture, each part R3 `Parts` lists at the scope with its copies and the
+    /// views, commands and feeds of the blocks of the ports it uses (the surface of the port
+    /// catalogue built into the binary), each marked served by what the source holds, and the
+    /// ingress with the operations of the interface.
+    fn describe(&self, scope: &Scope) -> (u16, String) {
+        let Some(d) = self
+            .data
+            .file
+            .describe
+            .as_ref()
+            .filter(|_| !self.faults.no_describe)
+        else {
+            return error(404, "NoSuchPath", "the source has no R6 describe");
+        };
+        let catalogue = crate::operator::built_in_ports().ok();
+        let arch = &scope.architecture;
+        let mine = |view: &str| {
+            self.data
+                .views
+                .get(view)
+                .into_iter()
+                .flatten()
+                .filter(move |r| r.str("architecture_id") == Some(arch))
+        };
+        let name = mine("agentic.architecture.Architectures")
+            .find_map(|r| r.str("name"))
+            .unwrap_or_default();
+        let revision = mine("agentic.architecture.Revisions")
+            .max_by_key(|r| r.get("number").and_then(Value::as_u64))
+            .and_then(|r| r.str("revision_id"))
+            .unwrap_or_default();
+        let parts: Vec<Value> = self
+            .rows_in_scope(scope, "agentic.architecture.Parts")
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|p| p.str("name").map(|n| (n, p.get("count"))))
+            .map(|(path, count)| {
+                let domains: BTreeSet<String> = d
+                    .ports
+                    .iter()
+                    .filter(|u| u.part == path)
+                    .filter_map(|u| catalogue.and_then(|c| domain_of_port(c, &u.port)))
+                    .collect();
+                let surface = |key: &str| -> BTreeSet<String> {
+                    domains
+                        .iter()
+                        .filter_map(|dom| catalogue.map(|c| &c["domains"][dom][key]))
+                        .flat_map(|v| match v {
+                            Value::Array(a) => a
+                                .iter()
+                                .filter_map(|x| x.as_str().map(String::from))
+                                .collect(),
+                            Value::Object(m) => m.keys().cloned().collect(),
+                            _ => Vec::new(),
+                        })
+                        .collect()
+                };
+                let marked = |names: BTreeSet<String>, served: &dyn Fn(&str) -> bool| {
+                    names
+                        .into_iter()
+                        .map(|n| json!({"name": n, "served": served(&n)}))
+                        .collect::<Vec<_>>()
+                };
+                json!({
+                    "path": path,
+                    "instances": count.cloned().unwrap_or(json!(1)),
+                    "views": marked(surface("views"), &|v| self.serves_view(v)),
+                    "commands": marked(surface("commands"), &|c| self.serves_command(c)),
+                    "feeds": marked(surface("events"), &|e| self.plays(e)),
+                })
+            })
+            .collect();
+        let operations: Vec<String> = interface::operations().into_iter().map(|o| o.id).collect();
+        (
+            200,
+            json!({
+                "architecture_id": arch,
+                "name": name,
+                "revision_id": revision,
+                "parts": parts,
+                "ingress": {"name": d.ingress, "operations": operations},
+            })
+            .to_string(),
+        )
+    }
+
+    /// Whether R1 answers the view with rows: a fixture or the source file holds it.
+    fn serves_view(&self, view: &str) -> bool {
+        view == "agentic.architecture.Placements" || self.data.views.contains_key(view)
+    }
+
+    /// Whether R4 answers the command: the source file names its action class or an answer.
+    fn serves_command(&self, command: &str) -> bool {
+        let file = &self.data.file;
+        file.action_classes.contains_key(command)
+            || file.commands.iter().any(|c| c.command == command)
+    }
+
+    /// Whether a channel script plays the event.
+    fn plays(&self, event: &str) -> bool {
+        self.data
+            .scripts
+            .values()
+            .any(|s| s.iter().any(|(e, _)| e == event))
+    }
+}
+
+/// The domain of the block of the port `port` in the port catalogue `catalogue`: the domain whose
+/// last segment is the port's block (`agentic.question` for a port of block `question`).
+fn domain_of_port(catalogue: &Value, port: &str) -> Option<String> {
+    let block = catalogue["ports"]
+        .as_array()?
+        .iter()
+        .find(|p| p["name"] == port)?["block"]
+        .as_str()?;
+    catalogue["domains"]
+        .as_object()?
+        .keys()
+        .find(|k| k.rsplit('.').next() == Some(block))
+        .cloned()
 }

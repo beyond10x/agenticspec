@@ -98,6 +98,43 @@ fn with_ports(name: &str, edit: impl FnOnce(&mut Json)) -> Json {
 
 const ANSWER: &str = "agentic.question.Answer";
 
+/// An Interface port of the catalogue derives no action: workstation's UI and its control plane
+/// are the same with the five ports of the runtime UI interface as without them, but for the
+/// digest of the inputs.
+#[test]
+fn an_interface_port_derives_no_action() {
+    let r = root();
+    let mut ports = read_json(&r.join(EXAMPLES).join("ports.json"));
+    let list = ports["ports"].as_array_mut().unwrap();
+    let before = list.len();
+    list.retain(|p| p["kind"] != "Interface");
+    assert_eq!(
+        before - list.len(),
+        5,
+        "the catalogue has five Interface ports"
+    );
+    let path = scratch("interface-no-action").join("ports.json");
+    std::fs::write(&path, serde_json::to_string(&ports).unwrap()).unwrap();
+    let contract = format!("{EXAMPLES}/workstation.contract.yaml");
+    for plane in [false, true] {
+        let out = r.join(EXAMPLES).join("workstation.check.ui.yaml");
+        let mut with = control("workstation", &contract, None, out.clone());
+        let mut without = control("workstation", &contract, Some(path.clone()), out);
+        with.control_plane = plane;
+        without.control_plane = plane;
+        let files = |i: &Inputs| -> Vec<(PathBuf, String)> {
+            derived(i)
+                .files
+                .into_iter()
+                .filter(|(p, _)| !p.to_string_lossy().ends_with(".sources.sha256"))
+                .collect()
+        };
+        let (a, b) = (files(&with), files(&without));
+        assert!(!a.is_empty());
+        assert_eq!(a, b, "control plane: {plane}");
+    }
+}
+
 #[test]
 fn the_control_plane_examples_are_current_and_derived_byte_for_byte_again() {
     for arch in ["workstation", "team-with-console"] {

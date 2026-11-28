@@ -1,5 +1,5 @@
 //! The runtime interface of the generated UI as a document, `ui/runtime.openapi.yaml` (OpenAPI
-//! 3.1): R1 read, R2 feed, R3 placements, R4 command and R5 action set at
+//! 3.1): R1 read, R2 feed, R3 placements, R4 command, R5 action set and R6 describe at
 //! `{root}/scopes/{scope}`. The fixture source, the conformance suite and the test that holds the
 //! generated client to the document all read it from here.
 
@@ -152,6 +152,27 @@ pub fn view_not_served() -> String {
         .as_str()
         .unwrap_or("view_not_served")
         .to_string()
+}
+
+/// The error a source answers a reconnect with, with 410, when it no longer holds the events after
+/// the cursor (the `error` of the schema `CursorExpired`).
+pub fn cursor_expired() -> String {
+    document()["components"]["schemas"]["CursorExpired"]["properties"]["error"]["const"]
+        .as_str()
+        .unwrap_or("cursor_expired")
+        .to_string()
+}
+
+/// The body of the answer 410 to a reconnect from `cursor`:
+/// `{"error": "cursor_expired", "cursor": "<cursor>"}`.
+pub fn cursor_expired_body(cursor: &str) -> String {
+    serde_json::json!({"error": cursor_expired(), "cursor": cursor}).to_string()
+}
+
+/// Whether a 410 body is the declared answer to a reconnect from `cursor`.
+pub fn is_cursor_expired(body: &[u8], cursor: &str) -> bool {
+    let v: Value = serde_json::from_slice(body).unwrap_or(Value::Null);
+    v["error"].as_str() == Some(cursor_expired().as_str()) && v["cursor"].as_str() == Some(cursor)
 }
 
 /// Whether a 404 body is the declared "not served" answer for `view`:

@@ -14,6 +14,11 @@
 //!   the regular expression of every path from the intent to a state that waits no more. A port
 //!   one of whose reports the actor `agentic.architecture.Principal` may issue is a
 //!   **Principal** port, every other an **Outbound** port; a periodic binding is a **Clock** port.
+//!
+//! The runtime UI interface (`ui/runtime.openapi.yaml`) adds the **Interface** ports, one per
+//! operation, from the fixed table [`INTERFACE`] and not from a lifecycle: no block entity waits,
+//! so they have no intent event and no waiting state. Their reports are their answers, wire names
+//! and never a command of the blocks, so they change no command's role and no actor's `may:`.
 
 use super::protocol::{Automaton, Node, Protocol};
 use serde_json::{Map, Value, json};
@@ -38,6 +43,8 @@ pub enum Kind {
     Outbound,
     Clock,
     Principal,
+    /// An operation of the runtime UI interface, from [`INTERFACE`].
+    Interface,
 }
 
 impl Kind {
@@ -46,6 +53,7 @@ impl Kind {
             Kind::Outbound => "Outbound",
             Kind::Clock => "Clock",
             Kind::Principal => "Principal",
+            Kind::Interface => "Interface",
         }
     }
 
@@ -54,9 +62,86 @@ impl Kind {
             "Outbound" => Some(Kind::Outbound),
             "Clock" => Some(Kind::Clock),
             "Principal" => Some(Kind::Principal),
+            "Interface" => Some(Kind::Interface),
             _ => None,
         }
     }
+}
+
+/// The block of the Interface ports.
+pub const INTERFACE_BLOCK: &str = "architecture";
+
+/// One operation of the runtime UI interface as a port: its name and its protocol, whose first
+/// command is the request and whose other commands are the answers (the port's `reports`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Interface {
+    pub name: &'static str,
+    pub protocol: &'static str,
+}
+
+/// The Interface ports, one per operation of `ui/runtime.openapi.yaml`. Every protocol answers
+/// `Unauthenticated`: the interface's authentication is part of each. `architecture.command`
+/// binds any command a principal issues through the interface, whether or not a port or a block
+/// declares it.
+pub const INTERFACE: &[Interface] = &[
+    // R5: the action set of the signed-in principal at the scope.
+    Interface {
+        name: "architecture.actions",
+        protocol: "ReadActions (ActionSet | NoActionSet | Unauthenticated)",
+    },
+    // R4: a command a principal issues at a scope, answered with its row or its refusal.
+    Interface {
+        name: "architecture.command",
+        protocol: "IssueCommand (Accepted | NotFound | Refused | Unauthenticated)",
+    },
+    // R6: what the source serves.
+    Interface {
+        name: "architecture.describe",
+        protocol: "Describe (Description | Unauthenticated)",
+    },
+    // R2: the events at a scope, in order, resumed after a cursor.
+    Interface {
+        name: "architecture.feed",
+        protocol: "ResumeAfter (CursorExpired | Deliver* | Unauthenticated) | Subscribe (Deliver* | Unauthenticated)",
+    },
+    // R1 and R3: a named view at a scope, answered with the rows in scope.
+    Interface {
+        name: "architecture.read",
+        protocol: "ReadView (NotFound | Rows | Unauthenticated | ViewNotServed)",
+    },
+];
+
+/// The Interface ports of a table.
+fn interface_ports(table: &[Interface]) -> Result<Vec<Port>, String> {
+    table
+        .iter()
+        .map(|row| {
+            let protocol = Protocol::parse(row.protocol)
+                .and_then(|p| p.compile().map(|_| p))
+                .map_err(|e| format!("port {}: protocol `{}`: {e}", row.name, row.protocol))?;
+            Ok(Port {
+                name: row.name.to_owned(),
+                block: INTERFACE_BLOCK.to_owned(),
+                kind: Kind::Interface,
+                intent_event: None,
+                waiting_state: None,
+                reports: protocol
+                    .names()
+                    .difference(&protocol.first())
+                    .cloned()
+                    .collect(),
+                protocol,
+            })
+        })
+        .collect()
+}
+
+/// The text of a table the digest of the ports reads: one `<name> <protocol>` line per row.
+fn interface_text(table: &[Interface]) -> String {
+    table
+        .iter()
+        .map(|row| format!("{} {}\n", row.name, row.protocol))
+        .collect()
 }
 
 /// One derived port, with the fields of `agentic.architecture.Port`.
@@ -729,6 +814,11 @@ pub fn derive(ir: &Value) -> Result<Derivation, Vec<String>> {
             });
         }
     }
+    let surface = surface(ir, &bound, &ports, &intent_commands);
+    match interface_ports(INTERFACE) {
+        Ok(rows) => ports.extend(rows),
+        Err(e) => refusals.push(e),
+    }
     ports.sort_by(|a, b| a.name.cmp(&b.name));
     let mut names = BTreeSet::new();
     for p in &ports {
@@ -737,7 +827,6 @@ pub fn derive(ir: &Value) -> Result<Derivation, Vec<String>> {
         }
     }
     if refusals.is_empty() {
-        let surface = surface(ir, &bound, &ports, &intent_commands);
         Ok(Derivation {
             commands: class,
             events,
@@ -841,14 +930,24 @@ pub fn sources(blocks: &Path) -> Result<Vec<String>, String> {
 }
 
 /// The SHA-256 digest of the sources of the ports: the `ess --version` line, then one
-/// `<sha256> <path>` line per file of [`sources`].
+/// `<sha256> <path>` line per file of [`sources`], then the table of the Interface ports.
 pub fn sources_digest(blocks: &Path, ess: &str) -> Result<String, String> {
+    sources_digest_with(blocks, ess, INTERFACE)
+}
+
+/// [`sources_digest`] with another table of Interface ports.
+pub fn sources_digest_with(
+    blocks: &Path,
+    ess: &str,
+    interface: &[Interface],
+) -> Result<String, String> {
     let mut text = format!("{ess}\n");
     for file in sources(blocks)? {
         let path = blocks.join(&file);
         let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         text.push_str(&format!("{} {file}\n", hex(&bytes)));
     }
+    text.push_str(&interface_text(interface));
     Ok(hex(text.as_bytes()))
 }
 

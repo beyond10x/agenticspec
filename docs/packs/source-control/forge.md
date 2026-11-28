@@ -31,12 +31,12 @@ A service that hosts repositories and the work around them: change requests, che
 
 One hosting service for repositories.
 
-Identified by `forge_id` (`ForgeId`).
+Identified by `forge_id` ([`ForgeId`](#type-forgeid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `registered_by` | `PrincipalId` |
+| `name` | [`Name`](../../blocks/0-foundation/shared.md#type-name) |
+| `registered_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `registered_at` | `timestamp` |
 
 Relations:
@@ -50,14 +50,14 @@ Relations:
 
 One principal's role on one forge. A human, a service and an agent hold a role the same way; an agent's role is that of its principal.
 
-Identified by `membership_id` (`MembershipId`).
+Identified by `membership_id` ([`MembershipId`](#type-membershipid)).
 
 | field | type |
 |---|---|
-| `forge_id` | `ForgeId` |
-| `principal_id` | `PrincipalId` |
-| `role` | `ForgeRole` |
-| `granted_by` | `PrincipalId` |
+| `forge_id` | [`ForgeId`](#type-forgeid) |
+| `principal_id` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
+| `role` | [`ForgeRole`](#type-forgerole) |
+| `granted_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `granted_at` | `timestamp` |
 
 Relations:
@@ -77,8 +77,8 @@ Called by: Forge administrator.
 
 | field | type |
 |---|---|
-| `membership_id` | `MembershipId` |
-| `role` | `ForgeRole` |
+| `membership_id` | [`MembershipId`](#type-membershipid) |
+| `role` | [`ForgeRole`](#type-forgerole) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -95,11 +95,11 @@ Called by: Forge administrator.
 
 | field | type |
 |---|---|
-| `membership_id` | `MembershipId` |
-| `forge_id` | `ForgeId` |
-| `principal_id` | `PrincipalId` |
-| `role` | `ForgeRole` |
-| `granted_by` | `PrincipalId` |
+| `membership_id` | [`MembershipId`](#type-membershipid) |
+| `forge_id` | [`ForgeId`](#type-forgeid) |
+| `principal_id` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
+| `role` | [`ForgeRole`](#type-forgerole) |
+| `granted_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -119,9 +119,9 @@ Called by: Forge administrator.
 
 | field | type |
 |---|---|
-| `forge_id` | `ForgeId` |
-| `name` | `Name` |
-| `registered_by` | `PrincipalId` |
+| `forge_id` | [`ForgeId`](#type-forgeid) |
+| `name` | [`Name`](../../blocks/0-foundation/shared.md#type-name) |
+| `registered_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -137,7 +137,7 @@ Called by: Forge administrator.
 
 | field | type |
 |---|---|
-| `forge_id` | `ForgeId` |
+| `forge_id` | [`ForgeId`](#type-forgeid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -154,7 +154,7 @@ Called by: Forge administrator.
 
 | field | type |
 |---|---|
-| `membership_id` | `MembershipId` |
+| `membership_id` | [`MembershipId`](#type-membershipid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -167,26 +167,26 @@ Called by: Forge administrator.
 
 | event | fields | emitted by |
 |---|---|---|
-| `ForgeRegistered` | `forge_id` ForgeId, `name` Name, `registered_by` PrincipalId, `at` timestamp | `RegisterForge` |
-| `ForgeRetiredEvent` | `forge_id` ForgeId, `at` timestamp | `RetireForge` |
-| `RoleChanged` | `membership_id` MembershipId, `from` ForgeRole, `to` ForgeRole, `at` timestamp | `ChangeRole` |
-| `RoleGranted` | `membership_id` MembershipId, `forge_id` ForgeId, `principal_id` PrincipalId, `role` ForgeRole, `granted_by` PrincipalId, `at` timestamp | `GrantRole` |
-| `RoleRevoked` | `membership_id` MembershipId, `at` timestamp | `RevokeRole` |
+| `ForgeRegistered` | `forge_id` [ForgeId](#type-forgeid), `name` [Name](../../blocks/0-foundation/shared.md#type-name), `registered_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `RegisterForge` |
+| `ForgeRetiredEvent` | `forge_id` [ForgeId](#type-forgeid), `at` timestamp | `RetireForge` |
+| `RoleChanged` | `membership_id` [MembershipId](#type-membershipid), `from` [ForgeRole](#type-forgerole), `to` [ForgeRole](#type-forgerole), `at` timestamp | `ChangeRole` |
+| `RoleGranted` | `membership_id` [MembershipId](#type-membershipid), `forge_id` [ForgeId](#type-forgeid), `principal_id` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `role` [ForgeRole](#type-forgerole), `granted_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `GrantRole` |
+| `RoleRevoked` | `membership_id` [MembershipId](#type-membershipid), `at` timestamp | `RevokeRole` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Forges`<br/>Forges | each **Forge** | `forge_id` ForgeId, `name` Name, `registered_by` PrincipalId, `registered_at` timestamp, `state` State |
-| `Memberships`<br/>Memberships | each **Membership** | `membership_id` MembershipId, `forge_id` ForgeId, `principal_id` PrincipalId, `role` ForgeRole, `granted_by` PrincipalId, `granted_at` timestamp, `state` State |
+| `Forges`<br/>Forges | each **Forge** | `forge_id` [ForgeId](#type-forgeid), `name` [Name](../../blocks/0-foundation/shared.md#type-name), `registered_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `registered_at` timestamp, `state` State |
+| `Memberships`<br/>Memberships | each **Membership** | `membership_id` [MembershipId](#type-membershipid), `forge_id` [ForgeId](#type-forgeid), `principal_id` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `role` [ForgeRole](#type-forgerole), `granted_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `granted_at` timestamp, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `ForgeId` | an identifier or value | `uuid` |
-| `ForgeRole`<br/>What the forge lets a principal do on it. Reader reads repositories, Writer also pushes references and opens change requests, Maintainer also merges and approves, Administrator also manages memberships. | one of | `Reader`, `Writer`, `Maintainer`, `Administrator` |
-| `MembershipId` | an identifier or value | `uuid` |
+| <Anchor id="type-forgeid" />`ForgeId` | an identifier or value | `uuid` |
+| <Anchor id="type-forgerole" />`ForgeRole`<br/>What the forge lets a principal do on it. Reader reads repositories, Writer also pushes references and opens change requests, Maintainer also merges and approves, Administrator also manages memberships. | one of | `Reader`, `Writer`, `Maintainer`, `Administrator` |
+| <Anchor id="type-membershipid" />`MembershipId` | an identifier or value | `uuid` |
 
 ## KPIs
 

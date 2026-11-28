@@ -299,7 +299,77 @@ pub fn map_json(ctx: &Ctx, map: &Map) -> Value {
     })
 }
 
-fn field_rows(s: &mut String, fields: &[Value]) {
+/// The names of the types a block's Types table lists: its declared types except an entity's
+/// lifecycle states.
+fn listed_types<'a>(ir: &'a Value, domain: &str) -> impl Iterator<Item = &'a str> {
+    ir["domains"][domain]["types"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|t| !t.ends_with(".State"))
+}
+
+/// The anchor of a type's row in the Types table.
+fn type_anchor(qname: &str) -> String {
+    format!("type-{}", short(qname).to_lowercase())
+}
+
+/// A link to the Types row of the declared type `qname`, seen from the page of `here`: on the same
+/// page or on the page of the block that declares it. `None` for a type no Types table lists.
+fn type_href(ctx: &Ctx, here: &Block, qname: &str) -> Option<String> {
+    let (domain, _) = qname.rsplit_once('.')?;
+    let home = ctx.block(domain)?;
+    listed_types(ctx.ir, domain).find(|t| *t == qname)?;
+    let anchor = type_anchor(qname);
+    Some(if home.domain == here.domain {
+        format!("#{anchor}")
+    } else {
+        format!("{}#{anchor}", rel(here, home))
+    })
+}
+
+#[derive(Clone, Copy)]
+enum Style {
+    /// Each part of the type in a code span.
+    Code,
+    /// Running text.
+    Plain,
+}
+
+/// A type reference with its declared types linked to their rows; builtins stay plain. A type
+/// inside `optional` or `list` links its inner type.
+fn type_md(ctx: &Ctx, here: &Block, t: &Value, style: Style) -> String {
+    let linked = |name: &str| type_href(ctx, here, name);
+    match (t["kind"].as_str(), style) {
+        (Some("declared"), _) => {
+            let name = t["name"].as_str().unwrap_or("?");
+            match (linked(name), style) {
+                (Some(href), Style::Code) => format!("[{}]({href})", code(short(name))),
+                (Some(href), Style::Plain) => format!("[{}]({href})", short(name)),
+                (None, Style::Code) => code(short(name)),
+                (None, Style::Plain) => text(short(name)),
+            }
+        }
+        (Some(wrap @ ("optional" | "list")), _) => {
+            let words = if wrap == "list" {
+                "list of"
+            } else {
+                "optional"
+            };
+            let inner = type_md(ctx, here, &t["of"], style);
+            match style {
+                Style::Code if !inner.contains("](") => code(&type_ref(t)),
+                Style::Code => format!("{} {inner}", code(words)),
+                Style::Plain => format!("{words} {inner}"),
+            }
+        }
+        (_, Style::Code) => code(&type_ref(t)),
+        (_, Style::Plain) => text(&type_ref(t)),
+    }
+}
+
+fn field_rows(s: &mut String, ctx: &Ctx, here: &Block, fields: &[Value]) {
     let meanings = fields.iter().any(|f| f["naming"]["summary"].is_string());
     if meanings {
         s.push_str("| field | type | meaning |\n|---|---|---|\n");
@@ -308,7 +378,7 @@ fn field_rows(s: &mut String, fields: &[Value]) {
     }
     for f in fields {
         let name = code(f["name"].as_str().unwrap_or("?"));
-        let ty = code(&type_ref(&f["type_ref"]));
+        let ty = type_md(ctx, here, &f["type_ref"], Style::Code);
         if meanings {
             let _ = writeln!(
                 s,
@@ -322,7 +392,7 @@ fn field_rows(s: &mut String, fields: &[Value]) {
     s.push('\n');
 }
 
-fn inline_fields(fields: &[Value]) -> String {
+fn inline_fields(ctx: &Ctx, here: &Block, fields: &[Value]) -> String {
     if fields.is_empty() {
         return "–".into();
     }
@@ -332,7 +402,7 @@ fn inline_fields(fields: &[Value]) -> String {
             format!(
                 "{} {}",
                 code(f["name"].as_str().unwrap_or("?")),
-                text(&type_ref(&f["type_ref"]))
+                type_md(ctx, here, &f["type_ref"], Style::Plain)
             )
         })
         .collect::<Vec<_>>()
@@ -654,12 +724,12 @@ pub fn page(ctx: &Ctx, b: &Block) -> String {
                     s,
                     "Identified by {} ({}).\n",
                     code(id),
-                    code(&type_ref(&e["identity"]["type_ref"]))
+                    type_md(ctx, b, &e["identity"]["type_ref"], Style::Code)
                 );
             }
             let fields = arr(&e["fields"]);
             if !fields.is_empty() {
-                field_rows(&mut s, &fields);
+                field_rows(&mut s, ctx, b, &fields);
             }
             let relations = arr(&e["relations"]);
             if !relations.is_empty() {
@@ -738,7 +808,7 @@ pub fn page(ctx: &Ctx, b: &Block) -> String {
             if input.is_empty() {
                 s.push_str("No input.\n\n");
             } else {
-                field_rows(&mut s, &input);
+                field_rows(&mut s, ctx, b, &input);
             }
             let outcomes = arr(&c["outcomes"]);
             let subject = outcomes
@@ -794,7 +864,7 @@ pub fn page(ctx: &Ctx, b: &Block) -> String {
             let _ = writeln!(
                 s,
                 "| {what} | {} | {} |",
-                inline_fields(&arr(&e["fields"])),
+                inline_fields(ctx, b, &arr(&e["fields"])),
                 if by.is_empty() {
                     "–".into()
                 } else {
@@ -821,23 +891,18 @@ pub fn page(ctx: &Ctx, b: &Block) -> String {
             }
             let params = arr(&v["params"]);
             if !params.is_empty() {
-                let _ = write!(rows, "<br/>asked with {}", inline_fields(&params));
+                let _ = write!(rows, "<br/>asked with {}", inline_fields(ctx, b, &params));
             }
             let _ = writeln!(
                 s,
                 "| {what} | {rows} | {} |",
-                inline_fields(&arr(&v["fields"]))
+                inline_fields(ctx, b, &arr(&v["fields"]))
             );
         }
         s.push('\n');
     }
 
-    let types: Vec<(&String, &Value)> = ir["domains"][&b.domain]["types"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .filter(|t| !t.ends_with(".State"))
+    let types: Vec<(&String, &Value)> = listed_types(ir, &b.domain)
         .filter_map(|t| ir["types"].as_object().and_then(|o| o.get_key_value(t)))
         .collect();
     if !types.is_empty() {
@@ -856,16 +921,21 @@ pub fn page(ctx: &Ctx, b: &Block) -> String {
                 ),
                 Some("newtype") => (
                     "an identifier or value".to_string(),
-                    code(&type_ref(&body["of"])),
+                    type_md(ctx, b, &body["of"], Style::Code),
                 ),
-                Some("struct") => ("a record".to_string(), inline_fields(&arr(&body["fields"]))),
+                Some("struct") => (
+                    "a record".to_string(),
+                    inline_fields(ctx, b, &arr(&body["fields"])),
+                ),
                 Some("union") => (
                     "exactly one of".to_string(),
                     body["variants"]
                         .as_object()
                         .map(|m| {
                             m.iter()
-                                .map(|(k, v)| format!("{} {}", code(k), text(&type_ref(v))))
+                                .map(|(k, v)| {
+                                    format!("{} {}", code(k), type_md(ctx, b, v, Style::Plain))
+                                })
                                 .collect::<Vec<_>>()
                                 .join(", ")
                         })
@@ -874,7 +944,11 @@ pub fn page(ctx: &Ctx, b: &Block) -> String {
                 Some(other) => (other.to_string(), String::new()),
                 None => ("?".into(), String::new()),
             };
-            let mut what = code(short(name));
+            let mut what = format!(
+                "<Anchor id=\"{}\" />{}",
+                type_anchor(name),
+                code(short(name))
+            );
             if let Some(sum) = t["naming"]["summary"].as_str() {
                 let _ = write!(what, "<br/>{}", text(sum));
             }

@@ -37,11 +37,11 @@ The loop that turns a model into an agent: it sends the context to a model, take
 
 The context of a session was replaced by a summary: how large it was and how large it is now. The turn after it writes the model's cache again.
 
-Identified by `compaction_id` (`TurnId`).
+Identified by `compaction_id` ([`TurnId`](../0-foundation/shared.md#type-turnid)).
 
 | field | type |
 |---|---|
-| `harness_session_id` | `HarnessSessionId` |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
 | `tokens_before` | `integer` |
 | `tokens_after` | `integer` |
 | `at` | `timestamp` |
@@ -56,12 +56,12 @@ Lifecycle: one state, `Recorded`; a recorded Compaction does not change.
 
 A loop an agent can run in, with the limits it holds every session to: the size of the context window and the deepest sub-agent nesting.
 
-Identified by `harness_id` (`HarnessId`).
+Identified by `harness_id` ([`HarnessId`](../0-foundation/shared.md#type-harnessid)).
 
 | field | type | meaning |
 |---|---|---|
-| `kind` | `HarnessKind` |  |
-| `name` | `Name` |  |
+| `kind` | [`HarnessKind`](#type-harnesskind) |  |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |  |
 | `context_window` | `integer` | The most tokens of context one turn may carry. |
 | `max_depth` | `integer` | The deepest sub-agent level; 0 allows no sub-agent. |
 | `registered_at` | `timestamp` |  |
@@ -72,24 +72,24 @@ Identified by `harness_id` (`HarnessId`).
 
 One agent revision running in one harness, acting for one principal. Open until it ends. The limits of the harness at the time it opened are kept on the session.
 
-Identified by `harness_session_id` (`HarnessSessionId`).
+Identified by `harness_session_id` ([`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid)).
 
 | field | type | meaning |
 |---|---|---|
-| `harness_id` | `HarnessId` |  |
-| `agent_revision_id` | `AgentRevisionId` |  |
-| `principal_id` | `PrincipalId` | The principal the session acts for; a sub-agent acts for its parent's. |
-| `parent_session_id` | `optional HarnessSessionId` | The session that spawned this one; absent for a main session. |
-| `role` | `SessionRole` |  |
+| `harness_id` | [`HarnessId`](../0-foundation/shared.md#type-harnessid) |  |
+| `agent_revision_id` | [`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid) |  |
+| `principal_id` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) | The principal the session acts for; a sub-agent acts for its parent's. |
+| `parent_session_id` | `optional` [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) | The session that spawned this one; absent for a main session. |
+| `role` | [`SessionRole`](#type-sessionrole) |  |
 | `depth` | `integer` | 0 for a main session, the parent's depth plus 1 for a sub-agent. |
 | `max_depth` | `integer` |  |
 | `context_window` | `integer` |  |
-| `permission_mode` | `PermissionModeId` | The registered mode the session treats actions in; a sub-agent starts in its parent's. |
+| `permission_mode` | [`PermissionModeId`](../0-foundation/shared.md#type-permissionmodeid) | The registered mode the session treats actions in; a sub-agent starts in its parent's. |
 | `opened_at` | `timestamp` |  |
-| `name` | `optional Name` | The name other sessions and the owner address this session by. What the session is for is the role of its agent revision; the files it works in are the workspace it holds a lease on (agentic.workspace names the session as the holder). |
-| `requested_route` | `optional RouteId` | The route the spawning session asked for a sub-agent; absent, the agent revision's Primary model binding applies. Which model its turns used is read from their inferences. |
-| `replaces` | `optional HarnessSessionId` | The ended session of the same principal that this one restarts; its history and KPIs go on in this one. Recorded by RecordRestart, once per session. |
-| `lineage` | `optional HarnessSessionId` | The first session of the chain of restarts this one belongs to, read from the session it replaces; absent for a session that restarts none, which is the first of its own chain. History and KPIs of a restarted session group by it. |
+| `name` | `optional` [`Name`](../0-foundation/shared.md#type-name) | The name other sessions and the owner address this session by. What the session is for is the role of its agent revision; the files it works in are the workspace it holds a lease on (agentic.workspace names the session as the holder). |
+| `requested_route` | `optional` [`RouteId`](../0-foundation/shared.md#type-routeid) | The route the spawning session asked for a sub-agent; absent, the agent revision's Primary model binding applies. Which model its turns used is read from their inferences. |
+| `replaces` | `optional` [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) | The ended session of the same principal that this one restarts; its history and KPIs go on in this one. Recorded by RecordRestart, once per session. |
+| `lineage` | `optional` [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) | The first session of the chain of restarts this one belongs to, read from the session it replaces; absent for a session that restarts none, which is the first of its own chain. History and KPIs of a restarted session group by it. |
 
 Relations:
 
@@ -108,11 +108,11 @@ Relations:
 
 One registered way a session treats an action that needs a decision (ask every time, plan without acting, take the actions of some kinds without asking). The core names no mode: a field of work or the binding of a harness registers the modes it has as rows here. A retired mode opens no new session; sessions already in it keep it.
 
-Identified by `permission_mode_id` (`PermissionModeId`).
+Identified by `permission_mode_id` ([`PermissionModeId`](../0-foundation/shared.md#type-permissionmodeid)).
 
 | field | type | meaning |
 |---|---|---|
-| `name` | `Name` |  |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |  |
 | `summary` | `string` | What the mode takes without asking and what it asks for, in a few words. |
 | `registered_at` | `timestamp` |  |
 
@@ -122,17 +122,17 @@ Identified by `permission_mode_id` (`PermissionModeId`).
 
 One call of a tool by a harness session. Requested until decided; Allowed or Denied by a verdict that is recorded on the call with who decided and how well that is known; an Allowed call ends Completed or Failed. `agentic.authority` may later reference a call; the call holds no decision identifier.
 
-Identified by `tool_call_id` (`ToolCallId`).
+Identified by `tool_call_id` ([`ToolCallId`](../0-foundation/shared.md#type-toolcallid)).
 
 | field | type | meaning |
 |---|---|---|
-| `tool_id` | `ToolId` |  |
-| `harness_session_id` | `HarnessSessionId` |  |
-| `input` | `Content` |  |
-| `verdict` | `optional Verdict` | The recorded decision, Allow or Deny; absent while the call is Requested. |
-| `decider` | `optional Decider` |  |
-| `attribution` | `optional Attribution` | Whether the decider was recorded, inferred or is not recorded. |
-| `output` | `optional Content` |  |
+| `tool_id` | [`ToolId`](../0-foundation/shared.md#type-toolid) |  |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |  |
+| `input` | [`Content`](../0-foundation/shared.md#type-content) |  |
+| `verdict` | `optional` [`Verdict`](../0-foundation/shared.md#type-verdict) | The recorded decision, Allow or Deny; absent while the call is Requested. |
+| `decider` | `optional` [`Decider`](../0-foundation/shared.md#type-decider) |  |
+| `attribution` | `optional` [`Attribution`](../0-foundation/shared.md#type-attribution) | Whether the decider was recorded, inferred or is not recorded. |
+| `output` | `optional` [`Content`](../0-foundation/shared.md#type-content) |  |
 | `read_failure` | `optional string` | Why the tool's result could not be read, when it could not (CouldNotRead); the call then has no output, which is not an empty result. |
 
 Relations:
@@ -146,13 +146,13 @@ Relations:
 
 One model call of a session: the inference it made, what it used and how large the context was when it was sent. Recorded once and never changed.
 
-Identified by `turn_id` (`TurnId`).
+Identified by `turn_id` ([`TurnId`](../0-foundation/shared.md#type-turnid)).
 
 | field | type | meaning |
 |---|---|---|
-| `harness_session_id` | `HarnessSessionId` |  |
-| `inference_id` | `InferenceId` | The model block's record of the call; held by identifier only. |
-| `usage` | `Usage` |  |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |  |
+| `inference_id` | [`InferenceId`](../0-foundation/shared.md#type-inferenceid) | The model block's record of the call; held by identifier only. |
+| `usage` | [`Usage`](../0-foundation/shared.md#type-usage) |  |
 | `context_tokens` | `integer` |  |
 | `at` | `timestamp` |  |
 
@@ -170,8 +170,8 @@ Lifecycle: one state, `Recorded`; a recorded Turn does not change.
 
 | field | type |
 |---|---|
-| `compaction_id` | `TurnId` |
-| `harness_session_id` | `HarnessSessionId` |
+| `compaction_id` | [`TurnId`](../0-foundation/shared.md#type-turnid) |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
 | `tokens_before` | `integer` |
 | `tokens_after` | `integer` |
 | `at` | `timestamp` |
@@ -191,9 +191,9 @@ Called by: Calling harness.
 
 | field | type |
 |---|---|
-| `tool_call_id` | `ToolCallId` |
+| `tool_call_id` | [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) |
 | `ok` | `boolean` |
-| `output` | `Content` |
+| `output` | [`Content`](../0-foundation/shared.md#type-content) |
 
 | outcome | when | result |
 |---|---|---|
@@ -210,10 +210,10 @@ Called by: Decider.
 
 | field | type |
 |---|---|
-| `tool_call_id` | `ToolCallId` |
-| `verdict` | `Verdict` |
-| `decider` | `Decider` |
-| `attribution` | `Attribution` |
+| `tool_call_id` | [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) |
+| `verdict` | [`Verdict`](../0-foundation/shared.md#type-verdict) |
+| `decider` | [`Decider`](../0-foundation/shared.md#type-decider) |
+| `attribution` | [`Attribution`](../0-foundation/shared.md#type-attribution) |
 
 | outcome | when | result |
 |---|---|---|
@@ -229,7 +229,7 @@ Called by: Decider.
 
 | field | type |
 |---|---|
-| `harness_session_id` | `HarnessSessionId` |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -244,14 +244,14 @@ Called by: Decider.
 
 | field | type |
 |---|---|
-| `harness_session_id` | `HarnessSessionId` |
-| `harness_id` | `HarnessId` |
-| `agent_revision_id` | `AgentRevisionId` |
-| `principal_id` | `PrincipalId` |
-| `permission_mode` | `PermissionModeId` |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
+| `harness_id` | [`HarnessId`](../0-foundation/shared.md#type-harnessid) |
+| `agent_revision_id` | [`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid) |
+| `principal_id` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `permission_mode` | [`PermissionModeId`](../0-foundation/shared.md#type-permissionmodeid) |
 | `context_window` | `integer` |
 | `max_depth` | `integer` |
-| `name` | `optional Name` |
+| `name` | `optional` [`Name`](../0-foundation/shared.md#type-name) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -275,8 +275,8 @@ Called by: Decider.
 
 | field | type |
 |---|---|
-| `harness_session_id` | `HarnessSessionId` |
-| `replaces` | `HarnessSessionId` |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
+| `replaces` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -294,10 +294,10 @@ Called by: Decider.
 
 | field | type |
 |---|---|
-| `turn_id` | `TurnId` |
-| `harness_session_id` | `HarnessSessionId` |
-| `inference_id` | `InferenceId` |
-| `usage` | `Usage` |
+| `turn_id` | [`TurnId`](../0-foundation/shared.md#type-turnid) |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
+| `inference_id` | [`InferenceId`](../0-foundation/shared.md#type-inferenceid) |
+| `usage` | [`Usage`](../0-foundation/shared.md#type-usage) |
 | `context_tokens` | `integer` |
 | `at` | `timestamp` |
 
@@ -316,7 +316,7 @@ Called by: Calling harness.
 
 | field | type |
 |---|---|
-| `tool_call_id` | `ToolCallId` |
+| `tool_call_id` | [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) |
 | `read_failure` | `string` |
 
 | outcome | when | result |
@@ -331,9 +331,9 @@ Called by: Calling harness.
 
 | field | type |
 |---|---|
-| `harness_id` | `HarnessId` |
-| `kind` | `HarnessKind` |
-| `name` | `Name` |
+| `harness_id` | [`HarnessId`](../0-foundation/shared.md#type-harnessid) |
+| `kind` | [`HarnessKind`](#type-harnesskind) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 | `context_window` | `integer` |
 | `max_depth` | `integer` |
 | `at` | `timestamp` |
@@ -349,8 +349,8 @@ Called by: Calling harness.
 
 | field | type |
 |---|---|
-| `permission_mode_id` | `PermissionModeId` |
-| `name` | `Name` |
+| `permission_mode_id` | [`PermissionModeId`](../0-foundation/shared.md#type-permissionmodeid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 | `summary` | `string` |
 | `at` | `timestamp` |
 
@@ -366,10 +366,10 @@ Called by: Calling harness.
 
 | field | type |
 |---|---|
-| `tool_call_id` | `ToolCallId` |
-| `tool_id` | `ToolId` |
-| `harness_session_id` | `HarnessSessionId` |
-| `input` | `Content` |
+| `tool_call_id` | [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) |
+| `tool_id` | [`ToolId`](../0-foundation/shared.md#type-toolid) |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
+| `input` | [`Content`](../0-foundation/shared.md#type-content) |
 
 | outcome | when | result |
 |---|---|---|
@@ -383,7 +383,7 @@ Called by: Calling harness.
 
 | field | type |
 |---|---|
-| `harness_id` | `HarnessId` |
+| `harness_id` | [`HarnessId`](../0-foundation/shared.md#type-harnessid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -398,7 +398,7 @@ Called by: Calling harness.
 
 | field | type |
 |---|---|
-| `permission_mode_id` | `PermissionModeId` |
+| `permission_mode_id` | [`PermissionModeId`](../0-foundation/shared.md#type-permissionmodeid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -413,12 +413,12 @@ Called by: Calling harness.
 
 | field | type |
 |---|---|
-| `harness_session_id` | `HarnessSessionId` |
-| `parent_session_id` | `HarnessSessionId` |
-| `agent_revision_id` | `AgentRevisionId` |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
+| `parent_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
+| `agent_revision_id` | [`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid) |
 | `depth` | `integer` |
-| `name` | `optional Name` |
-| `requested_route` | `optional RouteId` |
+| `name` | `optional` [`Name`](../0-foundation/shared.md#type-name) |
+| `requested_route` | `optional` [`RouteId`](../0-foundation/shared.md#type-routeid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -436,37 +436,37 @@ Called by: Calling harness.
 
 | event | fields | emitted by |
 |---|---|---|
-| `ContextCompacted` | `compaction_id` TurnId, `harness_session_id` HarnessSessionId, `tokens_before` integer, `tokens_after` integer, `at` timestamp | `CompactContext` |
-| `HarnessRegistered` | `harness_id` HarnessId, `kind` HarnessKind, `context_window` integer, `max_depth` integer, `at` timestamp | `RegisterHarness` |
-| `HarnessRetired` | `harness_id` HarnessId, `at` timestamp | `RetireHarness` |
-| `PermissionModeRegistered` | `permission_mode_id` PermissionModeId, `name` Name, `at` timestamp | `RegisterPermissionMode` |
-| `PermissionModeRetired` | `permission_mode_id` PermissionModeId, `at` timestamp | `RetirePermissionMode` |
-| `SessionEnded` | `harness_session_id` HarnessSessionId, `at` timestamp | `EndSession` |
-| `SessionOpened` | `harness_session_id` HarnessSessionId, `harness_id` HarnessId, `agent_revision_id` AgentRevisionId, `principal_id` PrincipalId, `permission_mode` PermissionModeId, `name` optional Name, `at` timestamp | `OpenSession` |
-| `SessionRestarted` | `harness_session_id` HarnessSessionId, `replaces` HarnessSessionId, `lineage` optional HarnessSessionId | `RecordRestart` |
-| `SubAgentSpawned` | `harness_session_id` HarnessSessionId, `parent_session_id` HarnessSessionId, `agent_revision_id` AgentRevisionId, `depth` integer, `name` optional Name, `requested_route` optional RouteId, `at` timestamp | `SpawnSubAgent` |
-| `ToolCallCompleted` | `tool_call_id` ToolCallId, `ok` boolean, `output` Content | `CompleteToolCall` |
-| `ToolCallDecided` | `tool_call_id` ToolCallId, `verdict` Verdict, `decider` Decider, `attribution` Attribution | `DecideToolCall` |
-| `ToolCallRequested` | `tool_call_id` ToolCallId, `tool_id` ToolId, `harness_session_id` HarnessSessionId, `input` Content | `RequestToolCall` |
-| `ToolResultNotRead` | `tool_call_id` ToolCallId, `read_failure` string | `RecordUnreadableResult` |
-| `TurnRecorded` | `turn_id` TurnId, `harness_session_id` HarnessSessionId, `inference_id` InferenceId, `usage` Usage, `context_tokens` integer, `at` timestamp | `RecordTurn` |
+| `ContextCompacted` | `compaction_id` [TurnId](../0-foundation/shared.md#type-turnid), `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `tokens_before` integer, `tokens_after` integer, `at` timestamp | `CompactContext` |
+| `HarnessRegistered` | `harness_id` [HarnessId](../0-foundation/shared.md#type-harnessid), `kind` [HarnessKind](#type-harnesskind), `context_window` integer, `max_depth` integer, `at` timestamp | `RegisterHarness` |
+| `HarnessRetired` | `harness_id` [HarnessId](../0-foundation/shared.md#type-harnessid), `at` timestamp | `RetireHarness` |
+| `PermissionModeRegistered` | `permission_mode_id` [PermissionModeId](../0-foundation/shared.md#type-permissionmodeid), `name` [Name](../0-foundation/shared.md#type-name), `at` timestamp | `RegisterPermissionMode` |
+| `PermissionModeRetired` | `permission_mode_id` [PermissionModeId](../0-foundation/shared.md#type-permissionmodeid), `at` timestamp | `RetirePermissionMode` |
+| `SessionEnded` | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `at` timestamp | `EndSession` |
+| `SessionOpened` | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `harness_id` [HarnessId](../0-foundation/shared.md#type-harnessid), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `principal_id` [PrincipalId](../0-foundation/shared.md#type-principalid), `permission_mode` [PermissionModeId](../0-foundation/shared.md#type-permissionmodeid), `name` optional [Name](../0-foundation/shared.md#type-name), `at` timestamp | `OpenSession` |
+| `SessionRestarted` | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `replaces` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `lineage` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid) | `RecordRestart` |
+| `SubAgentSpawned` | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `parent_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `depth` integer, `name` optional [Name](../0-foundation/shared.md#type-name), `requested_route` optional [RouteId](../0-foundation/shared.md#type-routeid), `at` timestamp | `SpawnSubAgent` |
+| `ToolCallCompleted` | `tool_call_id` [ToolCallId](../0-foundation/shared.md#type-toolcallid), `ok` boolean, `output` [Content](../0-foundation/shared.md#type-content) | `CompleteToolCall` |
+| `ToolCallDecided` | `tool_call_id` [ToolCallId](../0-foundation/shared.md#type-toolcallid), `verdict` [Verdict](../0-foundation/shared.md#type-verdict), `decider` [Decider](../0-foundation/shared.md#type-decider), `attribution` [Attribution](../0-foundation/shared.md#type-attribution) | `DecideToolCall` |
+| `ToolCallRequested` | `tool_call_id` [ToolCallId](../0-foundation/shared.md#type-toolcallid), `tool_id` [ToolId](../0-foundation/shared.md#type-toolid), `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `input` [Content](../0-foundation/shared.md#type-content) | `RequestToolCall` |
+| `ToolResultNotRead` | `tool_call_id` [ToolCallId](../0-foundation/shared.md#type-toolcallid), `read_failure` string | `RecordUnreadableResult` |
+| `TurnRecorded` | `turn_id` [TurnId](../0-foundation/shared.md#type-turnid), `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `inference_id` [InferenceId](../0-foundation/shared.md#type-inferenceid), `usage` [Usage](../0-foundation/shared.md#type-usage), `context_tokens` integer, `at` timestamp | `RecordTurn` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `HarnessSessions`<br/>Harness sessions | each **HarnessSession** | `harness_session_id` HarnessSessionId, `harness_id` HarnessId, `agent_revision_id` AgentRevisionId, `principal_id` PrincipalId, `parent_session_id` optional HarnessSessionId, `role` SessionRole, `depth` integer, `max_depth` integer, `context_window` integer, `permission_mode` PermissionModeId, `opened_at` timestamp, `name` optional Name, `requested_route` optional RouteId, `replaces` optional HarnessSessionId, `lineage` optional HarnessSessionId, `state` State |
-| `Harnesses`<br/>Harnesses | each **Harness** | `harness_id` HarnessId, `kind` HarnessKind, `name` Name, `context_window` integer, `max_depth` integer, `registered_at` timestamp, `state` State |
-| `PermissionModes`<br/>Permission modes | each **PermissionMode** | `permission_mode_id` PermissionModeId, `name` Name, `summary` string, `registered_at` timestamp, `state` State |
-| `ToolCalls`<br/>Tool calls | each **ToolCall** | `tool_call_id` ToolCallId, `tool_id` ToolId, `harness_session_id` HarnessSessionId, `input` Content, `verdict` optional Verdict, `decider` optional Decider, `attribution` optional Attribution, `output` optional Content, `read_failure` optional string, `state` State |
-| `Turns`<br/>Turns | each **Turn** | `turn_id` TurnId, `harness_session_id` HarnessSessionId, `inference_id` InferenceId, `usage` Usage, `context_tokens` integer, `at` timestamp |
+| `HarnessSessions`<br/>Harness sessions | each **HarnessSession** | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `harness_id` [HarnessId](../0-foundation/shared.md#type-harnessid), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `principal_id` [PrincipalId](../0-foundation/shared.md#type-principalid), `parent_session_id` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `role` [SessionRole](#type-sessionrole), `depth` integer, `max_depth` integer, `context_window` integer, `permission_mode` [PermissionModeId](../0-foundation/shared.md#type-permissionmodeid), `opened_at` timestamp, `name` optional [Name](../0-foundation/shared.md#type-name), `requested_route` optional [RouteId](../0-foundation/shared.md#type-routeid), `replaces` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `lineage` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `state` State |
+| `Harnesses`<br/>Harnesses | each **Harness** | `harness_id` [HarnessId](../0-foundation/shared.md#type-harnessid), `kind` [HarnessKind](#type-harnesskind), `name` [Name](../0-foundation/shared.md#type-name), `context_window` integer, `max_depth` integer, `registered_at` timestamp, `state` State |
+| `PermissionModes`<br/>Permission modes | each **PermissionMode** | `permission_mode_id` [PermissionModeId](../0-foundation/shared.md#type-permissionmodeid), `name` [Name](../0-foundation/shared.md#type-name), `summary` string, `registered_at` timestamp, `state` State |
+| `ToolCalls`<br/>Tool calls | each **ToolCall** | `tool_call_id` [ToolCallId](../0-foundation/shared.md#type-toolcallid), `tool_id` [ToolId](../0-foundation/shared.md#type-toolid), `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `input` [Content](../0-foundation/shared.md#type-content), `verdict` optional [Verdict](../0-foundation/shared.md#type-verdict), `decider` optional [Decider](../0-foundation/shared.md#type-decider), `attribution` optional [Attribution](../0-foundation/shared.md#type-attribution), `output` optional [Content](../0-foundation/shared.md#type-content), `read_failure` optional string, `state` State |
+| `Turns`<br/>Turns | each **Turn** | `turn_id` [TurnId](../0-foundation/shared.md#type-turnid), `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `inference_id` [InferenceId](../0-foundation/shared.md#type-inferenceid), `usage` [Usage](../0-foundation/shared.md#type-usage), `context_tokens` integer, `at` timestamp |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `HarnessKind`<br/>Vendor is a loop a vendor ships and this system only observes. Driven is a loop whose steps an orchestrator outside it issues. Native is a loop written for this system. | one of | `Vendor`, `Driven`, `Native` |
-| `SessionRole`<br/>Main is a session opened for a principal; SubAgent is one a session spawned. | one of | `Main`, `SubAgent` |
+| <Anchor id="type-harnesskind" />`HarnessKind`<br/>Vendor is a loop a vendor ships and this system only observes. Driven is a loop whose steps an orchestrator outside it issues. Native is a loop written for this system. | one of | `Vendor`, `Driven`, `Native` |
+| <Anchor id="type-sessionrole" />`SessionRole`<br/>Main is a session opened for a principal; SubAgent is one a session spawned. | one of | `Main`, `SubAgent` |
 
 ## KPIs
 

@@ -84,7 +84,7 @@ architecture:
   sha256: sha256:434ee4ca406f0bde030ae8ad1f892115a912b87f1579e1a23884021017afb36f
 nested: {}
 contract:
-  digest: sha256:403d152a5c3bbd9eaae7dff3897b69a6b18df4b4c73bdfcc97858f584fcc0ae2
+  digest: sha256:6ca0be723d2a57ed3dd8cefd7691653d03ec13f77091a9731b3d47dad317c72c
   document:
     architecture: orchestrator-workers
     border: []
@@ -391,7 +391,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: 7afd895ae08fab3e4cbdc67c51a37318624217025039ec8153c704923213feba
+    ports_digest: b15d64e933666f8197d47725974b75177f483b718749bb8a0d47a781dde929e1
 binding:
   digest: sha256:e0670edf7bf9a730067b932345aef311e6e15fa1b77c212426f21801989002ac
   document:
@@ -482,6 +482,36 @@ units:
       capacity: 16
       job_limit: 10m
       kind: build_slots
+  - instances: 1
+    part: control
+    port: architecture.actions
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.command
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.describe
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.feed
+    settings:
+      ingress: operator
+      protocol: event_stream
+  - instances: 1
+    part: control
+    port: architecture.read
+    settings:
+      ingress: operator
+      protocol: http
   - instances: 1
     part: gateway
     port: gateway.call
@@ -576,4 +606,4 @@ ingress:
 requirements: []
 agents: {}
 runtimes: {}
-digest: sha256:80cd3a98fdc725d36878f043aa3818e8510ff6d5315526189dd668bf93f476c1
+digest: sha256:ba95481b68b335eadca0feb02ae3684ddd15b7ef361ffab2504805d375446781

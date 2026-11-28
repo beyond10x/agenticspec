@@ -33,19 +33,19 @@ One principal acts for another. A delegation names who is acted for, who acts, t
 
 The delegate may take one kind of decision for the delegator, within the chain that ends at the root human. Active until revoked or expired; revoking a link ends the links granted from it.
 
-Identified by `delegation_id` (`DelegationId`).
+Identified by `delegation_id` ([`DelegationId`](../0-foundation/shared.md#type-delegationid)).
 
 | field | type | meaning |
 |---|---|---|
-| `delegator` | `PrincipalId` | The principal acted for. |
-| `delegate` | `PrincipalId` | The principal that acts. |
-| `action` | `DelegatedAction` |  |
-| `root` | `PrincipalId` | The human the chain ends at; the delegator itself on the first link. |
-| `parent_delegation_id` | `optional DelegationId` | The link the delegator acts by; absent on the first link, whose delegator is the human. |
+| `delegator` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) | The principal acted for. |
+| `delegate` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) | The principal that acts. |
+| `action` | [`DelegatedAction`](#type-delegatedaction) |  |
+| `root` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) | The human the chain ends at; the delegator itself on the first link. |
+| `parent_delegation_id` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) | The link the delegator acts by; absent on the first link, whose delegator is the human. |
 | `granted_at` | `timestamp` |  |
 | `expires_at` | `optional timestamp` | Absent means no expiry; the delegation then ends only by revocation. |
 | `last_acted_at` | `optional timestamp` | The instant of the last decision taken under this delegation; absent until one is. |
-| `excludes` | `list of Name` | The rules the delegate cannot lift although the delegator could order around them: a permission block, a rule of an organization. A later link carries the excludes of its parent. |
+| `excludes` | `list of` [`Name`](../0-foundation/shared.md#type-name) | The rules the delegate cannot lift although the delegator could order around them: a permission block, a rule of an organization. A later link carries the excludes of its parent. |
 
 Relations:
 
@@ -64,9 +64,9 @@ Relations:
 
 | field | type |
 |---|---|
-| `delegation_id` | `DelegationId` |
-| `principal_id` | `PrincipalId` |
-| `action` | `DelegatedAction` |
+| `delegation_id` | [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
+| `principal_id` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `action` | [`DelegatedAction`](#type-delegatedaction) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -84,11 +84,11 @@ Relations:
 
 | field | type |
 |---|---|
-| `delegation_id` | `DelegationId` |
-| `parent_delegation_id` | `DelegationId` |
-| `delegator` | `PrincipalId` |
-| `delegate` | `PrincipalId` |
-| `action` | `DelegatedAction` |
+| `delegation_id` | [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
+| `parent_delegation_id` | [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
+| `delegator` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `delegate` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `action` | [`DelegatedAction`](#type-delegatedaction) |
 | `expires_at` | `optional timestamp` |
 | `at` | `timestamp` |
 
@@ -108,7 +108,7 @@ Relations:
 
 | field | type |
 |---|---|
-| `delegation_id` | `DelegationId` |
+| `delegation_id` | [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -125,12 +125,12 @@ Relations:
 
 | field | type |
 |---|---|
-| `delegation_id` | `DelegationId` |
-| `delegator` | `PrincipalId` |
-| `delegate` | `PrincipalId` |
-| `action` | `DelegatedAction` |
+| `delegation_id` | [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
+| `delegator` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `delegate` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `action` | [`DelegatedAction`](#type-delegatedaction) |
 | `expires_at` | `optional timestamp` |
-| `excludes` | `list of Name` |
+| `excludes` | `list of` [`Name`](../0-foundation/shared.md#type-name) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -147,8 +147,8 @@ Relations:
 
 | field | type |
 |---|---|
-| `delegation_id` | `DelegationId` |
-| `principal_id` | `PrincipalId` |
+| `delegation_id` | [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
+| `principal_id` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -162,24 +162,24 @@ Relations:
 
 | event | fields | emitted by |
 |---|---|---|
-| `DelegatedActionTaken` | `delegation_id` DelegationId, `delegate` PrincipalId, `action` DelegatedAction, `at` timestamp | `ActUnderDelegation` |
-| `DelegationExpiredRecorded` | `delegation_id` DelegationId, `at` timestamp | `ExpireDelegation` |
-| `DelegationGranted` | `delegation_id` DelegationId, `delegator` PrincipalId, `delegate` PrincipalId, `action` DelegatedAction, `expires_at` optional timestamp, `excludes` list of Name, `at` timestamp | `GrantDelegation` |
-| `DelegationPassedOn` | `delegation_id` DelegationId, `parent_delegation_id` DelegationId, `delegate` PrincipalId, `action` DelegatedAction, `expires_at` optional timestamp, `at` timestamp | `DelegateOnward` |
-| `DelegationRevoked` | `delegation_id` DelegationId, `at` timestamp | `RevokeDelegation` |
+| `DelegatedActionTaken` | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `delegate` [PrincipalId](../0-foundation/shared.md#type-principalid), `action` [DelegatedAction](#type-delegatedaction), `at` timestamp | `ActUnderDelegation` |
+| `DelegationExpiredRecorded` | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `at` timestamp | `ExpireDelegation` |
+| `DelegationGranted` | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `delegator` [PrincipalId](../0-foundation/shared.md#type-principalid), `delegate` [PrincipalId](../0-foundation/shared.md#type-principalid), `action` [DelegatedAction](#type-delegatedaction), `expires_at` optional timestamp, `excludes` list of [Name](../0-foundation/shared.md#type-name), `at` timestamp | `GrantDelegation` |
+| `DelegationPassedOn` | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `parent_delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `delegate` [PrincipalId](../0-foundation/shared.md#type-principalid), `action` [DelegatedAction](#type-delegatedaction), `expires_at` optional timestamp, `at` timestamp | `DelegateOnward` |
+| `DelegationRevoked` | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `at` timestamp | `RevokeDelegation` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `ActiveDelegations`<br/>Active delegations | each **Delegation** with `state == Active` | `delegation_id` DelegationId, `delegate` PrincipalId, `root` PrincipalId, `action` DelegatedAction |
-| `Delegations`<br/>Delegations | each **Delegation** | `delegation_id` DelegationId, `delegator` PrincipalId, `delegate` PrincipalId, `action` DelegatedAction, `root` PrincipalId, `parent_delegation_id` optional DelegationId, `granted_at` timestamp, `expires_at` optional timestamp, `last_acted_at` optional timestamp, `excludes` list of Name, `state` State |
+| `ActiveDelegations`<br/>Active delegations | each **Delegation** with `state == Active` | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `delegate` [PrincipalId](../0-foundation/shared.md#type-principalid), `root` [PrincipalId](../0-foundation/shared.md#type-principalid), `action` [DelegatedAction](#type-delegatedaction) |
+| `Delegations`<br/>Delegations | each **Delegation** | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `delegator` [PrincipalId](../0-foundation/shared.md#type-principalid), `delegate` [PrincipalId](../0-foundation/shared.md#type-principalid), `action` [DelegatedAction](#type-delegatedaction), `root` [PrincipalId](../0-foundation/shared.md#type-principalid), `parent_delegation_id` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `granted_at` timestamp, `expires_at` optional timestamp, `last_acted_at` optional timestamp, `excludes` list of [Name](../0-foundation/shared.md#type-name), `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `DelegatedAction`<br/>What a delegate may decide in the delegator's place. One delegation carries one action; acting for an owner in several ways is several delegations, each revoked on its own. | one of | `AnswerQuestions`, `Approve`, `Merge`, `Publish` |
+| <Anchor id="type-delegatedaction" />`DelegatedAction`<br/>What a delegate may decide in the delegator's place. One delegation carries one action; acting for an owner in several ways is several delegations, each revoked on its own. | one of | `AnswerQuestions`, `Approve`, `Merge`, `Publish` |
 
 ## KPIs
 

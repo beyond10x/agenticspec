@@ -12,12 +12,17 @@
 //!   row's key.
 //! - `R3 <view> at <scope>`: the placement views answer `{"rows": [...]}`.
 //! - `R2 resume …`: a reconnect with the cursor of event k gets exactly the events after it, in
-//!   order, and none at or before it. `R2 scope …`: every event is in scope.
+//!   order, and none at or before it. `R2 scope …`: every event is in scope. `R2 expired …`: a
+//!   reconnect from the cursor the plan names as expired is answered 410
+//!   `{"error": "cursor_expired", "cursor": …}` and no event; skipped when the plan names none.
 //! - `R4 <command> at <scope>`: an accepted command answers `{"row"}`, a refused one 422 with the
 //!   refusal's row.
 //! - `R5 at <scope>`: every allowed command names a grant of the principal that covers it, and
 //!   no covered command is withheld. `R5 hidden <command> at <scope>`: a command R5 does not
 //!   allow is refused by R4.
+//! - `R6 at <scope>`: the description's parts are exactly those R3 `Parts` lists at the scope,
+//!   every view, command and feed it lists is one of the port catalogue's, and a view it marks
+//!   served does not answer `view_not_served` on R1; skipped when the source has no R6 (404).
 //!
 //! [`run_plane`] needs no plan: it checks a running server against the default control plane of
 //! an architecture ([`crate::plane::Plane`]), the mode a runtime runs against itself.
@@ -97,6 +102,10 @@ pub struct FeedPlan {
     /// How long a connection waits for its events, in milliseconds.
     #[serde(default = "wait")]
     pub wait_ms: u64,
+    /// A cursor of the channel the source no longer holds the events after: a reconnect with it
+    /// is answered 410 `cursor_expired`. Without it `R2 expired` is skipped.
+    #[serde(default)]
+    pub expired: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -869,6 +878,75 @@ impl Suite<'_> {
         }
     }
 
+    /// `R2 expired <channel> at <scope>`: a reconnect from the plan's expired cursor is answered
+    /// 410 `{"error": "cursor_expired", "cursor": c}` and no event; skipped when the plan names
+    /// no expired cursor.
+    fn feed_expired(&mut self) {
+        let Some(feed) = self.plan.feed.clone() else {
+            return;
+        };
+        let (part, instance) = (feed.part.as_deref(), feed.instance);
+        let scope = self.scope_name(part, instance);
+        let name = format!("R2 expired {} at {scope}", feed.channel);
+        let Some(cursor) = feed.expired.clone() else {
+            return self.push(
+                name,
+                Status::Skipped,
+                "the plan names no cursor the channel no longer holds",
+            );
+        };
+        let url = format!(
+            "{}/api/channels/{}{}",
+            self.url(part, instance),
+            feed.channel,
+            query(&feed.params)
+        );
+        let auth = self.auth();
+        let header = interface::cursor_header();
+        let mut headers: Vec<(&str, &str)> = vec![(header.as_str(), cursor.as_str())];
+        if let Some(a) = &auth {
+            headers.push(("Authorization", a.as_str()));
+        }
+        let channel = &feed.channel;
+        let (status, detail) = match wire::subscribe(&url, &headers, self.options.timeout) {
+            Err(e) => (Status::Failed, format!("GET {url}: {e}")),
+            Ok(s) if s.status == 410 && interface::is_cursor_expired(&s.body, &cursor) => (
+                Status::Passed,
+                format!("410 cursor_expired for cursor {cursor} of {channel}, no event"),
+            ),
+            Ok(s) if s.status == 410 => (
+                Status::Failed,
+                format!(
+                    "a reconnect to {channel} from the expired cursor {cursor} answered 410 without {}: {}",
+                    interface::cursor_expired_body(&cursor),
+                    String::from_utf8_lossy(&s.body)
+                ),
+            ),
+            Ok(s) if s.status == 200 => {
+                let got = s.next(Duration::from_millis(feed.wait_ms));
+                let what = got.map_or_else(
+                    || "a stream".to_string(),
+                    |e| format!("the event {} (id {})", e.event, e.id.unwrap_or_default()),
+                );
+                (
+                    Status::Failed,
+                    format!(
+                        "a reconnect to {channel} from the expired cursor {cursor} was streamed {what}, not 410 cursor_expired"
+                    ),
+                )
+            }
+            Ok(s) => (
+                Status::Failed,
+                format!(
+                    "a reconnect to {channel} from the expired cursor {cursor} answered {}, not 410 cursor_expired: {}",
+                    s.status,
+                    String::from_utf8_lossy(&s.body)
+                ),
+            ),
+        };
+        self.push(name, status, detail);
+    }
+
     fn commands(&mut self) {
         for c in self.plan.commands.clone() {
             let (part, instance) = (c.part.as_deref(), c.instance);
@@ -1035,6 +1113,171 @@ impl Suite<'_> {
     }
 }
 
+/// Every view, command and event of the port catalogue built into the binary, the names an R6
+/// description may list.
+fn catalogue() -> [BTreeSet<String>; 3] {
+    let mut out: [BTreeSet<String>; 3] = Default::default();
+    let Ok(ports) = crate::operator::built_in_ports() else {
+        return out;
+    };
+    for d in ports["domains"]
+        .as_object()
+        .into_iter()
+        .flat_map(|m| m.values())
+    {
+        for (i, key) in ["views", "commands", "events"].iter().enumerate() {
+            match &d[key] {
+                Value::Array(a) => {
+                    out[i].extend(a.iter().filter_map(|v| v.as_str().map(String::from)))
+                }
+                Value::Object(m) => out[i].extend(m.keys().cloned()),
+                _ => {}
+            }
+        }
+    }
+    out
+}
+
+impl Suite<'_> {
+    /// `R6 at <scope>` at the architecture and at each scope of the plan: the description names
+    /// the plan's architecture, its parts are exactly those R3 `Parts` lists at the scope, every
+    /// view, command and feed it lists is one of the port catalogue's, and no view it marks
+    /// served answers `view_not_served` on R1. A source without R6 (404) skips it.
+    fn describe(&mut self) {
+        let [views, commands, events] = catalogue();
+        let mut scopes: Vec<(Option<String>, Option<u32>)> = vec![(None, None)];
+        scopes.extend(
+            self.plan
+                .scopes
+                .iter()
+                .map(|s| (Some(s.part.clone()), s.instance)),
+        );
+        for (part, instance) in scopes {
+            let part = part.as_deref();
+            let scope = self.scope_name(part, instance);
+            let name = format!("R6 at {scope}");
+            let url = format!("{}/api/describe", self.url(part, instance));
+            let r = match self.get(&url, true) {
+                Ok(r) => r,
+                Err(e) => {
+                    self.push(name, Status::Failed, e);
+                    continue;
+                }
+            };
+            if r.status == 404 {
+                self.push(name, Status::Skipped, "the source has no R6 (404)");
+                continue;
+            }
+            if r.status != 200 {
+                let d = format!("answered {}: {}", r.status, r.text());
+                self.push(name, Status::Failed, d);
+                continue;
+            }
+            let judged = serde_json::from_slice::<Value>(&r.body)
+                .map_err(|e| format!("R6 is not JSON: {e}"))
+                .and_then(|d| {
+                    self.judge_description(&d, part, instance, &scope, [&views, &commands, &events])
+                });
+            match judged {
+                Ok(d) => self.push(name, Status::Passed, d),
+                Err(d) => self.push(name, Status::Failed, d),
+            }
+        }
+    }
+
+    fn judge_description(
+        &self,
+        d: &Value,
+        part: Option<&str>,
+        instance: Option<u32>,
+        scope: &str,
+        known: [&BTreeSet<String>; 3],
+    ) -> Result<String, String> {
+        let arch = &self.plan.architecture_id;
+        if d["architecture_id"].as_str() != Some(arch) {
+            return Err(format!(
+                "R6 at {scope} names the architecture {}, not {arch}",
+                d["architecture_id"]
+            ));
+        }
+        let parts = d["parts"]
+            .as_array()
+            .ok_or_else(|| format!("R6 at {scope} holds no list parts"))?;
+        let described: Vec<&str> = parts.iter().filter_map(|p| p["path"].as_str()).collect();
+        if described.len() != parts.len() {
+            return Err(format!("R6 at {scope} holds a part without a path"));
+        }
+        let listed = self
+            .rows("agentic.architecture.Parts", part, instance)
+            .map(|rows| {
+                rows.iter()
+                    .filter_map(|r| r.map.get("name").and_then(Value::as_str).map(String::from))
+                    .collect::<BTreeSet<String>>()
+            });
+        let compared = match &listed {
+            Ok(listed) => {
+                if let Some(p) = listed.iter().find(|p| !described.contains(&p.as_str())) {
+                    return Err(format!(
+                        "R6 at {scope} leaves out the part {p}, which R3 Parts lists there"
+                    ));
+                }
+                if let Some(p) = described.iter().find(|p| !listed.contains(**p)) {
+                    return Err(format!(
+                        "R6 at {scope} lists the part {p}, which R3 Parts does not list there"
+                    ));
+                }
+                "the parts R3 Parts lists"
+            }
+            Err(_) => "parts not compared, R3 Parts unread",
+        };
+        let mut served = BTreeSet::new();
+        for p in parts {
+            let path = p["path"].as_str().unwrap_or_default();
+            for ((key, kind), names) in [
+                ("views", "view"),
+                ("commands", "command"),
+                ("feeds", "event"),
+            ]
+            .into_iter()
+            .zip(known)
+            {
+                let Some(list) = p[key].as_array() else {
+                    return Err(format!(
+                        "R6 at {scope}: the part {path} holds no list {key}"
+                    ));
+                };
+                for e in list {
+                    let (Some(n), Some(s)) = (e["name"].as_str(), e["served"].as_bool()) else {
+                        return Err(format!(
+                            "R6 at {scope}: the part {path} holds an entry of {key} without name and served: {e}"
+                        ));
+                    };
+                    if !names.contains(n) {
+                        return Err(format!(
+                            "R6 at {scope} lists the {kind} {n} of the part {path}, which is no {kind} of the port catalogue"
+                        ));
+                    }
+                    if s && key == "views" {
+                        served.insert(n.to_string());
+                    }
+                }
+            }
+        }
+        for view in &served {
+            if let Err(Unread::NotServed(_)) = self.rows(view, part, instance) {
+                return Err(format!(
+                    "R6 at {scope} marks the view {view} served, but R1 answers it 404 view_not_served"
+                ));
+            }
+        }
+        Ok(format!(
+            "{}, {compared}; {} served, none answered view_not_served",
+            count(parts.len(), "part"),
+            count(served.len(), "view")
+        ))
+    }
+}
+
 /// The obligation of R2's cursor: `first` is what a connection received (events with a cursor),
 /// `again` what a reconnect with the cursor of event `k` (counted from 1) received. It holds when
 /// `again` repeats no event at or before that cursor and starts with exactly the events of
@@ -1169,8 +1412,10 @@ pub fn run(root: &str, plan: &Plan, token: Option<&str>, options: Options) -> Re
     s.scoped_reads();
     s.placement_views();
     s.feed();
+    s.feed_expired();
     s.commands();
     s.actions();
+    s.describe();
     Report {
         source: root.to_string(),
         checks: s.checks,

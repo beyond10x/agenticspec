@@ -30,15 +30,15 @@ What an agent is given before it acts: instructions, skills, memory entries, con
 
 One item of knowledge for one scope. Published until withdrawn; a revision keeps the identity.
 
-Identified by `knowledge_id` (`KnowledgeId`).
+Identified by `knowledge_id` ([`KnowledgeId`](../0-foundation/shared.md#type-knowledgeid)).
 
 | field | type | meaning |
 |---|---|---|
-| `kind` | `KnowledgeKind` |  |
-| `name` | `Name` |  |
-| `scope` | `KnowledgeScope` |  |
+| `kind` | [`KnowledgeKind`](#type-knowledgekind) |  |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |  |
+| `scope` | [`KnowledgeScope`](#type-knowledgescope) |  |
 | `repository` | `optional string` | The repository the item applies to; present exactly when the scope is Repository. |
-| `content` | `Content` |  |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) |  |
 | `revision` | `integer` | 1 at publication, one more at each revision. |
 
 Always holds: `revision >= 1`.
@@ -55,12 +55,12 @@ Called by: Knowledge author.
 
 | field | type |
 |---|---|
-| `knowledge_id` | `KnowledgeId` |
-| `kind` | `KnowledgeKind` |
-| `name` | `Name` |
-| `scope` | `KnowledgeScope` |
+| `knowledge_id` | [`KnowledgeId`](../0-foundation/shared.md#type-knowledgeid) |
+| `kind` | [`KnowledgeKind`](#type-knowledgekind) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `scope` | [`KnowledgeScope`](#type-knowledgescope) |
 | `repository` | `optional string` |
-| `content` | `Content` |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) |
 
 | outcome | when | result |
 |---|---|---|
@@ -75,8 +75,8 @@ Called by: Knowledge author.
 
 | field | type |
 |---|---|
-| `knowledge_id` | `KnowledgeId` |
-| `content` | `Content` |
+| `knowledge_id` | [`KnowledgeId`](../0-foundation/shared.md#type-knowledgeid) |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) |
 
 | outcome | when | result |
 |---|---|---|
@@ -91,7 +91,7 @@ Called by: Knowledge author.
 
 | field | type |
 |---|---|
-| `knowledge_id` | `KnowledgeId` |
+| `knowledge_id` | [`KnowledgeId`](../0-foundation/shared.md#type-knowledgeid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -102,23 +102,23 @@ Called by: Knowledge author.
 
 | event | fields | emitted by |
 |---|---|---|
-| `KnowledgePublished` | `knowledge_id` KnowledgeId, `kind` KnowledgeKind, `name` Name, `scope` KnowledgeScope, `repository` optional string, `content` Content | `PublishKnowledge` |
-| `KnowledgeRevised` | `knowledge_id` KnowledgeId, `content` Content | `ReviseKnowledge` |
-| `KnowledgeWithdrawn` | `knowledge_id` KnowledgeId | `WithdrawKnowledge` |
+| `KnowledgePublished` | `knowledge_id` [KnowledgeId](../0-foundation/shared.md#type-knowledgeid), `kind` [KnowledgeKind](#type-knowledgekind), `name` [Name](../0-foundation/shared.md#type-name), `scope` [KnowledgeScope](#type-knowledgescope), `repository` optional string, `content` [Content](../0-foundation/shared.md#type-content) | `PublishKnowledge` |
+| `KnowledgeRevised` | `knowledge_id` [KnowledgeId](../0-foundation/shared.md#type-knowledgeid), `content` [Content](../0-foundation/shared.md#type-content) | `ReviseKnowledge` |
+| `KnowledgeWithdrawn` | `knowledge_id` [KnowledgeId](../0-foundation/shared.md#type-knowledgeid) | `WithdrawKnowledge` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Knowledge`<br/>Knowledge | each **KnowledgeItem** | `knowledge_id` KnowledgeId, `kind` KnowledgeKind, `name` Name, `scope` KnowledgeScope, `repository` optional string, `content` Content, `revision` integer, `state` State |
-| `PublishedConcepts`<br/>Published concepts | each **KnowledgeItem** with `kind == Concept and state == Published` | `knowledge_id` KnowledgeId, `name` Name, `scope` KnowledgeScope |
+| `Knowledge`<br/>Knowledge | each **KnowledgeItem** | `knowledge_id` [KnowledgeId](../0-foundation/shared.md#type-knowledgeid), `kind` [KnowledgeKind](#type-knowledgekind), `name` [Name](../0-foundation/shared.md#type-name), `scope` [KnowledgeScope](#type-knowledgescope), `repository` optional string, `content` [Content](../0-foundation/shared.md#type-content), `revision` integer, `state` State |
+| `PublishedConcepts`<br/>Published concepts | each **KnowledgeItem** with `kind == Concept and state == Published` | `knowledge_id` [KnowledgeId](../0-foundation/shared.md#type-knowledgeid), `name` [Name](../0-foundation/shared.md#type-name), `scope` [KnowledgeScope](#type-knowledgescope) |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `KnowledgeKind`<br/>What an item is. An Instruction tells an agent what to do, a Skill is a procedure it may load, Memory is what it kept from earlier work, a ContextFile is a file read into its context, a Concept is a named practice it applies. | one of | `Instruction`, `Skill`, `Memory`, `ContextFile`, `Concept` |
-| `KnowledgeScope`<br/>Whom an item applies to. Organization applies to every agent, Repository to agents working in one repository. What one agent is given is listed by its revision in `agentic.agent`. | one of | `Organization`, `Repository` |
+| <Anchor id="type-knowledgekind" />`KnowledgeKind`<br/>What an item is. An Instruction tells an agent what to do, a Skill is a procedure it may load, Memory is what it kept from earlier work, a ContextFile is a file read into its context, a Concept is a named practice it applies. | one of | `Instruction`, `Skill`, `Memory`, `ContextFile`, `Concept` |
+| <Anchor id="type-knowledgescope" />`KnowledgeScope`<br/>Whom an item applies to. Organization applies to every agent, Repository to agents working in one repository. What one agent is given is listed by its revision in `agentic.agent`. | one of | `Organization`, `Repository` |
 
 ## KPIs
 
