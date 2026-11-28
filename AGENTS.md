@@ -281,11 +281,13 @@ Beside the crates, `ui/` holds:
   into `target/views/gallery`; `task check:views` (`scripts/check-views.sh`) runs its types,
   vitest, the build and its browser test (`views/gallery/e2e`).
 - `runtime.openapi.yaml`, the runtime interface the generated client calls (R1 read, R2 feed with a
-  cursor, R3 placement views, R4 command, R5 action set, at `{root}/scopes/{scope}`); the
-  `agenticspec-ui` crate includes it, and a test holds the client to its operations.
+  cursor, R3 placement views, R4 command, R5 action set, R6 describe, at
+  `{root}/scopes/{scope}`); the `agenticspec-ui` crate includes it, and a test holds the client to
+  its operations.
 - `views/source/`, written by hand: `source.json`, the fixture source (principals by token,
-  placements, parts, grants, the action class of each command, command answers), and `plan.json`,
-  its conformance plan. Synthetic ids only; `agenticspec ui conform` and the gallery read them.
+  placements, parts, grants, the action class of each command, command answers, the first cursor
+  a channel still holds, the ingress and the ports each part uses for R6), and `plan.json`, its
+  conformance plan. Synthetic ids only; `agenticspec ui conform` and the gallery read them.
   `outcomes.json` (`agenticspec-command-outcomes/1`) scripts what `agenticspec ui serve` answers a
   command: per command, optionally per input, the accepted row or the refusal's row; a change of it
   runs `task ui:panels`, which writes it into `views/serve.fixtures.json`.

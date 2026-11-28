@@ -6,7 +6,7 @@
     {"part": "team.lead", "views": ["agentic.harness.Turns", "agentic.harness.HarnessSessions", "agentic.harness.ToolCalls", "agentic.question.OpenQuestions"]},
     {"part": "team.worker", "instance": 2, "views": ["agentic.harness.Turns", "agentic.harness.HarnessSessions", "agentic.question.OpenQuestions"]}
   ],
-  "feed": {"part": "team.lead", "channel": "harness", "events": 5, "resume_after": 3},
+  "feed": {"part": "team.lead", "channel": "harness", "events": 5, "resume_after": 3, "expired": "2"},
   "commands": [
     {"part": "team.lead", "command": "agentic.question.Answer", "input": {"question_id": "00000000-0000-4000-8000-d74009500000", "option": "A"}, "expect": "accepted"},
     {"part": "team.lead", "command": "agentic.question.Answer", "input": {"question_id": "00000000-0000-4000-8000-d740095000ff", "option": "A"}, "expect": "refused", "error": "agentic.question.UnknownQuestion"}

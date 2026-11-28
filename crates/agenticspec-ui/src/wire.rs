@@ -465,6 +465,7 @@ pub fn reason(status: u16) -> &'static str {
         401 => "Unauthorized",
         404 => "Not Found",
         405 => "Method Not Allowed",
+        410 => "Gone",
         422 => "Unprocessable Content",
         501 => "Not Implemented",
         _ => "Status",

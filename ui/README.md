@@ -145,14 +145,15 @@ equal):
 | request | wire |
 |---|---|
 | R1 read | `GET {source}/api/views/{view}?{params}` answers `{"rows": [...]}`, only the rows in scope: the row's `scope` field names the scope or one below it, or, for a row without one, the row's key or a field of it that holds an entity's identifier is the `entity_id` of a placement (`agentic.architecture.Placements`) to that part and copy. A view the source does not serve answers 404 `{"error": "view_not_served", "view": "<view>"}` |
-| R2 feed | `GET {source}/api/channels/{channel}?{params}`, server-sent events with `event:` the qualified name, `data:` the event JSON and `id:` its cursor; a reconnect with `Last-Event-ID` gets exactly the events after it, in order |
+| R2 feed | `GET {source}/api/channels/{channel}?{params}`, server-sent events with `event:` the qualified name, `data:` the event JSON and `id:` its cursor; a reconnect with `Last-Event-ID` gets exactly the events after it, in order; when the source no longer holds the events after that cursor it answers 410 `{"error": "cursor_expired", "cursor": "<c>"}` and no event, and the client rereads through R1 |
 | R3 placements | R1 on `Placements`, `Parts`, `Reach`, `Revisions` and `Contracts` of the scope's architecture |
 | R4 command | `POST {source}/api/commands/{command}` answers `{"row"}`, or 422 with the refusal's row (`error` its qualified name) |
 | R5 action set | `GET {source}/api/actions` answers `[{command, allowed, grant_id?}]` for the signed-in principal; 404 when the source has none |
+| R6 describe | `GET {source}/api/describe` answers `{architecture_id, name, revision_id, parts, ingress}`: each part R3 `Parts` lists at the scope with its `path`, its `instances` and the `views`, `commands` and `feeds` of the blocks of the ports it uses, each `{name, served}`, and the ingress with the `operations` the source answers; 404 when the source has none |
 
 Every request carries `Authorization: Bearer <token>` or the session cookie of the host's sign-in
-(the client sends cookies, also to another origin); without them the answer is 401, with no row,
-before anything is dispatched. An action that sends a command shows only while R5 of its scope
+(the client sends cookies, also to another origin); without them the answer is 401, with no row
+and no `parts`, before anything is dispatched. An action that sends a command shows only while R5 of its scope
 allows the command (and its own `visible`, which may read `actor.may(<command>)`); with no R5 every
 action shows. Hiding is a convenience: R4 refuses what the grants do not allow.
 
@@ -171,11 +172,14 @@ name. Any other 404 of a view read fails.
 
 `views/source/` is the fixture source: `source.json` holds the principals by token, the placements,
 the parts of the architecture, the grants, the action class of each command (standing in for a
-catalog of action classes) and the answers of the commands; with the panels' fixtures it answers
-R1-R5 at a scope, in the gallery (`src/fixtures.ts`) and as a local server in tests.
-`plan.json` is its conformance plan (`agenticspec-runtime-conformance/1`): the scopes and their
-views, a channel and the cursor to resume from, commands with their expected answer, and the
-principal's grants with an input for each command R5 may hide.
+catalog of action classes), the answers of the commands, the first cursor a channel still holds
+(`retained_from`: a reconnect from before it is answered 410) and what R6 describes (`describe`:
+the ingress and the ports each part uses, as a contract binds them); with the panels' fixtures it
+answers R1-R6 at a scope, as a local server in tests, and R1-R5 in the gallery
+(`src/fixtures.ts`). `plan.json` is its conformance plan (`agenticspec-runtime-conformance/1`):
+the scopes and their views, a channel, the cursor to resume from and a cursor the channel no
+longer holds (`expired`), commands with their expected answer, and the principal's grants with an
+input for each command R5 may hide.
 
 ```console
 agenticspec ui conform                                   # against the fixture source
@@ -183,8 +187,12 @@ AGENTICSPEC_UI_TOKEN=<token> agenticspec ui conform --source http://127.0.0.1:74
 ```
 
 It checks scoped reads (a row out of scope or left out fails, named by view and key), resuming a
-channel from a cursor, the R3 views, the shape of an answer and a refusal, R5 against the grants
-(and R4 refusing what R5 hides), and a request without credentials. Plain `http://` only.
+channel from a cursor, the 410 of a cursor it no longer holds (`R2 expired`, skipped when the plan
+names none), the R3 views, the shape of an answer and a refusal, R5 against the grants (and R4
+refusing what R5 hides), R6 at the architecture and at each scope of the plan (`R6 at <scope>`:
+the parts are those R3 `Parts` lists there, every view, command and feed is one of the port
+catalogue's, and no view marked served answers `view_not_served`; skipped on 404), and a request
+without credentials. Plain `http://` only.
 
 ### Against an architecture, with no plan
 
