@@ -306,7 +306,6 @@ pub fn build(inputs: &Inputs) -> Result<Bundle, Vec<Finding>> {
     };
     let docs = agent_documents(inputs, inputs.packing, &mut findings);
     findings.extend(served(inputs.arch, &inputs.binding.doc, inputs.packing));
-    findings.extend(config::findings(&inputs.binding.doc, inputs.packing));
     findings.extend(scratch::findings(&inputs.binding.doc, inputs.packing));
     findings.extend(grants::check(
         inputs.arch,
@@ -317,6 +316,11 @@ pub fn build(inputs: &Inputs) -> Result<Bundle, Vec<Finding>> {
     let requirements = requirements(inputs.arch, inputs.kpis, &mut findings);
     let contract = inputs.contract.to_value();
     let ingress = ingress(&contract["ingress"], &inputs.binding.doc, inputs.packing);
+    findings.extend(config::findings(
+        &inputs.binding.doc,
+        inputs.packing,
+        &ingress,
+    ));
     findings.extend(ui::findings(
         inputs.binding,
         &ingress,
@@ -332,7 +336,7 @@ pub fn build(inputs: &Inputs) -> Result<Bundle, Vec<Finding>> {
     let binding = &inputs.binding.doc;
     let mut units = Vec::new();
     for pu in &plan.units {
-        units.push(unit(inputs, &plan, pu, &docs));
+        units.push(unit(inputs, &plan, pu, &docs, &ingress));
     }
     units.extend(ui_units);
     let mut agents = Map::new();
@@ -1162,7 +1166,8 @@ pub fn check(bundle: &Value, accepts: &Accepts) -> Result<(), Refused> {
     findings.extend(served(arch, binding, &packing));
     findings.extend(unit_runtimes(bundle, arch, binding, &packing));
     findings.extend(unit_volumes(bundle));
-    findings.extend(config::findings(binding, &packing));
+    let carried = bundle["ingress"].as_array().map_or(&[][..], Vec::as_slice);
+    findings.extend(config::findings(binding, &packing, carried));
     findings.extend(config::check_units(bundle, &packing));
     findings.extend(scratch::findings(binding, &packing));
     findings.extend(scratch::check_units(bundle, &packing));
@@ -1270,6 +1275,7 @@ fn unit(
     plan: &Plan,
     pu: &PlannedUnit,
     docs: &BTreeMap<String, AgentDoc>,
+    ingress: &[Value],
 ) -> Value {
     let u = &pu.unit;
     let arch = inputs.arch;
@@ -1442,7 +1448,7 @@ fn unit(
     }
     // Admission refused a configuration of the wrong form or in conflict, so `Err` does not
     // reach here; none is left out, and a bundle without one keeps its bytes.
-    if let Ok(Some(c)) = config::resolve(binding, u) {
+    if let Ok(Some(c)) = config::resolve(binding, u, ingress) {
         v["config"] = c;
     }
     // The same for its scratch directories (R118): a unit without any carries no `scratch`.

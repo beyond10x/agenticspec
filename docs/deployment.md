@@ -98,6 +98,30 @@ parts:
     args: [--log-format, json]
 ```
 
+A server that checks the Host of a request needs the names it is reached under. Write the value as
+`{served_names: host_port}` and the bundle fills it in: the comma-joined, sorted list of
+`<unit name>:<port>` for each port the unit serves (an `ingress` export it serves with a `port`,
+and the port a UI's `upstream` names for it) and each `address` the binding gives an export it
+serves, as written. The variable is the one your program reads. Any other form under
+`served_names`, and a unit that serves nothing (an empty list would allow no Host), are refused as
+`unit_config_invalid`. A target that adds names inside its scope, such as a namespace-qualified
+service name, adds them itself.
+
+```yaml
+ingress:
+  operator: {exports: {http: {port: 8080}}}
+  metrics: {exports: {metrics_scrape: {port: 9090}}}
+packing:
+  units:
+    - name: core
+      kind: core
+      parts: [lead]
+      env:
+        ALLOWED_HOSTS: {served_names: host_port}
+```
+
+The bundle carries `ALLOWED_HOSTS: core:8080,core:9090` for the `core` unit.
+
 A secret can also reach the program as a read-only file: `secret_files`, a list of
 `{secret: <name>, key: <key>, path: <absolute path>}`. `secret` is the secret's name, which a part
 of the same unit must declare in `secrets`, as for an `env` reference. `key`, optional, is the one

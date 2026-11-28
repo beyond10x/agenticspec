@@ -7,6 +7,10 @@
 //! An environment variable's name is `[A-Z_][A-Z0-9_]*`; its value is text (a number or a boolean
 //! is taken as its text) or `{secret: <name>}`, a reference to a secret a part of the unit
 //! declares, which goes through the secrets of [`super::grants`] and never becomes plain text.
+//! `{served_names: host_port}` (R129) is filled in with the names the unit is reached under
+//! ([`served_names`]): the sorted `<unit>:<port>` of each port it serves and each export address,
+//! comma-joined; a unit that serves nothing, or another form under `served_names`, is
+//! `unit_config_invalid`.
 //! `args` is a list of strings. Refusals: `unit_config_invalid`, a value of the wrong form, and
 //! `unit_config_conflict`, two sources of one unit that give one variable two different values,
 //! or two parts of one unit that both give `args`. A finding names the unit, the source and the
@@ -137,17 +141,56 @@ fn conflict(detail: String) -> Finding {
     }
 }
 
-/// One value of `env` as the bundle carries it: text, a number or a boolean as text, or
-/// `{secret: <s>}` as it is; `None` for any other value. Whether `<s>` is a secret name is
-/// [`super::grants`]'s (`secret_value`).
+/// The key of a value of `env` that the bundle fills in with the names its unit is reached under
+/// (R129): `{served_names: host_port}`.
+pub const SERVED_NAMES: &str = "served_names";
+
+/// The one form of `served_names`: each `<unit name>:<port>` and export address, comma-joined.
+const HOST_PORT: &str = "host_port";
+
+/// Whether `v` is `{served_names: host_port}`, and no other key.
+fn is_served_names(v: &Value) -> bool {
+    v.as_object()
+        .is_some_and(|m| m.len() == 1 && m.get(SERVED_NAMES).is_some_and(|f| f == HOST_PORT))
+}
+
+/// One value of `env` as written: text, a number or a boolean as text, or `{secret: <s>}` and
+/// `{served_names: host_port}` as they are; `None` for any other value. Whether `<s>` is a secret
+/// name is [`super::grants`]'s (`secret_value`); the served names are filled in by [`resolve`].
 pub fn env_value(v: &Value) -> Option<Value> {
     match v {
         Value::String(s) => Some(json!(s)),
         Value::Number(n) => Some(json!(n.to_string())),
         Value::Bool(b) => Some(json!(b.to_string())),
         Value::Object(m) if m.len() == 1 && m.contains_key(SECRET) => Some(v.clone()),
+        Value::Object(_) if is_served_names(v) => Some(v.clone()),
         _ => None,
     }
+}
+
+/// The names a unit is reached under, sorted and without repeats: `<unit>:<port>` for each export
+/// of `ingress` (the bundle's entries) the unit serves with a port and for the port an `upstream`
+/// of a UI names for it, and each `address` the binding gives an export the unit serves, as
+/// written.
+pub fn served_names(binding: &Value, unit: &str, ingress: &[Value]) -> Vec<String> {
+    let mut out = std::collections::BTreeSet::new();
+    for e in ingress.iter().filter(|e| e["unit"] == unit) {
+        if let Some(p) = e["port"].as_u64() {
+            out.insert(format!("{unit}:{p}"));
+        }
+        if let Some(a) = e["address"].as_str() {
+            out.insert(a.to_owned());
+        }
+    }
+    for u in super::ui::asked(binding) {
+        let up = super::ui::upstream(&u, binding, ingress);
+        if up["unit"] == unit
+            && let Some(p) = up["port"].as_u64()
+        {
+            out.insert(format!("{unit}:{p}"));
+        }
+    }
+    out.into_iter().collect()
 }
 
 /// The secret a value of `env` refers to, `{secret: <s>}` and no other key, as written.
@@ -185,7 +228,11 @@ pub fn sources<'a>(binding: &'a Value, unit: &Unit) -> Vec<(String, bool, &'a Va
 
 /// The `config` of a unit merged from its sources, or every finding of its form and conflicts;
 /// `None` when no source gives any.
-pub fn resolve(binding: &Value, unit: &Unit) -> Result<Option<Value>, Vec<Finding>> {
+pub fn resolve(
+    binding: &Value,
+    unit: &Unit,
+    ingress: &[Value],
+) -> Result<Option<Value>, Vec<Finding>> {
     let mut out = Vec::new();
     let mut env: BTreeMap<String, (Value, String)> = BTreeMap::new();
     let mut args: Vec<Value> = Vec::new();
@@ -209,9 +256,15 @@ pub fn resolve(binding: &Value, unit: &Unit) -> Result<Option<Value>, Vec<Findin
                         continue;
                     }
                     let Some(v) = env_value(v) else {
-                        out.push(invalid(format!(
-                            "{at}: env: {k} is text, a number, a boolean or {{secret: <name>}}"
-                        )));
+                        out.push(invalid(
+                            if v.as_object().is_some_and(|m| m.contains_key(SERVED_NAMES)) {
+                                format!("{at}: env: {k} is {{served_names: {HOST_PORT}}}")
+                            } else {
+                                format!(
+                                    "{at}: env: {k} is text, a number, a boolean or {{secret: <name>}}"
+                                )
+                            },
+                        ));
                         continue;
                     };
                     match env.get(k) {
@@ -251,6 +304,22 @@ pub fn resolve(binding: &Value, unit: &Unit) -> Result<Option<Value>, Vec<Findin
             Some(_) => out.push(invalid(format!("{at}: args is a list of strings"))),
         }
     }
+    let names = env
+        .values()
+        .any(|(v, _)| is_served_names(v))
+        .then(|| served_names(binding, &unit.name, ingress));
+    if let Some(names) = names {
+        for (k, (v, at)) in env.iter_mut().filter(|(_, (v, _))| is_served_names(v)) {
+            if names.is_empty() {
+                out.push(invalid(format!(
+                    "{at}: env: {k}: unit {} serves no port, and an empty list would allow no Host",
+                    unit.name
+                )));
+            } else {
+                *v = json!(names.join(","));
+            }
+        }
+    }
     if !out.is_empty() {
         return Err(out);
     }
@@ -271,10 +340,10 @@ pub fn resolve(binding: &Value, unit: &Unit) -> Result<Option<Value>, Vec<Findin
 
 /// Every finding of the configuration a binding gives the units of a packing: those of
 /// [`resolve`] per unit, and a part in no unit that gives `env` or `args`.
-pub fn findings(binding: &Value, packing: &Packing) -> Vec<Finding> {
+pub fn findings(binding: &Value, packing: &Packing, ingress: &[Value]) -> Vec<Finding> {
     let mut out = Vec::new();
     for u in &packing.units {
-        if let Err(f) = resolve(binding, u) {
+        if let Err(f) = resolve(binding, u, ingress) {
             out.extend(f);
         }
     }
@@ -355,6 +424,7 @@ fn form(config: &Value) -> Vec<String> {
 /// left to that finding.
 pub fn check_units(bundle: &Value, packing: &Packing) -> Vec<Finding> {
     let binding = &bundle["binding"]["document"];
+    let ingress = bundle["ingress"].as_array().map_or(&[][..], Vec::as_slice);
     let mut out = Vec::new();
     for u in bundle["units"].as_array().into_iter().flatten() {
         let name = u["name"].as_str().unwrap_or("");
@@ -369,7 +439,7 @@ pub fn check_units(bundle: &Value, packing: &Packing) -> Vec<Finding> {
             }
         }
         let expected = match packing.units.iter().find(|x| x.name == name) {
-            Some(pu) => match resolve(binding, pu) {
+            Some(pu) => match resolve(binding, pu, ingress) {
                 Ok(c) => c,
                 Err(_) => continue,
             },

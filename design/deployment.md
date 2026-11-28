@@ -135,7 +135,7 @@ the units, their part instances and the links that cross units; a refusal lists 
 | `durable_state_unplaceable` | a runtime part with `durable_state: true` (K7, R88) in a `job`, `scheduled` or `model` unit, which runs until done or serves a model and holds no volume; or whose state volume's name, `<part>-state`, is the name of a part of the document |
 | `volume_mount_missing` | a volume a unit claims (a workspace's, or a runtime part's durable state) that no part of the unit mounts (`parts.<p>.volumes[].mount`, matched by name), or mounts at a relative path; there is no default path |
 | `unit_config_conflict` | two sources of one unit (its `packing.units` entry, its parts) give one environment variable two different values, or two parts of one unit both give `args`; K20 |
-| `unit_config_invalid` | a unit's `env`, `args` or `secret_files` of the wrong form (a name that is not `[A-Z_][A-Z0-9_]*`, a value that is neither a scalar nor `{secret: <name>}`, `args` not a list of strings, a secret file that is not `{secret, key?, path}` with an absolute `path`, on a part in no unit; K22); in a written bundle, also a `config` of the wrong form or not the one the carried binding resolves; K20 |
+| `unit_config_invalid` | a unit's `env`, `args` or `secret_files` of the wrong form (a name that is not `[A-Z_][A-Z0-9_]*`, a value that is neither a scalar, `{secret: <name>}` nor `{served_names: host_port}`, `served_names` of a unit that serves nothing (R129), `args` not a list of strings, a secret file that is not `{secret, key?, path}` with an absolute `path`, on a part in no unit; K22); in a written bundle, also a `config` of the wrong form or not the one the carried binding resolves; K20 |
 | `unit_scratch_invalid` | a unit's `scratch` of the wrong form (not a list of `{mount, size}`, a `mount` missing or not an absolute path in normal form, a `size` that is not text, another key, on a part in no unit); in a written bundle, also a `scratch` of the wrong form or not the one the carried binding resolves; K21 |
 | `unit_mount_collision` | a mount of a unit's own, a scratch directory (K21) or a secret file (K22), at the mount of another mount of the unit (a volume a part of it mounts under `parts.<p>.volumes[]`, another mount of its own), holding it or inside it, by path segment; in a written bundle, also against the volume mounts the unit carries; K21 |
 | `ui_upstream_unknown` | a UI unit (K17) reads the adapter of a unit (`ui.<ui>.upstream.unit`) the packing does not have; in a written bundle, a UI unit's `upstream.unit` that is no other unit of the bundle |
@@ -524,7 +524,17 @@ without configuration keeps its bytes.
 
 - **Binding.** `parts.<p>.env: {NAME: value}` and `parts.<p>.args: [string]`, and the same `env`
   and `args` on a unit `packing.units` lists. `NAME` is `[A-Z_][A-Z0-9_]*`; a value is text, a
-  number or a boolean taken as its text, or `{secret: <name>}`.
+  number or a boolean taken as its text, `{secret: <name>}`, or `{served_names: host_port}`.
+- **Served names (R129).** `{served_names: host_port}` is filled in by the bundle with the
+  comma-joined, sorted, deduplicated list of `<unit name>:<port>` for each port the unit serves
+  (each `ingress` entry of the bundle whose `unit` it is and that has a `port`, and the `port` the
+  `upstream` of a UI names for it), and each `address` the binding gives an export it serves, as
+  written. The unit's name is the name a target resolves inside its scope (K7); a name the target
+  adds inside its scope (a namespace-qualified service name) is the translator's. The variable is
+  the one the program reads, chosen by the binding. A unit that serves no port and no address is
+  refused: an empty list would allow no Host. Resolution runs after the `ingress` entries and the
+  UI units exist; the bundle carries text, so `deploy check` compares it with what the carried
+  `ingress` and `units` give.
 - **Secrets.** `{secret: <name>}` is a reference through the secrets of the unit
   (`deploy/grants.rs`): the name is a secret name (`secret_value`) that a part of the unit
   declares (`secret_undeclared`). The bundle carries the reference, never a value.
@@ -533,7 +543,9 @@ without configuration keeps its bytes.
   Each member is left out when empty, and `config` when both are.
 - **Refusals.** `unit_config_conflict`: two sources of one unit give one variable two different
   values, or two parts of one unit both give `args`. `unit_config_invalid`: a name that is no
-  variable name, a value of another kind (a list, a mapping other than `{secret}`, null), an `env`
+  variable name, a value of another kind (a list, a mapping other than `{secret}` and
+  `{served_names: host_port}`, null), `served_names` of another form or of a unit that serves
+  nothing, an `env`
   that is no mapping, `args` that are not a list of strings, `env` or `args` on a part in no unit.
   A finding names the unit, the source and the variable, never a value.
 - **Check.** `deploy check` reads each unit's `config` back: one of the wrong form, or one that is
