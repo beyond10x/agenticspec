@@ -117,7 +117,7 @@ ess ui run --tui --path ui/views/blocks.ui.yaml
 | `views/blocks.ui.yaml` | an `ess-ui/1` document over the system `agentic`: one widget per view, named as the view (`agentic.agent.Agents`), and a gallery page per block that places each of its widgets |
 | `views/fixtures/` | three synthetic rows per view, in the format above, and one script per block channel that plays each event once |
 | `views/blocks.sources.sha256` | the SHA-256 of every input: `ess --version`, `blocks/ess-inputs.yaml` and each file it lists, and the generator's sources |
-| `views/serve.fixtures.json` | what `agenticspec ui serve` answers from, built into the binary: every file of `views/fixtures/` and `views/source/outcomes.json` without whitespace between tokens (`agenticspec-serve-fixtures/1`), with `sources_sha256`, the SHA-256 of one `<sha256>  <path>` line per file read. `ui panels` writes it after the panels; `ui panels --check` fails when its sources changed or it differs from a fresh one, so a change of `views/source/outcomes.json` runs `task ui:panels` |
+| `views/serve.fixtures.json` | what `agenticspec ui serve` answers from, built into the binary: every file of `views/fixtures/`, `views/source/outcomes.json` and `views/source/retention.json` without whitespace between tokens (`agenticspec-serve-fixtures/1`), with `sources_sha256`, the SHA-256 of one `<sha256>  <path>` line per file read. `ui panels` writes it after the panels; `ui panels --check` fails when its sources changed or it differs from a fresh one, so a change of `views/source/outcomes.json` or `views/source/retention.json` runs `task ui:panels` |
 
 A panel is a `collection` of its view's rows: one column per field, the first field as row key,
 an enum (the `state` among them) as a badge, a time as a timestamp. It takes a scope, `source`,
@@ -149,7 +149,7 @@ equal):
 | R3 placements | R1 on `Placements`, `Parts`, `Reach`, `Revisions` and `Contracts` of the scope's architecture |
 | R4 command | `POST {source}/api/commands/{command}` answers `{"row"}`, or 422 with the refusal's row (`error` its qualified name) |
 | R5 action set | `GET {source}/api/actions` answers `[{command, allowed, grant_id?}]` for the signed-in principal; 404 when the source has none |
-| R6 describe | `GET {source}/api/describe` answers `{architecture_id, name, revision_id, parts, ingress}`: each part R3 `Parts` lists at the scope with its `path`, its `instances` and the `views`, `commands` and `feeds` of the blocks of the ports it uses, each `{name, served}`, and the ingress with the `operations` the source answers; 404 when the source has none |
+| R6 describe | `GET {source}/api/describe` answers `{architecture_id, name, revision_id, parts, ingress}`: each part R3 `Parts` lists at the scope with its `path`, its `instances` and the `views`, `commands` and `feeds` of the blocks of the ports it uses, each `{name, served}`, and the ingress with the `operations` the source answers; with `channels`, each channel that no longer holds its first events, `{name, retained_from, expired}`: the first cursor it holds and one whose reconnect is answered 410; 404 when the source has none |
 
 Every request carries `Authorization: Bearer <token>` or the session cookie of the host's sign-in
 (the client sends cookies, also to another origin); without them the answer is 401, with no row
@@ -211,6 +211,8 @@ agenticspec ui conform --architecture architectures/workstation.yaml   # against
 | `R1 <view>[?params] at <scope>` | each read of each part's page answers `{"rows": [...]}`, every row with the view's key first and no field the view does not declare |
 | `R3 <view> at <architecture>` | the placement views answer rows of their shape |
 | `R2 resume <channel> at <architecture>` | the level's channel sends events with an `id:`, a qualified name and JSON data, and a reconnect with `Last-Event-ID` gets exactly the events after it |
+| `R6 at <scope>` | at the architecture and at each part, the description names the architecture, its parts are exactly the architecture's parts there (every part, or the part itself), every view, command and feed is one of the port catalogue's, and no view marked served answers `view_not_served` (skipped on 404) |
+| `R2 expired <channel> at <architecture>` | for each channel whose retention R6 states, a reconnect from its `expired` cursor is answered 410 `cursor_expired` with no event, and one from its `retained_from` cursor streams (`R2 expired at <architecture>` skipped when R6 states none) |
 | `R5 at <scope>` | the action set of the architecture and of each part is `[{command, allowed}]`, each allowed command naming its grant (skipped on 404) |
 | `R4 allowed <command> at <scope>` | a command R5 allows is carried out, or refused by the model, never by the authority evaluator |
 | `R4 withheld <command> at <scope>` | a command R5 withholds is refused with 422 and the refusal's row |
@@ -262,8 +264,10 @@ UI, scoped to its interface (`agenticspec ui build --ingress <name>`), at `/ingr
 its own plane below `/ingress/<name>/scopes/`; R5 there lists only that ingress's commands.
 
 `--fixtures <dir>` answers from a directory instead: one `<view>.json` per view
-(`{"view", "rows"}`), the channel scripts in `scripts/` (`{"channel", "events"}`) and the scripted
-outcomes in `outcomes.json` (`agenticspec-command-outcomes/1`); the last two may be absent. A
+(`{"view", "rows"}`), the channel scripts in `scripts/` (`{"channel", "events"}`), the scripted
+outcomes in `outcomes.json` (`agenticspec-command-outcomes/1`) and the retention in
+`retention.json` (`agenticspec-channel-retention/1`, as `views/source/retention.json`); the last
+three may be absent. A
 directory that cannot be read, holds no view fixture or a file that is not that JSON is refused
 with `fixtures_unreadable`. `ui conform --architecture` without `--source` starts the server on
 the built-in fixtures, or on those below `--root` when it is named.
@@ -297,11 +301,12 @@ command does not change the run. `--sim` and `--fixtures` together are refused w
 | `/` | the operator app `agenticspec ui build` writes for the architecture, its `config.json` with `api_base` `/ingress/operator`; the page sets the session cookie |
 | `/control/` | the control-plane UI `agenticspec ui build --control-plane` writes for the architecture: the same app with the pages across parts (Inbox, Activity, Operations, Metrics, Architecture, Events) and tiles on the overview, reading the same interface; `/control` redirects here |
 | `/ingress/operator/scopes/{scope}/api/views/{view}` | R1: the rows of the fixture of each view of the plane (`views/fixtures/<view>.json`), at every scope; with `--sim`, the rows the run left, at the scopes of their parts. A row whose `scope` names a scope of the architecture only there and above, on fixtures and with `--sim`. Every view of the plane is served, so never `view_not_served` |
-| `/ingress/operator/scopes/{scope}/api/channels/{channel}` | R2: a level's channel plays every script of `views/fixtures/scripts/` in turn, a block's channel its own, each event the operator ingress carries, the cursor its position; a reconnect with `Last-Event-ID` gets the events after it; with `--sim`, a level's channel replays the run's event log, a block's channel the events of its domain, the cursor each event's `seq`. An event whose data names its `scope` only there and above, with the same cursor at every scope |
+| `/ingress/operator/scopes/{scope}/api/channels/{channel}` | R2: a level's channel plays every script of `views/fixtures/scripts/` in turn, a block's channel its own, each event the operator ingress carries, the cursor its position; a reconnect with `Last-Event-ID` gets the events after it; with `--sim`, a level's channel replays the run's event log, a block's channel the events of its domain, the cursor each event's `seq`. An event whose data names its `scope` only there and above, with the same cursor at every scope. On fixtures, `views/source/retention.json` (`agenticspec-channel-retention/1`, `retained_from`) names per channel the cursor of the first event it still holds: the events before it are not sent, and a reconnect from a cursor before the one ahead of it is answered 410 `{"error": "cursor_expired", "cursor": "<c>"}` with no event. The retention is the channel's as served, never a script's: a level's channel joins every script under one cursor, so its `retained_from` counts in that cursor. The built-in fixtures keep `harness` from cursor 4 on; `--sim` holds every event |
+| `/ingress/operator/scopes/{scope}/api/describe` | R6: the architecture served (`revision_id` empty: no revision runs), every part of the plane at the architecture or the part itself at a part's scope, with its copies and the views, commands and feeds of the blocks of the ports the contract binds to it, each `served` as R1, R4 and R2 answer it here; the ingress with every operation; and `channels`, the retention of each channel that no longer holds its first events |
 | `/ingress/operator/scopes/{scope}/api/commands/{command}` | R4: records the command and answers the outcome `views/source/outcomes.json` scripts for it (per command, optionally per input, the accepted row or the refusal's row with 422), `{"row": null}` when none does |
 | `/ingress/operator/scopes/{scope}/api/actions` | R5: every command of the plane, allowed |
 | `/ingress/{ingress}/` | the app of an ingress with a `ui` export, its `config.json` with `api_base` `/ingress/{ingress}` and `ingress` its name; `/ingress/{ingress}` redirects here. The operator app is always here as well as at `/`; another ingress's app is served when the contract gives that ingress a `ui` export |
-| `/ingress/{ingress}/scopes/{scope}/api/...` | R1, R2, R4 and R5 of that ingress's plane, as above for the operator: only the views, commands and feeds of its interface; an ingress with no UI is `NoSuchIngress` |
+| `/ingress/{ingress}/scopes/{scope}/api/...` | R1, R2, R4, R5 and R6 of that ingress's plane, as above for the operator: only the views, commands and feeds of its interface; an ingress with no UI is `NoSuchIngress` |
 | `/fixture/commands` | the commands recorded so far, `[{ingress, scope, command, input, status}]` |
 
 Every request of the interface carries the token, as `Authorization: Bearer <token>` or the

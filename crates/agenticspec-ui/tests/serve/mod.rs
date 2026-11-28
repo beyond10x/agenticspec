@@ -96,6 +96,7 @@ fn a_server_with_one_fault_per_obligation_fails_the_check_that_names_it() {
                 undeclared_field: Some("agentic.gateway.Gateways".into()),
                 resend_on_resume: true,
                 withhold: Some("agentic.gateway.DrainGateway".into()),
+                ..Faults::default()
             },
         },
     )
@@ -260,8 +261,9 @@ fn the_embedded_fixtures_are_the_fixtures_of_the_checkout() {
     serve::write_bundle(&root(), true).unwrap();
 }
 
-/// A directory of `ui serve --fixtures`: the views, `scripts/` and `outcomes.json` read as the
-/// checkout's fixtures; scripts and outcomes may be absent; a directory with no view is refused.
+/// A directory of `ui serve --fixtures`: the views, `scripts/`, `outcomes.json` and
+/// `retention.json` read as the checkout's fixtures; scripts, outcomes and retention may be
+/// absent; a directory with no view is refused.
 #[test]
 fn a_fixtures_directory_reads_views_scripts_and_outcomes() {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("serve-fixtures");
@@ -281,10 +283,16 @@ fn a_fixtures_directory_reads_views_scripts_and_outcomes() {
         dir.join(serve::DIR_OUTCOMES),
     )
     .unwrap();
+    std::fs::copy(
+        root().join(serve::RETENTION_FILE),
+        dir.join(serve::DIR_RETENTION),
+    )
+    .unwrap();
     assert_eq!(Fixtures::from_dir(&dir).unwrap(), Fixtures::embedded());
 
     std::fs::remove_dir_all(dir.join("scripts")).unwrap();
     std::fs::remove_file(dir.join(serve::DIR_OUTCOMES)).unwrap();
+    std::fs::remove_file(dir.join(serve::DIR_RETENTION)).unwrap();
     let bare = Fixtures::from_dir(&dir).unwrap();
     assert_ne!(bare, Fixtures::embedded());
 
@@ -585,4 +593,177 @@ fn a_replayed_run_answers_each_ingress_from_its_own_plane() {
         ]
     );
     assert_eq!(sent("user", &user_plane, 1), [(user_feed, "9".to_string())]);
+}
+
+/// `ui serve` of the workstation on its fixtures.
+fn workstation(faults: Faults) -> (Plane, Served) {
+    let files = files();
+    let plane = Plane::from_files(&files).unwrap();
+    let served = Served::start(
+        plane.clone(),
+        files,
+        Fixtures::load(&root()).unwrap(),
+        serve::Options {
+            port: 0,
+            token: TOKEN.into(),
+            faults,
+        },
+    )
+    .unwrap();
+    (plane, served)
+}
+
+/// The surface entries of a description's part under `key`, `(name, served)`.
+fn served_marks(part: &serde_json::Value, key: &str) -> Vec<(String, bool)> {
+    part[key]
+        .as_array()
+        .unwrap_or_else(|| panic!("{key} of {part}"))
+        .iter()
+        .map(|e| {
+            (
+                e["name"].as_str().unwrap().to_string(),
+                e["served"].as_bool().unwrap(),
+            )
+        })
+        .collect()
+}
+
+/// R6 of `ui serve` describes the architecture it serves: every part of the plane at the
+/// architecture, only the part at a part's scope, each with its copies and the surface of the
+/// blocks of the ports the contract binds to it, marked served as the server answers it; and it
+/// states the retention of the fixture channel `harness` (events from cursor 4 on). A reconnect
+/// to `harness` from cursor 2 is answered 410 `cursor_expired` with no event; one from 3 streams
+/// from 4, as a fresh connection does.
+#[test]
+fn ui_serve_describes_its_architecture_and_answers_an_expired_cursor_with_410() {
+    use agenticspec_ui::interface;
+    let (plane, served) = workstation(Faults::default());
+    let scope = |part: Option<&str>| {
+        interface::scope_url(&served.interface_root(), &plane.architecture, part, None)
+    };
+
+    let r = get(&format!("{}/api/describe", scope(None)), Some(TOKEN));
+    assert_eq!(r.status, 200, "{}", r.text());
+    let d = json(&r);
+    assert_eq!(d["architecture_id"], "workstation");
+    assert_eq!(d["name"], "workstation");
+    let paths: Vec<&str> = d["parts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["path"].as_str().unwrap())
+        .collect();
+    let want: Vec<&str> = plane.parts.iter().map(|p| p.path.as_str()).collect();
+    assert_eq!(paths, want);
+    let worker = d["parts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["path"] == "worker")
+        .unwrap();
+    assert_eq!(worker["instances"], 12);
+    assert_eq!(d["ingress"]["name"], "operator");
+    let ops: Vec<String> = interface::operations().into_iter().map(|o| o.id).collect();
+    assert_eq!(d["ingress"]["operations"], serde_json::json!(ops));
+    assert_eq!(
+        d["channels"],
+        serde_json::json!([{"name": "harness", "retained_from": "4", "expired": "2"}])
+    );
+
+    let g = json(&get(
+        &format!("{}/api/describe", scope(Some("gateway"))),
+        Some(TOKEN),
+    ));
+    let parts = g["parts"].as_array().unwrap();
+    assert_eq!(parts.len(), 1, "{g}");
+    assert_eq!(parts[0]["path"], "gateway");
+    let views = served_marks(&parts[0], "views");
+    assert!(
+        views.contains(&("agentic.gateway.Gateways".into(), true)),
+        "{views:?}"
+    );
+    for (c, s) in served_marks(&parts[0], "commands") {
+        assert_eq!(s, plane.commands.contains(&c), "command {c}");
+    }
+    let feeds = served_marks(&parts[0], "feeds");
+    assert!(feeds.iter().any(|(_, s)| *s), "{feeds:?}");
+
+    let channel = format!("{}/api/channels/harness", scope(None));
+    let auth = format!("Bearer {TOKEN}");
+    let from = |cursor: Option<&str>| {
+        let mut h: Vec<(&str, &str)> = vec![("Authorization", auth.as_str())];
+        if let Some(c) = cursor {
+            h.push(("Last-Event-ID", c));
+        }
+        agenticspec_ui::wire::subscribe(&channel, &h, Duration::from_secs(5)).unwrap()
+    };
+    let gone = from(Some("2"));
+    assert_eq!(gone.status, 410, "{}", String::from_utf8_lossy(&gone.body));
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(&gone.body).unwrap(),
+        serde_json::json!({"error": "cursor_expired", "cursor": "2"})
+    );
+    assert!(gone.next(Duration::from_millis(200)).is_none());
+    for cursor in [None, Some("3")] {
+        let s = from(cursor);
+        assert_eq!(s.status, 200, "{cursor:?}");
+        let first = s.next(Duration::from_secs(5)).unwrap();
+        assert_eq!(first.id.as_deref(), Some("4"), "{cursor:?}");
+    }
+}
+
+/// `ui conform --architecture` against `ui serve` checks R6 at the architecture and at every
+/// part, and `R2 expired` on the channel whose retention R6 states, and passes; a server that
+/// streams after an expired cursor fails `R2 expired harness`, and a plane without a part the
+/// server describes fails `R6 at workstation`, which names that part.
+#[test]
+fn ui_conform_against_ui_serve_checks_r6_and_an_expired_cursor() {
+    let options = || conform::Options {
+        timeout: Duration::from_secs(5),
+        idle: Duration::from_millis(200),
+        ..conform::Options::default()
+    };
+    let (plane, served) = workstation(Faults::default());
+    let report = conform::run_plane(&served.interface_root(), &plane, Some(TOKEN), options());
+    let failed: Vec<String> = report.failed().iter().map(ToString::to_string).collect();
+    assert!(failed.is_empty(), "{failed:?}");
+    let passed = |name: &str| {
+        report
+            .checks
+            .iter()
+            .any(|c| c.name == name && c.status == Status::Passed)
+    };
+    assert!(passed("R6 at workstation"), "{:#?}", report.checks);
+    for p in &plane.parts {
+        assert!(
+            passed(&format!("R6 at workstation/{}", p.path)),
+            "{}",
+            p.path
+        );
+    }
+    assert!(
+        passed("R2 expired harness at workstation"),
+        "{:#?}",
+        report.checks
+    );
+
+    let mut fewer = plane.clone();
+    let dropped = fewer.parts.remove(0).path;
+    let report = conform::run_plane(&served.interface_root(), &fewer, Some(TOKEN), options());
+    let r6 = report
+        .failed()
+        .into_iter()
+        .find(|c| c.name == "R6 at workstation")
+        .unwrap_or_else(|| panic!("{:#?}", report.checks));
+    assert!(r6.detail.contains(&dropped), "{}", r6.detail);
+
+    let (plane, served) = workstation(Faults {
+        stream_expired: true,
+        ..Faults::default()
+    });
+    let report = conform::run_plane(&served.interface_root(), &plane, Some(TOKEN), options());
+    let names: Vec<String> = report.failed().iter().map(|c| c.name.clone()).collect();
+    assert_eq!(names, ["R2 expired harness at workstation"], "{names:?}");
+    let c = report.failed()[0];
+    assert!(c.detail.contains("cursor 2"), "{}", c.detail);
 }

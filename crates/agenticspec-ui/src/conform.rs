@@ -25,7 +25,8 @@
 //!   served does not answer `view_not_served` on R1; skipped when the source has no R6 (404).
 //!
 //! [`run_plane`] needs no plan: it checks a running server against the default control plane of
-//! an architecture ([`crate::plane::Plane`]), the mode a runtime runs against itself.
+//! an architecture ([`crate::plane::Plane`]), the mode a runtime runs against itself. With no
+//! plan to name an expired cursor, it takes the retention the source states in R6.
 //!
 //! In both modes a read the source answers with the declared "not served" answer (404
 //! `{"error": "view_not_served", "view": …}` naming the view read) is a skipped check, any other
@@ -907,43 +908,13 @@ impl Suite<'_> {
         if let Some(a) = &auth {
             headers.push(("Authorization", a.as_str()));
         }
-        let channel = &feed.channel;
-        let (status, detail) = match wire::subscribe(&url, &headers, self.options.timeout) {
-            Err(e) => (Status::Failed, format!("GET {url}: {e}")),
-            Ok(s) if s.status == 410 && interface::is_cursor_expired(&s.body, &cursor) => (
-                Status::Passed,
-                format!("410 cursor_expired for cursor {cursor} of {channel}, no event"),
-            ),
-            Ok(s) if s.status == 410 => (
-                Status::Failed,
-                format!(
-                    "a reconnect to {channel} from the expired cursor {cursor} answered 410 without {}: {}",
-                    interface::cursor_expired_body(&cursor),
-                    String::from_utf8_lossy(&s.body)
-                ),
-            ),
-            Ok(s) if s.status == 200 => {
-                let got = s.next(Duration::from_millis(feed.wait_ms));
-                let what = got.map_or_else(
-                    || "a stream".to_string(),
-                    |e| format!("the event {} (id {})", e.event, e.id.unwrap_or_default()),
-                );
-                (
-                    Status::Failed,
-                    format!(
-                        "a reconnect to {channel} from the expired cursor {cursor} was streamed {what}, not 410 cursor_expired"
-                    ),
-                )
-            }
-            Ok(s) => (
-                Status::Failed,
-                format!(
-                    "a reconnect to {channel} from the expired cursor {cursor} answered {}, not 410 cursor_expired: {}",
-                    s.status,
-                    String::from_utf8_lossy(&s.body)
-                ),
-            ),
-        };
+        let (status, detail) = judge_expired(
+            wire::subscribe(&url, &headers, self.options.timeout),
+            &url,
+            &feed.channel,
+            &cursor,
+            Duration::from_millis(feed.wait_ms),
+        );
         self.push(name, status, detail);
     }
 
@@ -1113,6 +1084,122 @@ impl Suite<'_> {
     }
 }
 
+/// How a reconnect to `channel` from the `cursor` it no longer holds is judged: 410
+/// `{"error": "cursor_expired", "cursor": cursor}` and no event passes; a stream (with the event
+/// it sent within `wait`), another body or another status fails.
+fn judge_expired(
+    r: std::io::Result<wire::EventStream>,
+    url: &str,
+    channel: &str,
+    cursor: &str,
+    wait: Duration,
+) -> (Status, String) {
+    match r {
+        Err(e) => (Status::Failed, format!("GET {url}: {e}")),
+        Ok(s) if s.status == 410 && interface::is_cursor_expired(&s.body, cursor) => (
+            Status::Passed,
+            format!("410 cursor_expired for cursor {cursor} of {channel}, no event"),
+        ),
+        Ok(s) if s.status == 410 => (
+            Status::Failed,
+            format!(
+                "a reconnect to {channel} from the expired cursor {cursor} answered 410 without {}: {}",
+                interface::cursor_expired_body(cursor),
+                String::from_utf8_lossy(&s.body)
+            ),
+        ),
+        Ok(s) if s.status == 200 => {
+            let what = s.next(wait).map_or_else(
+                || "a stream".to_string(),
+                |e| format!("the event {} (id {})", e.event, e.id.unwrap_or_default()),
+            );
+            (
+                Status::Failed,
+                format!(
+                    "a reconnect to {channel} from the expired cursor {cursor} was streamed {what}, not 410 cursor_expired"
+                ),
+            )
+        }
+        Ok(s) => (
+            Status::Failed,
+            format!(
+                "a reconnect to {channel} from the expired cursor {cursor} answered {}, not 410 cursor_expired: {}",
+                s.status,
+                String::from_utf8_lossy(&s.body)
+            ),
+        ),
+    }
+}
+
+/// The lists `views`, `commands` and `feeds` of each part of an R6 description at `scope`: each
+/// entry `{name, served}` and one of the port catalogue's (`known`, in that order). `Ok` holds the
+/// views marked served.
+fn judge_surface(
+    parts: &[Value],
+    scope: &str,
+    known: [&BTreeSet<String>; 3],
+) -> Result<BTreeSet<String>, String> {
+    let mut served = BTreeSet::new();
+    for p in parts {
+        let path = p["path"].as_str().unwrap_or_default();
+        for ((key, kind), names) in [
+            ("views", "view"),
+            ("commands", "command"),
+            ("feeds", "event"),
+        ]
+        .into_iter()
+        .zip(known)
+        {
+            let Some(list) = p[key].as_array() else {
+                return Err(format!(
+                    "R6 at {scope}: the part {path} holds no list {key}"
+                ));
+            };
+            for e in list {
+                let (Some(n), Some(s)) = (e["name"].as_str(), e["served"].as_bool()) else {
+                    return Err(format!(
+                        "R6 at {scope}: the part {path} holds an entry of {key} without name and served: {e}"
+                    ));
+                };
+                if !names.contains(n) {
+                    return Err(format!(
+                        "R6 at {scope} lists the {kind} {n} of the part {path}, which is no {kind} of the port catalogue"
+                    ));
+                }
+                if s && key == "views" {
+                    served.insert(n.to_string());
+                }
+            }
+        }
+    }
+    Ok(served)
+}
+
+/// The retention an R6 description states, `channels`: each `(name, retained_from, expired)`;
+/// none when it states none.
+fn judge_channels(d: &Value, scope: &str) -> Result<Vec<(String, String, String)>, String> {
+    let Some(v) = d.get("channels") else {
+        return Ok(Vec::new());
+    };
+    let list = v
+        .as_array()
+        .ok_or_else(|| format!("R6 at {scope}: channels is no list: {v}"))?;
+    list.iter()
+        .map(|c| {
+            match (
+                c["name"].as_str(),
+                c["retained_from"].as_str(),
+                c["expired"].as_str(),
+            ) {
+                (Some(n), Some(r), Some(e)) => Ok((n.to_string(), r.to_string(), e.to_string())),
+                _ => Err(format!(
+                    "R6 at {scope}: a channel without name, retained_from and expired: {c}"
+                )),
+            }
+        })
+        .collect()
+}
+
 /// Every view, command and event of the port catalogue built into the binary, the names an R6
 /// description may list.
 fn catalogue() -> [BTreeSet<String>; 3] {
@@ -1230,39 +1317,8 @@ impl Suite<'_> {
             }
             Err(_) => "parts not compared, R3 Parts unread",
         };
-        let mut served = BTreeSet::new();
-        for p in parts {
-            let path = p["path"].as_str().unwrap_or_default();
-            for ((key, kind), names) in [
-                ("views", "view"),
-                ("commands", "command"),
-                ("feeds", "event"),
-            ]
-            .into_iter()
-            .zip(known)
-            {
-                let Some(list) = p[key].as_array() else {
-                    return Err(format!(
-                        "R6 at {scope}: the part {path} holds no list {key}"
-                    ));
-                };
-                for e in list {
-                    let (Some(n), Some(s)) = (e["name"].as_str(), e["served"].as_bool()) else {
-                        return Err(format!(
-                            "R6 at {scope}: the part {path} holds an entry of {key} without name and served: {e}"
-                        ));
-                    };
-                    if !names.contains(n) {
-                        return Err(format!(
-                            "R6 at {scope} lists the {kind} {n} of the part {path}, which is no {kind} of the port catalogue"
-                        ));
-                    }
-                    if s && key == "views" {
-                        served.insert(n.to_string());
-                    }
-                }
-            }
-        }
+        let served = judge_surface(parts, scope, known)?;
+        judge_channels(d, scope)?;
         for view in &served {
             if let Err(Unread::NotServed(_)) = self.rows(view, part, instance) {
                 return Err(format!(
@@ -1435,6 +1491,14 @@ pub fn run(root: &str, plan: &Plan, token: Option<&str>, options: Options) -> Re
 /// - `R2 resume <channel> at <architecture>`: a level's channel sends events with a cursor, a
 ///   qualified name and JSON data, and a reconnect from the cursor of event k gets exactly the
 ///   events after it, in order, none at or before it.
+/// - `R6 at <scope>` at the architecture and at each part: the description names the
+///   architecture, its parts are exactly the plane's parts in scope, every view, command and
+///   feed it lists is one of the port catalogue's, and no view it marks served answers
+///   `view_not_served`; skipped on 404.
+/// - `R2 expired <channel> at <architecture>`, for each channel whose retention R6 states: a
+///   reconnect from its `expired` cursor is answered 410 `cursor_expired` with no event, and one
+///   from its `retained_from` cursor streams; `R2 expired at <architecture>` is skipped when R6
+///   states none.
 /// - `R5 at <scope>`: the action set of the architecture and of each part is a list of
 ///   `{command, allowed}`, each allowed command naming its grant; skipped on 404.
 /// - `R4 allowed <command> at <scope>`: a command R5 allows there is carried out (`{"row"}`) or
@@ -1460,6 +1524,8 @@ pub fn run_plane(
     s.unauthenticated();
     s.reads();
     s.feed();
+    let retention = s.describe();
+    s.feed_expired(retention);
     s.actions_and_commands();
     Report {
         source: root.to_string(),
@@ -1801,6 +1867,167 @@ impl PlaneSuite<'_> {
         match judge_resume(&first, k, &again) {
             Ok(d) => self.push(name, Status::Passed, d),
             Err(d) => self.push(name, Status::Failed, d),
+        }
+    }
+
+    /// `R6 at <scope>` at the architecture and at each part: the description names the plane's
+    /// architecture, its parts are exactly the plane's parts in scope (every part at the
+    /// architecture, the part itself at a part), every view, command and feed it lists is one of
+    /// the port catalogue's, no view it marks served answers `view_not_served` on R1, and the
+    /// retention it states (`channels`) is well formed. A source without R6 (404) skips it.
+    /// Returns the retention stated at the architecture.
+    fn describe(&mut self) -> Vec<(String, String, String)> {
+        let [views, commands, events] = catalogue();
+        let mut scopes: Vec<Option<String>> = vec![None];
+        scopes.extend(self.plane.parts.iter().map(|p| Some(p.path.clone())));
+        let mut stated = Vec::new();
+        for part in scopes {
+            let part = part.as_deref();
+            let scope = self.scope_name(part);
+            let name = format!("R6 at {scope}");
+            let url = format!("{}/api/describe", self.url(part));
+            let r = match self.get(&url, true) {
+                Ok(r) => r,
+                Err(e) => {
+                    self.push(name, Status::Failed, e);
+                    continue;
+                }
+            };
+            if r.status == 404 {
+                self.push(name, Status::Skipped, "the source has no R6 (404)");
+                continue;
+            }
+            if r.status != 200 {
+                let d = format!("answered {}: {}", r.status, r.text());
+                self.push(name, Status::Failed, d);
+                continue;
+            }
+            let judged = serde_json::from_slice::<Value>(&r.body)
+                .map_err(|e| format!("R6 is not JSON: {e}"))
+                .and_then(|d| {
+                    let held =
+                        self.judge_description(&d, part, &scope, [&views, &commands, &events]);
+                    held.map(|detail| (detail, judge_channels(&d, &scope).unwrap_or_default()))
+                });
+            match judged {
+                Ok((d, channels)) => {
+                    if part.is_none() {
+                        stated = channels;
+                    }
+                    self.push(name, Status::Passed, d);
+                }
+                Err(d) => self.push(name, Status::Failed, d),
+            }
+        }
+        stated
+    }
+
+    fn judge_description(
+        &self,
+        d: &Value,
+        part: Option<&str>,
+        scope: &str,
+        known: [&BTreeSet<String>; 3],
+    ) -> Result<String, String> {
+        let arch = &self.plane.architecture;
+        if d["architecture_id"].as_str() != Some(arch) {
+            return Err(format!(
+                "R6 at {scope} names the architecture {}, not {arch}",
+                d["architecture_id"]
+            ));
+        }
+        let parts = d["parts"]
+            .as_array()
+            .ok_or_else(|| format!("R6 at {scope} holds no list parts"))?;
+        let described: Vec<&str> = parts.iter().filter_map(|p| p["path"].as_str()).collect();
+        if described.len() != parts.len() {
+            return Err(format!("R6 at {scope} holds a part without a path"));
+        }
+        let expected: Vec<&str> = self
+            .plane
+            .parts
+            .iter()
+            .map(|p| p.path.as_str())
+            .filter(|p| part.is_none_or(|s| s == *p))
+            .collect();
+        if let Some(p) = expected.iter().find(|p| !described.contains(p)) {
+            return Err(format!(
+                "R6 at {scope} leaves out the part {p}, which the architecture has there"
+            ));
+        }
+        if let Some(p) = described.iter().find(|p| !expected.contains(p)) {
+            return Err(format!(
+                "R6 at {scope} lists the part {p}, which the architecture does not have there"
+            ));
+        }
+        let served = judge_surface(parts, scope, known)?;
+        judge_channels(d, scope)?;
+        for view in &served {
+            let url = format!("{}/api/views/{view}", self.url(part));
+            if let Ok(r) = self.get(&url, true)
+                && r.status == 404
+                && interface::is_view_not_served(&r.body, view)
+            {
+                return Err(format!(
+                    "R6 at {scope} marks the view {view} served, but R1 answers it 404 view_not_served"
+                ));
+            }
+        }
+        Ok(format!(
+            "{}, the parts of the architecture there; {} served, none answered view_not_served",
+            count(parts.len(), "part"),
+            count(served.len(), "view")
+        ))
+    }
+
+    /// `R2 expired <channel> at <architecture>` for each channel whose retention R6 states: a
+    /// reconnect from its `expired` cursor is answered 410 `cursor_expired` and no event, and one
+    /// from its `retained_from` cursor, which it still holds, is a stream. Skipped when R6 states
+    /// no retention.
+    fn feed_expired(&mut self, stated: Vec<(String, String, String)>) {
+        let scope = self.scope_name(None);
+        if stated.is_empty() {
+            return self.push(
+                format!("R2 expired at {scope}"),
+                Status::Skipped,
+                "R6 states no channel that no longer holds its first events",
+            );
+        }
+        let auth = self.auth();
+        let header = interface::cursor_header();
+        for (channel, held, expired) in stated {
+            let name = format!("R2 expired {channel} at {scope}");
+            let url = format!("{}/api/channels/{channel}", self.url(None));
+            let from = |cursor: &str| {
+                let mut headers: Vec<(&str, &str)> = vec![(header.as_str(), cursor)];
+                if let Some(a) = &auth {
+                    headers.push(("Authorization", a.as_str()));
+                }
+                wire::subscribe(&url, &headers, self.options.timeout)
+            };
+            let (status, detail) =
+                judge_expired(from(&expired), &url, &channel, &expired, self.options.idle);
+            if status != Status::Passed {
+                self.push(name, status, detail);
+                continue;
+            }
+            match from(&held) {
+                Ok(s) if s.status == 200 => self.push(
+                    name,
+                    Status::Passed,
+                    format!("{detail}; a reconnect from {held}, the first cursor it holds, streams"),
+                ),
+                Ok(s) => self.push(
+                    name,
+                    Status::Failed,
+                    format!(
+                        "a reconnect to {channel} from {held}, the first cursor R6 says it holds, answered {}: {}",
+                        s.status,
+                        String::from_utf8_lossy(&s.body)
+                    ),
+                ),
+                Err(e) => self.push(name, Status::Failed, format!("GET {url}: {e}")),
+            }
         }
     }
 

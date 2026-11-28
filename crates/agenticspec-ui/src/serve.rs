@@ -12,7 +12,14 @@
 //! - R2 plays the channel scripts (`ui/views/fixtures/scripts/`): a level's channel plays every
 //!   script, one after the other, a block's channel its own, each event the operator ingress
 //!   carries once, with its position as the cursor; a reconnect with `Last-Event-ID` gets the
-//!   events after it;
+//!   events after it. The retention (`ui/views/source/retention.json`) names, per channel as
+//!   served, the cursor of the first event it still holds: a level's channel joins several
+//!   scripts under one cursor, so the retention is the channel's, never a script's. The events
+//!   before it are not sent, and a reconnect that needs one is answered 410 `cursor_expired`;
+//! - R6 describes the plane's architecture: every part of the plane in scope with its copies and
+//!   the surface of the blocks of the ports the contract binds to it (`Plane::ports`), each view,
+//!   command and feed marked served as R1, R4 and R2 answer it, the ingress with every operation,
+//!   and the retention of each channel that no longer holds its first events;
 //! - R4 records each command (`GET /fixture/commands` lists them) and answers the outcome
 //!   `ui/views/source/outcomes.json` scripts for it, `{"row": null}` when none does;
 //! - R5 allows every command of the plane at every scope: per ingress, only the commands of that
@@ -27,8 +34,8 @@
 //! `agenticspec_sim::replay`): R1 answers each view from the state the run's events left, each
 //! row only at the scopes of the parts its events happened at, and an empty list for a view the
 //! run says nothing about; R2 replays the run's event log in order, each event at the scopes of
-//! its part, with the log's `seq` as the cursor; R4 and R5 stay as on fixtures, with no
-//! scripted outcome. Every plane (the operator UI's, the control plane's, each other ingress's)
+//! its part, with the log's `seq` as the cursor, every event held; R4, R5 and R6 stay as on
+//! fixtures, with no scripted outcome. Every plane (the operator UI's, the control plane's, each other ingress's)
 //! answers from the one run, kept to its own views, channels and feeds.
 //!
 //! A row or event whose top-level `scope` field holds a scope of the architecture is answered
@@ -129,6 +136,22 @@ pub const BUNDLE_FORMAT: &str = "agenticspec-serve-fixtures/1";
 pub const BUNDLE: &str = include_str!("../../../ui/views/serve.fixtures.json");
 /// The outcomes file in a directory named with `ui serve --fixtures`.
 pub const DIR_OUTCOMES: &str = "outcomes.json";
+/// The retention of the channels below the repository root: the first cursor each channel, as
+/// served, still holds.
+pub const RETENTION_FILE: &str = "ui/views/source/retention.json";
+/// The format of [`RETENTION_FILE`].
+pub const RETENTION_FORMAT: &str = "agenticspec-channel-retention/1";
+/// The retention file in a directory named with `ui serve --fixtures` (optional).
+pub const DIR_RETENTION: &str = "retention.json";
+
+/// The retention of the channels: by channel as served (a level's channel or a block's), the
+/// cursor of the first event it still holds. A channel not named holds every event.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RetentionFile {
+    format: String,
+    retained_from: BTreeMap<String, u64>,
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -139,15 +162,19 @@ struct BundleFile {
     views: Vec<ViewFile>,
     scripts: Vec<ScriptFile>,
     outcomes: OutcomesFile,
+    #[serde(default)]
+    retention: Option<RetentionFile>,
 }
 
 /// What the server answers from: the panels' rows by view, the channel scripts in the order of
-/// their files, and the scripted outcomes; or a simulator run.
+/// their files, the scripted outcomes and the retention of the channels; or a simulator run.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Fixtures {
     views: BTreeMap<String, Vec<Ordered>>,
     scripts: Vec<Script>,
     outcomes: Vec<Outcome>,
+    /// The first cursor each channel still holds, by channel as served.
+    retention: BTreeMap<String, u64>,
     replay: Option<Replay>,
 }
 
@@ -225,6 +252,7 @@ fn sources(root: &Path) -> Result<Vec<(String, std::path::PathBuf)>, String> {
             .map(named),
     );
     out.push((OUTCOMES_FILE.to_string(), root.join(OUTCOMES_FILE)));
+    out.push((RETENTION_FILE.to_string(), root.join(RETENTION_FILE)));
     Ok(out)
 }
 
@@ -253,9 +281,9 @@ fn minify(text: &str) -> String {
 }
 
 /// The text of [`BUNDLE_FILE`] from the fixtures below the repository root: each view fixture
-/// and each channel script as its file holds it, in the order of the files, and the outcomes,
-/// without whitespace between tokens, with the sha256 of the lines `<sha256>  <path>` of every
-/// file read.
+/// and each channel script as its file holds it, in the order of the files, the outcomes and the
+/// retention, without whitespace between tokens, with the sha256 of the lines `<sha256>  <path>`
+/// of every file read.
 ///
 /// # Errors
 ///
@@ -263,13 +291,16 @@ fn minify(text: &str) -> String {
 pub fn bundle(root: &Path) -> Result<String, String> {
     let files = sources(root)?;
     let mut digest = String::new();
-    let (mut views, mut scripts, mut outcomes) = (Vec::new(), Vec::new(), String::new());
+    let (mut views, mut scripts) = (Vec::new(), Vec::new());
+    let (mut outcomes, mut retention) = (String::new(), String::new());
     for (rel, path) in &files {
         let bytes = std::fs::read(path).map_err(|e| format!("{rel}: {e}"))?;
         digest.push_str(&format!("{}  {rel}\n", crate::operator::sha256(&bytes)));
         let text = minify(&String::from_utf8_lossy(&bytes));
         if rel == OUTCOMES_FILE {
             outcomes = text;
+        } else if rel == RETENTION_FILE {
+            retention = text;
         } else if rel.starts_with(&format!("{FIXTURES}/scripts/")) {
             scripts.push(text);
         } else {
@@ -277,7 +308,7 @@ pub fn bundle(root: &Path) -> Result<String, String> {
         }
     }
     let text = format!(
-        "{{\"format\":\"{BUNDLE_FORMAT}\",\"sources_sha256\":\"{}\",\"views\":[{}],\"scripts\":[{}],\"outcomes\":{outcomes}}}\n",
+        "{{\"format\":\"{BUNDLE_FORMAT}\",\"sources_sha256\":\"{}\",\"views\":[{}],\"scripts\":[{}],\"outcomes\":{outcomes},\"retention\":{retention}}}\n",
         crate::operator::sha256(digest.as_bytes()),
         views.join(","),
         scripts.join(","),
@@ -324,7 +355,8 @@ pub fn write_bundle(root: &Path, check: bool) -> Result<(), String> {
 
 impl Fixtures {
     /// Reads the fixtures below the repository root `root`: the view fixtures and channel
-    /// scripts of [`FIXTURES`] and the outcomes of [`OUTCOMES_FILE`].
+    /// scripts of [`FIXTURES`], the outcomes of [`OUTCOMES_FILE`] and the retention of
+    /// [`RETENTION_FILE`].
     ///
     /// # Errors
     ///
@@ -335,7 +367,8 @@ impl Fixtures {
         let views = read_views(&dir)?;
         let scripts = read_scripts(&dir.join("scripts"))?;
         let file: OutcomesFile = read_json(&root.join(OUTCOMES_FILE))?;
-        Fixtures::assemble(views, scripts, file, OUTCOMES_FILE)
+        let retention: RetentionFile = read_json(&root.join(RETENTION_FILE))?;
+        Fixtures::assemble(views, scripts, file, OUTCOMES_FILE)?.retained(retention, RETENTION_FILE)
     }
 
     /// The fixtures built into this binary ([`BUNDLE`]).
@@ -349,8 +382,9 @@ impl Fixtures {
 
     /// The fixtures of a directory a consumer names with `ui serve --fixtures`: one
     /// `<view>.json` per view (`{view, rows}`), the channel scripts in `scripts/`
-    /// (`{channel, events}`, optional) and the outcomes in `outcomes.json`
-    /// (`agenticspec-command-outcomes/1`, optional).
+    /// (`{channel, events}`, optional), the outcomes in `outcomes.json`
+    /// (`agenticspec-command-outcomes/1`, optional) and the retention in `retention.json`
+    /// ([`RETENTION_FORMAT`], optional).
     ///
     /// # Errors
     ///
@@ -379,7 +413,26 @@ impl Fixtures {
                 outcomes: Vec::new(),
             }
         };
-        Fixtures::assemble(views, scripts, file, &outcomes_path.display().to_string())
+        let fixtures =
+            Fixtures::assemble(views, scripts, file, &outcomes_path.display().to_string())?;
+        let retention_path = dir.join(DIR_RETENTION);
+        if !retention_path.exists() {
+            return Ok(fixtures);
+        }
+        let retention: RetentionFile = read_json(&retention_path)?;
+        fixtures.retained(retention, &retention_path.display().to_string())
+    }
+
+    /// The fixtures with the retention of `file`, read from `shown`.
+    fn retained(mut self, file: RetentionFile, shown: &str) -> Result<Fixtures, String> {
+        if file.format != RETENTION_FORMAT {
+            return Err(format!(
+                "{shown}: format {} is not {RETENTION_FORMAT}",
+                file.format
+            ));
+        }
+        self.retention = file.retained_from;
+        Ok(self)
     }
 
     fn parse_bundle(text: &str) -> Result<Fixtures, String> {
@@ -393,7 +446,11 @@ impl Fixtures {
         }
         let views = b.views.into_iter().map(|v| (v.view, v.rows)).collect();
         let scripts = b.scripts.into_iter().map(script).collect();
-        Fixtures::assemble(views, scripts, b.outcomes, BUNDLE_FILE)
+        let fixtures = Fixtures::assemble(views, scripts, b.outcomes, BUNDLE_FILE)?;
+        match b.retention {
+            Some(r) => fixtures.retained(r, BUNDLE_FILE),
+            None => Ok(fixtures),
+        }
     }
 
     fn assemble(
@@ -424,6 +481,7 @@ impl Fixtures {
             views,
             scripts,
             outcomes: file.outcomes,
+            retention: BTreeMap::new(),
             replay: None,
         })
     }
@@ -435,6 +493,7 @@ impl Fixtures {
             views: BTreeMap::new(),
             scripts: Vec::new(),
             outcomes: Vec::new(),
+            retention: BTreeMap::new(),
             replay: Some(replay),
         }
     }
@@ -448,11 +507,14 @@ fn script(s: ScriptFile) -> Script {
     (s.channel, events)
 }
 
-/// The view fixtures of `dir` by view: every `*.json` but [`DIR_OUTCOMES`].
+/// The view fixtures of `dir` by view: every `*.json` but [`DIR_OUTCOMES`] and
+/// [`DIR_RETENTION`].
 fn read_views(dir: &Path) -> Result<BTreeMap<String, Vec<Ordered>>, String> {
     let mut views = BTreeMap::new();
     for p in json_files(dir)? {
-        if p.file_name().is_some_and(|n| n == DIR_OUTCOMES) {
+        if p.file_name()
+            .is_some_and(|n| n == DIR_OUTCOMES || n == DIR_RETENTION)
+        {
             continue;
         }
         let v: ViewFile = read_json(&p)?;
@@ -478,6 +540,9 @@ pub struct Faults {
     pub resend_on_resume: bool,
     /// R5 withholds this command, and R4 still carries it out.
     pub withhold: Option<String>,
+    /// A reconnect from a cursor the channel no longer holds is streamed what it still holds,
+    /// not answered 410 `cursor_expired`.
+    pub stream_expired: bool,
 }
 
 /// How the server runs.
@@ -887,7 +952,8 @@ impl Shared {
             }
             ("POST", "commands") if !name.is_empty() => self.command(plane, r, &scope, name),
             ("GET", "actions") if name.is_empty() => self.actions(plane),
-            (_, "views" | "channels" | "commands" | "actions") => {
+            ("GET", "describe") if name.is_empty() => self.describe(plane, &scope),
+            (_, "views" | "channels" | "commands" | "actions" | "describe") => {
                 error(405, "MethodNotAllowed", format!("{} {}", r.method, r.path))
             }
             _ => error(
@@ -1049,16 +1115,27 @@ impl Shared {
         if scripts.is_empty() {
             return None;
         }
+        let first = self.first_held(channel);
         Some(
             scripts
                 .into_iter()
                 .flat_map(|(_, events)| events.iter())
                 .filter(|(event, _)| feeds.is_empty() || feeds.contains(event))
                 .zip(1u64..)
+                .filter(|(_, cursor)| *cursor >= first)
                 .filter(|((_, payload), _)| named(payload).unwrap_or(true))
                 .map(|((event, payload), cursor)| (cursor, event, payload))
                 .collect(),
         )
+    }
+
+    /// The cursor of the first event a channel, as served, still holds on fixtures (1 when the
+    /// retention names it not, and on a replayed run, which holds every event).
+    fn first_held(&self, channel: &str) -> u64 {
+        match &self.fixtures.replay {
+            Some(_) => 1,
+            None => self.fixtures.retention.get(channel).copied().unwrap_or(1),
+        }
     }
 
     fn stream(
@@ -1077,9 +1154,15 @@ impl Shared {
             );
             return wire::write_json(out, s, &[], &b);
         };
-        let after = r
-            .header(&interface::cursor_header())
-            .and_then(|v| v.trim().parse::<u64>().ok());
+        let header = r.header(&interface::cursor_header()).map(str::trim);
+        let after = header.and_then(|v| v.parse::<u64>().ok());
+        // The events before the first one held are gone; a reconnect that needs one is refused.
+        if let (Some(c), Some(text)) = (after, header)
+            && c + 1 < self.first_held(channel)
+            && !self.faults.stream_expired
+        {
+            return wire::write_json(out, 410, &[], &interface::cursor_expired_body(text));
+        }
         out.write_all(
             b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n",
         )?;
@@ -1157,5 +1240,67 @@ impl Shared {
             })
             .collect();
         (200, Value::Array(list).to_string())
+    }
+
+    /// R6: the architecture of the plane; each part of the plane in scope (every part at the
+    /// architecture, the part itself at a part or a copy) with its copies and the views, commands
+    /// and feeds of the blocks of the ports the contract binds to it, each marked served as R1,
+    /// R4 and R2 answer it here; the ingress with every operation; and the retention of each
+    /// channel that no longer holds its first events. The server runs no revision of the
+    /// architecture: `revision_id` is empty.
+    fn describe(&self, plane: &Plane, scope: &Scope) -> (u16, String) {
+        let fixtures = &self.fixtures;
+        let serves_view = |v: &str| {
+            plane.views.contains(v) && (fixtures.replay.is_some() || fixtures.views.contains_key(v))
+        };
+        let plays = |e: &str| {
+            (plane.feeds.is_empty() || plane.feeds.contains(e))
+                && match &fixtures.replay {
+                    Some(r) => r.events.iter().any(|x| x.event == e),
+                    None => fixtures
+                        .scripts
+                        .iter()
+                        .any(|(_, s)| s.iter().any(|(x, _)| x == e)),
+                }
+        };
+        let parts: Vec<Value> = plane
+            .parts
+            .iter()
+            .filter(|p| scope.part.as_ref().is_none_or(|s| *s == p.path))
+            .map(|p| {
+                let [views, commands, events] = crate::source::port_surface(
+                    plane
+                        .ports
+                        .iter()
+                        .filter(|(_, part)| *part == p.path)
+                        .map(|(port, _)| port.as_str()),
+                );
+                json!({
+                    "path": p.path,
+                    "instances": p.count,
+                    "views": crate::source::marked(views, &serves_view),
+                    "commands": crate::source::marked(commands, &|c| plane.commands.contains(c)),
+                    "feeds": crate::source::marked(events, &plays),
+                })
+            })
+            .collect();
+        let channels: Vec<Value> = fixtures
+            .retention
+            .keys()
+            .filter(|c| self.events(plane, scope, c).is_some())
+            .filter_map(|c| crate::source::retention(c, self.first_held(c)))
+            .collect();
+        let operations: Vec<String> = interface::operations().into_iter().map(|o| o.id).collect();
+        let mut out = json!({
+            "architecture_id": plane.architecture,
+            "name": plane.architecture,
+            "revision_id": "",
+            "parts": parts,
+            "ingress": {"name": plane.ingress, "operations": operations},
+        });
+        if !channels.is_empty() {
+            out["channels"] = Value::Array(channels);
+        }
+        (200, out.to_string())
     }
 }
