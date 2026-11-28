@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-28T22:23:47Z",
+  "actor": "human:operator",
+  "artifact": "story:served-names",
+  "kind": "story",
+  "revision": 1,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot --timeout 30m task check on integration/2026-11-28-f at 4ea67fc; CI of PR 49 passed; merged as 033f7f9",
+    "reference": "https://github.com/beyond10x/agenticspec/pull/49"
+  }
+}
