@@ -37,12 +37,12 @@ Who can want something and answer for it. A principal is a human, an organizatio
 
 One party that can want something and answer for it. Active until retired; a retired principal stays on record, because past decisions name it, and takes no new role.
 
-Identified by `principal_id` (`PrincipalId`).
+Identified by `principal_id` ([`PrincipalId`](../0-foundation/shared.md#type-principalid)).
 
 | field | type |
 |---|---|
-| `kind` | `PrincipalKind` |
-| `name` | `Name` |
+| `kind` | [`PrincipalKind`](../0-foundation/shared.md#type-principalkind) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 | `registered_at` | `timestamp` |
 
 <Lifecycle entity={"Principal"} initial={"Active"} states={["Active","Retired"]} terminal={["Retired"]} transitions={[{"from":["Active"],"name":"retire","to":"Retired"}]} />
@@ -55,9 +55,9 @@ Identified by `principal_id` (`PrincipalId`).
 
 | field | type |
 |---|---|
-| `principal_id` | `PrincipalId` |
-| `kind` | `PrincipalKind` |
-| `name` | `Name` |
+| `principal_id` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `kind` | [`PrincipalKind`](../0-foundation/shared.md#type-principalkind) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -70,7 +70,7 @@ Identified by `principal_id` (`PrincipalId`).
 
 | field | type |
 |---|---|
-| `principal_id` | `PrincipalId` |
+| `principal_id` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -83,14 +83,14 @@ Identified by `principal_id` (`PrincipalId`).
 
 | event | fields | emitted by |
 |---|---|---|
-| `PrincipalRegistered` | `principal_id` PrincipalId, `kind` PrincipalKind, `name` Name, `at` timestamp | `RegisterPrincipal` |
-| `PrincipalRetired` | `principal_id` PrincipalId, `at` timestamp | `RetirePrincipal` |
+| `PrincipalRegistered` | `principal_id` [PrincipalId](../0-foundation/shared.md#type-principalid), `kind` [PrincipalKind](../0-foundation/shared.md#type-principalkind), `name` [Name](../0-foundation/shared.md#type-name), `at` timestamp | `RegisterPrincipal` |
+| `PrincipalRetired` | `principal_id` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `RetirePrincipal` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Principals`<br/>Principals | each **Principal** | `principal_id` PrincipalId, `kind` PrincipalKind, `name` Name, `registered_at` timestamp, `state` State |
+| `Principals`<br/>Principals | each **Principal** | `principal_id` [PrincipalId](../0-foundation/shared.md#type-principalid), `kind` [PrincipalKind](../0-foundation/shared.md#type-principalkind), `name` [Name](../0-foundation/shared.md#type-name), `registered_at` timestamp, `state` State |
 
 ## KPIs
 

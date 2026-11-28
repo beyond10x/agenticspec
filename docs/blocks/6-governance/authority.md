@@ -34,14 +34,14 @@ What may happen. A grant lets a principal or an agent revision perform an action
 
 A limit on one resource for one owner, and what was spent against it. Spent never passes the limit; a budget at its limit is Exhausted.
 
-Identified by `budget_id` (`BudgetId`).
+Identified by `budget_id` ([`BudgetId`](../0-foundation/shared.md#type-budgetid)).
 
 | field | type |
 |---|---|
-| `owner_kind` | `BudgetOwnerKind` |
+| `owner_kind` | [`BudgetOwnerKind`](#type-budgetownerkind) |
 | `owner_id` | `uuid` |
-| `resource` | `BudgetResource` |
-| `window` | `BudgetWindow` |
+| `resource` | [`BudgetResource`](#type-budgetresource) |
+| `window` | [`BudgetWindow`](#type-budgetwindow) |
 | `limit` | `integer` |
 | `spent` | `integer` |
 
@@ -53,23 +53,23 @@ Always holds: `spent >= 0`, `limit >= 0`.
 
 The answer to one request: its verdict, who decided it, how that is known, and the delegation it was made under. An ApprovalRequired decision stays Recorded, awaiting approval, until a human or a delegate approves or rejects it.
 
-Identified by `decision_id` (`DecisionId`).
+Identified by `decision_id` ([`DecisionId`](../0-foundation/shared.md#type-decisionid)).
 
 | field | type | meaning |
 |---|---|---|
-| `requester_kind` | `SubjectKind` |  |
+| `requester_kind` | [`SubjectKind`](#type-subjectkind) |  |
 | `requester_id` | `uuid` |  |
-| `action_class` | `ToolCategory` |  |
+| `action_class` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |  |
 | `scope` | `string` |  |
-| `verdict` | `Verdict` |  |
-| `decider` | `Decider` |  |
-| `attribution` | `Attribution` |  |
-| `delegation` | `optional DelegationId` |  |
+| `verdict` | [`Verdict`](../0-foundation/shared.md#type-verdict) |  |
+| `decider` | [`Decider`](../0-foundation/shared.md#type-decider) |  |
+| `attribution` | [`Attribution`](../0-foundation/shared.md#type-attribution) |  |
+| `delegation` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |  |
 | `decided_at` | `timestamp` |  |
-| `approved_by` | `optional Decider` |  |
-| `approval_delegation` | `optional DelegationId` |  |
+| `approved_by` | `optional` [`Decider`](../0-foundation/shared.md#type-decider) |  |
+| `approval_delegation` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |  |
 | `resolved_at` | `optional timestamp` |  |
-| `grant_id` | `optional GrantId` | The grant the decision rests on: the one an Allow or ApprovalRequired was recorded under, or the standing prohibition a Deny names. Absent on a Deny no grant names. |
+| `grant_id` | `optional` [`GrantId`](../0-foundation/shared.md#type-grantid) | The grant the decision rests on: the one an Allow or ApprovalRequired was recorded under, or the standing prohibition a Deny names. Absent on a Deny no grant names. |
 
 Relations:
 
@@ -81,21 +81,21 @@ Relations:
 
 A principal or an agent revision may perform an action class on a scope until the grant expires or is revoked. UNMAPPED: a scope is matched by equality of its text; prefix, glob or path-tree matching belongs to the evaluator that mints scopes.
 
-Identified by `grant_id` (`GrantId`).
+Identified by `grant_id` ([`GrantId`](../0-foundation/shared.md#type-grantid)).
 
 | field | type | meaning |
 |---|---|---|
-| `grantee_kind` | `SubjectKind` |  |
+| `grantee_kind` | [`SubjectKind`](#type-subjectkind) |  |
 | `grantee_id` | `uuid` | A PrincipalId or an AgentRevisionId, as grantee_kind says. |
-| `action_class` | `ToolCategory` |  |
+| `action_class` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |  |
 | `scope` | `string` |  |
 | `expires_at` | `timestamp` |  |
-| `granted_by` | `PrincipalId` |  |
+| `granted_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |  |
 | `granted_at` | `timestamp` |  |
-| `effect` | `Verdict` | Allow lets the action happen without asking; ApprovalRequired lets it happen once approved; Deny is a standing prohibition, under which no Allow or ApprovalRequired decision is recorded. |
+| `effect` | [`Verdict`](../0-foundation/shared.md#type-verdict) | Allow lets the action happen without asking; ApprovalRequired lets it happen once approved; Deny is a standing prohibition, under which no Allow or ApprovalRequired decision is recorded. |
 | `condition` | `optional string` | A condition over state outside the request under which the grant applies, such as no pipeline running. UNMAPPED: its grammar and who evaluates it are not stated; the evaluator that names the grant checks it (consumer gap G2). |
-| `excludes` | `list of Name` | The cases the grant does not cover, by name, though they fall in its action class and scope. |
-| `supersedes` | `optional GrantId` | The earlier grant this one replaces; revoking that one is a separate command. |
+| `excludes` | `list of` [`Name`](../0-foundation/shared.md#type-name) | The cases the grant does not cover, by name, though they fall in its action class and scope. |
+| `supersedes` | `optional` [`GrantId`](../0-foundation/shared.md#type-grantid) | The earlier grant this one replaces; revoking that one is a separate command. |
 
 Relations:
 
@@ -114,10 +114,10 @@ Called by: Steward.
 
 | field | type | meaning |
 |---|---|---|
-| `decision_id` | `DecisionId` |  |
-| `approver` | `Decider` |  |
-| `delegation` | `optional DelegationId` |  |
-| `tool_call_id` | `optional ToolCallId` | The harness tool call the approved request is for, when it is one. UNMAPPED: nothing checks that it is the tool call the decision was recorded for; a value read from the stored decision left the binding that decides the call without a scenario (ESS-SYNTH-010), so the approver names it again. |
+| `decision_id` | [`DecisionId`](../0-foundation/shared.md#type-decisionid) |  |
+| `approver` | [`Decider`](../0-foundation/shared.md#type-decider) |  |
+| `delegation` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |  |
+| `tool_call_id` | `optional` [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) | The harness tool call the approved request is for, when it is one. UNMAPPED: nothing checks that it is the tool call the decision was recorded for; a value read from the stored decision left the binding that decides the call without a scenario (ESS-SYNTH-010), so the approver names it again. |
 | `at` | `timestamp` |  |
 
 | outcome | when | result |
@@ -138,16 +138,16 @@ Called by: Authority.
 
 | field | type | meaning |
 |---|---|---|
-| `grant_id` | `GrantId` |  |
-| `requester_kind` | `SubjectKind` |  |
+| `grant_id` | [`GrantId`](../0-foundation/shared.md#type-grantid) |  |
+| `requester_kind` | [`SubjectKind`](#type-subjectkind) |  |
 | `requester_id` | `uuid` |  |
-| `action_class` | `ToolCategory` |  |
+| `action_class` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |  |
 | `scope` | `string` |  |
-| `verdict` | `Verdict` |  |
-| `decider` | `Decider` |  |
-| `attribution` | `Attribution` |  |
-| `delegation` | `optional DelegationId` |  |
-| `tool_call_id` | `optional ToolCallId` | The harness tool call the request is for, when it is one. |
+| `verdict` | [`Verdict`](../0-foundation/shared.md#type-verdict) |  |
+| `decider` | [`Decider`](../0-foundation/shared.md#type-decider) |  |
+| `attribution` | [`Attribution`](../0-foundation/shared.md#type-attribution) |  |
+| `delegation` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |  |
+| `tool_call_id` | `optional` [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) | The harness tool call the request is for, when it is one. |
 | `at` | `timestamp` |  |
 
 | outcome | when | result |
@@ -168,15 +168,15 @@ Called by: Authority.
 
 | field | type | meaning |
 |---|---|---|
-| `requester_kind` | `SubjectKind` |  |
+| `requester_kind` | [`SubjectKind`](#type-subjectkind) |  |
 | `requester_id` | `uuid` |  |
-| `action_class` | `ToolCategory` |  |
+| `action_class` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |  |
 | `scope` | `string` |  |
-| `decider` | `Decider` |  |
-| `attribution` | `Attribution` |  |
-| `delegation` | `optional DelegationId` |  |
-| `grant_id` | `optional GrantId` | The standing prohibition the denial rests on, when one does. |
-| `tool_call_id` | `optional ToolCallId` | The harness tool call the request is for, when it is one. |
+| `decider` | [`Decider`](../0-foundation/shared.md#type-decider) |  |
+| `attribution` | [`Attribution`](../0-foundation/shared.md#type-attribution) |  |
+| `delegation` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |  |
+| `grant_id` | `optional` [`GrantId`](../0-foundation/shared.md#type-grantid) | The standing prohibition the denial rests on, when one does. |
+| `tool_call_id` | `optional` [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) | The harness tool call the request is for, when it is one. |
 | `at` | `timestamp` |  |
 
 | outcome | when | result |
@@ -192,16 +192,16 @@ Called by: Steward.
 
 | field | type |
 |---|---|
-| `grantee_kind` | `SubjectKind` |
+| `grantee_kind` | [`SubjectKind`](#type-subjectkind) |
 | `grantee_id` | `uuid` |
-| `action_class` | `ToolCategory` |
+| `action_class` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |
 | `scope` | `string` |
 | `expires_at` | `timestamp` |
-| `granted_by` | `PrincipalId` |
-| `effect` | `Verdict` |
+| `granted_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `effect` | [`Verdict`](../0-foundation/shared.md#type-verdict) |
 | `condition` | `optional string` |
-| `excludes` | `list of Name` |
-| `supersedes` | `optional GrantId` |
+| `excludes` | `list of` [`Name`](../0-foundation/shared.md#type-name) |
+| `supersedes` | `optional` [`GrantId`](../0-foundation/shared.md#type-grantid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -217,10 +217,10 @@ Called by: Steward.
 
 | field | type |
 |---|---|
-| `owner_kind` | `BudgetOwnerKind` |
+| `owner_kind` | [`BudgetOwnerKind`](#type-budgetownerkind) |
 | `owner_id` | `uuid` |
-| `resource` | `BudgetResource` |
-| `window` | `BudgetWindow` |
+| `resource` | [`BudgetResource`](#type-budgetresource) |
+| `window` | [`BudgetWindow`](#type-budgetwindow) |
 | `limit` | `integer` |
 | `at` | `timestamp` |
 
@@ -237,7 +237,7 @@ Called by: Meter.
 
 | field | type |
 |---|---|
-| `budget_id` | `BudgetId` |
+| `budget_id` | [`BudgetId`](../0-foundation/shared.md#type-budgetid) |
 | `spent_total` | `integer` |
 | `at` | `timestamp` |
 
@@ -258,9 +258,9 @@ Called by: Steward.
 
 | field | type | meaning |
 |---|---|---|
-| `decision_id` | `DecisionId` |  |
-| `rejecter` | `Decider` |  |
-| `tool_call_id` | `optional ToolCallId` | The harness tool call the rejected request is for, when it is one (see ApproveDecision). |
+| `decision_id` | [`DecisionId`](../0-foundation/shared.md#type-decisionid) |  |
+| `rejecter` | [`Decider`](../0-foundation/shared.md#type-decider) |  |
+| `tool_call_id` | `optional` [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) | The harness tool call the rejected request is for, when it is one (see ApproveDecision). |
 | `at` | `timestamp` |  |
 
 | outcome | when | result |
@@ -278,8 +278,8 @@ Called by: Steward.
 
 | field | type |
 |---|---|
-| `grant_id` | `GrantId` |
-| `revoked_by` | `PrincipalId` |
+| `grant_id` | [`GrantId`](../0-foundation/shared.md#type-grantid) |
+| `revoked_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -292,32 +292,32 @@ Called by: Steward.
 
 | event | fields | emitted by |
 |---|---|---|
-| `ApprovalGranted` | `decision_id` DecisionId, `approver` Decider, `delegation` optional DelegationId, `tool_call_id` optional ToolCallId, `at` timestamp | `ApproveDecision` |
-| `ApprovalRejected` | `decision_id` DecisionId, `rejecter` Decider, `tool_call_id` optional ToolCallId, `at` timestamp | `RejectDecision` |
-| `BudgetExhausted` | `budget_id` BudgetId, `at` timestamp | `RecordSpend` |
-| `BudgetOpened` | `budget_id` BudgetId, `owner_kind` BudgetOwnerKind, `owner_id` uuid, `resource` BudgetResource, `window` BudgetWindow, `limit` integer, `at` timestamp | `OpenBudget` |
-| `DecisionRecorded` | `decision_id` DecisionId, `requester_kind` SubjectKind, `requester_id` uuid, `action_class` ToolCategory, `scope` string, `verdict` Verdict, `decider` Decider, `attribution` Attribution, `delegation` optional DelegationId, `grant_id` optional GrantId, `tool_call_id` optional ToolCallId, `at` timestamp | `DecideRequest`, `DenyRequest` |
-| `GrantIssued` | `grant_id` GrantId, `grantee_kind` SubjectKind, `grantee_id` uuid, `action_class` ToolCategory, `scope` string, `expires_at` timestamp, `granted_by` PrincipalId, `effect` Verdict, `supersedes` optional GrantId, `at` timestamp | `GrantAuthority` |
-| `GrantRevoked` | `grant_id` GrantId, `revoked_by` PrincipalId, `at` timestamp | `RevokeGrant` |
-| `SpendRecorded` | `budget_id` BudgetId, `spent_total` integer, `at` timestamp | `RecordSpend` |
+| `ApprovalGranted` | `decision_id` [DecisionId](../0-foundation/shared.md#type-decisionid), `approver` [Decider](../0-foundation/shared.md#type-decider), `delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `tool_call_id` optional [ToolCallId](../0-foundation/shared.md#type-toolcallid), `at` timestamp | `ApproveDecision` |
+| `ApprovalRejected` | `decision_id` [DecisionId](../0-foundation/shared.md#type-decisionid), `rejecter` [Decider](../0-foundation/shared.md#type-decider), `tool_call_id` optional [ToolCallId](../0-foundation/shared.md#type-toolcallid), `at` timestamp | `RejectDecision` |
+| `BudgetExhausted` | `budget_id` [BudgetId](../0-foundation/shared.md#type-budgetid), `at` timestamp | `RecordSpend` |
+| `BudgetOpened` | `budget_id` [BudgetId](../0-foundation/shared.md#type-budgetid), `owner_kind` [BudgetOwnerKind](#type-budgetownerkind), `owner_id` uuid, `resource` [BudgetResource](#type-budgetresource), `window` [BudgetWindow](#type-budgetwindow), `limit` integer, `at` timestamp | `OpenBudget` |
+| `DecisionRecorded` | `decision_id` [DecisionId](../0-foundation/shared.md#type-decisionid), `requester_kind` [SubjectKind](#type-subjectkind), `requester_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `scope` string, `verdict` [Verdict](../0-foundation/shared.md#type-verdict), `decider` [Decider](../0-foundation/shared.md#type-decider), `attribution` [Attribution](../0-foundation/shared.md#type-attribution), `delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `grant_id` optional [GrantId](../0-foundation/shared.md#type-grantid), `tool_call_id` optional [ToolCallId](../0-foundation/shared.md#type-toolcallid), `at` timestamp | `DecideRequest`, `DenyRequest` |
+| `GrantIssued` | `grant_id` [GrantId](../0-foundation/shared.md#type-grantid), `grantee_kind` [SubjectKind](#type-subjectkind), `grantee_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `scope` string, `expires_at` timestamp, `granted_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `effect` [Verdict](../0-foundation/shared.md#type-verdict), `supersedes` optional [GrantId](../0-foundation/shared.md#type-grantid), `at` timestamp | `GrantAuthority` |
+| `GrantRevoked` | `grant_id` [GrantId](../0-foundation/shared.md#type-grantid), `revoked_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `RevokeGrant` |
+| `SpendRecorded` | `budget_id` [BudgetId](../0-foundation/shared.md#type-budgetid), `spent_total` integer, `at` timestamp | `RecordSpend` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Budgets`<br/>Budgets | each **Budget** | `budget_id` BudgetId, `owner_kind` BudgetOwnerKind, `owner_id` uuid, `resource` BudgetResource, `window` BudgetWindow, `limit` integer, `spent` integer, `state` State |
-| `Decisions`<br/>Decisions | each **Decision** | `decision_id` DecisionId, `requester_kind` SubjectKind, `requester_id` uuid, `action_class` ToolCategory, `scope` string, `verdict` Verdict, `decider` Decider, `attribution` Attribution, `delegation` optional DelegationId, `decided_at` timestamp, `approved_by` optional Decider, `approval_delegation` optional DelegationId, `resolved_at` optional timestamp, `grant_id` optional GrantId, `state` State |
-| `Grants`<br/>Grants | each **Grant** | `grant_id` GrantId, `grantee_kind` SubjectKind, `grantee_id` uuid, `action_class` ToolCategory, `scope` string, `expires_at` timestamp, `granted_by` PrincipalId, `granted_at` timestamp, `effect` Verdict, `condition` optional string, `excludes` list of Name, `supersedes` optional GrantId, `state` State |
-| `OpenApprovals`<br/>Open approvals | each **Decision** with `state == Recorded and verdict == ApprovalRequired` | `decision_id` DecisionId, `requester_kind` SubjectKind, `requester_id` uuid, `action_class` ToolCategory, `scope` string, `decider` Decider, `delegation` optional DelegationId, `decided_at` timestamp |
+| `Budgets`<br/>Budgets | each **Budget** | `budget_id` [BudgetId](../0-foundation/shared.md#type-budgetid), `owner_kind` [BudgetOwnerKind](#type-budgetownerkind), `owner_id` uuid, `resource` [BudgetResource](#type-budgetresource), `window` [BudgetWindow](#type-budgetwindow), `limit` integer, `spent` integer, `state` State |
+| `Decisions`<br/>Decisions | each **Decision** | `decision_id` [DecisionId](../0-foundation/shared.md#type-decisionid), `requester_kind` [SubjectKind](#type-subjectkind), `requester_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `scope` string, `verdict` [Verdict](../0-foundation/shared.md#type-verdict), `decider` [Decider](../0-foundation/shared.md#type-decider), `attribution` [Attribution](../0-foundation/shared.md#type-attribution), `delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `decided_at` timestamp, `approved_by` optional [Decider](../0-foundation/shared.md#type-decider), `approval_delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `resolved_at` optional timestamp, `grant_id` optional [GrantId](../0-foundation/shared.md#type-grantid), `state` State |
+| `Grants`<br/>Grants | each **Grant** | `grant_id` [GrantId](../0-foundation/shared.md#type-grantid), `grantee_kind` [SubjectKind](#type-subjectkind), `grantee_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `scope` string, `expires_at` timestamp, `granted_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `granted_at` timestamp, `effect` [Verdict](../0-foundation/shared.md#type-verdict), `condition` optional string, `excludes` list of [Name](../0-foundation/shared.md#type-name), `supersedes` optional [GrantId](../0-foundation/shared.md#type-grantid), `state` State |
+| `OpenApprovals`<br/>Open approvals | each **Decision** with `state == Recorded and verdict == ApprovalRequired` | `decision_id` [DecisionId](../0-foundation/shared.md#type-decisionid), `requester_kind` [SubjectKind](#type-subjectkind), `requester_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `scope` string, `decider` [Decider](../0-foundation/shared.md#type-decider), `delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `decided_at` timestamp |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `BudgetOwnerKind`<br/>What a budget caps: everything a principal or an agent revision spends, one run of agentic.work, or one route of agentic.model (the starts of a Managed server behind it included). The identifier is a plain Uuid beside this kind, as for SubjectKind. | one of | `Principal`, `AgentRevision`, `Run`, `Route` |
-| `BudgetResource`<br/>What a budget counts. Tokens in tokens, Money in micro-USD (agentic.shared.Money), WallTime in milliseconds, ToolCalls in calls. UNMAPPED: the unit per resource is a convention of this description; no type carries it. | one of | `Tokens`, `Money`, `WallTime`, `ToolCalls` |
-| `BudgetWindow`<br/>The period a budget's limit holds for: the whole life of its owner, one call, one calendar day or one calendar month. UNMAPPED: a windowed budget is read as one budget per window, opened by the meter when the window starts; no command resets what was spent, and the timezone of a day is not stated (consumer gap G3). | one of | `Total`, `Call`, `Day`, `Month` |
-| `SubjectKind`<br/>What a grantee or a budget owner identifies. The identifier is a plain Uuid beside this kind because a row-set guard compares fields, not a union of two identifier types. | one of | `Principal`, `AgentRevision` |
+| <Anchor id="type-budgetownerkind" />`BudgetOwnerKind`<br/>What a budget caps: everything a principal or an agent revision spends, one run of agentic.work, or one route of agentic.model (the starts of a Managed server behind it included). The identifier is a plain Uuid beside this kind, as for SubjectKind. | one of | `Principal`, `AgentRevision`, `Run`, `Route` |
+| <Anchor id="type-budgetresource" />`BudgetResource`<br/>What a budget counts. Tokens in tokens, Money in micro-USD (agentic.shared.Money), WallTime in milliseconds, ToolCalls in calls. UNMAPPED: the unit per resource is a convention of this description; no type carries it. | one of | `Tokens`, `Money`, `WallTime`, `ToolCalls` |
+| <Anchor id="type-budgetwindow" />`BudgetWindow`<br/>The period a budget's limit holds for: the whole life of its owner, one call, one calendar day or one calendar month. UNMAPPED: a windowed budget is read as one budget per window, opened by the meter when the window starts; no command resets what was spent, and the timezone of a day is not stated (consumer gap G3). | one of | `Total`, `Call`, `Day`, `Month` |
+| <Anchor id="type-subjectkind" />`SubjectKind`<br/>What a grantee or a budget owner identifies. The identifier is a plain Uuid beside this kind because a row-set guard compares fields, not a union of two identifier types. | one of | `Principal`, `AgentRevision` |
 
 ## KPIs
 

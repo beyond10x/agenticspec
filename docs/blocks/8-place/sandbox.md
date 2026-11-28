@@ -30,14 +30,14 @@ What a workload can reach: an isolation level, the paths it may write, the hosts
 
 One set of reach rules a workload runs under.
 
-Identified by `sandbox_id` (`SandboxId`).
+Identified by `sandbox_id` ([`SandboxId`](../0-foundation/shared.md#type-sandboxid)).
 
 | field | type |
 |---|---|
-| `isolation` | `IsolationLevel` |
-| `writable_paths` | `list of Path` |
-| `egress` | `list of EgressRule` |
-| `secret_grants` | `list of SecretName` |
+| `isolation` | [`IsolationLevel`](../0-foundation/shared.md#type-isolationlevel) |
+| `writable_paths` | `list of` [`Path`](#type-path) |
+| `egress` | `list of` [`EgressRule`](#type-egressrule) |
+| `secret_grants` | `list of` [`SecretName`](#type-secretname) |
 
 <Lifecycle entity={"Sandbox"} initial={"Active"} states={["Active","Retired"]} terminal={["Retired"]} transitions={[{"from":["Active"],"name":"retire","to":"Retired"}]} />
 
@@ -51,8 +51,8 @@ Called by: Enforcer.
 
 | field | type |
 |---|---|
-| `sandbox_id` | `SandboxId` |
-| `host` | `Host` |
+| `sandbox_id` | [`SandboxId`](../0-foundation/shared.md#type-sandboxid) |
+| `host` | [`Host`](#type-host) |
 | `port` | `integer` |
 
 | outcome | when | result |
@@ -70,8 +70,8 @@ Called by: Enforcer.
 
 | field | type |
 |---|---|
-| `sandbox_id` | `SandboxId` |
-| `name` | `SecretName` |
+| `sandbox_id` | [`SandboxId`](../0-foundation/shared.md#type-sandboxid) |
+| `name` | [`SecretName`](#type-secretname) |
 
 | outcome | when | result |
 |---|---|---|
@@ -88,8 +88,8 @@ Called by: Enforcer.
 
 | field | type |
 |---|---|
-| `sandbox_id` | `SandboxId` |
-| `path` | `Path` |
+| `sandbox_id` | [`SandboxId`](../0-foundation/shared.md#type-sandboxid) |
+| `path` | [`Path`](#type-path) |
 
 | outcome | when | result |
 |---|---|---|
@@ -106,10 +106,10 @@ Called by: Operator.
 
 | field | type |
 |---|---|
-| `isolation` | `IsolationLevel` |
-| `writable_paths` | `list of Path` |
-| `egress` | `list of EgressRule` |
-| `secret_grants` | `list of SecretName` |
+| `isolation` | [`IsolationLevel`](../0-foundation/shared.md#type-isolationlevel) |
+| `writable_paths` | `list of` [`Path`](#type-path) |
+| `egress` | `list of` [`EgressRule`](#type-egressrule) |
+| `secret_grants` | `list of` [`SecretName`](#type-secretname) |
 
 | outcome | when | result |
 |---|---|---|
@@ -123,7 +123,7 @@ Called by: Operator.
 
 | field | type |
 |---|---|
-| `sandbox_id` | `SandboxId` |
+| `sandbox_id` | [`SandboxId`](../0-foundation/shared.md#type-sandboxid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -135,23 +135,23 @@ Called by: Operator.
 
 | event | fields | emitted by |
 |---|---|---|
-| `SandboxDefined` | `sandbox_id` SandboxId, `isolation` IsolationLevel | `DefineSandbox` |
-| `SandboxRetired` | `sandbox_id` SandboxId | `RetireSandbox` |
+| `SandboxDefined` | `sandbox_id` [SandboxId](../0-foundation/shared.md#type-sandboxid), `isolation` [IsolationLevel](../0-foundation/shared.md#type-isolationlevel) | `DefineSandbox` |
+| `SandboxRetired` | `sandbox_id` [SandboxId](../0-foundation/shared.md#type-sandboxid) | `RetireSandbox` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Sandboxes`<br/>Sandboxes | each **Sandbox** | `sandbox_id` SandboxId, `isolation` IsolationLevel, `writable_paths` list of Path, `egress` list of EgressRule, `secret_grants` list of SecretName, `state` State |
+| `Sandboxes`<br/>Sandboxes | each **Sandbox** | `sandbox_id` [SandboxId](../0-foundation/shared.md#type-sandboxid), `isolation` [IsolationLevel](../0-foundation/shared.md#type-isolationlevel), `writable_paths` list of [Path](#type-path), `egress` list of [EgressRule](#type-egressrule), `secret_grants` list of [SecretName](#type-secretname), `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `EgressRule` | a record | `host` Host, `port` integer |
-| `Host`<br/>A host name or address, matched exactly. | an identifier or value | `string` |
-| `Path`<br/>A path in the file system the workload sees, matched exactly. | an identifier or value | `string` |
-| `SecretName`<br/>The name a secret is granted by; the value never appears. | an identifier or value | `string` |
+| <Anchor id="type-egressrule" />`EgressRule` | a record | `host` [Host](#type-host), `port` integer |
+| <Anchor id="type-host" />`Host`<br/>A host name or address, matched exactly. | an identifier or value | `string` |
+| <Anchor id="type-path" />`Path`<br/>A path in the file system the workload sees, matched exactly. | an identifier or value | `string` |
+| <Anchor id="type-secretname" />`SecretName`<br/>The name a secret is granted by; the value never appears. | an identifier or value | `string` |
 
 ## KPIs
 

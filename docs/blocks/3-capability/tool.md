@@ -31,15 +31,15 @@ Something an agent can call. A tool provider supplies tools: built in, a tool se
 
 One tool of one provider. The contract is held as digests of the input and output schemas, never the schemas.
 
-Identified by `tool_id` (`ToolId`).
+Identified by `tool_id` ([`ToolId`](../0-foundation/shared.md#type-toolid)).
 
 | field | type | meaning |
 |---|---|---|
-| `tool_provider_id` | `ToolProviderId` |  |
-| `name` | `Name` |  |
-| `input_contract` | `Content` |  |
-| `output_contract` | `Content` |  |
-| `category` | `ToolCategory` |  |
+| `tool_provider_id` | [`ToolProviderId`](../0-foundation/shared.md#type-toolproviderid) |  |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |  |
+| `input_contract` | [`Content`](../0-foundation/shared.md#type-content) |  |
+| `output_contract` | [`Content`](../0-foundation/shared.md#type-content) |  |
+| `category` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |  |
 | `leaves_sandbox` | `boolean` | Whether the effect of a call reaches beyond the sandbox the caller runs in. |
 
 <Lifecycle entity={"Tool"} initial={"Published"} states={["Published","Withdrawn"]} terminal={["Withdrawn"]} transitions={[{"from":["Published"],"name":"withdraw","to":"Withdrawn"}]} />
@@ -48,12 +48,12 @@ Identified by `tool_id` (`ToolId`).
 
 Whatever supplies tools to harnesses.
 
-Identified by `tool_provider_id` (`ToolProviderId`).
+Identified by `tool_provider_id` ([`ToolProviderId`](../0-foundation/shared.md#type-toolproviderid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `kind` | `ToolProviderKind` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`ToolProviderKind`](#type-toolproviderkind) |
 
 Relations:
 
@@ -71,12 +71,12 @@ Called by: Tool catalogue.
 
 | field | type |
 |---|---|
-| `tool_id` | `ToolId` |
-| `tool_provider_id` | `ToolProviderId` |
-| `name` | `Name` |
-| `input_contract` | `Content` |
-| `output_contract` | `Content` |
-| `category` | `ToolCategory` |
+| `tool_id` | [`ToolId`](../0-foundation/shared.md#type-toolid) |
+| `tool_provider_id` | [`ToolProviderId`](../0-foundation/shared.md#type-toolproviderid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `input_contract` | [`Content`](../0-foundation/shared.md#type-content) |
+| `output_contract` | [`Content`](../0-foundation/shared.md#type-content) |
+| `category` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |
 | `leaves_sandbox` | `boolean` |
 
 | outcome | when | result |
@@ -92,9 +92,9 @@ Called by: Tool catalogue.
 
 | field | type |
 |---|---|
-| `tool_provider_id` | `ToolProviderId` |
-| `name` | `Name` |
-| `kind` | `ToolProviderKind` |
+| `tool_provider_id` | [`ToolProviderId`](../0-foundation/shared.md#type-toolproviderid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`ToolProviderKind`](#type-toolproviderkind) |
 
 | outcome | when | result |
 |---|---|---|
@@ -108,7 +108,7 @@ Called by: Tool catalogue.
 
 | field | type |
 |---|---|
-| `tool_id` | `ToolId` |
+| `tool_id` | [`ToolId`](../0-foundation/shared.md#type-toolid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -119,22 +119,22 @@ Called by: Tool catalogue.
 
 | event | fields | emitted by |
 |---|---|---|
-| `ToolProviderRegistered` | `tool_provider_id` ToolProviderId, `name` Name, `kind` ToolProviderKind | `RegisterToolProvider` |
-| `ToolPublished` | `tool_id` ToolId, `tool_provider_id` ToolProviderId, `name` Name, `category` ToolCategory, `leaves_sandbox` boolean | `PublishTool` |
-| `ToolWithdrawn` | `tool_id` ToolId | `WithdrawTool` |
+| `ToolProviderRegistered` | `tool_provider_id` [ToolProviderId](../0-foundation/shared.md#type-toolproviderid), `name` [Name](../0-foundation/shared.md#type-name), `kind` [ToolProviderKind](#type-toolproviderkind) | `RegisterToolProvider` |
+| `ToolPublished` | `tool_id` [ToolId](../0-foundation/shared.md#type-toolid), `tool_provider_id` [ToolProviderId](../0-foundation/shared.md#type-toolproviderid), `name` [Name](../0-foundation/shared.md#type-name), `category` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `leaves_sandbox` boolean | `PublishTool` |
+| `ToolWithdrawn` | `tool_id` [ToolId](../0-foundation/shared.md#type-toolid) | `WithdrawTool` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `ToolProviders`<br/>Tool providers | each **ToolProvider** | `tool_provider_id` ToolProviderId, `name` Name, `kind` ToolProviderKind, `state` State |
-| `Tools`<br/>Tools | each **Tool** | `tool_id` ToolId, `tool_provider_id` ToolProviderId, `name` Name, `input_contract` Content, `output_contract` Content, `category` ToolCategory, `leaves_sandbox` boolean, `state` State |
+| `ToolProviders`<br/>Tool providers | each **ToolProvider** | `tool_provider_id` [ToolProviderId](../0-foundation/shared.md#type-toolproviderid), `name` [Name](../0-foundation/shared.md#type-name), `kind` [ToolProviderKind](#type-toolproviderkind), `state` State |
+| `Tools`<br/>Tools | each **Tool** | `tool_id` [ToolId](../0-foundation/shared.md#type-toolid), `tool_provider_id` [ToolProviderId](../0-foundation/shared.md#type-toolproviderid), `name` [Name](../0-foundation/shared.md#type-name), `input_contract` [Content](../0-foundation/shared.md#type-content), `output_contract` [Content](../0-foundation/shared.md#type-content), `category` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `leaves_sandbox` boolean, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `ToolProviderKind`<br/>Where a tool comes from. BuiltIn ships with the harness, ToolServer is served over a tool protocol, Shell is a command line, Connector is an integration to an outside service, Agent is another agent called as a tool. | one of | `BuiltIn`, `ToolServer`, `Shell`, `Connector`, `Agent` |
+| <Anchor id="type-toolproviderkind" />`ToolProviderKind`<br/>Where a tool comes from. BuiltIn ships with the harness, ToolServer is served over a tool protocol, Shell is a command line, Connector is an integration to an outside service, Agent is another agent called as a tool. | one of | `BuiltIn`, `ToolServer`, `Shell`, `Connector`, `Agent` |
 
 ## KPIs
 

@@ -34,16 +34,16 @@ No block depends on this one.
 
 One time a trigger fired, and what became of it.
 
-Identified by `firing_id` (`FiringId`).
+Identified by `firing_id` ([`FiringId`](../0-foundation/shared.md#type-firingid)).
 
 | field | type | meaning |
 |---|---|---|
-| `trigger_id` | `TriggerId` |  |
+| `trigger_id` | [`TriggerId`](../0-foundation/shared.md#type-triggerid) |  |
 | `fired_at` | `timestamp` |  |
-| `post_id` | `optional PostId` |  |
+| `post_id` | `optional` [`PostId`](../0-foundation/shared.md#type-postid) |  |
 | `tick` | `optional timestamp` |  |
-| `run_id` | `optional RunId` |  |
-| `harness_session_id` | `optional HarnessSessionId` |  |
+| `run_id` | `optional` [`RunId`](../0-foundation/shared.md#type-runid) |  |
+| `harness_session_id` | `optional` [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |  |
 | `started_at` | `optional timestamp` |  |
 | `ended_at` | `optional timestamp` |  |
 | `failure` | `optional string` |  |
@@ -60,7 +60,7 @@ Relations:
 
 When a scheduled trigger fires, as a cron-like expression in a timezone.
 
-Identified by `schedule_id` (`ScheduleId`).
+Identified by `schedule_id` ([`ScheduleId`](../0-foundation/shared.md#type-scheduleid)).
 
 | field | type |
 |---|---|
@@ -75,24 +75,24 @@ Identified by `schedule_id` (`ScheduleId`).
 
 What wakes one agent revision, and how many of its runs may overlap.
 
-Identified by `trigger_id` (`TriggerId`).
+Identified by `trigger_id` ([`TriggerId`](../0-foundation/shared.md#type-triggerid)).
 
 | field | type | meaning |
 |---|---|---|
-| `kind` | `TriggerKind` |  |
-| `subscription_id` | `optional SubscriptionId` | What an OnMessage trigger listens on. |
-| `schedule_id` | `optional ScheduleId` | What an OnSchedule trigger follows. |
+| `kind` | [`TriggerKind`](#type-triggerkind) |  |
+| `subscription_id` | `optional` [`SubscriptionId`](../0-foundation/shared.md#type-subscriptionid) | What an OnMessage trigger listens on. |
+| `schedule_id` | `optional` [`ScheduleId`](../0-foundation/shared.md#type-scheduleid) | What an OnSchedule trigger follows. |
 | `event_name` | `optional string` | The fully qualified name of the event an OnEvent trigger waits for, such as agentic.work.RunEnded. |
-| `agent_revision_id` | `AgentRevisionId` |  |
+| `agent_revision_id` | [`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid) |  |
 | `task_template` | `optional string` |  |
-| `policy` | `ConcurrencyPolicy` |  |
+| `policy` | [`ConcurrencyPolicy`](#type-concurrencypolicy) |  |
 | `max_parallel` | `integer` | How many of its runs may overlap; 1 under Skip and Queue. |
 | `running` | `integer` | Its firings started and not yet ended. |
 | `condition` | `optional string` | A condition over the subject of the event an OnEvent trigger waits for, such as an entity of one kind entering one state with a field over a bound. UNMAPPED: its grammar is not stated; the scheduler evaluates it (consumer gap G15). |
-| `process_id` | `optional ProcessId` | The process the task it starts follows. |
+| `process_id` | `optional` [`ProcessId`](../0-foundation/shared.md#type-processid) | The process the task it starts follows. |
 | `intake` | `optional string` | How the task's intake is taken from the event's subject. UNMAPPED: a mapping in text; its form is not stated (consumer gap G15). |
-| `start_mode` | `optional StartMode` | Absent means Auto. |
-| `subject_policy` | `optional SubjectPolicy` | What a firing for a subject that already has a started firing does. Absent means Another; any other policy needs a subject key on every firing. |
+| `start_mode` | `optional` [`StartMode`](#type-startmode) | Absent means Auto. |
+| `subject_policy` | `optional` [`SubjectPolicy`](#type-subjectpolicy) | What a firing for a subject that already has a started firing does. Absent means Another; any other policy needs a subject key on every firing. |
 
 Relations:
 
@@ -116,7 +116,7 @@ Called by: Scheduler.
 
 | field | type |
 |---|---|
-| `schedule_id` | `ScheduleId` |
+| `schedule_id` | [`ScheduleId`](../0-foundation/shared.md#type-scheduleid) |
 | `next_fire_at` | `timestamp` |
 
 | outcome | when | result |
@@ -151,19 +151,19 @@ Called by: Trigger owner.
 
 | field | type |
 |---|---|
-| `kind` | `TriggerKind` |
-| `subscription_id` | `optional SubscriptionId` |
-| `schedule_id` | `optional ScheduleId` |
+| `kind` | [`TriggerKind`](#type-triggerkind) |
+| `subscription_id` | `optional` [`SubscriptionId`](../0-foundation/shared.md#type-subscriptionid) |
+| `schedule_id` | `optional` [`ScheduleId`](../0-foundation/shared.md#type-scheduleid) |
 | `event_name` | `optional string` |
-| `agent_revision_id` | `AgentRevisionId` |
+| `agent_revision_id` | [`AgentRevisionId`](../0-foundation/shared.md#type-agentrevisionid) |
 | `task_template` | `optional string` |
-| `policy` | `ConcurrencyPolicy` |
+| `policy` | [`ConcurrencyPolicy`](#type-concurrencypolicy) |
 | `max_parallel` | `integer` |
 | `condition` | `optional string` |
-| `process_id` | `optional ProcessId` |
+| `process_id` | `optional` [`ProcessId`](../0-foundation/shared.md#type-processid) |
 | `intake` | `optional string` |
-| `start_mode` | `optional StartMode` |
-| `subject_policy` | `optional SubjectPolicy` |
+| `start_mode` | `optional` [`StartMode`](#type-startmode) |
+| `subject_policy` | `optional` [`SubjectPolicy`](#type-subjectpolicy) |
 
 | outcome | when | result |
 |---|---|---|
@@ -182,7 +182,7 @@ Called by: Trigger owner.
 
 | field | type |
 |---|---|
-| `schedule_id` | `ScheduleId` |
+| `schedule_id` | [`ScheduleId`](../0-foundation/shared.md#type-scheduleid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -198,7 +198,7 @@ Called by: Trigger owner.
 
 | field | type |
 |---|---|
-| `trigger_id` | `TriggerId` |
+| `trigger_id` | [`TriggerId`](../0-foundation/shared.md#type-triggerid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -214,7 +214,7 @@ Called by: Trigger owner.
 
 | field | type |
 |---|---|
-| `schedule_id` | `ScheduleId` |
+| `schedule_id` | [`ScheduleId`](../0-foundation/shared.md#type-scheduleid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -231,7 +231,7 @@ Called by: Trigger owner.
 
 | field | type |
 |---|---|
-| `trigger_id` | `TriggerId` |
+| `trigger_id` | [`TriggerId`](../0-foundation/shared.md#type-triggerid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -248,9 +248,9 @@ Called by: Scheduler.
 
 | field | type | meaning |
 |---|---|---|
-| `firing_id` | `FiringId` | Chosen by the caller once per firing it means; a repeat with the same identity records nothing. |
-| `trigger_id` | `TriggerId` |  |
-| `post_id` | `optional PostId` |  |
+| `firing_id` | [`FiringId`](../0-foundation/shared.md#type-firingid) | Chosen by the caller once per firing it means; a repeat with the same identity records nothing. |
+| `trigger_id` | [`TriggerId`](../0-foundation/shared.md#type-triggerid) |  |
+| `post_id` | `optional` [`PostId`](../0-foundation/shared.md#type-postid) |  |
 | `tick` | `optional timestamp` |  |
 | `subject_key` | `optional string` |  |
 
@@ -274,7 +274,7 @@ Called by: Checker.
 
 | field | type |
 |---|---|
-| `schedule_id` | `ScheduleId` |
+| `schedule_id` | [`ScheduleId`](../0-foundation/shared.md#type-scheduleid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -290,8 +290,8 @@ Called by: Dispatcher.
 
 | field | type |
 |---|---|
-| `trigger_id` | `TriggerId` |
-| `firing_id` | `FiringId` |
+| `trigger_id` | [`TriggerId`](../0-foundation/shared.md#type-triggerid) |
+| `firing_id` | [`FiringId`](../0-foundation/shared.md#type-firingid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -307,7 +307,7 @@ Called by: Dispatcher.
 
 | field | type |
 |---|---|
-| `firing_id` | `FiringId` |
+| `firing_id` | [`FiringId`](../0-foundation/shared.md#type-firingid) |
 | `failure` | `string` |
 
 | outcome | when | result |
@@ -324,8 +324,8 @@ Called by: Dispatcher.
 
 | field | type |
 |---|---|
-| `trigger_id` | `TriggerId` |
-| `firing_id` | `FiringId` |
+| `trigger_id` | [`TriggerId`](../0-foundation/shared.md#type-triggerid) |
+| `firing_id` | [`FiringId`](../0-foundation/shared.md#type-firingid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -341,10 +341,10 @@ Called by: Dispatcher.
 
 | field | type |
 |---|---|
-| `trigger_id` | `TriggerId` |
-| `firing_id` | `FiringId` |
-| `run_id` | `optional RunId` |
-| `harness_session_id` | `optional HarnessSessionId` |
+| `trigger_id` | [`TriggerId`](../0-foundation/shared.md#type-triggerid) |
+| `firing_id` | [`FiringId`](../0-foundation/shared.md#type-firingid) |
+| `run_id` | `optional` [`RunId`](../0-foundation/shared.md#type-runid) |
+| `harness_session_id` | `optional` [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -362,7 +362,7 @@ Called by: Dispatcher.
 
 | field | type |
 |---|---|
-| `firing_id` | `FiringId` |
+| `firing_id` | [`FiringId`](../0-foundation/shared.md#type-firingid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -374,40 +374,40 @@ Called by: Dispatcher.
 
 | event | fields | emitted by |
 |---|---|---|
-| `FiringEnded` | `firing_id` FiringId, `trigger_id` TriggerId | `RecordEnd` |
-| `FiringFailed` | `firing_id` FiringId, `failure` string | `RecordFailure` |
-| `FiringQueued` | `firing_id` FiringId, `trigger_id` TriggerId | `FireTrigger` |
-| `FiringReplaced` | `firing_id` FiringId, `trigger_id` TriggerId | `RecordReplaced` |
-| `FiringSkipped` | `firing_id` FiringId, `trigger_id` TriggerId | `FireTrigger`, `SkipFiring` |
-| `FiringStarted` | `firing_id` FiringId, `trigger_id` TriggerId, `run_id` optional RunId, `harness_session_id` optional HarnessSessionId | `RecordStart` |
-| `ScheduleAdvanced` | `schedule_id` ScheduleId, `next_fire_at` timestamp | `AdvanceSchedule` |
-| `ScheduleChecked` | `schedule_id` ScheduleId | `PassScheduleChecks` |
-| `ScheduleCreated` | `schedule_id` ScheduleId, `expression` string, `timezone` string, `next_fire_at` timestamp | `CreateSchedule` |
-| `ScheduleDisabled` | `schedule_id` ScheduleId | `DisableSchedule` |
-| `ScheduleEnabled` | `schedule_id` ScheduleId | `EnableSchedule` |
-| `TriggerCreated` | `trigger_id` TriggerId, `kind` TriggerKind, `agent_revision_id` AgentRevisionId, `policy` ConcurrencyPolicy, `max_parallel` integer | `CreateTrigger` |
-| `TriggerDisabled` | `trigger_id` TriggerId | `DisableTrigger` |
-| `TriggerEnabled` | `trigger_id` TriggerId | `EnableTrigger` |
-| `TriggerFired` | `firing_id` FiringId, `trigger_id` TriggerId, `post_id` optional PostId, `tick` optional timestamp | `FireTrigger` |
+| `FiringEnded` | `firing_id` [FiringId](../0-foundation/shared.md#type-firingid), `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid) | `RecordEnd` |
+| `FiringFailed` | `firing_id` [FiringId](../0-foundation/shared.md#type-firingid), `failure` string | `RecordFailure` |
+| `FiringQueued` | `firing_id` [FiringId](../0-foundation/shared.md#type-firingid), `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid) | `FireTrigger` |
+| `FiringReplaced` | `firing_id` [FiringId](../0-foundation/shared.md#type-firingid), `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid) | `RecordReplaced` |
+| `FiringSkipped` | `firing_id` [FiringId](../0-foundation/shared.md#type-firingid), `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid) | `FireTrigger`, `SkipFiring` |
+| `FiringStarted` | `firing_id` [FiringId](../0-foundation/shared.md#type-firingid), `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid), `run_id` optional [RunId](../0-foundation/shared.md#type-runid), `harness_session_id` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid) | `RecordStart` |
+| `ScheduleAdvanced` | `schedule_id` [ScheduleId](../0-foundation/shared.md#type-scheduleid), `next_fire_at` timestamp | `AdvanceSchedule` |
+| `ScheduleChecked` | `schedule_id` [ScheduleId](../0-foundation/shared.md#type-scheduleid) | `PassScheduleChecks` |
+| `ScheduleCreated` | `schedule_id` [ScheduleId](../0-foundation/shared.md#type-scheduleid), `expression` string, `timezone` string, `next_fire_at` timestamp | `CreateSchedule` |
+| `ScheduleDisabled` | `schedule_id` [ScheduleId](../0-foundation/shared.md#type-scheduleid) | `DisableSchedule` |
+| `ScheduleEnabled` | `schedule_id` [ScheduleId](../0-foundation/shared.md#type-scheduleid) | `EnableSchedule` |
+| `TriggerCreated` | `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid), `kind` [TriggerKind](#type-triggerkind), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `policy` [ConcurrencyPolicy](#type-concurrencypolicy), `max_parallel` integer | `CreateTrigger` |
+| `TriggerDisabled` | `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid) | `DisableTrigger` |
+| `TriggerEnabled` | `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid) | `EnableTrigger` |
+| `TriggerFired` | `firing_id` [FiringId](../0-foundation/shared.md#type-firingid), `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid), `post_id` optional [PostId](../0-foundation/shared.md#type-postid), `tick` optional timestamp | `FireTrigger` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Firings` | each **Firing** | `firing_id` FiringId, `trigger_id` TriggerId, `fired_at` timestamp, `post_id` optional PostId, `tick` optional timestamp, `run_id` optional RunId, `harness_session_id` optional HarnessSessionId, `started_at` optional timestamp, `ended_at` optional timestamp, `failure` optional string, `subject_key` optional string, `state` State |
-| `RecentFirings` | each **Firing** with `trigger_id == param.trigger_id`<br/>asked with `trigger_id` TriggerId | `firing_id` FiringId, `fired_at` timestamp, `post_id` optional PostId, `tick` optional timestamp, `run_id` optional RunId, `harness_session_id` optional HarnessSessionId, `state` State |
-| `Schedules` | each **Schedule** | `schedule_id` ScheduleId, `expression` string, `timezone` string, `next_fire_at` timestamp, `checks_passed_at` optional timestamp, `state` State |
-| `Triggers` | each **Trigger** | `trigger_id` TriggerId, `kind` TriggerKind, `subscription_id` optional SubscriptionId, `schedule_id` optional ScheduleId, `event_name` optional string, `agent_revision_id` AgentRevisionId, `task_template` optional string, `policy` ConcurrencyPolicy, `max_parallel` integer, `running` integer, `condition` optional string, `process_id` optional ProcessId, `intake` optional string, `start_mode` optional StartMode, `subject_policy` optional SubjectPolicy, `state` State |
-| `TriggersOfRevision` | each **Trigger** with `agent_revision_id == param.agent_revision_id`<br/>asked with `agent_revision_id` AgentRevisionId | `trigger_id` TriggerId, `kind` TriggerKind, `policy` ConcurrencyPolicy, `max_parallel` integer, `running` integer, `state` State |
+| `Firings` | each **Firing** | `firing_id` [FiringId](../0-foundation/shared.md#type-firingid), `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid), `fired_at` timestamp, `post_id` optional [PostId](../0-foundation/shared.md#type-postid), `tick` optional timestamp, `run_id` optional [RunId](../0-foundation/shared.md#type-runid), `harness_session_id` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `started_at` optional timestamp, `ended_at` optional timestamp, `failure` optional string, `subject_key` optional string, `state` State |
+| `RecentFirings` | each **Firing** with `trigger_id == param.trigger_id`<br/>asked with `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid) | `firing_id` [FiringId](../0-foundation/shared.md#type-firingid), `fired_at` timestamp, `post_id` optional [PostId](../0-foundation/shared.md#type-postid), `tick` optional timestamp, `run_id` optional [RunId](../0-foundation/shared.md#type-runid), `harness_session_id` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `state` State |
+| `Schedules` | each **Schedule** | `schedule_id` [ScheduleId](../0-foundation/shared.md#type-scheduleid), `expression` string, `timezone` string, `next_fire_at` timestamp, `checks_passed_at` optional timestamp, `state` State |
+| `Triggers` | each **Trigger** | `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid), `kind` [TriggerKind](#type-triggerkind), `subscription_id` optional [SubscriptionId](../0-foundation/shared.md#type-subscriptionid), `schedule_id` optional [ScheduleId](../0-foundation/shared.md#type-scheduleid), `event_name` optional string, `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `task_template` optional string, `policy` [ConcurrencyPolicy](#type-concurrencypolicy), `max_parallel` integer, `running` integer, `condition` optional string, `process_id` optional [ProcessId](../0-foundation/shared.md#type-processid), `intake` optional string, `start_mode` optional [StartMode](#type-startmode), `subject_policy` optional [SubjectPolicy](#type-subjectpolicy), `state` State |
+| `TriggersOfRevision` | each **Trigger** with `agent_revision_id == param.agent_revision_id`<br/>asked with `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid) | `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid), `kind` [TriggerKind](#type-triggerkind), `policy` [ConcurrencyPolicy](#type-concurrencypolicy), `max_parallel` integer, `running` integer, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `ConcurrencyPolicy` | one of | `Skip`, `Queue`, `Parallel` |
-| `StartMode`<br/>Auto starts the run when the trigger fires; Offer waits in Fired until a principal accepts the firing (a question), and the dispatcher then records the start. | one of | `Auto`, `Offer` |
-| `SubjectPolicy` | one of | `Another`, `Skip`, `Queue`, `Replace` |
-| `TriggerKind`<br/>OnMessage fires when its subscription receives a matching post; OnSchedule when its schedule ticks; OnEvent when another block emits the named event. | one of | `OnEvent`, `OnMessage`, `OnSchedule` |
+| <Anchor id="type-concurrencypolicy" />`ConcurrencyPolicy` | one of | `Skip`, `Queue`, `Parallel` |
+| <Anchor id="type-startmode" />`StartMode`<br/>Auto starts the run when the trigger fires; Offer waits in Fired until a principal accepts the firing (a question), and the dispatcher then records the start. | one of | `Auto`, `Offer` |
+| <Anchor id="type-subjectpolicy" />`SubjectPolicy` | one of | `Another`, `Skip`, `Queue`, `Replace` |
+| <Anchor id="type-triggerkind" />`TriggerKind`<br/>OnMessage fires when its subscription receives a matching post; OnSchedule when its schedule ticks; OnEvent when another block emits the named event. | one of | `OnEvent`, `OnMessage`, `OnSchedule` |
 
 ## KPIs
 

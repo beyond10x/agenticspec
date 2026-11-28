@@ -32,17 +32,17 @@ Data a part writes and another part reads. A store has one of five kinds (record
 
 One query of a store, recorded as the digest of what was asked, then the digest of the answer and the number of items in it. Requested until the service that plays the store answers or fails.
 
-Identified by `query_id` (`QueryId`).
+Identified by `query_id` ([`QueryId`](../0-foundation/shared.md#type-queryid)).
 
 | field | type | meaning |
 |---|---|---|
-| `store_id` | `StoreId` |  |
-| `form` | `QueryForm` |  |
-| `question` | `Content` | Digest of the query (predicate, prefix, vector or text, pattern, path). |
+| `store_id` | [`StoreId`](../0-foundation/shared.md#type-storeid) |  |
+| `form` | [`QueryForm`](#type-queryform) |  |
+| `question` | [`Content`](../0-foundation/shared.md#type-content) | Digest of the query (predicate, prefix, vector or text, pattern, path). |
 | `limit` | `optional integer` | At most this many items in the answer. |
-| `read_by` | `PrincipalId` |  |
+| `read_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |  |
 | `requested_at` | `timestamp` |  |
-| `answer` | `optional Content` | Digest of the answer; present once Answered. |
+| `answer` | `optional` [`Content`](../0-foundation/shared.md#type-content) | Digest of the answer; present once Answered. |
 | `count` | `optional integer` | The number of items in the answer; present once Answered. |
 | `answered_at` | `optional timestamp` |  |
 
@@ -56,15 +56,15 @@ Relations:
 
 One get of a store by key, recorded with what it returned. Requested until the service that plays the store returns the present record of the key or fails.
 
-Identified by `read_id` (`ReadId`).
+Identified by `read_id` ([`ReadId`](../0-foundation/shared.md#type-readid)).
 
 | field | type | meaning |
 |---|---|---|
-| `store_id` | `StoreId` |  |
+| `store_id` | [`StoreId`](../0-foundation/shared.md#type-storeid) |  |
 | `key` | `string` |  |
-| `read_by` | `PrincipalId` |  |
+| `read_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |  |
 | `requested_at` | `timestamp` |  |
-| `record_id` | `optional RecordId` | The record returned; present once Returned. |
+| `record_id` | `optional` [`RecordId`](../0-foundation/shared.md#type-recordid) | The record returned; present once Returned. |
 | `answered_at` | `optional timestamp` |  |
 
 Relations:
@@ -78,19 +78,19 @@ Relations:
 
 One entry of a store under a key. It is Writing from the put until the service that plays the store confirms or fails it. A confirmed record is Present until a newer revision under its key supersedes it, it expires or it is deleted. A record of an artifact store is an artifact: its key is the digest of its content, and no revision supersedes it.
 
-Identified by `record_id` (`RecordId`).
+Identified by `record_id` ([`RecordId`](../0-foundation/shared.md#type-recordid)).
 
 | field | type | meaning |
 |---|---|---|
-| `store_id` | `StoreId` |  |
-| `kind` | `StoreKind` | The kind of its store, kept on the record so a guard on it needs no second read. |
+| `store_id` | [`StoreId`](../0-foundation/shared.md#type-storeid) |  |
+| `kind` | [`StoreKind`](#type-storekind) | The kind of its store, kept on the record so a guard on it needs no second read. |
 | `key` | `string` | The key it is stored under; for an artifact the digest of its content. |
 | `revision` | `integer` | 1 for the first record under a key, one more for each record that supersedes the one before. |
-| `content` | `Content` | Digest, length and class of the content; for an artifact the class is a row a field registers. |
-| `recorded_by` | `PrincipalId` | Who put it; an agent is a principal of kind Agent. |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) | Digest, length and class of the content; for an artifact the class is a row a field registers. |
+| `recorded_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) | Who put it; an agent is a principal of kind Agent. |
 | `recorded_at` | `timestamp` |  |
-| `derived_from` | `list of RecordId` | The records it derives from; for an artifact the artifacts it is a new version of or is made from. |
-| `supersedes` | `optional RecordId` | The record under the same key that it replaces when confirmed; absent for the first record under a key. |
+| `derived_from` | `list of` [`RecordId`](../0-foundation/shared.md#type-recordid) | The records it derives from; for an artifact the artifacts it is a new version of or is made from. |
+| `supersedes` | `optional` [`RecordId`](../0-foundation/shared.md#type-recordid) | The record under the same key that it replaces when confirmed; absent for the first record under a key. |
 | `expires_at` | `optional timestamp` | When the clock of the store expires it. The writer sets it from the store's retention: the time of the put plus its seconds for a Duration retention, none for Forever; a Run retention ends the record with the instance of the architecture. |
 
 Relations:
@@ -106,16 +106,16 @@ Always holds: `revision >= 1`.
 
 One store of one kind. Open until retired; a retired store takes no new put.
 
-Identified by `store_id` (`StoreId`).
+Identified by `store_id` ([`StoreId`](../0-foundation/shared.md#type-storeid)).
 
 | field | type | meaning |
 |---|---|---|
-| `name` | `Name` |  |
-| `kind` | `StoreKind` |  |
-| `scope` | `StoreScope` |  |
-| `retention` | `Retention` |  |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |  |
+| `kind` | [`StoreKind`](#type-storekind) |  |
+| `scope` | [`StoreScope`](#type-storescope) |  |
+| `retention` | [`Retention`](#type-retention) |  |
 | `retention_seconds` | `optional integer` | How long a record is kept, in seconds; required by a Duration retention and read by no other. |
-| `record_type` | `optional Name` | The record type every record of a record store has, a row a field registers; present when the kind is Record. |
+| `record_type` | `optional` [`Name`](../0-foundation/shared.md#type-name) | The record type every record of a record store has, a row a field registers; present when the kind is Record. |
 
 <Lifecycle entity={"Store"} initial={"Open"} states={["Open","Retired"]} terminal={["Retired"]} transitions={[{"from":["Open"],"name":"retire","to":"Retired"}]} />
 
@@ -129,8 +129,8 @@ Called by: Store service.
 
 | field | type |
 |---|---|
-| `query_id` | `QueryId` |
-| `answer` | `Content` |
+| `query_id` | [`QueryId`](../0-foundation/shared.md#type-queryid) |
+| `answer` | [`Content`](../0-foundation/shared.md#type-content) |
 | `count` | `integer` |
 | `at` | `timestamp` |
 
@@ -149,7 +149,7 @@ Called by: Store service.
 
 | field | type |
 |---|---|
-| `record_id` | `RecordId` |
+| `record_id` | [`RecordId`](../0-foundation/shared.md#type-recordid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -169,12 +169,12 @@ Called by: Store owner.
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `kind` | `StoreKind` |
-| `scope` | `StoreScope` |
-| `retention` | `Retention` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `kind` | [`StoreKind`](#type-storekind) |
+| `scope` | [`StoreScope`](#type-storescope) |
+| `retention` | [`Retention`](#type-retention) |
 | `retention_seconds` | `optional integer` |
-| `record_type` | `optional Name` |
+| `record_type` | `optional` [`Name`](../0-foundation/shared.md#type-name) |
 
 | outcome | when | result |
 |---|---|---|
@@ -191,8 +191,8 @@ Called by: Writer.
 
 | field | type |
 |---|---|
-| `record_id` | `RecordId` |
-| `deleted_by` | `PrincipalId` |
+| `record_id` | [`RecordId`](../0-foundation/shared.md#type-recordid) |
+| `deleted_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -209,7 +209,7 @@ Called by: Store service.
 
 | field | type |
 |---|---|
-| `record_id` | `RecordId` |
+| `record_id` | [`RecordId`](../0-foundation/shared.md#type-recordid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -227,7 +227,7 @@ Called by: Store service.
 
 | field | type |
 |---|---|
-| `read_id` | `ReadId` |
+| `read_id` | [`ReadId`](../0-foundation/shared.md#type-readid) |
 | `reason` | `string` |
 | `at` | `timestamp` |
 
@@ -245,7 +245,7 @@ Called by: Store service.
 
 | field | type |
 |---|---|
-| `record_id` | `RecordId` |
+| `record_id` | [`RecordId`](../0-foundation/shared.md#type-recordid) |
 | `reason` | `string` |
 | `at` | `timestamp` |
 
@@ -263,7 +263,7 @@ Called by: Store service.
 
 | field | type |
 |---|---|
-| `query_id` | `QueryId` |
+| `query_id` | [`QueryId`](../0-foundation/shared.md#type-queryid) |
 | `reason` | `string` |
 | `at` | `timestamp` |
 
@@ -281,9 +281,9 @@ Called by: Reader.
 
 | field | type |
 |---|---|
-| `store_id` | `StoreId` |
+| `store_id` | [`StoreId`](../0-foundation/shared.md#type-storeid) |
 | `key` | `string` |
-| `read_by` | `PrincipalId` |
+| `read_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -300,11 +300,11 @@ Called by: Writer.
 
 | field | type |
 |---|---|
-| `store_id` | `StoreId` |
+| `store_id` | [`StoreId`](../0-foundation/shared.md#type-storeid) |
 | `key` | `string` |
-| `content` | `Content` |
-| `recorded_by` | `PrincipalId` |
-| `derived_from` | `list of RecordId` |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) |
+| `recorded_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `derived_from` | `list of` [`RecordId`](../0-foundation/shared.md#type-recordid) |
 | `expires_at` | `optional timestamp` |
 | `at` | `timestamp` |
 
@@ -324,11 +324,11 @@ Called by: Reader.
 
 | field | type |
 |---|---|
-| `store_id` | `StoreId` |
-| `form` | `QueryForm` |
-| `question` | `Content` |
+| `store_id` | [`StoreId`](../0-foundation/shared.md#type-storeid) |
+| `form` | [`QueryForm`](#type-queryform) |
+| `question` | [`Content`](../0-foundation/shared.md#type-content) |
 | `limit` | `optional integer` |
-| `read_by` | `PrincipalId` |
+| `read_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -346,7 +346,7 @@ Called by: Store owner.
 
 | field | type |
 |---|---|
-| `store_id` | `StoreId` |
+| `store_id` | [`StoreId`](../0-foundation/shared.md#type-storeid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -362,8 +362,8 @@ Called by: Store service.
 
 | field | type |
 |---|---|
-| `read_id` | `ReadId` |
-| `record_id` | `RecordId` |
+| `read_id` | [`ReadId`](../0-foundation/shared.md#type-readid) |
+| `record_id` | [`RecordId`](../0-foundation/shared.md#type-recordid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -382,11 +382,11 @@ Called by: Writer.
 
 | field | type |
 |---|---|
-| `supersedes` | `RecordId` |
+| `supersedes` | [`RecordId`](../0-foundation/shared.md#type-recordid) |
 | `revision` | `integer` |
-| `content` | `Content` |
-| `recorded_by` | `PrincipalId` |
-| `derived_from` | `list of RecordId` |
+| `content` | [`Content`](../0-foundation/shared.md#type-content) |
+| `recorded_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `derived_from` | `list of` [`RecordId`](../0-foundation/shared.md#type-recordid) |
 | `expires_at` | `optional timestamp` |
 | `at` | `timestamp` |
 
@@ -403,41 +403,41 @@ Called by: Writer.
 
 | event | fields | emitted by |
 |---|---|---|
-| `PutFailed` | `record_id` RecordId, `reason` string, `at` timestamp | `FailPut` |
-| `PutRequested` | `record_id` RecordId, `store_id` StoreId, `key` string, `revision` integer, `content` Content, `recorded_by` PrincipalId, `derived_from` list of RecordId, `expires_at` optional timestamp, `at` timestamp | `PutRecord` |
-| `QueryAnswered` | `query_id` QueryId, `answer` Content, `count` integer, `at` timestamp | `AnswerQuery` |
-| `QueryFailed` | `query_id` QueryId, `reason` string, `at` timestamp | `FailQuery` |
-| `QueryRequested` | `query_id` QueryId, `store_id` StoreId, `form` QueryForm, `question` Content, `limit` optional integer, `read_by` PrincipalId, `at` timestamp | `QueryStore` |
-| `ReadFailed` | `read_id` ReadId, `reason` string, `at` timestamp | `FailGet` |
-| `ReadRequested` | `read_id` ReadId, `store_id` StoreId, `key` string, `read_by` PrincipalId, `at` timestamp | `GetRecord` |
-| `RecordDeleted` | `record_id` RecordId, `deleted_by` PrincipalId, `at` timestamp | `DeleteRecord` |
-| `RecordExpired` | `record_id` RecordId | `ExpireRecord` |
-| `RecordPut` | `record_id` RecordId, `store_id` StoreId, `key` string, `revision` integer, `content` Content, `recorded_by` PrincipalId, `at` timestamp | `ConfirmPut` |
-| `RecordReturned` | `read_id` ReadId, `record_id` RecordId, `content` Content, `at` timestamp | `ReturnRecord` |
-| `RecordSuperseded` | `record_id` optional RecordId, `superseded_by` RecordId, `at` timestamp | `ConfirmPut` |
-| `RevisionRequested` | `record_id` RecordId, `supersedes` RecordId, `revision` integer, `content` Content, `recorded_by` PrincipalId, `derived_from` list of RecordId, `expires_at` optional timestamp, `at` timestamp | `ReviseRecord` |
-| `StoreCreated` | `store_id` StoreId, `name` Name, `kind` StoreKind, `scope` StoreScope, `retention` Retention, `retention_seconds` optional integer, `record_type` optional Name | `CreateStore` |
-| `StoreRetired` | `store_id` StoreId | `RetireStore` |
+| `PutFailed` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `reason` string, `at` timestamp | `FailPut` |
+| `PutRequested` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `key` string, `revision` integer, `content` [Content](../0-foundation/shared.md#type-content), `recorded_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `derived_from` list of [RecordId](../0-foundation/shared.md#type-recordid), `expires_at` optional timestamp, `at` timestamp | `PutRecord` |
+| `QueryAnswered` | `query_id` [QueryId](../0-foundation/shared.md#type-queryid), `answer` [Content](../0-foundation/shared.md#type-content), `count` integer, `at` timestamp | `AnswerQuery` |
+| `QueryFailed` | `query_id` [QueryId](../0-foundation/shared.md#type-queryid), `reason` string, `at` timestamp | `FailQuery` |
+| `QueryRequested` | `query_id` [QueryId](../0-foundation/shared.md#type-queryid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `form` [QueryForm](#type-queryform), `question` [Content](../0-foundation/shared.md#type-content), `limit` optional integer, `read_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `QueryStore` |
+| `ReadFailed` | `read_id` [ReadId](../0-foundation/shared.md#type-readid), `reason` string, `at` timestamp | `FailGet` |
+| `ReadRequested` | `read_id` [ReadId](../0-foundation/shared.md#type-readid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `key` string, `read_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `GetRecord` |
+| `RecordDeleted` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `deleted_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `DeleteRecord` |
+| `RecordExpired` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid) | `ExpireRecord` |
+| `RecordPut` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `key` string, `revision` integer, `content` [Content](../0-foundation/shared.md#type-content), `recorded_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `ConfirmPut` |
+| `RecordReturned` | `read_id` [ReadId](../0-foundation/shared.md#type-readid), `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `content` [Content](../0-foundation/shared.md#type-content), `at` timestamp | `ReturnRecord` |
+| `RecordSuperseded` | `record_id` optional [RecordId](../0-foundation/shared.md#type-recordid), `superseded_by` [RecordId](../0-foundation/shared.md#type-recordid), `at` timestamp | `ConfirmPut` |
+| `RevisionRequested` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `supersedes` [RecordId](../0-foundation/shared.md#type-recordid), `revision` integer, `content` [Content](../0-foundation/shared.md#type-content), `recorded_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `derived_from` list of [RecordId](../0-foundation/shared.md#type-recordid), `expires_at` optional timestamp, `at` timestamp | `ReviseRecord` |
+| `StoreCreated` | `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `name` [Name](../0-foundation/shared.md#type-name), `kind` [StoreKind](#type-storekind), `scope` [StoreScope](#type-storescope), `retention` [Retention](#type-retention), `retention_seconds` optional integer, `record_type` optional [Name](../0-foundation/shared.md#type-name) | `CreateStore` |
+| `StoreRetired` | `store_id` [StoreId](../0-foundation/shared.md#type-storeid) | `RetireStore` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Artifacts`<br/>Artifacts | each **Record** with `kind == Artifact` | `record_id` RecordId, `store_id` StoreId, `content` Content, `recorded_by` PrincipalId, `recorded_at` timestamp, `derived_from` list of RecordId, `state` State |
-| `PresentRecords`<br/>Present records | each **Record** with `state == Present` | `record_id` RecordId, `store_id` StoreId, `key` string, `revision` integer, `content` Content, `expires_at` optional timestamp |
-| `Queries`<br/>Queries | each **Query** | `query_id` QueryId, `store_id` StoreId, `form` QueryForm, `question` Content, `limit` optional integer, `read_by` PrincipalId, `requested_at` timestamp, `answer` optional Content, `count` optional integer, `answered_at` optional timestamp, `state` State |
-| `Reads`<br/>Reads | each **Read** | `read_id` ReadId, `store_id` StoreId, `key` string, `read_by` PrincipalId, `requested_at` timestamp, `record_id` optional RecordId, `answered_at` optional timestamp, `state` State |
-| `Records`<br/>Records | each **Record** | `record_id` RecordId, `store_id` StoreId, `kind` StoreKind, `key` string, `revision` integer, `content` Content, `recorded_by` PrincipalId, `recorded_at` timestamp, `derived_from` list of RecordId, `supersedes` optional RecordId, `expires_at` optional timestamp, `state` State |
-| `Stores`<br/>Stores | each **Store** | `store_id` StoreId, `name` Name, `kind` StoreKind, `scope` StoreScope, `retention` Retention, `retention_seconds` optional integer, `record_type` optional Name, `state` State |
+| `Artifacts`<br/>Artifacts | each **Record** with `kind == Artifact` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `content` [Content](../0-foundation/shared.md#type-content), `recorded_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `recorded_at` timestamp, `derived_from` list of [RecordId](../0-foundation/shared.md#type-recordid), `state` State |
+| `PresentRecords`<br/>Present records | each **Record** with `state == Present` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `key` string, `revision` integer, `content` [Content](../0-foundation/shared.md#type-content), `expires_at` optional timestamp |
+| `Queries`<br/>Queries | each **Query** | `query_id` [QueryId](../0-foundation/shared.md#type-queryid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `form` [QueryForm](#type-queryform), `question` [Content](../0-foundation/shared.md#type-content), `limit` optional integer, `read_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `requested_at` timestamp, `answer` optional [Content](../0-foundation/shared.md#type-content), `count` optional integer, `answered_at` optional timestamp, `state` State |
+| `Reads`<br/>Reads | each **Read** | `read_id` [ReadId](../0-foundation/shared.md#type-readid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `key` string, `read_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `requested_at` timestamp, `record_id` optional [RecordId](../0-foundation/shared.md#type-recordid), `answered_at` optional timestamp, `state` State |
+| `Records`<br/>Records | each **Record** | `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `kind` [StoreKind](#type-storekind), `key` string, `revision` integer, `content` [Content](../0-foundation/shared.md#type-content), `recorded_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `recorded_at` timestamp, `derived_from` list of [RecordId](../0-foundation/shared.md#type-recordid), `supersedes` optional [RecordId](../0-foundation/shared.md#type-recordid), `expires_at` optional timestamp, `state` State |
+| `Stores`<br/>Stores | each **Store** | `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `name` [Name](../0-foundation/shared.md#type-name), `kind` [StoreKind](#type-storekind), `scope` [StoreScope](#type-storescope), `retention` [Retention](#type-retention), `retention_seconds` optional integer, `record_type` optional [Name](../0-foundation/shared.md#type-name), `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `QueryForm`<br/>How a query asks. Predicate filters records by their fields, with order and limit (a record store); Listing lists artifacts by class or provenance (an artifact store); Prefix scans keys by a prefix (a key-value store); Nearest finds the k items nearest a vector or a text, with a filter over the payload (a semantic store); Pattern matches a pattern and Path traverses a path (a graph store). | one of | `Predicate`, `Listing`, `Prefix`, `Nearest`, `Pattern`, `Path` |
-| `Retention`<br/>How long a record is kept. Duration keeps it for a declared number of seconds from its put, Run until the instance of the architecture ends, Forever until it is deleted. | one of | `Duration`, `Run`, `Forever` |
-| `StoreKind`<br/>What a store holds. Record holds typed records of one declared record type, each under a key and revised by a newer put; Artifact holds immutable content addressed by its digest, with provenance; KeyValue holds an opaque value per key, with an optional expiry; Semantic holds items with a vector and a payload; Graph holds nodes and typed edges as facts, a put asserts one and a delete retracts it. | one of | `Record`, `Artifact`, `KeyValue`, `Semantic`, `Graph` |
-| `StoreScope`<br/>Who shares a store. Part gives one store to each instance of one part (an agent's memory), Architecture one store to every part that links to it, External a store that outlives the architecture and is shared beyond it; which one and where is the binding's concern. | one of | `Part`, `Architecture`, `External` |
+| <Anchor id="type-queryform" />`QueryForm`<br/>How a query asks. Predicate filters records by their fields, with order and limit (a record store); Listing lists artifacts by class or provenance (an artifact store); Prefix scans keys by a prefix (a key-value store); Nearest finds the k items nearest a vector or a text, with a filter over the payload (a semantic store); Pattern matches a pattern and Path traverses a path (a graph store). | one of | `Predicate`, `Listing`, `Prefix`, `Nearest`, `Pattern`, `Path` |
+| <Anchor id="type-retention" />`Retention`<br/>How long a record is kept. Duration keeps it for a declared number of seconds from its put, Run until the instance of the architecture ends, Forever until it is deleted. | one of | `Duration`, `Run`, `Forever` |
+| <Anchor id="type-storekind" />`StoreKind`<br/>What a store holds. Record holds typed records of one declared record type, each under a key and revised by a newer put; Artifact holds immutable content addressed by its digest, with provenance; KeyValue holds an opaque value per key, with an optional expiry; Semantic holds items with a vector and a payload; Graph holds nodes and typed edges as facts, a put asserts one and a delete retracts it. | one of | `Record`, `Artifact`, `KeyValue`, `Semantic`, `Graph` |
+| <Anchor id="type-storescope" />`StoreScope`<br/>Who shares a store. Part gives one store to each instance of one part (an agent's memory), Architecture one store to every part that links to it, External a store that outlives the architecture and is shared beyond it; which one and where is the binding's concern. | one of | `Part`, `Architecture`, `External` |
 
 ## KPIs
 

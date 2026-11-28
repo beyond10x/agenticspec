@@ -34,14 +34,14 @@ What a model is and how it is reached. A provider offers models; a model has cap
 
 Where one model is served, an address and the protocol it speaks.
 
-Identified by `endpoint_id` (`EndpointId`).
+Identified by `endpoint_id` ([`EndpointId`](../0-foundation/shared.md#type-endpointid)).
 
 | field | type | meaning |
 |---|---|---|
-| `model_id` | `ModelId` |  |
+| `model_id` | [`ModelId`](../0-foundation/shared.md#type-modelid) |  |
 | `address` | `string` |  |
-| `wire` | `Wire` |  |
-| `hosting` | `Hosting` |  |
+| `wire` | [`Wire`](#type-wire) |  |
+| `hosting` | [`Hosting`](#type-hosting) |  |
 | `start_wait_seconds` | `optional integer` | How long a Managed or Local server takes from a start until it answers; absent for one that is always up. |
 
 Relations:
@@ -54,15 +54,15 @@ Relations:
 
 One request on one route. Started when the request is accepted, Finished when it ended, with the usage, the latency and how it ended. Content is never held: the request is a digest and a length.
 
-Identified by `inference_id` (`InferenceId`).
+Identified by `inference_id` ([`InferenceId`](../0-foundation/shared.md#type-inferenceid)).
 
 | field | type |
 |---|---|
-| `route_id` | `RouteId` |
-| `request` | `Content` |
-| `usage` | `optional Usage` |
-| `latency` | `optional Latency` |
-| `outcome` | `optional InferenceOutcome` |
+| `route_id` | [`RouteId`](../0-foundation/shared.md#type-routeid) |
+| `request` | [`Content`](../0-foundation/shared.md#type-content) |
+| `usage` | `optional` [`Usage`](../0-foundation/shared.md#type-usage) |
+| `latency` | `optional` [`Latency`](#type-latency) |
+| `outcome` | `optional` [`InferenceOutcome`](#type-inferenceoutcome) |
 
 Relations:
 
@@ -74,15 +74,15 @@ Relations:
 
 One model of one provider, with what it can do, how much it reads and what a token costs.
 
-Identified by `model_id` (`ModelId`).
+Identified by `model_id` ([`ModelId`](../0-foundation/shared.md#type-modelid)).
 
 | field | type | meaning |
 |---|---|---|
-| `provider_id` | `ProviderId` |  |
-| `name` | `Name` |  |
-| `capabilities` | `list of Capability` |  |
+| `provider_id` | [`ProviderId`](../0-foundation/shared.md#type-providerid) |  |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |  |
+| `capabilities` | `list of` [`Capability`](#type-capability) |  |
 | `context_window` | `integer` | Tokens the model reads at once, input and output together. |
-| `price` | `TokenPrice` |  |
+| `price` | [`TokenPrice`](#type-tokenprice) |  |
 
 Always holds: `context_window > 0`.
 
@@ -92,11 +92,11 @@ Always holds: `context_window > 0`.
 
 Who offers models, a vendor API, a cloud platform, or a model host the owner runs.
 
-Identified by `provider_id` (`ProviderId`).
+Identified by `provider_id` ([`ProviderId`](../0-foundation/shared.md#type-providerid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 
 Relations:
 
@@ -108,13 +108,13 @@ Lifecycle: one state, `Registered`; a recorded Provider does not change.
 
 A name that resolves to one endpoint and the model it serves. Callers name routes, never endpoints.
 
-Identified by `route_id` (`RouteId`).
+Identified by `route_id` ([`RouteId`](../0-foundation/shared.md#type-routeid)).
 
 | field | type |
 |---|---|
-| `name` | `Name` |
-| `endpoint_id` | `EndpointId` |
-| `model_id` | `ModelId` |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `endpoint_id` | [`EndpointId`](../0-foundation/shared.md#type-endpointid) |
+| `model_id` | [`ModelId`](../0-foundation/shared.md#type-modelid) |
 
 Relations:
 
@@ -133,7 +133,7 @@ Called by: Model operator.
 
 | field | type |
 |---|---|
-| `endpoint_id` | `EndpointId` |
+| `endpoint_id` | [`EndpointId`](../0-foundation/shared.md#type-endpointid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -148,12 +148,12 @@ Called by: Model operator.
 
 | field | type |
 |---|---|
-| `model_id` | `ModelId` |
-| `provider_id` | `ProviderId` |
-| `name` | `Name` |
-| `capabilities` | `list of Capability` |
+| `model_id` | [`ModelId`](../0-foundation/shared.md#type-modelid) |
+| `provider_id` | [`ProviderId`](../0-foundation/shared.md#type-providerid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `capabilities` | `list of` [`Capability`](#type-capability) |
 | `context_window` | `integer` |
-| `price` | `TokenPrice` |
+| `price` | [`TokenPrice`](#type-tokenprice) |
 
 | outcome | when | result |
 |---|---|---|
@@ -169,10 +169,10 @@ Called by: Model operator.
 
 | field | type |
 |---|---|
-| `route_id` | `RouteId` |
-| `name` | `Name` |
-| `endpoint_id` | `EndpointId` |
-| `model_id` | `ModelId` |
+| `route_id` | [`RouteId`](../0-foundation/shared.md#type-routeid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
+| `endpoint_id` | [`EndpointId`](../0-foundation/shared.md#type-endpointid) |
+| `model_id` | [`ModelId`](../0-foundation/shared.md#type-modelid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -190,10 +190,10 @@ Called by: Caller.
 
 | field | type |
 |---|---|
-| `inference_id` | `InferenceId` |
-| `outcome` | `InferenceOutcome` |
-| `usage` | `Usage` |
-| `latency` | `Latency` |
+| `inference_id` | [`InferenceId`](../0-foundation/shared.md#type-inferenceid) |
+| `outcome` | [`InferenceOutcome`](#type-inferenceoutcome) |
+| `usage` | [`Usage`](../0-foundation/shared.md#type-usage) |
+| `latency` | [`Latency`](#type-latency) |
 
 | outcome | when | result |
 |---|---|---|
@@ -208,11 +208,11 @@ Called by: Model operator.
 
 | field | type |
 |---|---|
-| `endpoint_id` | `EndpointId` |
-| `model_id` | `ModelId` |
+| `endpoint_id` | [`EndpointId`](../0-foundation/shared.md#type-endpointid) |
+| `model_id` | [`ModelId`](../0-foundation/shared.md#type-modelid) |
 | `address` | `string` |
-| `wire` | `Wire` |
-| `hosting` | `Hosting` |
+| `wire` | [`Wire`](#type-wire) |
+| `hosting` | [`Hosting`](#type-hosting) |
 | `start_wait_seconds` | `optional integer` |
 
 | outcome | when | result |
@@ -229,8 +229,8 @@ Called by: Model operator.
 
 | field | type |
 |---|---|
-| `provider_id` | `ProviderId` |
-| `name` | `Name` |
+| `provider_id` | [`ProviderId`](../0-foundation/shared.md#type-providerid) |
+| `name` | [`Name`](../0-foundation/shared.md#type-name) |
 
 | outcome | when | result |
 |---|---|---|
@@ -244,7 +244,7 @@ Called by: Model operator.
 
 | field | type |
 |---|---|
-| `model_id` | `ModelId` |
+| `model_id` | [`ModelId`](../0-foundation/shared.md#type-modelid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -259,7 +259,7 @@ Called by: Model operator.
 
 | field | type |
 |---|---|
-| `route_id` | `RouteId` |
+| `route_id` | [`RouteId`](../0-foundation/shared.md#type-routeid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -274,9 +274,9 @@ Called by: Caller.
 
 | field | type |
 |---|---|
-| `inference_id` | `InferenceId` |
-| `route_id` | `RouteId` |
-| `request` | `Content` |
+| `inference_id` | [`InferenceId`](../0-foundation/shared.md#type-inferenceid) |
+| `route_id` | [`RouteId`](../0-foundation/shared.md#type-routeid) |
+| `request` | [`Content`](../0-foundation/shared.md#type-content) |
 
 | outcome | when | result |
 |---|---|---|
@@ -288,35 +288,35 @@ Called by: Caller.
 
 | event | fields | emitted by |
 |---|---|---|
-| `EndpointClosed` | `endpoint_id` EndpointId | `CloseEndpoint` |
-| `EndpointOpened` | `endpoint_id` EndpointId, `model_id` ModelId, `address` string, `wire` Wire, `hosting` Hosting | `OpenEndpoint` |
-| `InferenceFinished` | `inference_id` InferenceId, `outcome` InferenceOutcome, `usage` Usage, `latency` Latency | `FinishInference` |
-| `InferenceStarted` | `inference_id` InferenceId, `route_id` RouteId, `request` Content | `StartInference` |
-| `ModelDeclared` | `model_id` ModelId, `provider_id` ProviderId, `name` Name, `context_window` integer | `DeclareModel` |
-| `ModelRetired` | `model_id` ModelId | `RetireModel` |
-| `ProviderRegistered` | `provider_id` ProviderId, `name` Name | `RegisterProvider` |
-| `RouteDefined` | `route_id` RouteId, `name` Name, `endpoint_id` EndpointId, `model_id` ModelId | `DefineRoute` |
-| `RouteRetired` | `route_id` RouteId | `RetireRoute` |
+| `EndpointClosed` | `endpoint_id` [EndpointId](../0-foundation/shared.md#type-endpointid) | `CloseEndpoint` |
+| `EndpointOpened` | `endpoint_id` [EndpointId](../0-foundation/shared.md#type-endpointid), `model_id` [ModelId](../0-foundation/shared.md#type-modelid), `address` string, `wire` [Wire](#type-wire), `hosting` [Hosting](#type-hosting) | `OpenEndpoint` |
+| `InferenceFinished` | `inference_id` [InferenceId](../0-foundation/shared.md#type-inferenceid), `outcome` [InferenceOutcome](#type-inferenceoutcome), `usage` [Usage](../0-foundation/shared.md#type-usage), `latency` [Latency](#type-latency) | `FinishInference` |
+| `InferenceStarted` | `inference_id` [InferenceId](../0-foundation/shared.md#type-inferenceid), `route_id` [RouteId](../0-foundation/shared.md#type-routeid), `request` [Content](../0-foundation/shared.md#type-content) | `StartInference` |
+| `ModelDeclared` | `model_id` [ModelId](../0-foundation/shared.md#type-modelid), `provider_id` [ProviderId](../0-foundation/shared.md#type-providerid), `name` [Name](../0-foundation/shared.md#type-name), `context_window` integer | `DeclareModel` |
+| `ModelRetired` | `model_id` [ModelId](../0-foundation/shared.md#type-modelid) | `RetireModel` |
+| `ProviderRegistered` | `provider_id` [ProviderId](../0-foundation/shared.md#type-providerid), `name` [Name](../0-foundation/shared.md#type-name) | `RegisterProvider` |
+| `RouteDefined` | `route_id` [RouteId](../0-foundation/shared.md#type-routeid), `name` [Name](../0-foundation/shared.md#type-name), `endpoint_id` [EndpointId](../0-foundation/shared.md#type-endpointid), `model_id` [ModelId](../0-foundation/shared.md#type-modelid) | `DefineRoute` |
+| `RouteRetired` | `route_id` [RouteId](../0-foundation/shared.md#type-routeid) | `RetireRoute` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Endpoints`<br/>Endpoints | each **Endpoint** | `endpoint_id` EndpointId, `model_id` ModelId, `address` string, `wire` Wire, `hosting` Hosting, `start_wait_seconds` optional integer, `state` State |
-| `Inferences`<br/>Inferences | each **Inference** | `inference_id` InferenceId, `route_id` RouteId, `request` Content, `usage` optional Usage, `latency` optional Latency, `outcome` optional InferenceOutcome, `state` State |
-| `Models`<br/>Models | each **Model** | `model_id` ModelId, `provider_id` ProviderId, `name` Name, `context_window` integer, `capabilities` list of Capability, `price` TokenPrice, `state` State |
-| `Routes`<br/>Routes | each **Route** | `route_id` RouteId, `name` Name, `endpoint_id` EndpointId, `model_id` ModelId, `state` State |
+| `Endpoints`<br/>Endpoints | each **Endpoint** | `endpoint_id` [EndpointId](../0-foundation/shared.md#type-endpointid), `model_id` [ModelId](../0-foundation/shared.md#type-modelid), `address` string, `wire` [Wire](#type-wire), `hosting` [Hosting](#type-hosting), `start_wait_seconds` optional integer, `state` State |
+| `Inferences`<br/>Inferences | each **Inference** | `inference_id` [InferenceId](../0-foundation/shared.md#type-inferenceid), `route_id` [RouteId](../0-foundation/shared.md#type-routeid), `request` [Content](../0-foundation/shared.md#type-content), `usage` optional [Usage](../0-foundation/shared.md#type-usage), `latency` optional [Latency](#type-latency), `outcome` optional [InferenceOutcome](#type-inferenceoutcome), `state` State |
+| `Models`<br/>Models | each **Model** | `model_id` [ModelId](../0-foundation/shared.md#type-modelid), `provider_id` [ProviderId](../0-foundation/shared.md#type-providerid), `name` [Name](../0-foundation/shared.md#type-name), `context_window` integer, `capabilities` list of [Capability](#type-capability), `price` [TokenPrice](#type-tokenprice), `state` State |
+| `Routes`<br/>Routes | each **Route** | `route_id` [RouteId](../0-foundation/shared.md#type-routeid), `name` [Name](../0-foundation/shared.md#type-name), `endpoint_id` [EndpointId](../0-foundation/shared.md#type-endpointid), `model_id` [ModelId](../0-foundation/shared.md#type-modelid), `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `Capability`<br/>What a model can do beyond reading and writing text. | one of | `Text`, `Vision`, `Audio`, `ToolUse`, `Reasoning`, `StructuredOutput`, `Embedding` |
-| `Hosting`<br/>Who runs what serves an endpoint. Vendor is a provider's API, always up. Managed is a server the owner starts and stops on rented compute, so a call may wait for it to start and its start costs money before any token (agentic.runtime holds its instances and their phase). Local is a server on the owner's own machine. | one of | `Vendor`, `Managed`, `Local` |
-| `InferenceOutcome`<br/>How one inference ended. Refused is the model or its provider declining the request; it is not the gateway's admission, which is `agentic.gateway`. | one of | `Ok`, `Refused`, `RateLimited`, `Error` |
-| `Latency` | a record | `total_ms` integer, `first_token_ms` optional integer |
-| `TokenPrice`<br/>Price of one million tokens of each class, as Money in micro-USD. The classes are those of `agentic.shared.Usage`. | a record | `input` Money, `cache_read` Money, `cache_write` Money, `output` Money |
-| `Wire`<br/>The request protocol an endpoint speaks. | one of | `Messages`, `Chat`, `Responses`, `Native` |
+| <Anchor id="type-capability" />`Capability`<br/>What a model can do beyond reading and writing text. | one of | `Text`, `Vision`, `Audio`, `ToolUse`, `Reasoning`, `StructuredOutput`, `Embedding` |
+| <Anchor id="type-hosting" />`Hosting`<br/>Who runs what serves an endpoint. Vendor is a provider's API, always up. Managed is a server the owner starts and stops on rented compute, so a call may wait for it to start and its start costs money before any token (agentic.runtime holds its instances and their phase). Local is a server on the owner's own machine. | one of | `Vendor`, `Managed`, `Local` |
+| <Anchor id="type-inferenceoutcome" />`InferenceOutcome`<br/>How one inference ended. Refused is the model or its provider declining the request; it is not the gateway's admission, which is `agentic.gateway`. | one of | `Ok`, `Refused`, `RateLimited`, `Error` |
+| <Anchor id="type-latency" />`Latency` | a record | `total_ms` integer, `first_token_ms` optional integer |
+| <Anchor id="type-tokenprice" />`TokenPrice`<br/>Price of one million tokens of each class, as Money in micro-USD. The classes are those of `agentic.shared.Usage`. | a record | `input` [Money](../0-foundation/shared.md#type-money), `cache_read` [Money](../0-foundation/shared.md#type-money), `cache_write` [Money](../0-foundation/shared.md#type-money), `output` [Money](../0-foundation/shared.md#type-money) |
+| <Anchor id="type-wire" />`Wire`<br/>The request protocol an endpoint speaks. | one of | `Messages`, `Chat`, `Responses`, `Native` |
 
 ## KPIs
 

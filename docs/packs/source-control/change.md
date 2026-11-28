@@ -35,25 +35,25 @@ A change request: the ask to bring the revisions of a source reference into a ta
 
 The ask to merge a source reference into a target reference, at a head revision, with the checks verdict and the approval of that head.
 
-Identified by `change_request_id` (`ChangeRequestId`).
+Identified by `change_request_id` ([`ChangeRequestId`](#type-changerequestid)).
 
 | field | type | meaning |
 |---|---|---|
-| `repository_id` | `RepositoryId` |  |
-| `source_reference` | `ReferenceName` |  |
-| `target_reference` | `ReferenceName` |  |
-| `head` | `Revision` | The revision the source reference pointed at when last pushed. |
-| `title` | `Content` |  |
-| `opened_by` | `PrincipalId` |  |
+| `repository_id` | [`RepositoryId`](repository.md#type-repositoryid) |  |
+| `source_reference` | [`ReferenceName`](repository.md#type-referencename) |  |
+| `target_reference` | [`ReferenceName`](repository.md#type-referencename) |  |
+| `head` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) | The revision the source reference pointed at when last pushed. |
+| `title` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |  |
+| `opened_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |  |
 | `opened_at` | `timestamp` |  |
-| `checks` | `ChecksVerdict` |  |
-| `approved_head` | `optional Revision` | The head the last approval was given for; a later push leaves it on the older head. |
-| `approved_by` | `optional PrincipalId` |  |
-| `proposal_id` | `optional ProposalId` | The workspace proposal this change request carries to the forge, when it came from one. |
-| `task_id` | `optional TaskId` | The task the change delivers, when it delivers one. |
-| `merged_revision` | `optional Revision` |  |
-| `merged_by` | `optional PrincipalId` |  |
-| `merged_under` | `optional GrantId` |  |
+| `checks` | [`ChecksVerdict`](#type-checksverdict) |  |
+| `approved_head` | `optional` [`Revision`](../../blocks/8-place/workspace.md#type-revision) | The head the last approval was given for; a later push leaves it on the older head. |
+| `approved_by` | `optional` [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |  |
+| `proposal_id` | `optional` [`ProposalId`](../../blocks/0-foundation/shared.md#type-proposalid) | The workspace proposal this change request carries to the forge, when it came from one. |
+| `task_id` | `optional` [`TaskId`](../../blocks/0-foundation/shared.md#type-taskid) | The task the change delivers, when it delivers one. |
+| `merged_revision` | `optional` [`Revision`](../../blocks/8-place/workspace.md#type-revision) |  |
+| `merged_by` | `optional` [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |  |
+| `merged_under` | `optional` [`GrantId`](../../blocks/0-foundation/shared.md#type-grantid) |  |
 
 Relations:
 
@@ -72,15 +72,15 @@ Relations:
 
 One principal's review of one head of a change request.
 
-Identified by `review_id` (`ReviewId`).
+Identified by `review_id` ([`ReviewId`](#type-reviewid)).
 
 | field | type |
 |---|---|
-| `change_request_id` | `ChangeRequestId` |
-| `reviewer` | `PrincipalId` |
-| `head` | `Revision` |
-| `verdict` | `ReviewVerdict` |
-| `body` | `Content` |
+| `change_request_id` | [`ChangeRequestId`](#type-changerequestid) |
+| `reviewer` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
+| `head` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `verdict` | [`ReviewVerdict`](#type-reviewverdict) |
+| `body` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
 | `submitted_at` | `timestamp` |
 
 Relations:
@@ -99,9 +99,9 @@ Called by: Reviewer.
 
 | field | type |
 |---|---|
-| `change_request_id` | `ChangeRequestId` |
-| `review_id` | `ReviewId` |
-| `head` | `Revision` |
+| `change_request_id` | [`ChangeRequestId`](#type-changerequestid) |
+| `review_id` | [`ReviewId`](#type-reviewid) |
+| `head` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -123,7 +123,7 @@ Called by: Contributor, Merger.
 
 | field | type |
 |---|---|
-| `change_request_id` | `ChangeRequestId` |
+| `change_request_id` | [`ChangeRequestId`](#type-changerequestid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -140,11 +140,11 @@ Called by: Merger.
 
 | field | type |
 |---|---|
-| `change_request_id` | `ChangeRequestId` |
-| `head` | `Revision` |
-| `merged_revision` | `Revision` |
-| `merged_by` | `PrincipalId` |
-| `merged_under` | `GrantId` |
+| `change_request_id` | [`ChangeRequestId`](#type-changerequestid) |
+| `head` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `merged_revision` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `merged_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
+| `merged_under` | [`GrantId`](../../blocks/0-foundation/shared.md#type-grantid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -167,15 +167,15 @@ Called by: Contributor.
 
 | field | type |
 |---|---|
-| `change_request_id` | `ChangeRequestId` |
-| `repository_id` | `RepositoryId` |
-| `source_reference` | `ReferenceName` |
-| `target_reference` | `ReferenceName` |
-| `head` | `Revision` |
-| `title` | `Content` |
-| `opened_by` | `PrincipalId` |
-| `proposal_id` | `optional ProposalId` |
-| `task_id` | `optional TaskId` |
+| `change_request_id` | [`ChangeRequestId`](#type-changerequestid) |
+| `repository_id` | [`RepositoryId`](repository.md#type-repositoryid) |
+| `source_reference` | [`ReferenceName`](repository.md#type-referencename) |
+| `target_reference` | [`ReferenceName`](repository.md#type-referencename) |
+| `head` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `title` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
+| `opened_by` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
+| `proposal_id` | `optional` [`ProposalId`](../../blocks/0-foundation/shared.md#type-proposalid) |
+| `task_id` | `optional` [`TaskId`](../../blocks/0-foundation/shared.md#type-taskid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -196,8 +196,8 @@ Called by: Contributor.
 
 | field | type |
 |---|---|
-| `change_request_id` | `ChangeRequestId` |
-| `head` | `Revision` |
+| `change_request_id` | [`ChangeRequestId`](#type-changerequestid) |
+| `head` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -214,9 +214,9 @@ Called by: Check reporter.
 
 | field | type |
 |---|---|
-| `change_request_id` | `ChangeRequestId` |
-| `head` | `Revision` |
-| `verdict` | `ChecksVerdict` |
+| `change_request_id` | [`ChangeRequestId`](#type-changerequestid) |
+| `head` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `verdict` | [`ChecksVerdict`](#type-checksverdict) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -234,7 +234,7 @@ Called by: Contributor.
 
 | field | type |
 |---|---|
-| `change_request_id` | `ChangeRequestId` |
+| `change_request_id` | [`ChangeRequestId`](#type-changerequestid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -251,12 +251,12 @@ Called by: Reviewer.
 
 | field | type |
 |---|---|
-| `review_id` | `ReviewId` |
-| `change_request_id` | `ChangeRequestId` |
-| `reviewer` | `PrincipalId` |
-| `head` | `Revision` |
-| `verdict` | `ReviewVerdict` |
-| `body` | `Content` |
+| `review_id` | [`ReviewId`](#type-reviewid) |
+| `change_request_id` | [`ChangeRequestId`](#type-changerequestid) |
+| `reviewer` | [`PrincipalId`](../../blocks/0-foundation/shared.md#type-principalid) |
+| `head` | [`Revision`](../../blocks/8-place/workspace.md#type-revision) |
+| `verdict` | [`ReviewVerdict`](#type-reviewverdict) |
+| `body` | [`Content`](../../blocks/0-foundation/shared.md#type-content) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -272,30 +272,30 @@ Called by: Reviewer.
 
 | event | fields | emitted by |
 |---|---|---|
-| `ChangeRequestClosed` | `change_request_id` ChangeRequestId, `at` timestamp | `CloseChangeRequest` |
-| `ChangeRequestMerged` | `change_request_id` ChangeRequestId, `repository_id` RepositoryId, `target_reference` ReferenceName, `head` Revision, `merged_revision` Revision, `merged_by` PrincipalId, `merged_under` GrantId, `at` timestamp | `MergeChangeRequest` |
-| `ChangeRequestOpened` | `change_request_id` ChangeRequestId, `repository_id` RepositoryId, `source_reference` ReferenceName, `target_reference` ReferenceName, `head` Revision, `opened_by` PrincipalId, `proposal_id` optional ProposalId, `task_id` optional TaskId, `at` timestamp | `OpenChangeRequest` |
-| `ChangeRequestReopened` | `change_request_id` ChangeRequestId, `at` timestamp | `ReopenChangeRequest` |
-| `ChecksRecorded` | `change_request_id` ChangeRequestId, `head` Revision, `verdict` ChecksVerdict, `at` timestamp | `RecordChecks` |
-| `HeadApproved` | `change_request_id` ChangeRequestId, `review_id` ReviewId, `head` Revision, `approved_by` PrincipalId, `at` timestamp | `ApproveHead` |
-| `HeadPushed` | `change_request_id` ChangeRequestId, `from` Revision, `to` Revision, `at` timestamp | `PushHead` |
-| `ReviewSubmitted` | `review_id` ReviewId, `change_request_id` ChangeRequestId, `reviewer` PrincipalId, `head` Revision, `verdict` ReviewVerdict, `at` timestamp | `SubmitReview` |
+| `ChangeRequestClosed` | `change_request_id` [ChangeRequestId](#type-changerequestid), `at` timestamp | `CloseChangeRequest` |
+| `ChangeRequestMerged` | `change_request_id` [ChangeRequestId](#type-changerequestid), `repository_id` [RepositoryId](repository.md#type-repositoryid), `target_reference` [ReferenceName](repository.md#type-referencename), `head` [Revision](../../blocks/8-place/workspace.md#type-revision), `merged_revision` [Revision](../../blocks/8-place/workspace.md#type-revision), `merged_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `merged_under` [GrantId](../../blocks/0-foundation/shared.md#type-grantid), `at` timestamp | `MergeChangeRequest` |
+| `ChangeRequestOpened` | `change_request_id` [ChangeRequestId](#type-changerequestid), `repository_id` [RepositoryId](repository.md#type-repositoryid), `source_reference` [ReferenceName](repository.md#type-referencename), `target_reference` [ReferenceName](repository.md#type-referencename), `head` [Revision](../../blocks/8-place/workspace.md#type-revision), `opened_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `proposal_id` optional [ProposalId](../../blocks/0-foundation/shared.md#type-proposalid), `task_id` optional [TaskId](../../blocks/0-foundation/shared.md#type-taskid), `at` timestamp | `OpenChangeRequest` |
+| `ChangeRequestReopened` | `change_request_id` [ChangeRequestId](#type-changerequestid), `at` timestamp | `ReopenChangeRequest` |
+| `ChecksRecorded` | `change_request_id` [ChangeRequestId](#type-changerequestid), `head` [Revision](../../blocks/8-place/workspace.md#type-revision), `verdict` [ChecksVerdict](#type-checksverdict), `at` timestamp | `RecordChecks` |
+| `HeadApproved` | `change_request_id` [ChangeRequestId](#type-changerequestid), `review_id` [ReviewId](#type-reviewid), `head` [Revision](../../blocks/8-place/workspace.md#type-revision), `approved_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `at` timestamp | `ApproveHead` |
+| `HeadPushed` | `change_request_id` [ChangeRequestId](#type-changerequestid), `from` [Revision](../../blocks/8-place/workspace.md#type-revision), `to` [Revision](../../blocks/8-place/workspace.md#type-revision), `at` timestamp | `PushHead` |
+| `ReviewSubmitted` | `review_id` [ReviewId](#type-reviewid), `change_request_id` [ChangeRequestId](#type-changerequestid), `reviewer` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `head` [Revision](../../blocks/8-place/workspace.md#type-revision), `verdict` [ReviewVerdict](#type-reviewverdict), `at` timestamp | `SubmitReview` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `ChangeRequests`<br/>Change requests | each **ChangeRequest** | `change_request_id` ChangeRequestId, `repository_id` RepositoryId, `source_reference` ReferenceName, `target_reference` ReferenceName, `head` Revision, `title` Content, `opened_by` PrincipalId, `opened_at` timestamp, `checks` ChecksVerdict, `approved_head` optional Revision, `approved_by` optional PrincipalId, `proposal_id` optional ProposalId, `task_id` optional TaskId, `merged_revision` optional Revision, `merged_by` optional PrincipalId, `merged_under` optional GrantId, `state` State |
-| `Reviews`<br/>Reviews | each **Review** | `review_id` ReviewId, `change_request_id` ChangeRequestId, `reviewer` PrincipalId, `head` Revision, `verdict` ReviewVerdict, `body` Content, `submitted_at` timestamp, `state` State |
+| `ChangeRequests`<br/>Change requests | each **ChangeRequest** | `change_request_id` [ChangeRequestId](#type-changerequestid), `repository_id` [RepositoryId](repository.md#type-repositoryid), `source_reference` [ReferenceName](repository.md#type-referencename), `target_reference` [ReferenceName](repository.md#type-referencename), `head` [Revision](../../blocks/8-place/workspace.md#type-revision), `title` [Content](../../blocks/0-foundation/shared.md#type-content), `opened_by` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `opened_at` timestamp, `checks` [ChecksVerdict](#type-checksverdict), `approved_head` optional [Revision](../../blocks/8-place/workspace.md#type-revision), `approved_by` optional [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `proposal_id` optional [ProposalId](../../blocks/0-foundation/shared.md#type-proposalid), `task_id` optional [TaskId](../../blocks/0-foundation/shared.md#type-taskid), `merged_revision` optional [Revision](../../blocks/8-place/workspace.md#type-revision), `merged_by` optional [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `merged_under` optional [GrantId](../../blocks/0-foundation/shared.md#type-grantid), `state` State |
+| `Reviews`<br/>Reviews | each **Review** | `review_id` [ReviewId](#type-reviewid), `change_request_id` [ChangeRequestId](#type-changerequestid), `reviewer` [PrincipalId](../../blocks/0-foundation/shared.md#type-principalid), `head` [Revision](../../blocks/8-place/workspace.md#type-revision), `verdict` [ReviewVerdict](#type-reviewverdict), `body` [Content](../../blocks/0-foundation/shared.md#type-content), `submitted_at` timestamp, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| `ChangeRequestId` | an identifier or value | `uuid` |
-| `ChecksVerdict`<br/>The combined verdict of the checks a merge requires, for the current head. Pending until they all completed; a push makes it Pending again. | one of | `Pending`, `Passed`, `Failed` |
-| `ReviewId` | an identifier or value | `uuid` |
-| `ReviewVerdict`<br/>Approve binds an approval to the reviewed head; RequestChanges and Comment are recorded and approve nothing. | one of | `Approve`, `RequestChanges`, `Comment` |
+| <Anchor id="type-changerequestid" />`ChangeRequestId` | an identifier or value | `uuid` |
+| <Anchor id="type-checksverdict" />`ChecksVerdict`<br/>The combined verdict of the checks a merge requires, for the current head. Pending until they all completed; a push makes it Pending again. | one of | `Pending`, `Passed`, `Failed` |
+| <Anchor id="type-reviewid" />`ReviewId` | an identifier or value | `uuid` |
+| <Anchor id="type-reviewverdict" />`ReviewVerdict`<br/>Approve binds an approval to the reviewed head; RequestChanges and Comment are recorded and approve nothing. | one of | `Approve`, `RequestChanges`, `Comment` |
 
 ## KPIs
 
