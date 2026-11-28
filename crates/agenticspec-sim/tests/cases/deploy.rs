@@ -925,7 +925,8 @@ fn deploy_check_refuses_an_agent_document_whose_bytes_do_not_hold() {
         [
             "agent_document_mismatch",
             "nested_document_mismatch",
-            "nested_document_missing"
+            "nested_document_missing",
+            "unit_ports_mismatch"
         ]
     );
 }

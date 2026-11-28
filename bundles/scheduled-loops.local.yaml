@@ -583,6 +583,36 @@ units:
     settings:
       every: 1h
   - instances: 1
+    part: control
+    port: architecture.actions
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.command
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.describe
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.feed
+    settings:
+      ingress: operator
+      protocol: event_stream
+  - instances: 1
+    part: control
+    port: architecture.read
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
     part: gateway
     port: gateway.call
     settings:
@@ -698,4 +728,4 @@ ingress:
 requirements: []
 agents: {}
 runtimes: {}
-digest: sha256:9f39ac9510ed0ed8b8348673b479a5604098dc7078c66a9d31c2f3f2ea43fdb2
+digest: sha256:1bd8077e06968ab5abc60eeda48d554c22889ca930b59416b5f64d7a1eb01ab1
