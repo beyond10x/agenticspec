@@ -688,8 +688,9 @@ impl Shared {
 
     /// R6: the architecture, each part R3 `Parts` lists at the scope with its copies and the
     /// views, commands and feeds of the blocks of the ports it uses (the surface of the port
-    /// catalogue built into the binary), each marked served by what the source holds, and the
-    /// ingress with the operations of the interface.
+    /// catalogue built into the binary), each marked served by what the source holds, the
+    /// ingress with the operations of the interface, and the retention of each channel that no
+    /// longer holds its first events ([`retention`]).
     fn describe(&self, scope: &Scope) -> (u16, String) {
         let Some(d) = self
             .data
@@ -700,7 +701,6 @@ impl Shared {
         else {
             return error(404, "NoSuchPath", "the source has no R6 describe");
         };
-        let catalogue = crate::operator::built_in_ports().ok();
         let arch = &scope.architecture;
         let mine = |view: &str| {
             self.data
@@ -723,53 +723,41 @@ impl Shared {
             .iter()
             .filter_map(|p| p.str("name").map(|n| (n, p.get("count"))))
             .map(|(path, count)| {
-                let domains: BTreeSet<String> = d
-                    .ports
-                    .iter()
-                    .filter(|u| u.part == path)
-                    .filter_map(|u| catalogue.and_then(|c| domain_of_port(c, &u.port)))
-                    .collect();
-                let surface = |key: &str| -> BTreeSet<String> {
-                    domains
+                let [views, commands, events] = port_surface(
+                    d.ports
                         .iter()
-                        .filter_map(|dom| catalogue.map(|c| &c["domains"][dom][key]))
-                        .flat_map(|v| match v {
-                            Value::Array(a) => a
-                                .iter()
-                                .filter_map(|x| x.as_str().map(String::from))
-                                .collect(),
-                            Value::Object(m) => m.keys().cloned().collect(),
-                            _ => Vec::new(),
-                        })
-                        .collect()
-                };
-                let marked = |names: BTreeSet<String>, served: &dyn Fn(&str) -> bool| {
-                    names
-                        .into_iter()
-                        .map(|n| json!({"name": n, "served": served(&n)}))
-                        .collect::<Vec<_>>()
-                };
+                        .filter(|u| u.part == path)
+                        .map(|u| u.port.as_str()),
+                );
                 json!({
                     "path": path,
                     "instances": count.cloned().unwrap_or(json!(1)),
-                    "views": marked(surface("views"), &|v| self.serves_view(v)),
-                    "commands": marked(surface("commands"), &|c| self.serves_command(c)),
-                    "feeds": marked(surface("events"), &|e| self.plays(e)),
+                    "views": marked(views, &|v| self.serves_view(v)),
+                    "commands": marked(commands, &|c| self.serves_command(c)),
+                    "feeds": marked(events, &|e| self.plays(e)),
                 })
             })
             .collect();
+        let channels: Vec<Value> = self
+            .data
+            .file
+            .retained_from
+            .iter()
+            .filter(|(c, _)| self.data.scripts.contains_key(*c))
+            .filter_map(|(c, n)| retention(c, *n as u64))
+            .collect();
         let operations: Vec<String> = interface::operations().into_iter().map(|o| o.id).collect();
-        (
-            200,
-            json!({
-                "architecture_id": arch,
-                "name": name,
-                "revision_id": revision,
-                "parts": parts,
-                "ingress": {"name": d.ingress, "operations": operations},
-            })
-            .to_string(),
-        )
+        let mut out = json!({
+            "architecture_id": arch,
+            "name": name,
+            "revision_id": revision,
+            "parts": parts,
+            "ingress": {"name": d.ingress, "operations": operations},
+        });
+        if !channels.is_empty() {
+            out["channels"] = Value::Array(channels);
+        }
+        (200, out.to_string())
     }
 
     /// Whether R1 answers the view with rows: a fixture or the source file holds it.
@@ -791,6 +779,52 @@ impl Shared {
             .values()
             .any(|s| s.iter().any(|(e, _)| e == event))
     }
+}
+
+/// The views, commands and events of the blocks of the ports `ports`, by the surface of the port
+/// catalogue built into the binary: what R6 lists for a part that uses those ports.
+pub(crate) fn port_surface<'a>(ports: impl IntoIterator<Item = &'a str>) -> [BTreeSet<String>; 3] {
+    let mut out: [BTreeSet<String>; 3] = Default::default();
+    let Ok(catalogue) = crate::operator::built_in_ports() else {
+        return out;
+    };
+    let domains: BTreeSet<String> = ports
+        .into_iter()
+        .filter_map(|p| domain_of_port(catalogue, p))
+        .collect();
+    for dom in &domains {
+        for (i, key) in ["views", "commands", "events"].into_iter().enumerate() {
+            match &catalogue["domains"][dom][key] {
+                Value::Array(a) => {
+                    out[i].extend(a.iter().filter_map(|x| x.as_str().map(String::from)));
+                }
+                Value::Object(m) => out[i].extend(m.keys().cloned()),
+                _ => {}
+            }
+        }
+    }
+    out
+}
+
+/// R6's entries of a list of the port surface, `{name, served}`, in the order of the names.
+pub(crate) fn marked(names: BTreeSet<String>, served: &dyn Fn(&str) -> bool) -> Vec<Value> {
+    names
+        .into_iter()
+        .map(|n| json!({"name": n, "served": served(&n)}))
+        .collect()
+}
+
+/// R6's statement of the retention of a channel whose first held cursor is `first` (cursors
+/// counted from 1): `{name, retained_from, expired}`, `expired` a cursor whose reconnect is
+/// answered 410. A channel that holds every event (`first` 1 or less) is not stated.
+pub(crate) fn retention(channel: &str, first: u64) -> Option<Value> {
+    (first >= 2).then(|| {
+        json!({
+            "name": channel,
+            "retained_from": first.to_string(),
+            "expired": (first - 2).to_string(),
+        })
+    })
 }
 
 /// The domain of the block of the port `port` in the port catalogue `catalogue`: the domain whose
