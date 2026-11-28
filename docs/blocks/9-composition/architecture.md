@@ -675,7 +675,7 @@ Called by: Deployer.
 | `PartKind` | one of | `Principal`, `Agent`, `Harness`, `Model`, `Gateway`, `Tool`, `Knowledge`, `Channel`, `Workspace`, `Sandbox`, `Runtime`, `Pool`, `Trigger`, `Schedule`, `Authority`, `Work`, `Experiment`, `Kpi`, `Question`, `Process`, `Delegation`, `Architecture` |
 | `PatchRule` | a record | `verb` PatchVerb, `text` string |
 | `PatchVerb` | one of | `Set`, `Add`, `Remove`, `Connect`, `Replicate`, `Wrap`, `Prepend`, `Append`, `Mark`, `Unmark` |
-| `PortKind` | one of | `Outbound`, `Clock`, `Principal` |
+| `PortKind` | one of | `Outbound`, `Clock`, `Principal`, `Interface` |
 | `Protocol`<br/>A regular expression over the short names of a port's commands, intent first. | an identifier or value | `string` |
 | `RoutingInvariant` | a record | `link_id` LinkId, `port_id` PortId, `within_port_id` optional PortId, `predicate` string |
 | `Setting` | a record | `name` string, `value` string |

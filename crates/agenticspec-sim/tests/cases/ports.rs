@@ -49,8 +49,173 @@ fn a_wait_a_principal_ends_is_a_principal_port() {
 #[test]
 fn a_state_only_the_deployer_moves_on_is_configuration_and_no_port() {
     let d = derive(&small()).unwrap();
-    let names: Vec<&str> = d.ports.iter().map(|p| p.name.as_str()).collect();
+    let names: Vec<&str> = d
+        .ports
+        .iter()
+        .filter(|p| p.kind != Kind::Interface)
+        .map(|p| p.name.as_str())
+        .collect();
     assert_eq!(names, ["ask.question", "job.job"]);
+}
+
+/// The five ports of the runtime UI interface (R124-R127): name and protocol, as the catalogue
+/// writes them.
+const INTERFACE: [(&str, &str); 5] = [
+    (
+        "architecture.actions",
+        "ReadActions (ActionSet | NoActionSet | Unauthenticated)",
+    ),
+    (
+        "architecture.command",
+        "IssueCommand (Accepted | NotFound | Refused | Unauthenticated)",
+    ),
+    (
+        "architecture.describe",
+        "Describe (Description | Unauthenticated)",
+    ),
+    (
+        "architecture.feed",
+        "ResumeAfter (CursorExpired | Deliver* | Unauthenticated) | Subscribe (Deliver* | Unauthenticated)",
+    ),
+    (
+        "architecture.read",
+        "ReadView (NotFound | Rows | Unauthenticated | ViewNotServed)",
+    ),
+];
+
+fn assert_interface(ports: &[Port]) {
+    let got: Vec<(&str, String)> = ports
+        .iter()
+        .filter(|p| p.kind == Kind::Interface)
+        .map(|p| (p.name.as_str(), p.protocol.to_string()))
+        .collect();
+    let want: Vec<(&str, String)> = INTERFACE
+        .iter()
+        .map(|(n, p)| (*n, (*p).to_owned()))
+        .collect();
+    assert_eq!(got, want);
+    for p in ports.iter().filter(|p| p.kind == Kind::Interface) {
+        assert_eq!(p.block, "architecture", "{}", p.name);
+        assert_eq!(p.intent_event, None, "{}", p.name);
+        assert_eq!(p.waiting_state, None, "{}", p.name);
+        let answers: Vec<String> = p
+            .protocol
+            .names()
+            .difference(&p.protocol.first())
+            .cloned()
+            .collect();
+        assert_eq!(
+            p.reports, answers,
+            "{}: the reports are its answers",
+            p.name
+        );
+        assert!(
+            p.reports.iter().any(|r| r == "Unauthenticated"),
+            "{}: authentication is part of every protocol",
+            p.name
+        );
+    }
+}
+
+#[test]
+fn the_derivation_appends_the_ports_of_the_runtime_ui_interface() {
+    let d = derive(&small()).unwrap();
+    assert_interface(&d.ports);
+    let names: Vec<&str> = d.ports.iter().map(|p| p.name.as_str()).collect();
+    let mut sorted = names.clone();
+    sorted.sort();
+    assert_eq!(names, sorted, "the ports stay in the order of their names");
+}
+
+#[test]
+fn the_committed_ports_carry_the_runtime_ui_interface_as_five_interface_ports() {
+    let file = committed();
+    let read = file.port("architecture.read").unwrap();
+    assert_eq!(read.kind, Kind::Interface);
+    assert_eq!(
+        read.protocol.to_string(),
+        "ReadView (NotFound | Rows | Unauthenticated | ViewNotServed)"
+    );
+    assert_eq!(
+        read.reports,
+        ["NotFound", "Rows", "Unauthenticated", "ViewNotServed"]
+    );
+    assert_interface(&file.ports);
+    assert_eq!(file.ports.len(), 40);
+}
+
+/// An answer of an Interface port is a wire name, never a command of the blocks: no command
+/// takes the role of a report from it and no actor's `may:` names it, under its own name or
+/// qualified in the domain of its block.
+#[test]
+fn no_answer_of_an_interface_port_is_a_command_of_the_blocks() {
+    let file = committed();
+    let commands: Vec<&String> = file
+        .surface
+        .domains
+        .values()
+        .flat_map(|d| d.commands.keys())
+        .collect();
+    let mut checked = 0;
+    for p in file.ports.iter().filter(|p| p.kind == Kind::Interface) {
+        for r in &p.reports {
+            checked += 1;
+            assert!(!r.contains('.'), "{}: {r} is qualified", p.name);
+            let qualified = format!("agentic.{}.{r}", p.block);
+            assert!(
+                commands
+                    .iter()
+                    .all(|c| c.rsplit('.').next() != Some(r.as_str())),
+                "{}: {r} is the name of a command of the blocks",
+                p.name
+            );
+            for (actor, may) in &file.surface.actors {
+                assert!(
+                    !may.iter().any(|c| c == r || *c == qualified),
+                    "{}: {actor} may {r}",
+                    p.name
+                );
+            }
+        }
+    }
+    assert!(checked >= 15, "{checked} answers checked");
+}
+
+/// The digest of the ports covers the table of the Interface ports: a file derived with another
+/// table fails the check, which names the task that derives it again.
+#[test]
+fn the_check_refuses_a_file_derived_with_another_interface_table() {
+    let root = repo_root();
+    let blocks = root.join("blocks");
+    let file = committed();
+    assert_eq!(
+        ports::sources_digest_with(&blocks, &file.ess, ports::INTERFACE).unwrap(),
+        file.sources_sha256,
+        "the committed file is derived with the table of the code"
+    );
+    let mut table = ports::INTERFACE.to_vec();
+    table[0] = ports::Interface {
+        name: table[0].name,
+        protocol: "ReadActions (ActionSet | Unauthenticated)",
+    };
+    let other = ports::sources_digest_with(&blocks, &file.ess, &table).unwrap();
+    assert_ne!(other, file.sources_sha256);
+    let text = std::fs::read_to_string(root.join("blocks/ports.json"))
+        .unwrap()
+        .replace(&file.sources_sha256, &other);
+    let stale = scratch("ports-interface-table").join("ports.json");
+    std::fs::write(&stale, text).unwrap();
+    let err = cli::ports(
+        &PortsOptions {
+            blocks: Some(&blocks),
+            check: Some(&stale),
+            ..PortsOptions::default()
+        },
+        &mut Vec::new(),
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "ports_stale");
+    assert!(err.detail.contains("task ports:generate"), "{}", err.detail);
 }
 
 #[test]
@@ -247,14 +412,27 @@ fn the_comparison_names_each_difference_and_nothing_else() {
 }
 
 #[test]
-fn the_expected_list_is_the_designs_fifteen_rows() {
+fn the_expected_list_is_the_designs_fifteen_rows_and_the_five_interface_rows() {
     let rows = ports::load_expected(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/cases/ports-expected.yaml"),
     )
     .unwrap();
-    assert_eq!(rows.len(), 15);
+    assert_eq!(rows.len(), 20);
     assert_eq!(rows[0].port, "model.infer");
     assert_eq!(rows[14].port, "pool.lease");
+    let interface: Vec<(&str, String)> = rows[15..]
+        .iter()
+        .map(|r| {
+            assert_eq!(r.kind, Some(Kind::Interface), "{}", r.port);
+            assert_eq!(r.block, "architecture", "{}", r.port);
+            (r.port.as_str(), r.protocol.to_string())
+        })
+        .collect();
+    let want: Vec<(&str, String)> = INTERFACE
+        .iter()
+        .map(|(n, p)| (*n, (*p).to_owned()))
+        .collect();
+    assert_eq!(interface, want);
 }
 
 #[test]

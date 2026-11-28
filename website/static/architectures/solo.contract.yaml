@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: solo
-ports_digest: 7afd895ae08fab3e4cbdc67c51a37318624217025039ec8153c704923213feba
+ports_digest: b15d64e933666f8197d47725974b75177f483b718749bb8a0d47a781dde929e1
 ports:
   - port: harness.session
     part: agent
