@@ -446,3 +446,153 @@ fn deploy_check_reads_config_back_and_refuses_a_malformed_one() {
         assert!(r.detail.contains(needle), "{needle} in {}", r.detail);
     }
 }
+
+/// `base()` with the two ingresses the core unit serves on a port each.
+fn served() -> Value {
+    let mut b = base();
+    b["ingress"] = json!({
+        "operator": { "exports": { "http": { "port": 8080 } } },
+        "metrics": { "exports": { "metrics_scrape": { "port": 9090 } } },
+    });
+    b
+}
+
+fn hosts() -> Value {
+    json!({ "ALLOWED_HOSTS": { "served_names": "host_port" } })
+}
+
+#[test]
+fn served_names_resolve_into_the_unit_name_and_each_port_it_serves() {
+    let dir = scratch("deploy-config-served");
+    let mut b = served();
+    b["packing"]["units"][0]["env"] = hosts();
+    let v = admitted(&dir, &b);
+    assert_eq!(
+        unit(&v, "core")["config"],
+        json!({ "env": { "ALLOWED_HOSTS": "core:8080,core:9090" } })
+    );
+    let text = bundle::write(&v);
+    assert!(
+        text.contains("ALLOWED_HOSTS: core:8080,core:9090\n"),
+        "{text}"
+    );
+    check(&dir, &text).unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+    // Given on a part of the unit, the same text.
+    let mut b = served();
+    b["parts"]["lead"]["env"] = hosts();
+    assert_eq!(
+        unit(&admitted(&dir, &b), "core")["config"]["env"]["ALLOWED_HOSTS"],
+        "core:8080,core:9090"
+    );
+    // The same inputs give the same bytes.
+    assert_eq!(
+        bundle::write(&admitted(&dir, &b)),
+        bundle::write(&admitted(&dir, &b))
+    );
+}
+
+#[test]
+fn an_export_address_the_unit_serves_is_among_the_served_names() {
+    let dir = scratch("deploy-config-served-address");
+    let mut b = served();
+    b["packing"]["units"][0]["env"] = hosts();
+    b["ingress"]["operator"]["exports"]["tool"] = json!({ "address": "ops.example:443" });
+    b["ingress"]["metrics"]["exports"]["metrics_scrape"]["address"] = json!("metrics.example:9443");
+    let v = admitted(&dir, &b);
+    assert_eq!(
+        unit(&v, "core")["config"]["env"]["ALLOWED_HOSTS"],
+        "core:8080,core:9090,metrics.example:9443,ops.example:443"
+    );
+    check(&dir, &bundle::write(&v)).unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+}
+
+#[test]
+fn the_port_an_upstream_names_for_a_unit_is_among_its_served_names() {
+    let dir = scratch("deploy-config-served-upstream");
+    let mut b = served();
+    b["packing"]["units"][1]["env"] = hosts();
+    b["ui"] = json!({ "operator": { "upstream": { "unit": "gateway", "port": 8081 } } });
+    let v = admitted(&dir, &b);
+    assert_eq!(
+        unit(&v, "gateway")["config"]["env"]["ALLOWED_HOSTS"],
+        "gateway:8081"
+    );
+    check(&dir, &bundle::write(&v)).unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+}
+
+#[test]
+fn a_unit_that_serves_no_port_is_refused_its_served_names() {
+    let dir = scratch("deploy-config-served-none");
+    let mut b = served();
+    b["packing"]["units"][1]["env"] = hosts();
+    let r = bundle_of(&dir, &b).unwrap_err();
+    refused_by(&r, &["unit_config_invalid"]);
+    assert!(
+        r.detail.contains(
+            "packing: unit gateway: env: ALLOWED_HOSTS: unit gateway serves no port, and an empty list would allow no Host"
+        ),
+        "{}",
+        r.detail
+    );
+}
+
+#[test]
+fn a_served_names_form_other_than_host_port_is_refused() {
+    let dir = scratch("deploy-config-served-form");
+    for value in [
+        json!({ "served_names": "other" }),
+        json!({ "served_names": 8080 }),
+        json!({ "served_names": "host_port", "extra": 1 }),
+    ] {
+        let mut b = served();
+        b["packing"]["units"][0]["env"] = json!({ "ALLOWED_HOSTS": value });
+        let r = bundle_of(&dir, &b).unwrap_err();
+        refused_by(&r, &["unit_config_invalid"]);
+        assert!(
+            r.detail
+                .contains("packing: unit core: env: ALLOWED_HOSTS is {served_names: host_port}"),
+            "{value}: {}",
+            r.detail
+        );
+    }
+}
+
+#[test]
+fn deploy_check_refuses_served_names_that_are_not_what_the_bundle_gives() {
+    let dir = scratch("deploy-config-served-check");
+    let mut b = served();
+    b["packing"]["units"][0]["env"] = hosts();
+    let v = admitted(&dir, &b);
+    let c = unit_index(&v, "core");
+    let cases: Vec<(&str, Edit)> = vec![
+        (
+            "unit core: carries a config, and its binding resolves another",
+            Box::new(move |v| {
+                v["units"][c]["config"]["env"]["ALLOWED_HOSTS"] = json!("core:8080,evil.example:80")
+            }),
+        ),
+        (
+            "unit core: carries a config, and its binding resolves another",
+            Box::new(move |v| {
+                v["ingress"]
+                    .as_array_mut()
+                    .unwrap()
+                    .iter_mut()
+                    .find(|e| e["protocol"] == "metrics_scrape")
+                    .unwrap()["port"] = json!(9091)
+            }),
+        ),
+        (
+            "unit core: config: env: ALLOWED_HOSTS is text or {secret: <name>}",
+            Box::new(move |v| {
+                v["units"][c]["config"]["env"]["ALLOWED_HOSTS"] =
+                    json!({ "served_names": "host_port" })
+            }),
+        ),
+    ];
+    for (needle, edit) in cases {
+        let r = check(&dir, &rewritten(&v, edit)).unwrap_err();
+        assert!(r.detail.contains(needle), "{needle} in {}", r.detail);
+        refused_by(&r, &["unit_config_invalid"]);
+    }
+}
