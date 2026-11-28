@@ -327,6 +327,20 @@ pub fn build(inputs: &Inputs) -> Result<Bundle, Vec<Finding>> {
         inputs.packing,
         inputs.accepts,
     ));
+    findings.extend(config::unaccepted(
+        &inputs.binding.doc,
+        inputs.packing,
+        inputs.accepts,
+    ));
+    let mut interface = interface_ports(&contract["ingress"], &ingress);
+    if !inputs.accepts.interface_ports {
+        findings.extend(
+            interface
+                .iter()
+                .filter(|(_, ports)| !ports.is_empty())
+                .map(|(unit, _)| Accepts::unmet(&format!("unit {unit}"), "Interface ports")),
+        );
+    }
     let Some(plan) = plan.filter(|_| findings.is_empty()) else {
         sort(&mut findings);
         return Err(findings);
@@ -335,7 +349,6 @@ pub fn build(inputs: &Inputs) -> Result<Bundle, Vec<Finding>> {
 
     let binding = &inputs.binding.doc;
     let mut units = Vec::new();
-    let mut interface = interface_ports(&contract["ingress"], &ingress);
     for pu in &plan.units {
         let mut u = unit(inputs, &plan, pu, &docs, &ingress);
         if let (Some(ports), Some(extra)) =
@@ -1290,6 +1303,22 @@ pub fn check(bundle: &Value, accepts: &Accepts) -> Result<(), Refused> {
     findings.extend(unit_runtimes(bundle, arch, binding, &packing));
     findings.extend(unit_volumes(bundle));
     findings.extend(unit_interface_ports(bundle, binding, &packing));
+    if !accepts.interface_ports {
+        for u in bundle["units"].as_array().into_iter().flatten() {
+            if u["ports"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(is_interface)
+            {
+                findings.push(Accepts::unmet(
+                    &format!("unit {}", text(&u["name"])),
+                    "Interface ports",
+                ));
+            }
+        }
+    }
+    findings.extend(config::unaccepted(binding, &packing, accepts));
     let carried = bundle["ingress"].as_array().map_or(&[][..], Vec::as_slice);
     findings.extend(config::findings(binding, &packing, carried));
     findings.extend(config::check_units(bundle, &packing));
