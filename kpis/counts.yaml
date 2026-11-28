@@ -1,0 +1,30 @@
+format: agenticspec-kpi-counts/1
+counts:
+  - id: tasks_arrived
+    summary: Tasks that arrived over the horizon. Load the profile sets, not an outcome of the architecture.
+  - id: tasks_started
+    summary: Tasks a worker began. A flow count; tasks_done and tasks_correct are the outcomes.
+  - id: firings
+    summary: Times triggers fired. Load of the schedule; firings_skipped, firings_queued and firings_empty are the KPIs.
+  - id: firings_started
+    summary: Firings that started a run. A flow count; firing_skip_share and firing_failure_share are the KPIs.
+  - id: jobs
+    summary: Jobs submitted to pools. Load; jobs_killed and queue waits are the KPIs.
+  - id: posts
+    summary: Posts made on channels. Load of the coordination; claim_conflicts and coordination_messages are the KPIs.
+  - id: steps
+    summary: Steps of task chains run. Load of the work; steps_failed is the KPI.
+  - id: reviews
+    summary: Reviews carried out. Load; review_calls is the KPI, and the share of reviews a better architecture needs has no fixed direction.
+  - id: reviews_rejected
+    summary: Reviews that rejected a deliverable. No fixed direction, a rejection is a defect caught and rework made; rework_turns is the KPI.
+  - id: questions_forwarded
+    summary: Questions an agent passed on to a principal. A routing count; questions_asked and questions_defaulted are the KPIs.
+  - id: tokens_input
+    summary: Input tokens of the model messages. A driver of cost, not an outcome; cost_usd is the KPI.
+  - id: tokens_output
+    summary: Output tokens of the model messages. A driver of cost, not an outcome; cost_usd is the KPI.
+  - id: tokens_cache_read
+    summary: Tokens read from the prompt cache. No fixed direction, more is cheaper and larger; cost_usd is the KPI.
+  - id: tokens_cache_write
+    summary: Tokens written to the prompt cache. No fixed direction, a write is paid once and read later; cost_usd is the KPI.

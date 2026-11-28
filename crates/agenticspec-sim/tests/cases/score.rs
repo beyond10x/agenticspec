@@ -151,3 +151,95 @@ fn score_refuses_a_profile_it_cannot_read_as_its_arguments() {
     assert!(!cli::score_refuses_document(err.code));
     assert!(cli::score_refuses_document("architecture_refused"));
 }
+
+/// The ids of `kpis/counts.yaml`: counts `sim score` emits that are no KPI.
+fn count_ids() -> Vec<String> {
+    let counts = agenticspec_sim::doc::load_yaml(&repo_root().join("kpis/counts.yaml")).unwrap();
+    assert_eq!(counts["format"], "agenticspec-kpi-counts/1");
+    counts["counts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| {
+            assert!(
+                c["summary"].as_str().is_some_and(|s| !s.is_empty()),
+                "{c}: a count without a summary"
+            );
+            c["id"].as_str().unwrap().to_owned()
+        })
+        .collect()
+}
+
+/// Every KPI id of the core catalogue and of each `packs/<pack>/kpis.yaml` and
+/// `fields/<field>/kpis.yaml`: ids are unique across them (`task check:kpis`).
+fn every_catalogue_id() -> Vec<String> {
+    let root = repo_root();
+    let mut ids = catalogue_ids();
+    for dir in ["packs", "fields"] {
+        let Ok(entries) = std::fs::read_dir(root.join(dir)) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let file = entry.path().join("kpis.yaml");
+            if !file.is_file() {
+                continue;
+            }
+            let catalogue = agenticspec_sim::doc::load_yaml(&file).unwrap();
+            ids.extend(
+                catalogue["kpis"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter_map(|k| k["id"].as_str().map(str::to_owned)),
+            );
+        }
+    }
+    ids
+}
+
+#[test]
+fn every_id_score_emits_is_catalogued_or_listed_as_a_count() {
+    let (arch, profile) = committed();
+    let scored = cli::Scorer::new(&options(&profile, 1))
+        .unwrap()
+        .score(&arch)
+        .unwrap();
+    let catalogued = every_catalogue_id();
+    let counts = count_ids();
+    let mut missing: Vec<&String> = scored["kpis"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .filter(|id| !catalogued.contains(id) && !counts.contains(id))
+        .collect();
+    missing.sort();
+    assert!(
+        missing.is_empty(),
+        "{} ids score emits are neither in kpis/catalogue.yaml nor in kpis/counts.yaml: {missing:?}",
+        missing.len()
+    );
+    let both: Vec<&String> = counts.iter().filter(|id| catalogued.contains(id)).collect();
+    assert!(
+        both.is_empty(),
+        "listed as a count and catalogued: {both:?}"
+    );
+}
+
+#[test]
+fn every_listed_count_is_an_id_the_simulator_or_the_check_declares() {
+    let declared: Vec<&str> = agenticspec_sim::sim::RUN_KPIS
+        .iter()
+        .chain(agenticspec_sim::check::GATE_KPIS)
+        .copied()
+        .collect();
+    let counts = count_ids();
+    let stale: Vec<&String> = counts
+        .iter()
+        .filter(|id| !declared.contains(&id.as_str()))
+        .collect();
+    assert!(stale.is_empty(), "listed counts nothing emits: {stale:?}");
+    let mut sorted = counts.clone();
+    sorted.sort();
+    sorted.dedup();
+    assert_eq!(sorted.len(), counts.len(), "a count listed twice");
+}
