@@ -278,7 +278,7 @@ order of the table, and writes nothing.
 | `scheduled_with_inputs` | a `scheduled` unit takes an input other than its clock, or neither a clock nor a cron rule of the binding wakes it |
 | `schedule_not_cron` | a `scheduled` unit without a cron rule of the binding whose schedule has an `every` no cron rule states exactly (`90m`, `7h`, `45s`); the finding names the unit, the part, the interval and the schedule. Give the part a rule (`packing.parts.<part>.schedule: <cron>`) |
 | `core_count` | the packing has not exactly one `core` unit |
-| `unit_not_hosted` | a unit's kind or one of its roles is not in the accepted list |
+| `unit_not_hosted` | a unit's kind or one of its roles is not in the accepted list; so is what the copy states the translator does not hold: Interface ports on a unit (`interface_ports: false`), a `{served_names: host_port}` value of `env` (no `served_names` in `env_forms`), and a UI's `ui.<ui>.upstream.secret` (no `secret` in `ui_upstream_keys`), the last naming the UI |
 | `agent_document_missing` | an agent, job or scheduled unit holds an agent part the binding names no readable agent document for |
 | `agent_document_digest` | an agent document is not the digest the binding pins |
 | `image_unpinned` | a runtime, a part's `image` or a unit's `image` from the target's local store names neither a `tag` nor a `digest` |
@@ -305,9 +305,17 @@ order of the table, and writes nothing.
 | `ui_build_needs_toolchain` | a UI of your own names an `ess-ui/1` document (`ui.<name>.source.ess_ui`): its pages need node and vite to build, which the binary does not run; name the archive you built from it instead |
 
 The **accepted list** (`bundles/cloudspec-accepts.yaml`, `agenticspec-cloudspec-accepts/1`) is
-the copy of the unit kinds and roles the translator accepts, with the commit it was copied from
-(`cloudspec_commit`, empty until the translator publishes its list). `--accepts <file>` reads
-another.
+the copy of what the translator accepts, with the commit it was copied from (`cloudspec_commit`,
+`af104709c228e89942a128b370e536a391ff5a5b` today; `null` when a list is not copied from a commit).
+It states the unit kinds (`unit_kinds`) and roles (`roles`), whether the translator maps a unit's
+Interface ports (`interface_ports`, a boolean), the forms of an `env` value beyond text it accepts
+(`env_forms`: `served_names`) and the keys of a UI's `upstream` it accepts (`ui_upstream_keys`:
+`unit`, `port`, `path`). The translator has no construct that presents an upstream credential, so
+the committed copy lacks `secret` there: `deploy bundle` and `deploy check` refuse a UI with
+`upstream.secret` as `unit_not_hosted`, naming the UI (`ui: operator: upstream.secret is not in the
+accepted list`). The file is a committed copy; nothing reads the translator's own file at build or
+test time. A file without the three keys is refused (`accepts_unreadable`). `--accepts <file>`
+reads another.
 
 ## The bundle
 

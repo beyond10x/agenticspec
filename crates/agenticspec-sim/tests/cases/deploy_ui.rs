@@ -37,6 +37,15 @@ fn entry<'a>(v: &'a Value, ingress: &str, protocol: &str) -> &'a Value {
 
 /// `deploy bundle` of the workstation under a binding written to `dir` with `text`.
 fn bundle_of(dir: &Path, text: &str) -> Result<Value, cli::Refusal> {
+    bundle_with(
+        dir,
+        text,
+        &repo_root().join("bundles/cloudspec-accepts.yaml"),
+    )
+}
+
+/// `bundle_of` against the accepted list in `accepts`.
+fn bundle_with(dir: &Path, text: &str, accepts: &Path) -> Result<Value, cli::Refusal> {
     let root = repo_root();
     let file = dir.join("b.yaml");
     std::fs::write(&file, text).unwrap();
@@ -45,10 +54,29 @@ fn bundle_of(dir: &Path, text: &str) -> Result<Value, cli::Refusal> {
         binding: &file,
         out: None,
         ports: Some(&root.join("blocks/ports.json")),
-        accepts: Some(&root.join("bundles/cloudspec-accepts.yaml")),
+        accepts: Some(accepts),
         kpis: Some(&root.join("kpis/catalogue.yaml")),
     })?;
     Ok(parse_yaml(answer["bundle"].as_str().unwrap()).unwrap())
+}
+
+/// The committed accepted list with `secret` among the keys of a UI's `upstream` it accepts, as
+/// a translator that can present an upstream credential would state it, written to `dir`.
+fn secret_copy(dir: &Path) -> PathBuf {
+    let text = std::fs::read_to_string(repo_root().join("bundles/cloudspec-accepts.yaml")).unwrap();
+    let with = text.replace(
+        "ui_upstream_keys: [unit, port, path]",
+        "ui_upstream_keys: [unit, port, path, secret]",
+    );
+    assert_ne!(text, with);
+    let file = dir.join("accepts-secret.yaml");
+    std::fs::write(&file, with).unwrap();
+    file
+}
+
+/// `bundle_of` against a list that accepts `upstream.secret`.
+fn secret_bundle(dir: &Path, text: &str) -> Result<Value, cli::Refusal> {
+    bundle_with(dir, text, &secret_copy(dir))
 }
 
 /// A binding that refines `base` (relative to the repository root) with `extra`.
@@ -767,15 +795,12 @@ fn the_built_in_sources_are_unchanged_by_a_ui_of_the_consumers_own() {
 const WITH_SECRET: &str = "ui:\n  operator:\n    upstream: {secret: ui-client-token}\nparts:\n  chat:\n    secrets: [ui-client-token]\n";
 
 /// A written bundle (a bundle `v`) through `deploy check`, its digest recomputed.
-fn check_bundle(dir: &Path, mut v: Value) -> Result<Value, cli::Refusal> {
+fn check_bundle(dir: &Path, mut v: Value, accepts: &Path) -> Result<Value, cli::Refusal> {
     v["binding"]["digest"] = json!(agenticspec_sim::deploy::digest(&v["binding"]["document"]));
     v["digest"] = json!(bundle::recompute(&v));
     let file: PathBuf = dir.join("bundle.yaml");
     std::fs::write(&file, bundle::write(&v)).unwrap();
-    cli::deploy_check(
-        &file,
-        Some(&repo_root().join("bundles/cloudspec-accepts.yaml")),
-    )
+    cli::deploy_check(&file, Some(accepts))
 }
 
 /// `ui.<ui>.upstream.secret` names the credential the UI presents to its upstream: the UI unit
@@ -784,7 +809,7 @@ fn check_bundle(dir: &Path, mut v: Value) -> Result<Value, cli::Refusal> {
 #[test]
 fn an_upstream_secret_is_carried_in_the_ui_unit_and_held_by_the_upstream_unit() {
     let dir = scratch("deploy-ui-upstream-secret");
-    let v = bundle_of(
+    let v = secret_bundle(
         &dir,
         &refining("bundles/bindings/operator-ui.yaml", WITH_SECRET),
     )
@@ -798,7 +823,8 @@ fn an_upstream_secret_is_carried_in_the_ui_unit_and_held_by_the_upstream_unit() 
     assert_eq!(unit(&v, "core")["secrets"], json!(["ui-client-token"]));
     assert_eq!(unit(&v, "control-plane-ui")["secrets"], json!([]));
     assert!(unit(&v, "control-plane-ui")["upstream"]["secret"].is_null());
-    check_bundle(&dir, v).unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+    check_bundle(&dir, v, &secret_copy(&dir))
+        .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
 }
 
 /// No part of the upstream unit declares the secret: `secret_undeclared`, naming the UI and the
@@ -806,7 +832,7 @@ fn an_upstream_secret_is_carried_in_the_ui_unit_and_held_by_the_upstream_unit() 
 #[test]
 fn an_upstream_secret_no_part_of_the_upstream_unit_declares_is_refused() {
     let dir = scratch("deploy-ui-upstream-secret-undeclared");
-    let r = bundle_of(
+    let r = secret_bundle(
         &dir,
         &refining(
             "bundles/bindings/operator-ui.yaml",
@@ -820,7 +846,7 @@ fn an_upstream_secret_no_part_of_the_upstream_unit_declares_is_refused() {
     assert!(r.detail.contains("unit core"), "{}", r.detail);
     assert!(r.detail.contains("ui-client-token"), "{}", r.detail);
     // A part of another unit declaring it is no help.
-    let r = bundle_of(
+    let r = secret_bundle(
         &dir,
         &refining(
             "bundles/bindings/operator-ui.yaml",
@@ -838,7 +864,7 @@ fn an_upstream_secret_that_is_no_name_is_refused_without_echoing_it() {
     let dir = scratch("deploy-ui-upstream-secret-value");
     let token: &str = &format!("sk{}{}", "0123456789abcdef".repeat(2), "0123456789");
     for secret in [token, "9871", "Token"] {
-        let r = bundle_of(
+        let r = secret_bundle(
             &dir,
             &refining(
                 "bundles/bindings/operator-ui.yaml",
@@ -859,7 +885,7 @@ fn an_upstream_secret_that_is_no_name_is_refused_without_echoing_it() {
 #[test]
 fn deploy_check_refuses_an_upstream_secret_the_unit_or_its_upstream_does_not_hold() {
     let dir = scratch("deploy-ui-upstream-secret-check");
-    let base = bundle_of(
+    let base = secret_bundle(
         &dir,
         &refining("bundles/bindings/operator-ui.yaml", WITH_SECRET),
     )
@@ -875,25 +901,90 @@ fn deploy_check_refuses_an_upstream_secret_the_unit_or_its_upstream_does_not_hol
     let mut v = base.clone();
     let i = at(&v, "operator-ui");
     v["units"][i]["secrets"] = json!([]);
-    let r = check_bundle(&dir, v).unwrap_err();
+    let r = check_bundle(&dir, v, &secret_copy(&dir)).unwrap_err();
     assert_eq!(r.code, "not_admitted", "{}", r.detail);
     assert_eq!(names(&r.detail), ["secret_undeclared"], "{}", r.detail);
     let mut v = base.clone();
     let i = at(&v, "core");
     v["units"][i]["secrets"] = json!([]);
     v["binding"]["document"]["parts"]["chat"]["secrets"] = json!([]);
-    let r = check_bundle(&dir, v).unwrap_err();
+    let r = check_bundle(&dir, v, &secret_copy(&dir)).unwrap_err();
     assert_eq!(names(&r.detail), ["secret_undeclared"], "{}", r.detail);
     assert!(r.detail.contains("ui-client-token"), "{}", r.detail);
     let token: &str = &format!("sk{}{}", "0123456789abcdef".repeat(2), "0123456789");
     let mut v = base.clone();
     let i = at(&v, "operator-ui");
     v["units"][i]["upstream"]["secret"] = json!(token);
-    let r = check_bundle(&dir, v).unwrap_err();
+    let r = check_bundle(&dir, v, &secret_copy(&dir)).unwrap_err();
     assert!(
         names(&r.detail).iter().any(|n| n == "secret_value"),
         "{}",
         r.detail
     );
     assert!(!r.detail.contains(token), "{}", r.detail);
+}
+
+/// The committed copy of the translator's accepted list names the commit it was copied from and
+/// states the three facts about what the interface slice added.
+#[test]
+fn the_copy_names_its_cloudspec_commit_and_states_what_it_accepts_of_the_interface_slice() {
+    let a = agenticspec_sim::deploy::admit::Accepts::load(
+        &repo_root().join("bundles/cloudspec-accepts.yaml"),
+    )
+    .unwrap();
+    assert_eq!(
+        a.cloudspec_commit.as_deref(),
+        Some("af104709c228e89942a128b370e536a391ff5a5b")
+    );
+    assert!(a.interface_ports);
+    assert!(a.env_forms.contains("served_names"));
+    let keys: Vec<&str> = a.ui_upstream_keys.iter().map(String::as_str).collect();
+    assert_eq!(keys, ["path", "port", "unit"]);
+}
+
+/// The translator has no construct that presents an upstream credential: `deploy bundle` against
+/// the copy refuses a UI with `upstream.secret` as a requirement the target does not meet, naming
+/// the UI, and admits the same binding without it.
+#[test]
+fn an_upstream_secret_is_not_admitted_against_the_copy() {
+    let dir = scratch("deploy-ui-upstream-secret-copy");
+    let r = bundle_of(
+        &dir,
+        &refining("bundles/bindings/operator-ui.yaml", WITH_SECRET),
+    )
+    .unwrap_err();
+    assert_eq!(r.code, "not_admitted", "{}", r.detail);
+    assert_eq!(names(&r.detail), ["unit_not_hosted"], "{}", r.detail);
+    assert!(
+        r.detail
+            .contains("ui: operator: upstream.secret is not in the accepted list"),
+        "{}",
+        r.detail
+    );
+    bundle_of(&dir, &refining("bundles/bindings/operator-ui.yaml", ""))
+        .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+}
+
+/// A written bundle whose UI unit carries `upstream.secret` is refused by `deploy check` against
+/// the copy, naming the unit; against a list that accepts the key it is admitted.
+#[test]
+fn deploy_check_refuses_an_upstream_secret_the_copy_does_not_accept() {
+    let dir = scratch("deploy-ui-upstream-secret-copy-check");
+    let v = secret_bundle(
+        &dir,
+        &refining("bundles/bindings/operator-ui.yaml", WITH_SECRET),
+    )
+    .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+    let real = repo_root().join("bundles/cloudspec-accepts.yaml");
+    let r = check_bundle(&dir, v.clone(), &real).unwrap_err();
+    assert_eq!(r.code, "not_admitted", "{}", r.detail);
+    assert_eq!(names(&r.detail), ["unit_not_hosted"], "{}", r.detail);
+    assert!(
+        r.detail
+            .contains("unit operator-ui: upstream.secret is not in the accepted list"),
+        "{}",
+        r.detail
+    );
+    check_bundle(&dir, v, &secret_copy(&dir))
+        .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
 }

@@ -92,6 +92,14 @@ pub struct Accepts {
     pub unit_kinds: BTreeSet<String>,
     /// Role names; a role written `<name>:<argument>` is accepted by its name.
     pub roles: BTreeSet<String>,
+    /// Whether the translator maps a unit's Interface ports to the served port of the ingress
+    /// entry that gives each.
+    pub interface_ports: bool,
+    /// The forms of an `env` value beyond text the translator accepts (`served_names`).
+    pub env_forms: BTreeSet<String>,
+    /// The keys of a UI's `upstream` the translator accepts (`unit`, `port`, `path`; `secret`
+    /// when it can present a credential).
+    pub ui_upstream_keys: BTreeSet<String>,
 }
 
 impl Accepts {
@@ -100,6 +108,9 @@ impl Accepts {
         if v["format"] != ACCEPTS_FORMAT {
             return Err(format!("not {ACCEPTS_FORMAT}"));
         }
+        let interface_ports = v["interface_ports"]
+            .as_bool()
+            .ok_or("no `interface_ports` (true or false)")?;
         let set = |k: &str| -> Result<BTreeSet<String>, String> {
             v[k].as_array()
                 .ok_or(format!("no `{k}`"))?
@@ -115,6 +126,9 @@ impl Accepts {
             cloudspec_commit: v["cloudspec_commit"].as_str().map(str::to_owned),
             unit_kinds: set("unit_kinds")?,
             roles: set("roles")?,
+            interface_ports,
+            env_forms: set("env_forms")?,
+            ui_upstream_keys: set("ui_upstream_keys")?,
         })
     }
 
@@ -125,6 +139,14 @@ impl Accepts {
 
     fn holds_role(&self, role: &str) -> bool {
         self.roles.contains(role.split(':').next().unwrap_or(role))
+    }
+
+    /// `unit_not_hosted` for `what` the list does not hold, written as `unit` and `what`.
+    pub fn unmet(unit: &str, what: &str) -> Finding {
+        finding(
+            "unit_not_hosted",
+            format!("{unit}: {what} is not in the accepted list"),
+        )
     }
 }
 

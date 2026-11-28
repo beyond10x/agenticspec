@@ -24,7 +24,7 @@
 //! [`super::scratch`] holds against its other mounts (`unit_mount_collision`). An entry of the
 //! wrong form, a relative path among them, is `unit_config_invalid`.
 
-use super::admit::Finding;
+use super::admit::{Accepts, Finding};
 use super::packing::{Packing, Unit};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
@@ -336,6 +336,28 @@ pub fn resolve(
         config.insert(SECRET_FILES.into(), Value::Array(files));
     }
     Ok((!config.is_empty()).then_some(Value::Object(config)))
+}
+
+/// `unit_not_hosted` for each `{served_names: host_port}` value of `env` the accepted list does
+/// not hold (`env_forms`), naming the unit, the source and the variable.
+pub fn unaccepted(binding: &Value, packing: &Packing, accepts: &Accepts) -> Vec<Finding> {
+    let mut out = Vec::new();
+    if accepts.env_forms.contains(SERVED_NAMES) {
+        return out;
+    }
+    for u in &packing.units {
+        for (at, _, entry) in sources(binding, u) {
+            for (k, v) in entry["env"].as_object().into_iter().flatten() {
+                if is_served_names(v) {
+                    out.push(Accepts::unmet(
+                        &format!("unit {}: {at}: env: {k}", u.name),
+                        "the value form served_names",
+                    ));
+                }
+            }
+        }
+    }
+    out
 }
 
 /// Every finding of the configuration a binding gives the units of a packing: those of

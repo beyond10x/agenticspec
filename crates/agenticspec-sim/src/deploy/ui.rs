@@ -546,6 +546,9 @@ pub fn findings(
             });
         }
         out.extend(hosted(&u.name, u.role, accepts));
+        if !up["secret"].is_null() && !accepts.ui_upstream_keys.contains("secret") {
+            out.push(Accepts::unmet(&format!("ui: {}", u.key), "upstream.secret"));
+        }
     }
     out
 }
@@ -726,6 +729,9 @@ pub fn check(bundle: &Value, accepts: &Accepts) -> Vec<Finding> {
             if let Some(role) = ROLES.iter().find(|x| *r == **x) {
                 out.extend(hosted(name, role, accepts));
             }
+        }
+        if !u["upstream"]["secret"].is_null() && !accepts.ui_upstream_keys.contains("secret") {
+            out.push(Accepts::unmet(&format!("unit {name}"), "upstream.secret"));
         }
     }
     out
