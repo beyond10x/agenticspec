@@ -8,8 +8,8 @@
 //!
 //! The digest of a bundle's sources covers the generator line, the architecture file and every
 //! document it nests, the binding file and every base it refines, each agent document it names,
-//! the ports file, the accepted list, the generator's own sources (this directory and the contract
-//! derivation), for a binding that asks for a built-in UI (`ui:`), what its archive is built from,
+//! the ports file, the accepted list, the generator's own sources (every `.rs` file of the simulator crate,
+//! [`generator`]), for a binding that asks for a built-in UI (`ui:`), what its archive is built from,
 //! and the archive of each UI of the consumer's own.
 //! [`check`] compares those digests without building a bundle; [`stale`] builds every bundle
 //! afresh and compares bytes.
@@ -27,22 +27,30 @@ pub const SOURCES: &str = "bundles/sources.sha256";
 /// The command that writes the fixture bundles.
 pub const REGENERATE: &str = "task bundles:generate";
 
-/// The generator's own sources, relative to the repository root.
-pub const GENERATOR: &[&str] = &[
-    "crates/agenticspec-sim/src/contract/derive.rs",
-    "crates/agenticspec-sim/src/contract/ingress.rs",
-    "crates/agenticspec-sim/src/deploy/admit.rs",
-    "crates/agenticspec-sim/src/deploy/binding.rs",
-    "crates/agenticspec-sim/src/deploy/bundle.rs",
-    "crates/agenticspec-sim/src/deploy/config.rs",
-    "crates/agenticspec-sim/src/deploy/grants.rs",
-    "crates/agenticspec-sim/src/deploy/mod.rs",
-    "crates/agenticspec-sim/src/deploy/packing.rs",
-    "crates/agenticspec-sim/src/deploy/scratch.rs",
-    "crates/agenticspec-sim/src/deploy/ui.rs",
-    "crates/agenticspec-sim/src/nest.rs",
-    "crates/agenticspec-sim/src/requirements.rs",
-];
+/// The directory whose every `.rs` file is a source of each bundle: the writer's modules and
+/// everything they reach (settings, checks, the contract derivation, requirements, nesting).
+pub const GENERATOR_DIR: &str = "crates/agenticspec-sim/src";
+
+/// The generator's own sources: every `.rs` file under [`GENERATOR_DIR`], in path order, so a
+/// module the writer comes to use is a source without a list to keep.
+pub fn generator(root: &Path) -> Result<Vec<PathBuf>, String> {
+    fn walk(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
+        let entries = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        for e in entries {
+            let p = e.map_err(|e| format!("{}: {e}", dir.display()))?.path();
+            if p.is_dir() {
+                walk(&p, out)?;
+            } else if p.extension().is_some_and(|x| x == "rs") {
+                out.push(p);
+            }
+        }
+        Ok(())
+    }
+    let mut out = Vec::new();
+    walk(&root.join(GENERATOR_DIR), &mut out)?;
+    out.sort_by_key(|p| relative(root, p));
+    Ok(out)
+}
 
 /// What the archive of a built-in UI is built from, a source of each bundle whose binding asks for
 /// one (`ui:`): the embedded operator app, panels and model, and the UI's derivation.
@@ -226,7 +234,7 @@ fn relative(root: &Path, path: &Path) -> String {
 pub fn digest(root: &Path, f: &Fixture) -> Result<String, String> {
     let mut text = format!("generator agenticspec {}\n", env!("CARGO_PKG_VERSION"));
     let mut files = sources(root, f)?;
-    files.extend(GENERATOR.iter().map(|g| root.join(g)));
+    files.extend(generator(root)?);
     for p in files {
         let bytes = std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))?;
         text.push_str(&format!("{} {}\n", hex(&bytes), relative(root, &p)));
