@@ -496,6 +496,36 @@ units:
     port: question.question
     settings: {}
   - instances: 1
+    part: control
+    port: architecture.actions
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.command
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.describe
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.feed
+    settings:
+      ingress: operator
+      protocol: event_stream
+  - instances: 1
+    part: control
+    port: architecture.read
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
     part: gateway
     port: gateway.call
     settings:
@@ -565,4 +595,4 @@ ingress:
 requirements: []
 agents: {}
 runtimes: {}
-digest: sha256:969d58b14e40e3f82b7c1b5b65ef11468ca5c563351bfa9c453da7d522d08116
+digest: sha256:df543ff783fbef24af062ae2d9ee6005e6745390f2e0466627b1bac31f09f935

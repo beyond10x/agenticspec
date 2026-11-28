@@ -15,7 +15,7 @@ use super::ui;
 use super::{digest, sha256};
 use crate::check::value;
 use crate::contract::derive::{Contract, link_name};
-use crate::contract::ingress::Kpis;
+use crate::contract::ingress::{self as ingress_form, Kpis, OpKind};
 use crate::doc::parse_yaml;
 use crate::nest;
 use crate::requirements as req;
@@ -335,8 +335,16 @@ pub fn build(inputs: &Inputs) -> Result<Bundle, Vec<Finding>> {
 
     let binding = &inputs.binding.doc;
     let mut units = Vec::new();
+    let mut interface = interface_ports(&contract["ingress"], &ingress);
     for pu in &plan.units {
-        units.push(unit(inputs, &plan, pu, &docs, &ingress));
+        let mut u = unit(inputs, &plan, pu, &docs, &ingress);
+        if let (Some(ports), Some(extra)) =
+            (u["ports"].as_array_mut(), interface.remove(&pu.unit.name))
+        {
+            ports.extend(extra);
+            sort_ports(ports);
+        }
+        units.push(u);
     }
     units.extend(ui_units);
     let mut agents = Map::new();
@@ -511,6 +519,120 @@ pub fn ingress(contract_ingress: &Value, binding: &Value, packing: &Packing) -> 
         }
     }
     ui::serve(&mut out, binding);
+    out
+}
+
+/// The Interface ports of each unit that serves an export, by unit: for each entry of the
+/// bundle's `ingress` (as [`ingress`] gives them), each port its protocol binds for the
+/// operations of its ingress in the contract (`contract_ingress`,
+/// [`crate::contract::ingress::interface_ports`]), as
+/// `{port, part, instances: 1, settings: {ingress, protocol}}` with the entry's part.
+pub fn interface_ports(
+    contract_ingress: &Value,
+    ingress: &[Value],
+) -> BTreeMap<String, Vec<Value>> {
+    let mut out: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+    for e in ingress {
+        let name = text(&e["ingress"]);
+        let kinds: BTreeSet<OpKind> = contract_ingress
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|i| i["name"] == name)
+            .flat_map(|i| i["operations"].as_array().into_iter().flatten())
+            .filter_map(|o| o["kind"].as_str().and_then(OpKind::parse))
+            .collect();
+        let protocol = text(&e["protocol"]);
+        for port in ingress_form::interface_ports(protocol, &kinds) {
+            out.entry(text(&e["unit"]).to_owned())
+                .or_default()
+                .push(json!({
+                    "port": port,
+                    "part": e["part"],
+                    "instances": 1,
+                    "settings": { "ingress": name, "protocol": protocol },
+                }));
+        }
+    }
+    out
+}
+
+/// Sort the ports of a unit: by part, then port, then settings.
+fn sort_ports(ports: &mut [Value]) {
+    ports.sort_by_cached_key(|p| {
+        (
+            text(&p["part"]).to_owned(),
+            text(&p["port"]).to_owned(),
+            p["settings"].to_string(),
+        )
+    });
+}
+
+/// Whether `port` is one of the Interface ports ([`crate::contract::ports::INTERFACE`]).
+fn is_interface(port: &Value) -> bool {
+    crate::contract::ports::INTERFACE
+        .iter()
+        .any(|i| port["port"] == i.name)
+}
+
+/// The `unit_ports_mismatch` findings of a written bundle: a unit of its packing whose
+/// Interface ports are not the ones its ingress entries give ([`interface_ports`] of the
+/// entries [`ingress`] derives from the contract, the binding and the packing). Each names the
+/// unit and the port, the ingress and the protocol of an entry it lost or gained.
+fn unit_interface_ports(bundle: &Value, binding: &Value, packing: &Packing) -> Vec<Finding> {
+    let contract_ingress = &bundle["contract"]["document"]["ingress"];
+    let expected = interface_ports(
+        contract_ingress,
+        &ingress(contract_ingress, binding, packing),
+    );
+    let key = |p: &Value| {
+        format!(
+            "{} (part {}, ingress {}, protocol {})",
+            text(&p["port"]),
+            text(&p["part"]),
+            text(&p["settings"]["ingress"]),
+            text(&p["settings"]["protocol"])
+        )
+    };
+    let mut out = Vec::new();
+    for u in &packing.units {
+        let written = bundle["units"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|x| x["name"] == u.name.as_str());
+        let mut have: Vec<&Value> = written
+            .and_then(|x| x["ports"].as_array())
+            .into_iter()
+            .flatten()
+            .filter(|p| is_interface(p))
+            .collect();
+        for want in expected.get(&u.name).into_iter().flatten() {
+            match have.iter().position(|p| *p == want) {
+                Some(i) => {
+                    have.remove(i);
+                }
+                None => out.push(Finding {
+                    refusal: "unit_ports_mismatch",
+                    detail: format!(
+                        "unit {}: lacks the Interface port {} its ingress entry gives",
+                        u.name,
+                        key(want)
+                    ),
+                }),
+            }
+        }
+        for extra in have {
+            out.push(Finding {
+                refusal: "unit_ports_mismatch",
+                detail: format!(
+                    "unit {}: lists the Interface port {}, which no ingress entry gives it",
+                    u.name,
+                    key(extra)
+                ),
+            });
+        }
+    }
     out
 }
 
@@ -698,6 +820,7 @@ pub const CHECK_REFUSALS: &[&str] = &[
     "agent_document_mismatch",
     "nested_document_mismatch",
     "nested_document_missing",
+    "unit_ports_mismatch",
 ];
 
 /// The `nested_document_mismatch` findings of the `nested` member of a written bundle: an entry
@@ -1045,7 +1168,7 @@ pub enum Refused {
 /// architecture under its binding and packing ([`admit`]), its agent documents against the parts that need them and the digests the
 /// binding pins, the bytes each agent document carries ([`CHECK_REFUSALS`]), the cron rule of
 /// each scheduled unit ([`packing::schedule_of`]), the runtime image of each core and service
-/// unit ([`unit_runtimes`]), the configuration of each unit ([`config::findings`],
+/// unit ([`unit_runtimes`]), the Interface ports of each unit ([`unit_interface_ports`]), the configuration of each unit ([`config::findings`],
 /// [`config::check_units`]), the scratch directories of each unit ([`scratch::findings`],
 /// [`scratch::check_units`]), and the secrets and
 /// egress of the binding and of each unit
@@ -1166,6 +1289,7 @@ pub fn check(bundle: &Value, accepts: &Accepts) -> Result<(), Refused> {
     findings.extend(served(arch, binding, &packing));
     findings.extend(unit_runtimes(bundle, arch, binding, &packing));
     findings.extend(unit_volumes(bundle));
+    findings.extend(unit_interface_ports(bundle, binding, &packing));
     let carried = bundle["ingress"].as_array().map_or(&[][..], Vec::as_slice);
     findings.extend(config::findings(binding, &packing, carried));
     findings.extend(config::check_units(bundle, &packing));

@@ -610,6 +610,36 @@ units:
     settings:
       every: 1h
   - instances: 1
+    part: control
+    port: architecture.actions
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.command
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.describe
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.feed
+    settings:
+      ingress: operator
+      protocol: event_stream
+  - instances: 1
+    part: control
+    port: architecture.read
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
     part: gateway
     port: gateway.call
     settings:
@@ -799,4 +829,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:0a1cdc84a493bd9821e5c11ab14f36d7f9c3fc9c9a7b3e04ad5bfe027fbe8afc
+digest: sha256:c2f1523140a736ecb1951b92bd3d9e4c4e1ad0ab8416d210d183870ae095f93a

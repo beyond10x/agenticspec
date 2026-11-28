@@ -67,6 +67,30 @@ pub fn carries(protocol: &str) -> Option<&'static [OpKind]> {
         .map(|(_, k)| *k)
 }
 
+/// The Interface ports ([`super::ports::INTERFACE`]) an export binds the unit that serves it to:
+/// its protocol, the operation kind the ingress's interface must have for the port (`None`: any
+/// interface), the port. `http` gives read with views, command and actions with commands, and
+/// describe; `event_stream` gives feed with feeds; every other protocol gives none.
+pub const INTERFACE_PORTS: &[(&str, Option<OpKind>, &str)] = &[
+    ("http", Some(OpKind::View), "architecture.read"),
+    ("http", Some(OpKind::Command), "architecture.command"),
+    ("http", Some(OpKind::Command), "architecture.actions"),
+    ("http", None, "architecture.describe"),
+    ("event_stream", Some(OpKind::Feed), "architecture.feed"),
+];
+
+/// The Interface ports an export of `protocol` binds, for an interface whose operations are of
+/// the kinds `kinds` ([`INTERFACE_PORTS`]), in name order.
+pub fn interface_ports(protocol: &str, kinds: &BTreeSet<OpKind>) -> Vec<&'static str> {
+    let mut out: Vec<&'static str> = INTERFACE_PORTS
+        .iter()
+        .filter(|(p, k, _)| *p == protocol && k.is_none_or(|k| kinds.contains(&k)))
+        .map(|(_, _, port)| *port)
+        .collect();
+    out.sort_unstable();
+    out
+}
+
 /// One operation of a resolved interface.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Operation {

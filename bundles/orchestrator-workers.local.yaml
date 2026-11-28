@@ -483,6 +483,36 @@ units:
       job_limit: 10m
       kind: build_slots
   - instances: 1
+    part: control
+    port: architecture.actions
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.command
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.describe
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
+    part: control
+    port: architecture.feed
+    settings:
+      ingress: operator
+      protocol: event_stream
+  - instances: 1
+    part: control
+    port: architecture.read
+    settings:
+      ingress: operator
+      protocol: http
+  - instances: 1
     part: gateway
     port: gateway.call
     settings:
@@ -576,4 +606,4 @@ ingress:
 requirements: []
 agents: {}
 runtimes: {}
-digest: sha256:c0e73940735bcba559cb30d6524f1ddaa208c9efe0100b90d7fb4cdb9b5308e7
+digest: sha256:ba95481b68b335eadca0feb02ae3684ddd15b7ef361ffab2504805d375446781
