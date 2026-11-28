@@ -32,5 +32,15 @@
     {"command": "agentic.question.Answer", "input": {"question_id": "00000000-0000-4000-8000-d74009500000", "option": "A"}, "accepted": {"question_id": "00000000-0000-4000-8000-d74009500000", "option": "A", "state": "Answered"}},
     {"command": "agentic.question.Answer", "input": {"question_id": "00000000-0000-4000-8000-d740095000ff", "option": "A"}, "refused": {"outcome": "unknown", "error": "agentic.question.UnknownQuestion", "question_id": "00000000-0000-4000-8000-d740095000ff"}},
     {"command": "agentic.question.Withdraw", "input": {"question_id": "00000000-0000-4000-8000-d74009500001"}, "accepted": {"question_id": "00000000-0000-4000-8000-d74009500001", "state": "Withdrawn"}}
-  ]
+  ],
+  "retained_from": {"harness": 4},
+  "describe": {
+    "ingress": "operator",
+    "ports": [
+      {"port": "harness.session", "part": "team.lead"},
+      {"port": "question.question", "part": "team.lead"},
+      {"port": "harness.session", "part": "team.worker"},
+      {"port": "question.question", "part": "team.worker"}
+    ]
+  }
 }

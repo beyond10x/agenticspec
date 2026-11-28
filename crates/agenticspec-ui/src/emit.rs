@@ -85,7 +85,7 @@ fn prop(name: &str) -> String {
 fn client(app: &App) -> String {
     let mut s = head_ts(app);
     s.push_str(
-        "//\n// The typed client of the reads, commands and channels the document names. A read is\n// `GET /api/views/<view>?<params>`, answered `{\"rows\": [...]}`; a command is\n// `POST /api/commands/<command>` with its input as JSON, answered `{\"row\": ...}` (a refusal the\n// command declares is status 422 with its row); a channel is `GET /api/channels/<channel>`, a\n// stream of server-sent events named by the event they carry; the action set is `GET /api/actions`\n// (404 when the source has none). The interface is `ui/runtime.openapi.yaml` of agenticspec.\n\n",
+        "//\n// The typed client of the reads, commands and channels the document names. A read is\n// `GET /api/views/<view>?<params>`, answered `{\"rows\": [...]}`; a command is\n// `POST /api/commands/<command>` with its input as JSON, answered `{\"row\": ...}` (a refusal the\n// command declares is status 422 with its row); a channel is `GET /api/channels/<channel>`, a\n// stream of server-sent events named by the event they carry; the action set is `GET /api/actions`\n// (404 when the source has none), the description `GET /api/describe` (404 likewise). The\n// interface is `ui/runtime.openapi.yaml` of agenticspec.\n\n",
     );
     s.push_str("export type Value = string | number | boolean | null | Value[] | { [key: string]: Value };\nexport type Row = Record<string, Value>;\n\n");
     for (view, sig) in &app.reads {
@@ -225,12 +225,29 @@ export interface ActionEntry {
   grant_id?: string;
 }
 
+/** A view, command or event of a description (R6) and whether the source serves it. */
+export interface ServedEntry {
+  name: string;
+  served: boolean;
+}
+
+/** What the source serves at the scope (R6): the architecture, the parts in scope and the ingress. */
+export interface Description {
+  architecture_id: string;
+  name: string;
+  revision_id: string;
+  parts: { path: string; instances: number; views: ServedEntry[]; commands: ServedEntry[]; feeds: ServedEntry[] }[];
+  ingress: { name: string; operations: string[] };
+}
+
 export interface Client {
   read<V extends keyof Reads>(view: V, params: Reads[V]['params']): Promise<Row[]>;
   command<C extends keyof Commands>(command: C, input: Commands[C]['input']): Promise<CommandAnswer>;
   subscribe(channel: ChannelName, params: Record<string, Value>, onEvent: (event: string, data: Value) => void): () => void;
   /** The action set at the client's scope, or null when the source has none (404). */
   actions(): Promise<ActionEntry[] | null>;
+  /** What the source serves at the client's scope, or null when the source has no R6 (404). */
+  describe(): Promise<Description | null>;
   /** The same client under `path` below its base: the scope a widget reads (`/scopes/<architecture>/<part>`). */
   scope(path: string): Client;
 }
@@ -329,6 +346,25 @@ export function createClient(base = '', fetcher: typeof fetch = (input, init) =>
       }
       if (!Array.isArray(b)) throw new Refused(r.status, 'InvalidAnswer', 'an action set is a list');
       return b as unknown as ActionEntry[];
+    },
+    async describe() {
+      const r = await fetcher(`${base}/api/describe`, { credentials: 'include' });
+      if (r.status === 404) return null;
+      const t = await r.text();
+      let b: Value;
+      try {
+        b = JSON.parse(t) as Value;
+      } catch {
+        throw new Refused(r.status, 'InvalidAnswer', t.slice(0, 200));
+      }
+      if (!r.ok) {
+        const e = (b ?? {}) as Record<string, Value>;
+        throw new Refused(r.status, String(e.error ?? r.status), String(e.message ?? ''));
+      }
+      if (b === null || typeof b !== 'object' || !Array.isArray((b as Record<string, Value>).parts)) {
+        throw new Refused(r.status, 'InvalidAnswer', 'a description holds a list parts');
+      }
+      return b as unknown as Description;
     },
     scope(path) {
       return createClient(`${base}${path}`, fetcher);

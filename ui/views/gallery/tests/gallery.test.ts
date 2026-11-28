@@ -31,6 +31,9 @@ function fake(rows: Row[]) {
     async actions() {
       return null;
     },
+    async describe() {
+      return null;
+    },
     scope(path) {
       state.scopes.push(path);
       return client;

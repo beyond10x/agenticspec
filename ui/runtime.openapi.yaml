@@ -37,7 +37,10 @@ info:
     scope carries the events in scope by the rule of R1 applied to the event's fields, the `scope`
     field of the event's data first. A reconnect
     with `Last-Event-ID: c` receives exactly the events that followed the event of cursor c, in
-    order, and none at or before it.
+    order, and none at or before it. When the source no longer holds the events after c, the
+    reconnect is answered 410 with `{"error": "cursor_expired", "cursor": "<c>"}`
+    (`CursorExpired`) and no event, never a stream that skips what is gone; the client then
+    rereads the state through R1.
 
 
     R4 command: `POST /api/commands/{command}` with the command's input as a JSON object answers
@@ -56,9 +59,18 @@ info:
     refuses a command R5 does not allow.
 
 
+    R6 describe: `GET /api/describe` answers what the source serves at the scope (`Description`):
+    the architecture (`architecture_id`, `name`, `revision_id`); each part R3 `Parts` lists at the
+    scope, with its path, its copies (`instances`) and the views, commands and feeds of the blocks
+    of the ports it uses (from the contract and the surface of the port catalogue), each marked
+    `served` true or false by this source; and the ingress the source answers for, with the
+    operations it answers. A view marked served does not answer `view_not_served` on R1. A source
+    without R6 answers 404; `agenticspec ui conform` then counts R6 as skipped.
+
+
     Every request carries credentials, `Authorization: Bearer <token>` or the session cookie of
     the host's sign-in. A request without valid credentials is refused with 401 before anything is
-    dispatched, and its body holds no `rows` and no `row`. The generated client sends cookies
+    dispatched, and its body holds no `rows`, no `row` and no `parts`. The generated client sends cookies
     (`credentials: include`, `withCredentials`), so a source on another origin than the page
     answers CORS with credentials for that origin.
 
@@ -130,6 +142,13 @@ paths:
               schema: {type: string}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '410':
+          description: >-
+            The source no longer holds the events after the cursor of `Last-Event-ID`; no event is
+            sent. The client rereads the state through R1.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CursorExpired'}
   /api/commands/{command}:
     post:
       operationId: command
@@ -171,6 +190,19 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '404':
           description: The source has no R5; every action is shown and R4 refuses.
+  /api/describe:
+    get:
+      operationId: describe
+      summary: R6, what the source serves at the scope
+      responses:
+        '200':
+          description: The architecture, the parts in scope with what each serves, and the ingress.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Description'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '404':
+          description: The source has no R6; `agenticspec ui conform` counts R6 as skipped.
 components:
   securitySchemes:
     bearer:
@@ -249,6 +281,16 @@ components:
               scope:
                 type: string
                 description: '`{architecture_id}`, `{architecture_id}/{part path}` or `{architecture_id}/{part path}/{instance}`.'
+    CursorExpired:
+      type: object
+      required: [error, cursor]
+      properties:
+        error:
+          const: cursor_expired
+        cursor:
+          type: string
+          description: The cursor of the reconnect's `Last-Event-ID`, as it was sent.
+      additionalProperties: false
     ViewNotServed:
       type: object
       required: [error, view]
@@ -294,6 +336,65 @@ components:
         grant_id:
           type: string
           description: The grant the evaluator relied on; present when `allowed` is true.
+    Description:
+      type: object
+      required: [architecture_id, name, revision_id, parts, ingress]
+      properties:
+        architecture_id:
+          type: string
+        name:
+          type: string
+          description: The architecture's name.
+        revision_id:
+          type: string
+          description: The revision the source runs.
+        parts:
+          type: array
+          description: Every part R3 `Parts` lists at the scope, and no other.
+          items:
+            type: object
+            required: [path, instances, views, commands, feeds]
+            properties:
+              path:
+                type: string
+                description: The part path, such as `team.lead`.
+              instances:
+                type: integer
+                minimum: 1
+                description: How many copies of the part run.
+              views:
+                type: array
+                description: The views of the blocks of the ports the part uses.
+                items: {$ref: '#/components/schemas/Served'}
+              commands:
+                type: array
+                description: The commands of the blocks of the ports the part uses.
+                items: {$ref: '#/components/schemas/Served'}
+              feeds:
+                type: array
+                description: The events of the blocks of the ports the part uses.
+                items: {$ref: '#/components/schemas/Served'}
+        ingress:
+          type: object
+          required: [name, operations]
+          properties:
+            name:
+              type: string
+              description: The ingress the source answers for, such as `operator`.
+            operations:
+              type: array
+              description: The `operationId` of each operation of this document the source answers.
+              items: {type: string}
+    Served:
+      type: object
+      required: [name, served]
+      properties:
+        name:
+          type: string
+          description: The qualified name of the view, command or event.
+        served:
+          type: boolean
+          description: Whether this source answers it.
     Error:
       type: object
       required: [error]
@@ -307,3 +408,4 @@ components:
         anyOf:
           - required: [rows]
           - required: [row]
+          - required: [parts]

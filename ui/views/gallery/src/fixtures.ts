@@ -4,7 +4,7 @@
 // source of ui/views/source/source.json does (the runtime interface, ui/runtime.openapi.yaml): only
 // the rows and events in scope of the placements, the placement views of the architecture, and the
 // action set of the source's first principal by its grants. At the root it answers every row and
-// has no action set.
+// has no action set. It has no description (R6) at any scope.
 import { Refused, type ActionEntry, type Client, type Row, type Value } from './generated/client';
 
 export interface ViewFixture {
@@ -158,6 +158,9 @@ export function fixtureClient(fixtures: ViewFixture[], channels: ChannelScript[]
             const grant = evaluate(file, principal, command, scope.path);
             return grant ? { command, allowed: true, grant_id: grant } : { command, allowed: false };
           });
+      },
+      async describe() {
+        return null;
       },
       scope(path) {
         const s = parseScope(path);
