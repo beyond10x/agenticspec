@@ -114,6 +114,9 @@ commands:
             architecture: input.architecture
             source: input.source
 
+  # UNMAPPED: no actor may issue ArchiveDraft and studio-server does not accept it:
+  # `agenticstudio serve` archives no draft. Open question for the owner: grant it to the user and
+  # accept it once the server archives drafts, or remove the command until then.
   - name: studio.draft.ArchiveDraft
     naming:
       display: Archive a draft

@@ -1,0 +1,56 @@
+# A human that grants a delegation to itself closes a cycle of one link: the grant is refused
+# (`self-delegation`, DelegationCycle) and nothing is granted. The same grant to another principal
+# stands. Synthesis gives `self-delegation` of GrantDelegation no scenario of its own, so this one
+# walks it.
+type: ess-scenario/7
+domain: agentic.delegation
+scenario: grant-to-itself
+summary: A grant from a human to itself is refused with DelegationCycle; to another principal it is granted.
+
+timeline:
+  - at: 2026-11-29T12:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    actor: agentic.architecture.Deployer
+    caller: {party: 00000000-0000-4000-8000-0000000000d1, party_kind: Principal}
+    input: {principal_id: 00000000-0000-4000-8000-000000000e21, kind: Human, name: owner, at: 2026-11-29T12:00:00Z}
+    outcome: registered
+
+  - at: 2026-11-29T12:00:01Z
+    command: agentic.principal.RegisterPrincipal
+    actor: agentic.architecture.Deployer
+    caller: {party: 00000000-0000-4000-8000-0000000000d1, party_kind: Principal}
+    input: {principal_id: 00000000-0000-4000-8000-000000000e22, kind: Agent, name: operator, at: 2026-11-29T12:00:01Z}
+    outcome: registered
+
+  # the human to itself
+  - at: 2026-11-29T12:00:02Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-000000000e31
+      delegator: 00000000-0000-4000-8000-000000000e21
+      delegate: 00000000-0000-4000-8000-000000000e21
+      action: Approve
+      expires_at: null
+      excludes: []
+      at: 2026-11-29T12:00:02Z
+    outcome: self-delegation
+    error:
+      name: agentic.delegation.DelegationCycle
+      fields: {delegate: 00000000-0000-4000-8000-000000000e21}
+    no_events: [agentic.delegation.DelegationGranted]
+
+  - at: 2026-11-29T12:00:03Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-000000000e32
+      delegator: 00000000-0000-4000-8000-000000000e21
+      delegate: 00000000-0000-4000-8000-000000000e22
+      action: Approve
+      expires_at: null
+      excludes: []
+      at: 2026-11-29T12:00:03Z
+    outcome: granted
+
+assert:
+  - view: agentic.delegation.ActiveDelegations
+    contains: {delegation_id: 00000000-0000-4000-8000-000000000e32}

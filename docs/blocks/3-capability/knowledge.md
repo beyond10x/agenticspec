@@ -22,7 +22,7 @@ What an agent is given before it acts: instructions, skills, memory entries, con
 
 ## Used by
 
-- [agent](../4-agent/agent.md) · layer 4 · 3 references
+- [agent](../4-agent/agent.md) · layer 4 · 4 references
 
 ## Entities
 

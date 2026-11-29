@@ -19,7 +19,7 @@ The one place model calls pass. A gateway holds upstreams, each an endpoint of `
 ## Depends on
 
 - [model](model.md) · layer 2 · 14 references
-- [principal](../1-principals/principal.md) · layer 1 · 4 references
+- [principal](../1-principals/principal.md) · layer 1 · 5 references
 - [shared](../0-foundation/shared.md) · layer 0 · 10 references
 
 ## Used by
@@ -49,6 +49,7 @@ Relations:
 
 - `route` references **Route** of [model](model.md) (one, by `route_id`)
 - `upstream` references **Upstream** (one, by `upstream_id`)
+- `caller_principal` references **Principal** of [principal](../1-principals/principal.md) (one, by `caller`)
 
 <Lifecycle entity={"Call"} initial={"Recorded"} states={["Completed","Recorded"]} terminal={["Completed"]} transitions={[{"from":["Recorded"],"name":"complete","to":"Completed"}]} />
 
@@ -90,7 +91,7 @@ Relations:
 
 ### AdmitCall
 
-**Admit a call.** Decide one call and record it. The gateway names the upstream it picked for the route and reports what the caller's budget holds; the answers are admitted, over-budget, rate-limited and no-upstream, and each leaves a record. A call on an unknown gateway, or on one that does not serve, is an error and leaves no record, except that a call naming an upstream that does not exist is recorded no-upstream whatever state the gateway is in. UNMAPPED: how the gateway picks an upstream for a route is not modelled; and a draining gateway cannot refuse a call that names a missing upstream before recording it: ESS answers a missing row before it reads any row's state, and an outcome over the upstream's fields needs the missing-row outcome beside it (design/ess-repro/missing-row-before-state/).
+**Admit a call.** Decide one call and record it. The gateway names the upstream it picked for the route and reports what the caller's budget holds; the answers are admitted, over-budget, rate-limited and no-upstream, and each leaves a record. A call on an unknown gateway, or on one that does not serve, is an error and leaves no record, except that a call naming an upstream that does not exist is recorded no-upstream whatever state the gateway is in. UNMAPPED: how the gateway picks an upstream for a route is not modelled; and a draining gateway cannot refuse a call that names a missing upstream before recording it. ESS limit (0.99.17): a missing row answers before any row's state, and an outcome over the upstream's fields needs the missing-row outcome beside it (design/ess-repro/missing-row-before-state/; an ESS draft story lets a missing-row refusal answer before the held-state outcomes of its command).
 
 Called by: Gateway.
 

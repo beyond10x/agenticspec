@@ -13,20 +13,22 @@ naming:
   display: Delegation
 
 # UNMAPPED: the acting principal of ActUnderDelegation, DelegateOnward and RevokeDelegation is a
-# field of the request (principal_id, delegator), not the caller's credential. ESS reads a caller
-# attribute in a command guard but not in a when_related guard, and synthesis cannot arrange the
-# pair beside the related rows. Establishing who is calling belongs to the layers above
-# (authority, channel). Open question for the owner.
+# field of the request (principal_id, delegator), not the caller's credential. ESS limit (0.99.17):
+# a `when_related` predicate reads no `caller` attribute (ESS-COMMAND-003), and DelegateOnward
+# compares the delegator with the parent link's stored delegate. Establishing who is calling
+# belongs to the layers above (authority, channel).
 #
-# UNMAPPED: a delegate is not checked against the principal registry. With the check, the
-# comparison of the stored delegate with the acting principal could not be arranged by synthesis
-# and no outcome of DelegateOnward got a scenario. A delegation to an unregistered principal is
-# accepted. Open question for the owner.
+# UNMAPPED: a delegate is not checked against the principal registry; a delegation to an
+# unregistered or retired principal is accepted. ESS limit (0.99.17, measured 2026-11-29):
+# `no-such-delegate` and `delegate-retired` validate on GrantDelegation, but beside them synthesis
+# arranges no parent link for DelegateOnward/delegated (ESS-SYNTH-003), and every later command on
+# a delegation loses its scenarios with it.
 #
-# UNMAPPED: a cycle is refused only for self-delegation. A chain running back to its root human or
-# to an earlier delegate is not refused: a guard comparing a stored principal with the input, or a
-# row-set over active delegations, could not be arranged by synthesis. Open question: a depth
-# limit, or the guard once ESS can synthesize it.
+# UNMAPPED: a cycle is refused only for self-delegation (GrantDelegation and DelegateOnward). A link
+# back to the chain's root, to the parent link's delegator or to a principal that already holds the
+# action under an active link is not refused. ESS limit (0.99.17, measured 2026-11-29): each guard
+# validates (a predicate on the parent link over `root` and `delegator`, or a row set over active
+# delegations), and beside each synthesis arranges no DelegateOnward/delegated (ESS-SYNTH-003).
 #
 # UNMAPPED: the root human cannot revoke a link granted by an agent further down; only the
 # delegator of a link revokes it (the links granted directly from it end with it). Open question.
@@ -269,6 +271,11 @@ commands:
         error: agentic.delegation.InvalidExpiry
         payload:
           agentic.delegation.InvalidExpiry: {delegation_id: input.delegation_id}
+      - name: self-delegation
+        when: delegator == delegate
+        error: agentic.delegation.DelegationCycle
+        payload:
+          agentic.delegation.DelegationCycle: {delegate: input.delegate}
       - name: no-such-delegator
         when_related: {via: input.delegator, exists: false}
         error: agentic.delegation.UnknownPrincipal
@@ -417,11 +424,12 @@ commands:
           agentic.delegation.DelegationRevoked:
             delegation_id: input.delegation_id
             at: input.at
-        # UNMAPPED: revoking a link must end every link granted from it, at any depth. ESS has no
-        # transitive closure, so only the links granted directly from this one are revoked here
-        # (`affects:`). A link two steps down stays Active; ActUnderDelegation does not walk the
-        # chain. Open question for the owner: limit chains to depth 2, or accept that a consumer
-        # walks the parents.
+        # UNMAPPED: revoking a link must end every link granted from it, at any depth. ESS limit
+        # (0.99.17): an `affects:` row set selects by the subject's own fields and has no
+        # transitive closure, so only the links granted directly from this one are revoked here.
+        # A link two steps down stays Active; ActUnderDelegation does not walk the chain. Open
+        # question for the owner: limit chains to depth 2, or accept that a consumer walks the
+        # parents.
         affects:
           - entity: agentic.delegation.Delegation
             where: parent_delegation_id == subject.delegation_id

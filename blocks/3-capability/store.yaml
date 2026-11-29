@@ -144,8 +144,19 @@ entities:
         target: agentic.store.Record
         cardinality: one
         via: supersedes
-    # UNMAPPED: that every record in `derived_from` exists is not refused here; a guard over the
-    # rows an input list names is beyond what ESS 0.99.2 arranges (see `agentic.experiment`).
+      - name: derived_from
+        kind: references
+        target: agentic.store.Record
+        cardinality: many
+        via: derived_from
+      - name: recorder
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: recorded_by
+    # UNMAPPED: that every record in `derived_from` exists is not refused here. ESS limit (0.99.17):
+    # a guard on the members of a list through their related rows is not arranged by synthesis;
+    # fixed in ESS 0.99.19, after the pin.
     lifecycle:
       initial: Writing
       states: [Writing, Present, Failed, Superseded, Expired, Deleted]
@@ -200,6 +211,11 @@ entities:
         target: agentic.store.Record
         cardinality: one
         via: record_id
+      - name: reader
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: read_by
     lifecycle:
       initial: Requested
       states: [Requested, Returned, Failed]
@@ -250,6 +266,11 @@ entities:
         target: agentic.store.Store
         cardinality: one
         via: store_id
+      - name: reader
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: read_by
     lifecycle:
       initial: Requested
       states: [Requested, Answered, Failed]
@@ -581,8 +602,10 @@ commands:
         compare-and-set: refused when that record is no longer present. The new record is Writing
         until the put is confirmed, which supersedes the old one. An artifact is never revised.
     # UNMAPPED: a revision into a retired store is not refused here; the store lies two references
-    # away, beyond what a guard of ESS 0.99.2 reads. PutRecord refuses it for the first record
-    # under a key.
+    # away. ESS limit (0.99.17): a guard's `via` follows one reference
+    # (design/ess-repro/guard-through-two-relations/; ESS story "at the new format a when_related
+    # via is a chain of declared references"). PutRecord refuses it for the first record under a
+    # key.
     input:
       - {name: supersedes, type: agentic.shared.RecordId}
       - {name: revision, type: Integer}
@@ -881,7 +904,8 @@ commands:
         payload:
           agentic.store.UnknownRecord: {record_id: input.record_id}
       # UNMAPPED: that the record returned lies under the store and key of the get is the store
-      # service's to hold; a guard on the related record cannot read the get's stored fields.
+      # service's to hold. ESS limit (0.99.17): a `when_related` predicate reads the related row's
+      # fields and the input, not the subject's stored fields (ESS-COMMAND-003).
       - name: not-present
         when_related: {via: input.record_id, predicate: state != Present}
         error: agentic.store.RecordNotPresent

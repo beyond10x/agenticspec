@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: scheduled-loops
-ports_digest: 8c15f3a1d92e37bf7cbd5cab8e2f5e53a76f7edd816df8bb9e6515b43d0de53f
+ports_digest: 221462568aa95b4d9140d5768f72cad718195525774d59de16819037ecd1ccde
 ports:
   - port: resource.claim
     part: builds

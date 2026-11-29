@@ -18,8 +18,8 @@ The definition of an agent. An agent is a principal of kind Agent with a name. I
 
 ## Depends on
 
-- [knowledge](../3-capability/knowledge.md) · layer 3 · 3 references
-- [tool](../3-capability/tool.md) · layer 3 · 3 references
+- [knowledge](../3-capability/knowledge.md) · layer 3 · 4 references
+- [tool](../3-capability/tool.md) · layer 3 · 4 references
 - [model](../2-intelligence/model.md) · layer 2 · 5 references
 - [principal](../1-principals/principal.md) · layer 1 · 8 references
 - [shared](../0-foundation/shared.md) · layer 0 · 9 references
@@ -71,6 +71,8 @@ Identified by `agent_revision_id` ([`AgentRevisionId`](../0-foundation/shared.md
 Relations:
 
 - `agent` references **Agent** (one, by `agent_id`)
+- `tools` references **Tool** of [tool](../3-capability/tool.md) (many, by `tools`)
+- `knowledge` references **KnowledgeItem** of [knowledge](../3-capability/knowledge.md) (many, by `knowledge`)
 
 <Lifecycle entity={"AgentRevision"} initial={"Published"} states={["Published","Retired"]} terminal={["Retired"]} transitions={[{"from":["Published"],"name":"retire","to":"Retired"}]} />
 
