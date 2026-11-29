@@ -1,0 +1,96 @@
+# RecordWrite answers in the order not-the-holder, read-only, past-expiry. Synthesis arranges no
+# lease of a read-only workspace that a write reaches (ESS-SYNTH-003), so this scenario walks the
+# three refusals on one read-only workspace: a write by a party that is not the holder is refused
+# as NotTheHolder, the holder's write under a live lease as ReadOnlyWorkspace, and the holder's
+# write under a lease past its expiry as ReadOnlyWorkspace too, not LeasePastExpiry. The
+# interpreter's clock is the time of the run, so an expiry in January 2026 lies in the past of any
+# run, as in write-past-lease-expiry.yaml.
+type: ess-scenario/7
+domain: agentic.workspace
+scenario: write-read-only-precedence
+summary: A write under a lease of a read-only workspace is refused as not the holder first, then as read-only, before its expiry is read.
+
+arrange:
+  - instance: base
+    entity: agentic.workspace.Workspace
+  - instance: live
+    entity: agentic.workspace.Lease
+  - instance: stale
+    entity: agentic.workspace.Lease
+
+timeline:
+  - at: 2026-01-15T09:00:00Z
+    command: agentic.workspace.CreateWorkspace
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input: {kind: ScratchCopy, sharing: SharedReadOnly, base_revision: rev-1}
+    outcome: created
+    capture: {instance: base, event: agentic.workspace.WorkspaceCreated, field: workspace_id}
+
+  - at: 2026-01-15T09:00:01Z
+    command: agentic.workspace.RequestLease
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input: {workspace_id: {$instance: base}, expires_at: 2999-12-31T00:00:00Z}
+    outcome: requested
+    capture: {instance: live, event: agentic.workspace.LeaseRequested, field: lease_id}
+
+  - at: 2026-01-15T09:00:02Z
+    command: agentic.workspace.RequestLease
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input: {workspace_id: {$instance: base}, expires_at: 2026-01-15T08:00:00Z}
+    outcome: requested
+    capture: {instance: stale, event: agentic.workspace.LeaseRequested, field: lease_id}
+
+  - at: 2026-01-15T09:00:03Z
+    command: agentic.workspace.GrantLease
+    actor: agentic.workspace.Keeper
+    input: {lease_id: {$instance: live}}
+    outcome: granted-shared
+
+  - at: 2026-01-15T09:00:04Z
+    command: agentic.workspace.GrantLease
+    actor: agentic.workspace.Keeper
+    input: {lease_id: {$instance: stale}}
+    outcome: granted-shared
+
+  - at: 2026-01-15T09:00:05Z
+    command: agentic.workspace.RecordWrite
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b2}
+    input: {lease_id: {$instance: live}, path: src/a.rs}
+    outcome: not-the-holder
+    error:
+      name: agentic.workspace.NotTheHolder
+    no_events: [agentic.workspace.PathWritten]
+
+  - at: 2026-01-15T09:00:06Z
+    command: agentic.workspace.RecordWrite
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input: {lease_id: {$instance: live}, path: src/a.rs}
+    outcome: read-only
+    error:
+      name: agentic.workspace.ReadOnlyWorkspace
+    no_events: [agentic.workspace.PathWritten]
+
+  - at: 2026-01-15T09:00:07Z
+    command: agentic.workspace.RecordWrite
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input: {lease_id: {$instance: stale}, path: src/a.rs}
+    outcome: read-only
+    error:
+      name: agentic.workspace.ReadOnlyWorkspace
+    no_events: [agentic.workspace.PathWritten]
+
+assert:
+  - view: agentic.workspace.Leases
+    excludes:
+      lease_id: {$instance: live}
+      writes: 1
+  - view: agentic.workspace.Leases
+    excludes:
+      lease_id: {$instance: stale}
+      writes: 1

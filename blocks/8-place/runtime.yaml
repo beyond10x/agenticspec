@@ -340,6 +340,10 @@ commands:
         error: agentic.runtime.UnknownWorkload
         payload:
           agentic.runtime.UnknownWorkload: {workload_id: input.workload_id}
+      # UNMAPPED: an instance of a workload whose sandbox was retired after PlaceWorkload is not
+      # refused (SandboxNotActive). The guard has to read the workload named by the input and the
+      # sandbox that workload references; `when_related` follows one reference, and a list in `via:`
+      # is refused. Reproduction: design/ess-repro/guard-through-two-relations/.
       - name: started
         creates: agentic.runtime.Instance
         instance: instance_id

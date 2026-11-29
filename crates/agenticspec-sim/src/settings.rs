@@ -72,6 +72,9 @@ pub struct Setting {
     pub name: String,
     pub ty: Type,
     pub default: Option<Value>,
+    /// The block refuses a part without it: `agenticspec sim check` refuses a part that lacks
+    /// the setting (`setting_invalid`). A required setting has no default.
+    pub required: bool,
     pub narrows: Narrows,
     pub summary: String,
 }
@@ -191,8 +194,8 @@ fn setting(at: &str, v: &Value) -> Result<Setting, String> {
         .to_string();
     let at = format!("{at}.{name}");
     const KEYS: &[&str] = &[
-        "name", "type", "unit", "min", "max", "default", "enum", "values", "list", "narrows",
-        "summary",
+        "name", "type", "unit", "min", "max", "default", "required", "enum", "values", "list",
+        "narrows", "summary",
     ];
     if let Some(k) = v
         .as_object()
@@ -228,6 +231,17 @@ fn setting(at: &str, v: &Value) -> Result<Setting, String> {
     }
     if !v["unit"].is_null() && !v["unit"].is_string() {
         return Err(format!("{at}: `unit` is {}, expected a text", v["unit"]));
+    }
+    if !v["required"].is_null() && !v["required"].is_boolean() {
+        return Err(format!(
+            "{at}: `required` is {}, expected true or false",
+            v["required"]
+        ));
+    }
+    if v["required"] == true && !v["default"].is_null() {
+        return Err(format!(
+            "{at}: `required` and `default` together: a part that must name the setting takes no default"
+        ));
     }
     let kind = match v["type"].as_str() {
         Some("number") => Kind::Number,
@@ -294,6 +308,7 @@ fn setting(at: &str, v: &Value) -> Result<Setting, String> {
             max: bound("max")?,
         },
         default: (!v["default"].is_null()).then(|| v["default"].clone()),
+        required: v["required"] == true,
         narrows,
         summary: v["summary"].as_str().unwrap_or("").to_string(),
     };

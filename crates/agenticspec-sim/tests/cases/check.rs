@@ -134,7 +134,8 @@ fn a_border_naming_no_part_is_refused() {
 #[test]
 fn a_part_nothing_reaches_is_refused() {
     let mut a = base();
-    a["parts"]["spare"] = json!({"block": "pool", "kind": "build_slots", "capacity": 4});
+    a["parts"]["spare"] =
+        json!({"block": "pool", "kind": "build_slots", "capacity": 4, "job_limit": "10m"});
     assert_eq!(
         refused(&a),
         vec![("unreachable_parts".into(), "spare".into())]

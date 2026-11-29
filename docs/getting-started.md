@@ -123,7 +123,10 @@ Every key of a part other than `block` is a setting, and the part's block declar
 it takes and of what type: the "Settings" section of each block page lists them with type, unit and
 default. The check refuses a setting the block does not declare (`setting_unknown`) and a value
 outside its type or range (`setting_invalid`, for example `capacity: many` on a pool), each naming
-the part, the setting and what was expected. A setting whose values are a block's own enum takes
+the part, the setting and what was expected. A setting marked `required` has no default and the part
+must name it: a pool names its `capacity` and its `job_limit` (the time limit of every claim on
+it), a question its `default` and `default_after`, and a part without one is refused
+(`setting_invalid`). A workspace's `kind` is `checkout`, `scratch_copy` or `worktree`. A setting whose values are a block's own enum takes
 the word (`sharing: shared_read_only`) or the variant as the block writes it (`SharedReadOnly`);
 both are one value, and what the simulator, the contract and the deployment bundle write carries
 the word. A `model_share` names only model parts the part reaches over `model_call`, and gives at

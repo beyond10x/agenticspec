@@ -90,7 +90,7 @@ Relations:
 
 ### AdmitCall
 
-**Admit a call.** Decide one call and record it. The gateway names the upstream it picked for the route and reports what the caller's budget holds; the answers are admitted, over-budget, rate-limited and no-upstream, and each leaves a record. A call on an unknown gateway, or on one that does not serve, is an error and leaves no record. UNMAPPED: how the gateway picks an upstream for a route is not modelled.
+**Admit a call.** Decide one call and record it. The gateway names the upstream it picked for the route and reports what the caller's budget holds; the answers are admitted, over-budget, rate-limited and no-upstream, and each leaves a record. A call on an unknown gateway, or on one that does not serve, is an error and leaves no record, except that a call naming an upstream that does not exist is recorded no-upstream whatever state the gateway is in. UNMAPPED: how the gateway picks an upstream for a route is not modelled; and a draining gateway cannot refuse a call that names a missing upstream before recording it: ESS answers a missing row before it reads any row's state, and an outcome over the upstream's fields needs the missing-row outcome beside it (design/ess-repro/missing-row-before-state/).
 
 Called by: Gateway.
 
@@ -290,7 +290,7 @@ Called by: Gateway operator.
 
 ## Settings
 
-The settings a part of this block carries in an architecture document. `agenticspec sim check` refuses any other setting (`setting_unknown`) and a value outside its type (`setting_invalid`); the contract copies a setting into the ports it narrows. The last rows of each table are the settings every part takes. What no setting here types (a file, a path, an audience, the use of a model) goes into the part's `notes`, a map with free keys and values that the check takes as written and nothing reads.
+The settings a part of this block carries in an architecture document. `agenticspec sim check` refuses any other setting (`setting_unknown`) and a value outside its type (`setting_invalid`), and a part that lacks a setting marked `required` in the default column; the contract copies a setting into the ports it narrows. The last rows of each table are the settings every part takes. What no setting here types (a file, a path, an audience, the use of a model) goes into the part's `notes`, a map with free keys and values that the check takes as written and nothing reads.
 
 A part `gateway`:
 

@@ -9,7 +9,9 @@ summary: >-
   `15m`, `24h`, `1d`, or a number of seconds; `min` and `max` in seconds), string (`list: true`
   takes a non-empty list of texts), part (the name
   of another part; `list: true` takes a list of names) and shares (a map from the name of a part
-  to a number of at least 0). `default` is the value a part takes without the setting; `narrows`
+  to a number of at least 0). `default` is the value a part takes without the setting; `required:
+  true` marks a setting its block cannot do without, which a part must name (the check refuses a
+  part without it, `setting_invalid`) and which has no default; `narrows`
   names the contract ports it narrows, `all` every port the part uses. `notes` (type notes) is a
   map with free keys and values: what a document records about a part that no setting types
   (a file, a path, an audience, the use of a model). The check takes any map, and the simulator,
@@ -78,7 +80,7 @@ blocks:
   - kind: workspace
     domain: agentic.workspace
     settings:
-      - {name: kind, type: string, narrows: all, summary: "What kind of workspace the part provides."}
+      - {name: kind, type: enum, enum: agentic.workspace.WorkspaceKind, narrows: all, summary: "What kind of workspace the part provides: a checkout of the files, a scratch copy of them, or a worktree of a repository."}
       - {name: sharing, type: enum, enum: agentic.shared.Sharing, narrows: all, summary: "Whether more than one holder may use one workspace."}
 
   - kind: sandbox
@@ -103,9 +105,8 @@ blocks:
     domain: agentic.resource
     settings:
       - {name: kind, type: enum, enum: agentic.resource.PoolKind, narrows: [resource.claim], summary: "What the pool hands out."}
-      - {name: capacity, type: integer, unit: slots, min: 1, narrows: [resource.claim], summary: "How many claims the pool holds at once; without it, no limit."}
-      - {name: job_limit, type: duration, min: 1s, narrows: [resource.claim], summary: "How long one claim may hold a slot; without it, no limit."}
-      - {name: order, type: enum, values: [fifo, lifo, priority], default: fifo, summary: "The order the pool grants waiting claims in: first come first served (fifo), newest first (lifo), or by the claim's priority."}
+      - {name: capacity, type: integer, unit: slots, min: 1, required: true, narrows: [resource.claim], summary: "How many claims the pool holds at once; a claim over it waits in the queue, in the order it joined."}
+      - {name: job_limit, type: duration, min: 1s, required: true, narrows: [resource.claim], summary: "How long one claim may hold a slot, the time limit of every claim on the pool; a claim held longer ends expired."}
 
   - kind: trigger
     domain: agentic.trigger
@@ -155,8 +156,8 @@ blocks:
   - kind: question
     domain: agentic.question
     settings:
-      - {name: default, type: string, summary: "The option a question of this part takes when no answer comes in time."}
-      - {name: default_after, type: duration, min: 0, summary: "How long a question waits for an answer before its default is taken; without it, it waits until answered."}
+      - {name: default, type: string, required: true, summary: "The letter of the option a question of this part takes when no answer comes by its deadline; the question offers it."}
+      - {name: default_after, type: duration, min: 0, required: true, summary: "How long a question waits for an answer, from the time it is asked, before its default is taken: its deadline."}
 
   - kind: process
     domain: agentic.process

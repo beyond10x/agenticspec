@@ -13,7 +13,7 @@ architecture: refused
 parts:
   you:   { block: principal, kind: human }
   coder: { block: agent, harness: coding }
-  stray: { block: pool, kind: build_slots, capacity: 1 }
+  stray: { block: pool, kind: build_slots, capacity: 1, job_limit: 10m }
 links:
   - { from: you, to: coder,  carries: prompt }
   - { from: you, to: nobody, carries: prompt }

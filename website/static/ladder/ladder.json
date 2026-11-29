@@ -1260,7 +1260,7 @@
           "count": 1,
           "family": "place",
           "id": "base",
-          "label": "snapshot",
+          "label": "scratch copy",
           "trust": "a reproducible starting state"
         },
         {
@@ -1676,7 +1676,7 @@
           "count": 1,
           "family": "place",
           "id": "base",
-          "label": "snapshot",
+          "label": "scratch copy",
           "trust": "a reproducible starting state"
         },
         {
@@ -2176,7 +2176,7 @@
           "count": 1,
           "family": "place",
           "id": "base",
-          "label": "snapshot",
+          "label": "scratch copy",
           "trust": "a reproducible starting state"
         },
         {
@@ -2767,7 +2767,7 @@
           "count": 1,
           "family": "place",
           "id": "base",
-          "label": "snapshot",
+          "label": "scratch copy",
           "trust": "a reproducible starting state"
         },
         {

@@ -372,8 +372,13 @@ commands:
         Decide one call and record it. The gateway names the upstream it picked for the route and
         reports what the caller's budget holds; the answers are admitted, over-budget,
         rate-limited and no-upstream, and each leaves a record. A call on an unknown gateway, or
-        on one that does not serve, is an error and leaves no record. UNMAPPED: how the gateway
-        picks an upstream for a route is not modelled.
+        on one that does not serve, is an error and leaves no record, except that a call naming
+        an upstream that does not exist is recorded no-upstream whatever state the gateway is in.
+        UNMAPPED: how the gateway picks an upstream for a route is not modelled; and a draining
+        gateway cannot refuse a call that names a missing upstream before recording it: ESS
+        answers a missing row before it reads any row's state, and an outcome over the upstream's
+        fields needs the missing-row outcome beside it
+        (design/ess-repro/missing-row-before-state/).
     input:
       - {name: inference_id, type: agentic.shared.InferenceId}
       - {name: gateway_id, type: agentic.shared.GatewayId}
