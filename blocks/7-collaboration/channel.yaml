@@ -144,12 +144,13 @@ entities:
       - name: entry_limits
         type: Optional<agentic.channel.EntryLimits>
         summary: The length limit of each entry kind; required on a board, and read on no other channel.
-      # An Operator channel is owned by one human and the delegate acting for that human.
-      # UNMAPPED: whether `owner` is a Human principal and whether `delegation_id` delegates from
-      # it to the other party are facts of agentic.principal and agentic.delegation (layer 1). The
-      # relations are declared; the guard that reads those facts (`when_related` into those
-      # domains) is not written yet. Until then the channel stores the two identifiers and
-      # refuses an Operator channel without them.
+      # An Operator channel is owned by one human and the delegate acting for that human:
+      # OpenChannel refuses it without both, with an owner that is no registered human
+      # principal, and with a delegation that is not an active delegation granted by the owner.
+      # UNMAPPED: that the delegation's delegate is the other party is not refused. The parties
+      # are `agentic.channel.PartyId`, the delegate an `agentic.shared.PrincipalId`, and ESS
+      # 0.99.17 compares no two identifier types, nor reads a caller attribute inside a
+      # `when_related` guard.
       - name: owner
         type: Optional<agentic.shared.PrincipalId>
       - name: delegation_id
@@ -418,6 +419,32 @@ errors:
   - name: agentic.channel.OperatorWithoutOwner
     summary: An Operator channel names no owner or no delegation; it is owned by one human and its delegate.
 
+  - name: agentic.channel.UnknownOwner
+    summary: The owner named is no registered principal; nothing was opened.
+    fields:
+      - name: owner
+        type: Optional<agentic.shared.PrincipalId>
+
+  - name: agentic.channel.OwnerNotHuman
+    summary: The owner of an Operator channel is a human principal; nothing was opened.
+    fields:
+      - name: owner
+        type: Optional<agentic.shared.PrincipalId>
+
+  - name: agentic.channel.UnknownDelegation
+    summary: No delegation of this identity was granted; nothing was opened.
+    fields:
+      - name: delegation_id
+        type: Optional<agentic.shared.DelegationId>
+
+  - name: agentic.channel.DelegationNotFromOwner
+    summary: >-
+      The delegation of an Operator channel is not an active delegation granted by its owner;
+      nothing was opened.
+    fields:
+      - name: delegation_id
+        type: Optional<agentic.shared.DelegationId>
+
   - name: agentic.channel.DirectIsNotShared
     summary: A shared channel is a topic, a queue or a board; a direct channel is opened with its other party.
 
@@ -550,6 +577,32 @@ commands:
             - kind == Operator
             - any: [not defined(owner), not defined(delegation_id)]
         error: agentic.channel.OperatorWithoutOwner
+      # ESS answers a missing related row before any input guard, so an owner or a delegation
+      # nobody registered or granted is refused on a channel of any kind.
+      - name: unknown-owner
+        when_related: {via: input.owner, exists: false}
+        error: agentic.channel.UnknownOwner
+        payload:
+          agentic.channel.UnknownOwner: {owner: input.owner}
+      - name: unknown-delegation
+        when_related: {via: input.delegation_id, exists: false}
+        error: agentic.channel.UnknownDelegation
+        payload:
+          agentic.channel.UnknownDelegation: {delegation_id: input.delegation_id}
+      - name: owner-not-human
+        when: kind == Operator
+        when_related: {via: input.owner, predicate: kind != Human}
+        error: agentic.channel.OwnerNotHuman
+        payload:
+          agentic.channel.OwnerNotHuman: {owner: input.owner}
+      - name: delegation-not-from-owner
+        when: kind == Operator
+        when_related:
+          via: input.delegation_id
+          predicate: {any: [delegator != input.owner, state != Active]}
+        error: agentic.channel.DelegationNotFromOwner
+        payload:
+          agentic.channel.DelegationNotFromOwner: {delegation_id: input.delegation_id}
       - name: opened
         creates: agentic.channel.Channel
         instance: channel_id

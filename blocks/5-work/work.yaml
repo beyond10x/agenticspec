@@ -7,9 +7,10 @@ summary: >-
   once; a deliverable is what a run hands back, a
   proposal or an artifact (a record of an artifact store, `agentic.store`), accepted only with
   evidence, which is a list of store records. The block holds no goal text, only its
-  digest. UNMAPPED: at most one open run per assignment, ending an assignment ending its runs,
-  and a task being Done only with an accepted deliverable are not enforced here; the first two need
-  a row-set guard that synthesis cannot arrange, the third belongs to the process evaluator.
+  digest. An assignment has at most one open run (StartRun refuses a second one).
+  UNMAPPED: ending an assignment does not end its runs here (EndAssignment leaves them to the
+  runtime's EndRun, RunOutcome Stopped), and a task is completed without an accepted deliverable
+  (TaskEnd leaves that to the process's evaluator). Open questions for the owner.
 
 naming:
   wire: work
@@ -88,6 +89,11 @@ entities:
       - name: closed_as
         type: Optional<agentic.work.TaskEnd>
     relations:
+      - name: requester
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: requested_by
       - name: parent
         kind: references
         target: agentic.work.Task
@@ -144,6 +150,11 @@ entities:
         target: agentic.agent.AgentRevision
         cardinality: one
         via: agent_revision_id
+      - name: principal
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: on_behalf_of
     lifecycle:
       initial: Offered
       states: [Offered, Active, Completed, Released]
@@ -187,6 +198,11 @@ entities:
         target: agentic.work.Assignment
         cardinality: one
         via: assignment_id
+      - name: session
+        kind: references
+        target: agentic.harness.HarnessSession
+        cardinality: one
+        via: harness_session_id
       - name: route
         kind: references
         target: agentic.model.Route
@@ -292,10 +308,17 @@ entities:
         target: agentic.store.Record
         cardinality: one
         via: artifact_id
-    # UNMAPPED: that the artifact is a record of an artifact store, and that each evidence record
-    # exists and was not recorded by the submitting agent alone, is not refused here; the first is
-    # a guard over a record synthesis does not arrange, the second a guard over the rows an input
-    # list names. KPI `evidence_unresolved` counts what slips through.
+      - name: evidence_records
+        kind: references
+        target: agentic.store.Record
+        cardinality: many
+        via: evidence
+    # The artifact is a record of an artifact store (SubmitDeliverable refuses an unknown record
+    # and a record of another kind of store).
+    # UNMAPPED: that each evidence record exists and was not recorded by the submitting agent alone
+    # is not refused here: it is a guard over the rows an input list names, which ESS 0.99.17
+    # cannot state (a list member read through a related row; fixed in ESS 0.99.19). KPI
+    # `evidence_unresolved` counts what slips through.
     lifecycle:
       initial: Proposed
       states: [Proposed, Accepted, Rejected]
@@ -451,6 +474,24 @@ errors:
 
   - name: agentic.work.ArtifactMissing
     summary: A deliverable of kind Artifact names no artifact.
+
+  - name: agentic.work.ArtifactNotFound
+    summary: The artifact named is no record of any store.
+    fields:
+      - name: artifact_id
+        type: agentic.shared.RecordId
+
+  - name: agentic.work.NotAnArtifact
+    summary: The record named belongs to a store that is not an artifact store.
+    fields:
+      - name: artifact_id
+        type: agentic.shared.RecordId
+
+  - name: agentic.work.RunAlreadyOpen
+    summary: The assignment has a run that is running or suspended; it has one open run at a time.
+    fields:
+      - name: assignment_id
+        type: agentic.shared.AssignmentId
 
 commands:
   - name: agentic.work.CreateTask
@@ -793,6 +834,19 @@ commands:
           agentic.work.AssignmentNotActive:
             assignment_id: input.assignment_id
         summary: A run on an assignment that is not Active (offered, completed or released) is refused.
+      - name: run-open
+        when_related:
+          entity: agentic.work.Run
+          where:
+            all:
+              - assignment_id == input.assignment_id
+              - state != Ended
+          exists: true
+        error: agentic.work.RunAlreadyOpen
+        payload:
+          agentic.work.RunAlreadyOpen:
+            assignment_id: input.assignment_id
+        summary: An assignment has at most one open run; a second run waits until the first has ended.
       - name: started
         creates: agentic.work.Run
         instance: run_id
@@ -1003,12 +1057,25 @@ commands:
         payload:
           agentic.work.AssignmentNotFound:
             assignment_id: input.assignment_id
+      - name: artifact-not-found
+        when_related: {via: input.artifact_id, exists: false}
+        error: agentic.work.ArtifactNotFound
+        payload:
+          agentic.work.ArtifactNotFound:
+            artifact_id: input.artifact_id
       - name: assignment-not-active
         when_related: {via: input.assignment_id, predicate: state != Active}
         error: agentic.work.AssignmentNotActive
         payload:
           agentic.work.AssignmentNotActive:
             assignment_id: input.assignment_id
+      - name: not-an-artifact
+        when_related: {via: input.artifact_id, predicate: kind != Artifact}
+        error: agentic.work.NotAnArtifact
+        payload:
+          agentic.work.NotAnArtifact:
+            artifact_id: input.artifact_id
+        summary: The artifact a deliverable hands back is a record of an artifact store.
       - name: submitted
         creates: agentic.work.Deliverable
         instance: deliverable_id

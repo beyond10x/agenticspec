@@ -18,7 +18,7 @@ What wakes an agent. A trigger names what it waits for (a post its subscription 
 
 ## Depends on
 
-- [channel](channel.md) · layer 7 · 9 references
+- [channel](channel.md) · layer 7 · 10 references
 - [process](../5-work/process.md) · layer 5 · 4 references
 - [work](../5-work/work.md) · layer 5 · 6 references
 - [agent](../4-agent/agent.md) · layer 4 · 6 references
@@ -47,10 +47,11 @@ Identified by `firing_id` ([`FiringId`](../0-foundation/shared.md#type-firingid)
 | `started_at` | `optional timestamp` |  |
 | `ended_at` | `optional timestamp` |  |
 | `failure` | `optional string` |  |
-| `subject_key` | `optional string` | The subject and the state entry an OnEvent firing is for, so a second firing for the same entry can be told as a duplicate. UNMAPPED: the refusal of a duplicate is not written; it needs a row-set guard over the trigger's firings, which costs synthesis time (see RecordStart) (consumer gap G15). Under a subject policy other than Another, RecordStart refuses to start a firing while another of the same subject has started. |
+| `subject_key` | `optional string` | The subject and the state entry an OnEvent firing is for, so a second firing for the same entry can be told as a duplicate. Under a subject policy other than Another, RecordStart refuses to start a firing while another of the same subject has started. |
 
 Relations:
 
+- `post` references **Post** of [channel](channel.md) (one, by `post_id`)
 - `run` references **Run** of [work](../5-work/work.md) (one, by `run_id`)
 - `harness_session` references **HarnessSession** of [harness](../4-agent/harness.md) (one, by `harness_session_id`)
 
