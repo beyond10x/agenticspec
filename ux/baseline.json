@@ -35,8 +35,8 @@
         "value": 120.5,
         "tolerance": 6.03
       },
-      "layout_shift.score": {
-        "value": 0.0047,
+      "layout_shift.max_window": {
+        "value": 0.005,
         "tolerance": 0.01
       }
     },
@@ -69,8 +69,8 @@
         "value": 120.5,
         "tolerance": 6.03
       },
-      "layout_shift.score": {
-        "value": 0.0074,
+      "layout_shift.max_window": {
+        "value": 0.008,
         "tolerance": 0.01
       }
     },
@@ -103,7 +103,7 @@
         "value": 139,
         "tolerance": 6.95
       },
-      "layout_shift.score": {
+      "layout_shift.max_window": {
         "value": 0.0001,
         "tolerance": 0.01
       }
@@ -137,7 +137,7 @@
         "value": 139,
         "tolerance": 6.95
       },
-      "layout_shift.score": {
+      "layout_shift.max_window": {
         "value": 0.0002,
         "tolerance": 0.01
       }
@@ -171,7 +171,7 @@
         "value": 166,
         "tolerance": 8.3
       },
-      "layout_shift.score": {
+      "layout_shift.max_window": {
         "value": 0.0001,
         "tolerance": 0.01
       }
@@ -205,7 +205,7 @@
         "value": 139,
         "tolerance": 6.95
       },
-      "layout_shift.score": {
+      "layout_shift.max_window": {
         "value": 0.0002,
         "tolerance": 0.01
       }
@@ -239,7 +239,7 @@
         "value": 193,
         "tolerance": 9.65
       },
-      "layout_shift.score": {
+      "layout_shift.max_window": {
         "value": 0.0001,
         "tolerance": 0.01
       }
@@ -273,7 +273,7 @@
         "value": 139,
         "tolerance": 6.95
       },
-      "layout_shift.score": {
+      "layout_shift.max_window": {
         "value": 0.0002,
         "tolerance": 0.01
       }
@@ -307,7 +307,7 @@
         "value": 210,
         "tolerance": 10.5
       },
-      "layout_shift.score": {
+      "layout_shift.max_window": {
         "value": 0,
         "tolerance": 0.01
       }
@@ -341,7 +341,7 @@
         "value": 187,
         "tolerance": 9.35
       },
-      "layout_shift.score": {
+      "layout_shift.max_window": {
         "value": 0,
         "tolerance": 0.01
       }
@@ -375,8 +375,8 @@
         "value": 124,
         "tolerance": 6.2
       },
-      "layout_shift.score": {
-        "value": 0.0051,
+      "layout_shift.max_window": {
+        "value": 0.005,
         "tolerance": 0.01
       }
     },
@@ -409,8 +409,8 @@
         "value": 123.5,
         "tolerance": 6.18
       },
-      "layout_shift.score": {
-        "value": 0.0081,
+      "layout_shift.max_window": {
+        "value": 0.008,
         "tolerance": 0.01
       }
     },
@@ -443,7 +443,7 @@
         "value": 201,
         "tolerance": 10.05
       },
-      "layout_shift.score": {
+      "layout_shift.max_window": {
         "value": 0.0001,
         "tolerance": 0.01
       }
@@ -477,7 +477,75 @@
         "value": 159,
         "tolerance": 7.95
       },
-      "layout_shift.score": {
+      "layout_shift.max_window": {
+        "value": 0.0002,
+        "tolerance": 0.01
+      }
+    },
+    "quiet-session@1440x900": {
+      "screen_only.actions": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "screen_only.looks": {
+        "value": 2,
+        "tolerance": 0
+      },
+      "screen_only.time_to_act_steps.max": {
+        "value": 1,
+        "tolerance": 0.05
+      },
+      "glance_cost.median": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "glance_cost.p95": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "reading_load.max": {
+        "value": 146,
+        "tolerance": 7.3
+      },
+      "reading_load.median": {
+        "value": 144,
+        "tolerance": 7.2
+      },
+      "layout_shift.max_window": {
+        "value": 0.0001,
+        "tolerance": 0.01
+      }
+    },
+    "quiet-session@1280x720": {
+      "screen_only.actions": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "screen_only.looks": {
+        "value": 2,
+        "tolerance": 0
+      },
+      "screen_only.time_to_act_steps.max": {
+        "value": 1,
+        "tolerance": 0.05
+      },
+      "glance_cost.median": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "glance_cost.p95": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "reading_load.max": {
+        "value": 142,
+        "tolerance": 7.1
+      },
+      "reading_load.median": {
+        "value": 137.5,
+        "tolerance": 6.88
+      },
+      "layout_shift.max_window": {
         "value": 0.0002,
         "tolerance": 0.01
       }

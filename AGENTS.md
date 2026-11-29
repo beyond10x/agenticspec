@@ -339,7 +339,7 @@ Beside the crates, `ui/` holds:
   scenario cards and their truths. Its `rotating` names the round's rotating card: gated and measured
   like the rest and left out of the trend's sums, which name how many scenarios they cover. Its
   `decision` names the open design decision: its B is built
-  behind an address parameter (`?layout=b`), passes the same gates on the decision's scenarios and
+  behind an address parameter, passes the same gates on the decision's scenarios and
   is measured beside A in a round; the ratchet reads only A.
 - The fast loop runs in `task check:app` (`scripts/check-app.sh`): every scenario at the gating
   viewports 1440x900 and 1280x720 in both themes.
@@ -347,6 +347,8 @@ Beside the crates, `ui/` holds:
   - The layout contract and axe-core run at every state (`app/e2e/layout.ts`).
   - Every scenario is done once more by keyboard alone, and the decision's scenarios on B too.
   - One test per finding is in `app/e2e/findings.spec.ts`.
+  - Each expectation of a card names what checks it (`CHECKS` in `app/e2e/scenarios.ts`); the
+    report prints them, and `app/e2e/records.spec.ts` fails on a card without one per expectation.
   - The ratchet compares with `ux/baseline.json` (`app/e2e/ratchet.spec.ts`). An improved metric
     is taken into the baseline in the same change with
     `UX_RATCHET=write npx playwright test --project=ratchet`, which keeps an entry whose value is
@@ -418,7 +420,7 @@ Beside the crates, `ui/` holds:
 | `ui/operator/` | the generic operator app of `agenticspec ui build` (Vue over `ui/kit` and `/views`): it reads `config.json`, `views.json`, `contract.json` and `ports.json` beside it at start and calls the runtime interface at `config.json`'s `api_base`. Its browser test is `e2e/`, over one static server with a fixture adapter and over one `agenticspec ui serve` of the workstation (`e2e/serve.spec.ts`, the operator UI at `/` and the control-plane UI at `/control/`). `src/Control*.vue` and `src/control.ts` draw the pages across parts of a layout with a `control` key |
 | `ui/operator/built/`, `ui/operator/built.sources.sha256` | the committed build of the app (`index.html`, `app.js`, `app.css`, fixed names), which the binary embeds, and the digest of its sources (the app without `e2e/`, `ui/kit/src`, `ui/views/src`, the generated panels, `ui/package.json`, `ui/package-lock.json`) and of the built files. Never edited: `task operator:build` (`scripts/operator-app.sh --write`) rebuilds both after a change of those sources; `task check:operator` compares the digest without node, `task slow:operator` builds afresh and compares bytes |
 | `scripts/operator-app.sh`, `scripts/check-operator.sh` | the digest check, `--write` and `--slow` of the operator app; `task check:operator`: the digest, the app's types, `agenticspec ui build` of the workstation into `target/operator/workstation` and its browser test over one static server and fixture adapter |
-| `scripts/check-app.sh` | `task check:app`: types, vitest, the build, and the Playwright gates and ratchet of `ux/` |
+| `scripts/check-app.sh` | `task check:app`: types of the app and of `app/e2e` (`app/e2e/tsconfig.json`), vitest, the build, and the Playwright gates and ratchet of `ux/` |
 | `scripts/check-ui-kit.sh`, `scripts/check-studio.sh` | `task check:ui-kit` and `task check:studio` (`ui/kit`, `ui/studio`, `crates/agenticstudio/e2e`); `SCREENS=1` writes screenshots into `target/screens` |
 | `studio/studio.ui.yaml` | the studio app as an `ess-ui/1` document over the `studio` model (`studio/components.yaml` serves it); its `unmapped` entries name what the document cannot say yet |
 | `ux/` | the ui-iteration-loop: adapter, scenarios, `baseline.json`, `round.sh`, rounds and findings |

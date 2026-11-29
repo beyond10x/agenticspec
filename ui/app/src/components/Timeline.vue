@@ -114,6 +114,14 @@ const lanesGeo = computed(() =>
     let ctx = '';
     if (turns.length) {
       const pts = turns.map((t) => ({ x: at(t), y: cy(t.context_max ?? 0) }));
+      // A wash narrower than 6 px (one turn, or turns within a moment) is widened around its middle,
+      // so a lane that worked shows it (UXF-034).
+      const span = pts[pts.length - 1].x - pts[0].x;
+      if (span < 6) {
+        const pad = (6 - span) / 2;
+        pts.unshift({ x: pts[0].x - pad, y: pts[0].y });
+        pts.push({ x: pts[pts.length - 1].x + pad, y: pts[pts.length - 1].y });
+      }
       let d = `M${pts[0].x.toFixed(1)},${y0 + laneH - 5}`;
       for (const p of pts) d += `L${p.x.toFixed(1)},${p.y.toFixed(1)}`;
       d += `L${pts[pts.length - 1].x.toFixed(1)},${y0 + laneH - 5}Z`;

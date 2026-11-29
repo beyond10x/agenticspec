@@ -164,19 +164,14 @@ test('UXF-012 a check says what it counted and an unsure verdict in words', asyn
   expect(status).toEqual(['Found · 1 match', 'Not certain · 1 possible match', 'Passed']);
 });
 
-// UXF-013 is open: design decision R-03-D1 (ux/rounds/R-04/decision.md). Its B is built behind ?layout=b.
-test('UXF-013 B of R-03-D1: with ?layout=b and a found check, the Agents and Checks row stands above the timeline', async ({ page }) => {
+// UXF-013 and UXF-021 closed on decision R-03-D1, answered A: the timeline stands above the Agents and
+// Checks row, and the address parameter of B is gone.
+test('UXF-013 decided A (R-03-D1): the timeline stands above the checks, with or without ?layout=b', async ({ page }) => {
   const top = (region: string) => page.locator(`[data-ux-region="${region}"]`).evaluate((el) => el.getBoundingClientRect().top);
-  await at(page, SESSION, 'light');
-  expect(await top('timeline'), 'A: the timeline first').toBeLessThan(await top('checks'));
-  await at(page, `${SESSION}?layout=b`, 'light');
-  expect(await top('checks'), 'B: the checks first').toBeLessThan(await top('timeline'));
-  await page.getByRole('link', { name: '← Sessions' }).click();
-  await settle(page);
-  await page.getByRole('row').filter({ hasText: 'Fix the planner' }).click();
-  await settle(page);
-  await expect(page.locator('[data-ux-region="checks"] .hint')).toHaveText('nothing found');
-  expect(await top('timeline'), 'B with nothing found: the order of A').toBeLessThan(await top('checks'));
+  for (const path of [SESSION, `${SESSION}?layout=b`]) {
+    await at(page, path, 'light');
+    expect(await top('timeline'), path).toBeLessThan(await top('checks'));
+  }
 });
 
 test('UXF-014 the arrow keys read the marks of a focused lane', async ({ page }) => {
@@ -390,3 +385,81 @@ for (const [path, check] of [['/session/ses-demo-0003', 'Waiting on human'], [SE
     await expect(row.locator('.about')).toHaveText(/^Looks for: /);
   });
 }
+
+// UXF-028: the event filters are a radio group: one Tab stop (the chosen filter), and the arrow
+// keys, Home and End move the choice and the focus, wrapping at the ends.
+test('UXF-028 the event filters are one Tab stop and the arrow keys move the choice', async ({ page }) => {
+  await at(page, SESSION, 'light');
+  const events = page.locator('[data-ux-region="events"]');
+  const radios = events.getByRole('radio');
+  const stops = await radios.evaluateAll((els) => els.filter((e) => (e as HTMLElement).tabIndex >= 0).map((e) => e.textContent?.trim()));
+  expect(stops, 'Tab stops among the filters').toHaveLength(1);
+  const radio = (name: string) => events.getByRole('radio', { name: new RegExp(`^${name}\\b`) });
+  await radio('Key events').focus();
+  await page.keyboard.press('ArrowRight');
+  await settle(page);
+  await expect(radio('All')).toHaveAttribute('aria-checked', 'true');
+  await expect(radio('All')).toBeFocused();
+  await page.keyboard.press('End');
+  await settle(page);
+  await expect(radios.last()).toHaveAttribute('aria-checked', 'true');
+  await expect(radios.last()).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await settle(page);
+  await expect(radio('Key events')).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('ArrowLeft');
+  await settle(page);
+  await expect(radios.last()).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Home');
+  await settle(page);
+  await expect(radio('Key events')).toBeFocused();
+});
+
+// UXF-029: a filter changes the rows of the event log, never where its columns stand.
+for (const vp of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }, { width: 1920, height: 1080 }]) {
+  test(`UXF-029 the event log's columns stay put at each filter, ${vp.width}x${vp.height}`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await open(page, SESSION, 'light');
+    await settle(page);
+    const events = page.locator('[data-ux-region="events"]');
+    const heads = () => events.locator('thead th').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)).join(' '));
+    const first = await heads();
+    const moved: string[] = [];
+    for (const name of ['All', 'Prompts', 'Decisions', 'Tool calls', 'Model turns', 'Key events']) {
+      await events.getByRole('radio', { name: new RegExp(`^${name}\\b`) }).click();
+      await settle(page);
+      const now = await heads();
+      if (now !== first) moved.push(`${name}: ${now} against ${first}`);
+    }
+    expect(moved).toEqual([]);
+    expect((await contract(page)).filter((p) => !p.startsWith('svg text'))).toEqual([]);
+  });
+}
+
+// UXF-035: a tool call that a decision refused says so in its row, in the refusal's colour, in the
+// Tool calls view and with the agent chosen; a call that ran does not.
+test('UXF-035 a refused tool call reads as refused in the Tool calls view', async ({ page }) => {
+  await at(page, SESSION, 'light');
+  const events = page.locator('[data-ux-region="events"]');
+  await events.getByRole('radio', { name: /^Tool calls\b/ }).click();
+  await settle(page);
+  const row = (tool: string) => events.locator('tbody tr').filter({ hasText: tool });
+  await expect(row('Bash').locator('td.what')).toHaveText('Bash · refused');
+  await expect(row('Bash').locator('td.what')).toHaveClass(/\bbad\b/);
+  await expect(row('Read').locator('td.what')).toHaveText('Read');
+  await page.getByRole('button', { name: 'Show only Sub-agent 1' }).click();
+  await settle(page);
+  await expect(row('Bash').locator('td.what')).toHaveText('Bash · refused');
+});
+
+// UXF-034: a session of one model turn draws its turn on the lane, and its key events end with the
+// turn end, so it reads as finished, not as a prompt nothing followed.
+test('UXF-034 a one-turn session shows its turn on the lane and ends its key events with the turn end', async ({ page }) => {
+  await at(page, '/session/ses-demo-0003', 'light');
+  const widths = await page.locator('[data-ux-region="timeline"] path.ctx').evaluateAll((els) => els.map((e) => (e as SVGGraphicsElement).getBBox().width));
+  expect(widths.length, 'a context wash per lane').toBeGreaterThan(0);
+  for (const w of widths) expect(w, 'the width of the context wash').toBeGreaterThanOrEqual(4);
+  const events = page.locator('[data-ux-region="events"]');
+  await expect(events.getByRole('radio', { name: /^Key events\b/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(events.locator('tbody tr').first()).toContainText('Turn end');
+});

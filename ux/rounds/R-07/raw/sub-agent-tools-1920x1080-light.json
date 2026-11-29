@@ -1,0 +1,75 @@
+{
+  "scenario": "sub-agent-tools",
+  "variant": "A",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "theme": "light",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "sub-agent-tools-1920x1080-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the row of Port the store",
+      "shot": "sub-agent-tools-1920x1080-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the lane of Sub-agent 1",
+      "shot": "sub-agent-tools-1920x1080-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the Tool calls filter",
+      "shot": "sub-agent-tools-1920x1080-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the Tool calls filter",
+      "shot": "sub-agent-tools-1920x1080-light-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "shot": "sub-agent-tools-1920x1080-light-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "shot": "sub-agent-tools-1920x1080-light-06.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 5,
+    "screen_only.looks": 6,
+    "screen_only.time_to_act_steps.max": 2,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 246,
+    "reading_load.median": 225,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the row of Port the store: 1",
+    "act the row of Port the store",
+    "look the lane of Sub-agent 1: 1",
+    "act the lane of Sub-agent 1",
+    "look the Tool calls filter: 3",
+    "scroll 84.6875",
+    "look the Tool calls filter: 1",
+    "act the Tool calls filter",
+    "look the target: 3",
+    "scroll 91.375",
+    "look the target: 1"
+  ]
+}

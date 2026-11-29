@@ -9,7 +9,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Metrics } from './bot.ts';
-import { summed, unmeasured } from './round-lib.ts';
+import { RETIRED, summed, unmeasured } from './round-lib.ts';
 import { adapter, OUT, UX } from './scenarios.ts';
 
 // A rotating card is gated but not ratcheted (T31 of R-05): it would enter the baseline in one round
@@ -117,6 +117,8 @@ test('the baseline is no worse than on main without a decision id', () => {
     for (const [k, e] of Object.entries(keys)) {
       // A key the UI does not measure leaves the baseline by rule (T6 of R-01), not by a worse value.
       if (unmeasured(adapter.guidance_cue).includes(k)) continue;
+      // A key a tool fix replaced leaves it by rule too; its successor enters the baseline in that change.
+      if (k in RETIRED && base.scenarios[id]?.[RETIRED[k]]) continue;
       const cur = base.scenarios[id]?.[k];
       if (!cur) problems.push(`${id} ${k}: dropped from the baseline`);
       else if (cur.value > e.value + e.tolerance && !cur.decision) problems.push(`${id} ${k}: ${e.value} to ${cur.value} without a decision id`);

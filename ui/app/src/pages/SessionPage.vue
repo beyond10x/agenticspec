@@ -3,7 +3,7 @@ import { computed, nextTick, ref, toRef, watch } from 'vue';
 import { useSession } from '../session.ts';
 import type { LiveState } from '../client.ts';
 import { compact, duration, int, money, modelName, percent, plural, projectName, timeSpan } from '../format.ts';
-import { backToList, go, href, layoutB } from '../router.ts';
+import { backToList, go, href } from '../router.ts';
 import { AUTHOR } from '../legend.ts';
 import { ms, wallSeconds } from '../stats.ts';
 import StatTile from '../components/StatTile.vue';
@@ -82,9 +82,6 @@ const prompts = computed(() => {
 
 const wall = computed(() => (row.value ? wallSeconds(row.value) : 0));
 const gaps = computed(() => s.checks.value.filter((c) => c.verdict === 'Gap').length);
-// The order of the timeline and the Agents and Checks row: B of R-03-D1 puts the row first when a
-// check found something (router.ts, layoutB).
-const blocks = computed(() => (layoutB && gaps.value > 0 && !props.embed ? ['row', 'timeline'] : ['timeline', 'row']));
 </script>
 
 <template>
@@ -137,31 +134,29 @@ const blocks = computed(() => (layoutB && gaps.value > 0 && !props.embed ? ['row
         />
       </div>
 
-      <template v-for="b in blocks" :key="b">
-        <div v-if="b === 'timeline' && part !== 'events'" class="card section-gap" data-ux-region="timeline">
-          <div class="card-head">
-            <h2>Timeline</h2>
-            <span class="hint">{{ selected ? 'Click the agent again to show all' : 'Click an agent to focus it' }}</span>
-          </div>
-          <div class="card-body">
-            <Timeline :lanes="s.lanes.value" :selected="selected" @select="selected = $event" />
-          </div>
+      <div v-if="part !== 'events'" class="card section-gap" data-ux-region="timeline">
+        <div class="card-head">
+          <h2>Timeline</h2>
+          <span class="hint">{{ selected ? 'Click the agent again to show all' : 'Click an agent to focus it' }}</span>
         </div>
+        <div class="card-body">
+          <Timeline :lanes="s.lanes.value" :selected="selected" @select="selected = $event" />
+        </div>
+      </div>
 
-        <div v-if="b === 'row' && part === 'all'" class="grid-2 section-gap">
-          <div class="card" data-ux-region="agents">
-            <div class="card-head"><h2>Agents</h2><span class="hint">{{ int(s.lanes.value.length) }}</span></div>
-            <AgentTable class="flush" :lanes="s.lanes.value" :selected="selected" @select="selected = $event" />
-          </div>
-          <div class="card" data-ux-region="checks">
-            <div class="card-head">
-              <h2>Checks</h2>
-              <span class="hint">{{ gaps ? `${gaps} found` : 'nothing found' }}</span>
-            </div>
-            <div class="card-body"><CheckList :checks="s.checks.value" /></div>
-          </div>
+      <div v-if="part === 'all'" class="grid-2 section-gap">
+        <div class="card" data-ux-region="agents">
+          <div class="card-head"><h2>Agents</h2><span class="hint">{{ int(s.lanes.value.length) }}</span></div>
+          <AgentTable class="flush" :lanes="s.lanes.value" :selected="selected" @select="selected = $event" />
         </div>
-      </template>
+        <div class="card" data-ux-region="checks">
+          <div class="card-head">
+            <h2>Checks</h2>
+            <span class="hint">{{ gaps ? `${gaps} found` : 'nothing found' }}</span>
+          </div>
+          <div class="card-body"><CheckList :checks="s.checks.value" /></div>
+        </div>
+      </div>
 
       <div v-if="part === 'all' && (models.length || prompts.length)" class="grid-2 section-gap">
         <div v-if="models.length" class="card">

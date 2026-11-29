@@ -1,0 +1,11 @@
+{
+  "name": "sub-agent-tools",
+  "card": {
+    "persona": "An engineer who wants to know which tools one sub-agent called, and nothing of the other agents.",
+    "task": "Open the session that ported the store, focus Sub-agent 1 and show its tool calls in the event log."
+  },
+  "start": "/",
+  "input": { "session": "Port the store", "agent": "Sub-agent 1", "filter": "Tool calls" },
+  "truth": { "row": "Bash", "agent": "Sub-agent 1", "rows": 1 },
+  "expectations": ["the event log follows the chosen agent and says so", "the agent's one tool call is the only row, with its tool, in view"]
+}
