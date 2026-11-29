@@ -173,6 +173,9 @@ export async function visibleWords(page: Page): Promise<number> {
       if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) continue;
       range.selectNodeContents(n);
       const r = range.getBoundingClientRect();
+      // A text in a box of 1 px is for screen readers only (b10x-sr-only), not read on the screen (S-04).
+      const box = parent.getBoundingClientRect();
+      if (box.width <= 1 && box.height <= 1) continue;
       if (r.width === 0 || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) continue;
       words += text.split(/\s+/).length;
     }
@@ -245,14 +248,18 @@ export class Bot {
     this.looks += 1;
     this.sinceAct += 1;
     this.glances.push(g);
-    this.reading.push(await visibleWords(this.page));
-    this.log.push(`look ${what}: ${g}`);
+    const words = await visibleWords(this.page);
+    this.reading.push(words);
+    // The words in view at each look, so the reading load can be recomputed from the log (S-03, T2).
+    this.log.push(`look ${what}: ${g}, ${words} words`);
     return g;
   }
 
   /** Scrolls the page, or the box the target sits in, until `l` is in view: one action per scroll of at most 80 % of it. */
   async reach(l: Locator, what: string): Promise<void> {
     let g = await this.look(l, what);
+    let last = 0;
+    let clipped = '';
     for (let i = 0; g !== 1 && i < 12; i++) {
       if ((await l.count()) === 0) throw new Error(`not on the page: ${what}`);
       const plan = await l.first().evaluate((el) => {
@@ -279,9 +286,24 @@ export class Bot {
         else if (r.top < top) need = -Math.min(step, top - r.top + 24);
         if (Math.abs(need) > step) need = Math.sign(need) * step;
         const x = (Math.max(b.left, 0) + Math.min(b.right, vw)) / 2;
-        return {need: Math.round(need), x, y: (top + bottom) / 2};
+        // A box that clips the target sideways: a vertical scroll cannot bring it into view (S-03, T4).
+        let clip = '';
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+          const c = p.getBoundingClientRect();
+          if (getComputedStyle(p).overflowX !== 'visible' && (r.left < c.left - 1 || r.right > c.right + 1)) {
+            clip = `${p.tagName.toLowerCase()}${typeof p.className === 'string' && p.className ? `.${p.className.trim().split(/\s+/)[0]}` : ''}`;
+            break;
+          }
+        }
+        return {need: Math.round(need), x, y: (top + bottom) / 2, clip};
       });
+      clipped = plan.clip ? `: clipped sideways by ${plan.clip}` : '';
       if (Math.abs(plan.need) < 2) break;
+      // A scroll that undoes the last one moves nothing nearer: stop instead of going up and down (S-03, T4).
+      if (last && Math.sign(plan.need) === -Math.sign(last) && Math.abs(plan.need + last) < 2) {
+        throw new Error(`${what} is not fully in view and not covered (glance ${g})${clipped}`);
+      }
+      last = plan.need;
       await this.page.mouse.move(plan.x, plan.y);
       await this.page.mouse.wheel(0, plan.need);
       this.actions += 1;
@@ -290,7 +312,7 @@ export class Bot {
       await this.onState(`scroll toward ${what}`);
       g = await this.look(l, what);
     }
-    if (g !== 1) throw new Error(`${what} is not fully in view and not covered (glance ${g})`);
+    if (g !== 1) throw new Error(`${what} is not fully in view and not covered (glance ${g})${clipped}`);
   }
 
   private async act(l: Locator, what: string, fn: () => Promise<void>, cost = 1): Promise<void> {

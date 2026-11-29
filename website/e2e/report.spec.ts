@@ -5,11 +5,18 @@
 
 import {execFileSync} from 'node:child_process';
 import {copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {test} from '@playwright/test';
+import {expect, test} from '@playwright/test';
 import type {PageRun, Run} from './measure.spec';
 import {adapter, OUT, ROOT, UX} from './site';
 
 const ROUND = process.env.SITE_UX_ROUND ?? '';
+/**
+ * The bound of the measure step's wall time, from the first test's start to the last one's end, in
+ * seconds. Playwright ends a round at 14 min (playwright.config.ts) and then writes no report; this
+ * bound keeps 4 min of that free, so a round that grows is caught here first, with its report
+ * written (S-03, T1: 13.0 min).
+ */
+const MEASURE_BOUND_S = 600;
 const DIR = `${OUT}measure/`;
 
 const vpName = (v: {width: number; height: number}) => `${v.width}x${v.height}`;
@@ -105,6 +112,16 @@ test('write the round report', async ({page}) => {
   }
   const consoleErrors = pages.filter((p) => p.errors.length);
   const frameRuns = pages.filter((p) => (p.frames ?? []).length);
+  const sweptPages = new Set(pages.map((p) => p.path)).size;
+
+  // The measure step's time: wall time from the first test's start to the last one's end, and the
+  // summed test time of the task runs and of the sweep (S-03, T1).
+  // A record of a measure step older than S-04 has no times: then the time is not known (null).
+  const spans = [...runs, ...pages].map((r) => r.ms);
+  const timed = spans.every((s) => s && s.end >= s.start);
+  const wallS = timed ? Math.round((Math.max(...spans.map((s) => s.end)) - Math.min(...spans.map((s) => s.start))) / 1000) : null;
+  const summed = (rs: {ms?: {start: number; end: number}}[]) => (timed ? Math.round(rs.reduce((a, r) => a + (r.ms?.end ?? 0) - (r.ms?.start ?? 0), 0) / 1000) : null);
+  const time = {wall_s: wallS, bound_s: MEASURE_BOUND_S, tasks_s: summed(runs), sweep_s: summed(pages), tests: runs.length + pages.length};
 
   // Shots: completion frames at the first gating viewport, the worst moments, contact sheets.
   const first = vpName(adapter.gating_viewports[0]);
@@ -140,7 +157,9 @@ test('write the round report', async ({page}) => {
   const baseline = existsSync(`${UX}baseline.json`) ? JSON.parse(readFileSync(`${UX}baseline.json`, 'utf8')) : {scenarios: {}};
   const n = Number(ROUND.slice(2));
   const lastId = `S-${String(n - 1).padStart(2, '0')}`;
-  const last = existsSync(`${UX}rounds/${lastId}/round.json`) ? JSON.parse(readFileSync(`${UX}rounds/${lastId}/round.json`, 'utf8')) : null;
+  // The last round as its trend row has it: measured after its change set when it was (S-04, T8).
+  const lastFile = [`${UX}rounds/${lastId}/round-after.json`, `${UX}rounds/${lastId}/round.json`].find((f) => existsSync(f));
+  const last = lastFile ? JSON.parse(readFileSync(lastFile, 'utf8')) : null;
   const metricRuns = gating.filter((r) => r.theme === adapter.metric_viewport_theme);
   const keys = Object.keys(metricRuns[0]?.metrics ?? {});
 
@@ -148,15 +167,22 @@ test('write the round report', async ({page}) => {
   lines.push(`# ${ROUND} report`, '');
   lines.push(`Date ${date}. Site at commit ${commit}${dirty}, built into website/build. Written by ux/site/round.sh.`, '');
   lines.push('## Levels', '');
-  lines.push('- This report: L2 layout contract and axe-core at every moment, L3 screen-only user, on every docs task, viewport and theme; and a sweep of every page of the sitemap in both themes (axe-core, the layout contract at every viewport, console errors, the embedded architecture frames).');
+  lines.push('- This report: L2 layout contract at every moment and axe-core once per page, viewport and theme a run reaches and at its completion, L3 screen-only user, on every docs task, viewport and theme; and a sweep of every page of the sitemap in both themes (every axe-core rule at the first gating viewport, the rules that depend on the width and the layout contract at every other viewport in the light theme, console errors, the embedded architecture frames).');
   lines.push('- Outside it: the gates run in `task check:site`; L7, the two review agents, write review-heuristics.md and review-report.md after this report.');
   lines.push('- Not run: L0 (the site has no guidance cue), L1 (no unit tests of the site components), L4 and L5 (paid levels), L6 and L8 (people).');
   lines.push("- So: no survey, no recordings of people, no probe misses. Each run's recording is its screenshots and the bot's log in round.json.", '');
   lines.push(`Docs tasks: ${adapter.scenarios.join(', ')}; anchors ${adapter.anchor_scenarios.join(' and ')}.`, '');
+  lines.push(
+    wallS === null ? 'Time of the measure step: not recorded (records without times).' : `Time of the measure step: ${wallS} s of wall time for ${time.tests} tests, bound ${MEASURE_BOUND_S} s; summed test time ${time.tasks_s} s for the task runs and ${time.sweep_s} s for the sweep${last?.time ? ` (${lastId}: ${last.time.wall_s} s wall)` : ''}.`,
+    '',
+  );
   lines.push('## Gates at the gating viewports', '');
   lines.push(`- ${gating.filter(ok).length} of ${gating.length} runs pass: complete and clean.`);
   lines.push(`- ${gating.filter(completes).length} of ${gating.length} runs complete: the target in view and right.`);
-  lines.push(`- ${gating.filter(clean).length} of ${gating.length} runs are clean: no layout or axe problem at any moment.`, '');
+  lines.push(`- ${gating.filter(clean).length} of ${gating.length} runs are clean: no layout or axe problem at any moment.`);
+  // The sweep at the gating widths is not gated, and is named here so "N of N pass" is not read as the whole site (S-03, T6).
+  const gatingSweep = adapter.gating_viewports.map((v) => `${vpName(v)}: ${sweepLayout.get(vpName(v))?.size ?? 0}`);
+  lines.push(`- Page sweep at the gating viewports (not gated): pages with a layout problem, ${gatingSweep.join(', ')}; ${sweptPages} pages swept${last?.sweep?.pages !== undefined ? ` (${lastId} ${last.sweep.pages})` : ''}.`, '');
   const table = (rs: Run[]) => {
     lines.push('| task | viewport | theme | completion | right | distinct problems | bot |', '|---|---|---|---|---|---|---|');
     for (const r of rs) {
@@ -250,6 +276,7 @@ test('write the round report', async ({page}) => {
           frames: Object.fromEntries(frameRuns.map((p) => [`${p.path} ${p.theme}`, p.frames])),
         },
         metrics,
+        time,
         runs: runs.map((r) => ({
           scenario: r.scenario,
           viewport: vpName(r.viewport),
@@ -276,4 +303,7 @@ test('write the round report', async ({page}) => {
     `| ${ROUND} | ${date} | ${gating.filter(ok).length}/${gating.length} | ${measured.filter(ok).length}/${measured.length} | ${problems.size} | ${rules.size} | ${sum('screen_only.actions')} | ${sum('screen_only.looks')} | ${sum('reading_load.max')} | ${open('S1')}/${open('S2')}/${open('S3')} |`,
   );
   writeFileSync(trend, head + rows.sort().join('\n') + '\n');
+
+  // After the report: a round over its bound fails, so round.sh exits non-zero (S-03, T1).
+  if (wallS !== null) expect(wallS, `the measure step took ${wallS} s, over its bound of ${MEASURE_BOUND_S} s: make it cheaper, do not raise a bound`).toBeLessThanOrEqual(MEASURE_BOUND_S);
 });

@@ -1,12 +1,14 @@
 // The page sweep: every page of the sitemap under the adapter's pages_checked (the building
-// blocks, the architectures and the KPI catalogue), at every gating viewport: no horizontal page
-// scroll, no console error, no broken internal link or anchor, and every embedded architecture
+// blocks, the architectures and the KPI catalogue), at every gating viewport: the layout contract
+// of layout.ts (no horizontal page scroll, no box that scrolls sideways but a code block; S-03,
+// T5), no console error, no broken internal link or anchor, and every embedded architecture
 // frame lands on the architecture it names and draws it (frames.ts).
 
 import {expect, test, type APIRequestContext, type Page} from '@playwright/test';
 import {settle} from './bot';
 import {expectedFail} from './debt';
 import {frameProblems, watchFrames} from './frames';
+import {overflow} from './layout';
 import {adapter, ORIGIN, open, sitemapPaths} from './site';
 
 const fetched = new Map<string, Promise<{status: number; body: string}>>();
@@ -72,8 +74,7 @@ for (const path of sitemapPaths()) {
     for (const vp of [first, ...rest]) {
       await page.setViewportSize(vp);
       await settle(page);
-      const wide = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
-      if (wide[0] > wide[1] + 1) problems.push(`${vp.width}x${vp.height}: page scrolls sideways (${wide[0]} > ${wide[1]})`);
+      problems.push(...(await overflow(page)).map((p) => `${vp.width}x${vp.height}: ${p}`));
     }
     problems.push(...(await broken(page, request)).map((b) => `broken link ${b}`));
     problems.push(...errors);

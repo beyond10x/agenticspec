@@ -369,7 +369,12 @@ Beside the crates, `ui/` holds:
   `ux/site/baseline.json` and rounds `ux/site/rounds/S-nn/` (`task ux:site-round -- S-nn`). Its
   fast loop is `task check:site` (`scripts/check-site.sh`, specs in `website/e2e/`) on the built
   site, run as `slot task check:site`; only `task docs:generate` runs with `slot --here`. axe-core
-  results are cached under `target/site-ux/axe/` by a digest of the built HTML.
+  results are cached under `target/site-ux/axe/` by a digest of the built HTML. A round's page
+  sweep runs every axe-core rule once per page and theme and only the rules that depend on the
+  width (`LAYOUT_RULES` in `website/e2e/layout.ts`) at the other viewports; `report.spec.ts` fails
+  the round, after writing its report, when the measure step took more than `MEASURE_BOUND_S`
+  (600 s) of wall time, 4 min under Playwright's 14-min bound. A name in a table cell gets break
+  points between its words from the rehype plugin `website/src/rehype/codeBreaks.ts`.
 - `website/e2e/graph.spec.ts` checks the rendered page of a large architecture on the 37-part fixture
   `crates/agenticspec-render/tests/fixtures/large-37.yaml`, which `scripts/check-site.sh` renders
   into `target/site-ux/large-37.html` with `agenticspec sim render`. The fixture is not under

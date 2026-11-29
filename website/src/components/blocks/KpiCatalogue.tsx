@@ -78,10 +78,19 @@ function Chips({label, values, words, selected, onChange, counts}: {
   return (
     <div className="as-kpis__group" role="group" aria-label={label}>
       <span>{label}</span>
+      {/* The count apart from the label in the name, "gate 34 KPIs", not "gate34" (SUF-004). */}
       {values.map((v) => (
-        <button key={v} type="button" className="as-chip" aria-pressed={selected.includes(v)} onClick={() => onChange(toggle(selected, v))}>
-          {words?.[v] ?? v}
-          <small>{counts[v] ?? 0}</small>
+        <button
+          key={v}
+          type="button"
+          className="as-chip"
+          aria-pressed={selected.includes(v)}
+          onClick={() => onChange(toggle(selected, v))}>
+          {words?.[v] ?? v}{' '}
+          <small>
+            {counts[v] ?? 0}
+            <span className="b10x-sr-only"> KPI{(counts[v] ?? 0) === 1 ? '' : 's'}</span>
+          </small>
         </button>
       ))}
     </div>
@@ -148,7 +157,7 @@ export default function KpiCatalogue(): ReactNode {
         </label>
         <div className="as-kpis__chips">
           <Chips label="Kind" values={KINDS} selected={kinds} onChange={setKinds} counts={count((r) => r.kind)} />
-          <Chips label="Status" values={STATUSES} selected={statuses} onChange={setStatuses} counts={count((r) => r.status)} />
+          <Chips label="Status" values={STATUSES} words={STATUS_WORDS} selected={statuses} onChange={setStatuses} counts={count((r) => r.status)} />
           <Chips label="Gate" values={['gate', 'no gate']} selected={gate} onChange={setGate} counts={count((r) => (r.gate ? 'gate' : 'no gate'))} />
         </div>
       </div>

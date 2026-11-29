@@ -3,6 +3,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {withProductSite} from '@beyond10x/docs-system/product-site';
+import rehypeCodeBreaks from './src/rehype/codeBreaks';
 
 // The documentation pages are the user documentation in docs/, read in place from the repository
 // root. Nothing is copied into website/. The internal notes in design/ and research/ are not
@@ -137,6 +138,8 @@ const config: Config = {
           path: '..',
           include: ['docs/*.md', 'docs/ladder.mdx', 'docs/blocks/**/*.md', 'docs/architectures/*.md', 'docs/catalog/*.md', 'docs/packs/**/*.md', 'docs/fields/**/*.md'],
           numberPrefixParser: false,
+          // A name in a table cell breaks between its words, never inside one (SUF-015).
+          rehypePlugins: [rehypeCodeBreaks],
           sidebarPath: './sidebars.ts',
           routeBasePath: 'docs',
           // A generated page is changed through its sources, so it has no edit link.
