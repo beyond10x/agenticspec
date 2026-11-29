@@ -39,8 +39,11 @@ pub(super) enum Input {
     Backlog,
     /// Only the runs its triggers start.
     Woken,
-    /// The tasks another kind hands it over an `order` link.
+    /// The tasks another kind hands it over an `order` or `run` link.
     Handed,
+    /// Both: the runs its triggers start and the tasks another kind hands it, whichever has
+    /// waited longest first.
+    WokenAndHanded,
 }
 
 /// Where a task goes when a worker kind is done with it.
@@ -322,13 +325,10 @@ pub(super) fn wire(
     }
     for k in 0..workers.len() {
         if let Output::Hand(k2) = workers[k].output {
-            if workers[k2].input == Input::Woken {
-                return Err(format!(
-                    "part `{}` is woken by a trigger, so the order or run link from `{}` cannot hand it tasks",
-                    names[k2], names[k]
-                ));
-            }
-            workers[k2].input = Input::Handed;
+            workers[k2].input = match workers[k2].input {
+                Input::Woken | Input::WokenAndHanded => Input::WokenAndHanded,
+                Input::Backlog | Input::Handed => Input::Handed,
+            };
             workers[k].orchestrates = workers[k2].coordination == Coordination::Orchestrator;
         }
     }
@@ -552,10 +552,15 @@ impl Sim<'_> {
     /// Starts the trigger's waiting firings on idle copies of the kinds it wakes.
     fn dispatch_firings(&mut self, tr: usize, now: f64) {
         let m = self.m;
-        while !self.trig[tr].waiting.is_empty() {
+        while let Some(&(fired, _, _)) = self.trig[tr].waiting.front() {
+            // A copy of a kind that is also handed tasks takes an older handed task first.
             let free = m.triggers[tr]
                 .wakes
                 .iter()
+                .filter(|k| {
+                    m.workers[**k].input != Input::WokenAndHanded
+                        || self.handed[**k].front().is_none_or(|(_, at)| *at >= fired)
+                })
                 .flat_map(|k| self.copies[*k].iter().copied())
                 .find(|i| self.idle(*i, now));
             let Some(i) = free else { break };
@@ -564,8 +569,9 @@ impl Sim<'_> {
         }
     }
 
-    /// An idle copy of a woken kind starts the firing that has waited longest.
-    pub(super) fn take_firing(&mut self, i: usize, k: usize, now: f64) {
+    /// When the firing that has waited longest for a copy of worker kind `k` fired, and its
+    /// trigger.
+    pub(super) fn oldest_firing(&self, k: usize) -> Option<(f64, usize)> {
         let mut best: Option<(f64, usize)> = None;
         for &tr in &self.m.workers[k].triggers {
             if let Some(&(fired, _, _)) = self.trig[tr].waiting.front()
@@ -574,7 +580,12 @@ impl Sim<'_> {
                 best = Some((fired, tr));
             }
         }
-        if let Some((_, tr)) = best {
+        best
+    }
+
+    /// An idle copy of a woken kind starts the firing that has waited longest.
+    pub(super) fn take_firing(&mut self, i: usize, k: usize, now: f64) {
+        if let Some((_, tr)) = self.oldest_firing(k) {
             let waiting = self.trig[tr].waiting.pop_front().expect("not empty");
             self.start_run(i, tr, waiting, now);
         }

@@ -96,6 +96,27 @@ links:
   - { from: worker,  to: model,    carries: model_call }
 "#;
 
+/// A runtime with two inputs: every task a worker ships wakes it through an `on_event` trigger,
+/// which makes a notice from its template, and a lead hands it every task of its own as a run.
+const WOKEN_AND_HANDED: &str = r#"
+format: agenticspec-architecture/1
+architecture: woken-and-handed
+parts:
+  owner:   { block: principal, kind: human }
+  lead:    { block: agent }
+  worker:  { block: agent, count: 2 }
+  on_done: { block: trigger, kind: on_event, event_name: agentic.work.TaskCompleted, source: worker, policy: parallel, max_parallel: 4, task_template: notice }
+  flow:    { block: runtime, role: notify, count: 2 }
+  model:   { block: model, route: frontier }
+links:
+  - { from: owner,   to: lead,   carries: prompt }
+  - { from: owner,   to: worker, carries: prompt }
+  - { from: lead,    to: flow,   carries: run }
+  - { from: on_done, to: flow,   carries: trigger }
+  - { from: lead,    to: model,  carries: model_call }
+  - { from: worker,  to: model,  carries: model_call }
+"#;
+
 /// Every task a worker ships wakes a process part whose program has two steps.
 const PROCESS: &str = r#"
 format: agenticspec-architecture/1
@@ -330,6 +351,34 @@ fn an_on_event_trigger_fires_each_time_its_event_occurs() {
         part(&b, "notifier", "tasks_started"),
         part(&b, "on_done", "firings_started")
     );
+}
+
+#[test]
+fn a_runtime_woken_by_a_trigger_and_handed_runs_counts_each_task_under_its_input() {
+    let a = yaml(WOKEN_AND_HANDED);
+    let refusals: Vec<String> = check(&a).iter().map(|r| r.to_string()).collect();
+    assert!(refusals.is_empty(), "{refusals:?}");
+    let b = try_base(&a, &profile()).unwrap_or_else(|e| panic!("refused: {e}"));
+    let woken = part(&b, "flow", "tasks_started_woken");
+    let handed = part(&b, "flow", "tasks_started_handed");
+    assert!(woken > 0.0, "the trigger wakes the runtime");
+    assert!(handed > 0.0, "the lead hands it runs");
+    assert_eq!(woken + handed, part(&b, "flow", "tasks_started"));
+    assert_eq!(woken, part(&b, "on_done", "firings_started"));
+    assert!(
+        handed <= part(&b, "lead", "tasks_claimed_done"),
+        "a run it starts was handed to it"
+    );
+    assert_eq!(
+        part(&b, "lead", "tasks_done"),
+        0.0,
+        "the lead ships nothing"
+    );
+    // A part with one input keeps the counts it had: no count by input.
+    let one = base(&yaml(RUNTIME));
+    for name in ["tasks_started_woken", "tasks_started_handed"] {
+        assert!(one["per_part"]["flow"][name].is_null(), "{name}");
+    }
 }
 
 #[test]

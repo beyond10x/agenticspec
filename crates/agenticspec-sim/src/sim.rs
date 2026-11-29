@@ -1007,6 +1007,10 @@ struct Task {
 #[derive(Default, Clone)]
 struct KindAcc {
     started: f64,
+    /// Of `started`, for a kind both woken and handed tasks: the tasks a firing started.
+    started_woken: f64,
+    /// Of `started`, for a kind both woken and handed tasks: the tasks handed to it.
+    started_handed: f64,
     claimed: f64,
     done: f64,
     correct: f64,
@@ -1103,8 +1107,8 @@ struct Sim<'a> {
     backlog: VecDeque<usize>,
     /// Tasks a reviewer sent back, by the worker kind that takes them before other work.
     returned: Vec<VecDeque<usize>>,
-    /// Tasks handed to a worker kind over an `order` link.
-    handed: Vec<VecDeque<usize>>,
+    /// Tasks handed to a worker kind over an `order` or `run` link, each with when it was handed.
+    handed: Vec<VecDeque<(usize, f64)>>,
     /// Untaken posts of each queue or board channel.
     posts: Vec<VecDeque<usize>>,
     posted: Vec<f64>,
@@ -1398,7 +1402,20 @@ impl<'a> Sim<'a> {
                     self.take_firing(i, k, now);
                     continue;
                 }
-                Input::Handed => self.handed[k].pop_front(),
+                Input::Handed => self.handed[k].pop_front().map(|(id, _)| id),
+                Input::WokenAndHanded => {
+                    let handed = self.handed[k].front().map(|(_, at)| *at);
+                    let fired = self.oldest_firing(k).map(|(fired, _)| fired);
+                    match (handed, fired) {
+                        (Some(at), f) if f.is_none_or(|f| at < f) => {
+                            self.handed[k].pop_front().map(|(id, _)| id)
+                        }
+                        _ => {
+                            self.take_firing(i, k, now);
+                            continue;
+                        }
+                    }
+                }
                 Input::Backlog if w.partition && self.m.partition == Some(k) => {
                     self.insts[i].own.pop_front()
                 }
@@ -1505,6 +1522,14 @@ impl<'a> Sim<'a> {
             self.count_step(kind, prev, pass);
         }
         self.kinds[kind].started += 1.0;
+        if w.input == Input::WokenAndHanded {
+            // A firing's run holds the copy while it works the task; a handed task has no run.
+            if self.insts[i].run.is_some() {
+                self.kinds[kind].started_woken += 1.0;
+            } else {
+                self.kinds[kind].started_handed += 1.0;
+            }
+        }
         self.insts[i].steps = steps;
         self.insts[i].at = 0;
         self.rec_task(
@@ -1743,7 +1768,7 @@ impl<'a> Sim<'a> {
         match self.m.workers[self.tasks[id].kind].output {
             Output::Ship => self.ship(id, now),
             Output::Hand(k) => {
-                self.handed[k].push_back(id);
+                self.handed[k].push_back((id, now));
                 self.rec_task(
                     now,
                     &self.m.workers[k].exec.part,
@@ -2292,7 +2317,7 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
     let waiting: Vec<usize> = s
         .backlog
         .iter()
-        .chain(s.handed.iter().flatten())
+        .chain(s.handed.iter().flatten().map(|(id, _)| id))
         .chain(s.posts.iter().flatten())
         .chain(s.insts.iter().flat_map(|x| x.own.iter()))
         .copied()
@@ -2338,6 +2363,10 @@ fn finish(s: Sim<'_>) -> RunOut {
         let time = w.exec.count as f64 * h;
         instances += w.exec.count as f64;
         put(part, "tasks_started", k.started);
+        if w.input == Input::WokenAndHanded {
+            put(part, "tasks_started_woken", k.started_woken);
+            put(part, "tasks_started_handed", k.started_handed);
+        }
         put(part, "tasks_claimed_done", k.claimed);
         put(part, "tasks_done", k.done);
         put(part, "tasks_correct", k.correct);
