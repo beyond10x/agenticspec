@@ -254,6 +254,8 @@ struct Eval {
     params: Map<String, Value>,
     kpis: BTreeMap<String, f64>,
     per_part: BTreeMap<String, BTreeMap<String, f64>>,
+    /// Each model part's `billing` when one of them sets it ([`Model::billing`]).
+    billing: BTreeMap<String, &'static str>,
     fitness: f64,
     feasible: bool,
     /// Each requirement with its state in this variant, as written.
@@ -324,7 +326,7 @@ fn evaluate(e: &Experiment, points: &[Vec<usize>]) -> Result<Vec<Eval>, String> 
         .map(|(v, s)| simulate(&built[*v].2, e.run_seed(*s), false))
         .collect();
     let mut out = Vec::with_capacity(points.len());
-    for (v, (params, arch, _)) in built.into_iter().enumerate() {
+    for (v, (params, arch, model)) in built.into_iter().enumerate() {
         let chunk = &runs[v * e.seeds as usize..(v + 1) * e.seeds as usize];
         let (mut kpis, per_part) = mean(chunk);
         for (g, n) in gate_counts(&arch) {
@@ -351,6 +353,7 @@ fn evaluate(e: &Experiment, points: &[Vec<usize>]) -> Result<Vec<Eval>, String> 
             params,
             kpis,
             per_part,
+            billing: model.billing(),
             fitness,
             feasible,
             requirements,
@@ -513,6 +516,9 @@ fn summary(ev: &Eval) -> Value {
         "fitness": ev.fitness,
         "feasible": ev.feasible,
     });
+    for (model, billing) in &ev.billing {
+        v["per_part"][model]["billing"] = json!(billing);
+    }
     if !ev.requirements.is_empty() {
         v["requirements"] = json!(ev.requirements);
     }

@@ -247,6 +247,8 @@ pub struct Model {
     principals: Vec<Principal>,
     delegates: Vec<Delegate>,
     models: Vec<String>,
+    /// The `billing` of each model, in the order of `models`; `None` where the part sets none.
+    billing: Vec<Option<&'static str>>,
     channels: Vec<String>,
     /// The distribution of each channel, in the order of `channels`.
     distribution: Vec<Distribution>,
@@ -329,7 +331,7 @@ pub const PART_READS: &[(&str, &[&str])] = &[
     ("principal", &["kind"]),
     ("gateway", &["rate_limit_per_minute"]),
     ("pool", &["capacity", "job_limit"]),
-    ("model", &["route"]),
+    ("model", &["route", "billing"]),
     ("channel", &["distribution"]),
     (
         "trigger",
@@ -347,6 +349,12 @@ pub const PART_READS: &[(&str, &[&str])] = &[
     ),
     ("schedule", &["every", "next_fire_at"]),
 ];
+
+/// The values of a model part's `billing`; only a `metered` model is priced per token.
+const BILLING: &[&str] = &["subscription", METERED, "none"];
+
+/// The `billing` of a model part that sets none.
+const METERED: &str = "metered";
 
 /// The keys [`PART_READS`] lists for `block`.
 pub fn part_reads(block: &str) -> &'static [&'static str] {
@@ -494,6 +502,22 @@ impl Model {
             });
         }
         let models = index_by_block(arch, "model");
+        let billing: Vec<Option<&'static str>> = models
+            .iter()
+            .map(|m| match crate::check::value(setting(part(m), "billing")) {
+                Value::Null => Ok(None),
+                v => BILLING
+                    .iter()
+                    .find(|b| v.as_str() == Some(**b))
+                    .map(|b| Some(*b))
+                    .ok_or_else(|| {
+                        format!(
+                            "model part `{m}`: billing {v}: expected one of {}",
+                            BILLING.join(", ")
+                        )
+                    }),
+            })
+            .collect::<Result<_, String>>()?;
         let channels = index_by_block(arch, "channel");
         let question_link = |from: &str| {
             links.iter().find(|l| {
@@ -571,7 +595,7 @@ impl Model {
                 let route = setting(part(&models[m]), "route")
                     .as_str()
                     .ok_or_else(|| format!("model part `{}` names no route", models[m]))?;
-                let price = profile.prices.get(route).copied().ok_or_else(|| {
+                let mut price = profile.prices.get(route).copied().ok_or_else(|| {
                     let priced: Vec<&str> = profile.prices.keys().map(String::as_str).collect();
                     format!(
                         "part `{}`: route `{route}` has no price in the profile (priced: {})",
@@ -579,6 +603,10 @@ impl Model {
                         priced.join(", ")
                     )
                 })?;
+                // A model on a subscription or with billing `none` costs nothing per token.
+                if billing[m].unwrap_or(METERED) != METERED {
+                    price = [0.0; 4];
+                }
                 let gateway = path
                     .iter()
                     .filter_map(|r| position(&gateway_names, r))
@@ -776,6 +804,7 @@ impl Model {
             principals,
             delegates,
             models,
+            billing,
             channels,
             distribution,
             schedules,
@@ -796,6 +825,19 @@ impl Model {
             corpus: profile.corpus.clone(),
             script: None,
         })
+    }
+
+    /// The `billing` of each model part, `metered` where it sets none, when at least one model part
+    /// sets it; empty when none does, so the result of such an architecture names no billing.
+    pub fn billing(&self) -> BTreeMap<String, &'static str> {
+        if self.billing.iter().all(Option::is_none) {
+            return BTreeMap::new();
+        }
+        self.models
+            .iter()
+            .zip(&self.billing)
+            .map(|(m, b)| (m.clone(), b.unwrap_or(METERED)))
+            .collect()
     }
 
     /// The model run by `script` instead of the profile's load: only its arrivals make tasks,

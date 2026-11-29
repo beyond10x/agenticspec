@@ -795,7 +795,9 @@ Its behaviour is the profile role its `role` names (`coding` when it names none)
 `answer_seconds` of its own role, whatever the part is called. An agent that acts for a principal passes questions that need the owner on to it.\n\
 - **Models.** Each model call goes to one of the model parts the agent, runtime or process part reaches over `model_call` links, drawn by the part's \
 `model_share` (a share per model part; equal shares when it gives none), and is priced by that model's `route` in the profile. \
-A route the profile does not price is refused, by name.\n\
+A route the profile does not price is refused, by name. Only a model whose `billing` is `metered`, the default, is priced per \
+token; a call to a model on a `subscription` or with `none` costs nothing per token and its tokens are still counted. When a \
+model part sets `billing`, the result names the billing of every model part beside its cost.\n\
 - **Runtimes.** A runtime part that is given runs (a `run` or `order` link, or a trigger) executes them with the profile role \
 its `role` names: `task_turns` steps a run, each lasting `turn_seconds`, each a model call when the runtime reaches a model. \
 A `question` link to a principal adds person steps, answered with the principal's delay. A runtime is not charged as a live agent.\n\
