@@ -213,7 +213,7 @@ The answer of one document:
 | pointer | what |
 |---|---|
 | `/kpis` | `{<id>: <number>}`: every KPI `sim run` reports for a variant, the simulator's, the gate counts of the check and the KPIs of the architecture as a whole, by their ids in `kpis/catalogue.yaml`; a count of the simulator or a gate count of the check that the catalogue does not list (`tasks_arrived`, `tokens_input`, `setting_unknown`, ...) keeps the name `sim run` gives it |
-| `/per_part` | `{<part>: {<id>: <number>}}`: the KPIs the simulator reports per part |
+| `/per_part` | `{<part>: {<id>: <number>}}`: the KPIs the simulator reports per part; a part that a trigger wakes and that an `order` or `run` link also hands tasks splits its `tasks_started` into `tasks_started_woken` and `tasks_started_handed` |
 | `/error` | instead of the two above, for a refused document: `{"code": <code>, "message": <text>}` |
 
 | exit | when | standard output |
