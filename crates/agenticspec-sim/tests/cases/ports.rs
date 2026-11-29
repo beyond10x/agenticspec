@@ -492,3 +492,99 @@ fn the_committed_channel_ports_may_rest_delivered_and_posted() {
     let post = file.port("channel.post").unwrap();
     assert_eq!(post.protocol.to_string(), "PostMessage TakePost?");
 }
+
+/// A decision recorded Allow or Deny is final: only an ApprovalRequired one waits for an approval
+/// (ApproveDecision and RejectDecision refuse the others, DecisionNotAwaiting). So the report
+/// that ends the wait is optional in the port's protocol.
+#[test]
+fn the_committed_decision_port_ends_without_a_report_when_nothing_needs_approval() {
+    let file = committed();
+    let decision = file.port("authority.decision").unwrap();
+    assert_eq!(
+        decision.protocol.to_string(),
+        "(DecideRequest | DenyRequest) (ApproveDecision | RejectDecision)?"
+    );
+    assert!(
+        decision.protocol.accepts(&["DenyRequest"]).unwrap(),
+        "a Deny stays Recorded and is final"
+    );
+    assert!(decision.protocol.accepts(&["DecideRequest"]).unwrap());
+    assert!(
+        decision
+            .protocol
+            .accepts(&["DecideRequest", "ApproveDecision"])
+            .unwrap()
+    );
+}
+
+/// A schedule ticks only while Enabled (AdvanceSchedule refuses the others), so the port of the
+/// schedule waits in Enabled and its protocol starts at the command that enables it.
+#[test]
+fn the_committed_schedule_port_waits_in_enabled() {
+    let file = committed();
+    let schedule = file.port("trigger.schedule").unwrap();
+    assert_eq!(
+        schedule.waiting_state.as_deref(),
+        Some("agentic.trigger.Schedule.Enabled")
+    );
+    assert_eq!(
+        schedule.intent_event.as_deref(),
+        Some("agentic.trigger.ScheduleEnabled")
+    );
+    assert_eq!(
+        schedule.protocol.to_string(),
+        "EnableSchedule AdvanceSchedule*"
+    );
+    assert!(!schedule.protocol.names().contains("CreateSchedule"));
+}
+
+/// The ports of one entity name one intent event, so every command that records a waiting
+/// firing emits it first: a queued firing emits TriggerFired, then FiringQueued.
+#[test]
+fn the_committed_firing_port_names_the_event_of_every_firing_that_waits() {
+    let file = committed();
+    let firing = file.port("trigger.firing").unwrap();
+    assert_eq!(
+        firing.intent_event.as_deref(),
+        Some("agentic.trigger.TriggerFired")
+    );
+    assert_eq!(
+        firing.waiting_state.as_deref(),
+        Some("agentic.trigger.Firing.Fired")
+    );
+    let blocks =
+        std::fs::read_to_string(repo_root().join("blocks/7-collaboration/trigger.yaml")).unwrap();
+    for outcome in ["queued", "skipped"] {
+        let at = blocks
+            .find(&format!("      - name: {outcome}\n        when_related:"))
+            .unwrap();
+        let emits = blocks[at..]
+            .lines()
+            .find(|l| l.trim_start().starts_with("emits:"))
+            .unwrap();
+        assert!(
+            emits.contains("[agentic.trigger.TriggerFired, "),
+            "{outcome}: {emits}"
+        );
+    }
+}
+
+/// A waiting state a row may leave without a report is named in a table of the derivation; the
+/// wait ends there or goes on.
+#[test]
+fn a_state_named_as_ending_without_a_report_makes_the_last_report_optional() {
+    let d = ports::derive_with(&small(), &[("small.job.Job", "Started")]).unwrap();
+    let job = d.ports.iter().find(|p| p.name == "job.job").unwrap();
+    assert_eq!(job.protocol.to_string(), "Start RecordStep* Finish?");
+}
+
+#[test]
+fn a_state_named_as_ending_without_a_report_that_does_not_wait_is_refused() {
+    let refusals = ports::derive_with(&small(), &[("small.job.Job", "Done")]).unwrap_err();
+    assert!(
+        refusals
+            .iter()
+            .any(|r| r.contains("small.job.Job") && r.contains("Done") && r.contains("waits")),
+        "{refusals:?}"
+    );
+}

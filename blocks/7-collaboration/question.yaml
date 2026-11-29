@@ -450,6 +450,12 @@ commands:
         when_subject:
           predicate: asked_by != caller.party
         error: agentic.question.NotTheAsker
+      # From the deadline on the question takes its default, as for Answer: the asker no longer
+      # withdraws it, so the default is not lost.
+      - name: deadline-passed
+        when_subject:
+          predicate: deadline <= now
+        error: agentic.question.DeadlinePassed
       - name: withdrawn
         moves: agentic.question.Question.withdraw
         instance: question_id

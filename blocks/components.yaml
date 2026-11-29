@@ -73,7 +73,6 @@ components:
         - agentic.store.QueryStore
         - agentic.store.ReviseRecord
         - agentic.tool.WithdrawTool
-        - agentic.trigger.CreateSchedule
         - agentic.trigger.DisableSchedule
         - agentic.trigger.DisableTrigger
         - agentic.trigger.EnableSchedule

@@ -77,7 +77,7 @@ architecture:
   sha256: sha256:b70807a8341d44d3cec3f862bdc46e7d57c610d6aa29f37f3199c2a0b167491b
 nested: {}
 contract:
-  digest: sha256:480562a80cd3b451afcbe299fdc35a45b54d96a171bed8218bbcf884ea51eaee
+  digest: sha256:ce365c9f8f416409a9b9a8047fdbeda4543f6d713cd46301d43a931542739d49
   document:
     architecture: shared-board
     border: []
@@ -128,8 +128,6 @@ contract:
         name: agentic.trigger.DisableSchedule
       - kind: command
         name: agentic.trigger.DisableTrigger
-      - kind: command
-        name: agentic.trigger.EnableSchedule
       - kind: command
         name: agentic.trigger.EnableTrigger
       - kind: command
@@ -488,7 +486,7 @@ contract:
       protocol: Propose (MergeProposal | RejectProposal | SupersedeProposal)
       settings:
         sharing: exclusive
-    ports_digest: b15d64e933666f8197d47725974b75177f483b718749bb8a0d47a781dde929e1
+    ports_digest: 681b835229a43a4abd03e9938cc702516c9400ecea5cd285304b90495f8aab86
 binding:
   digest: sha256:c9cf3b69ce293a19b4ba642e0b293dd7ae9b9787155f74d44d0454d8d95c53d0
   document:
@@ -716,4 +714,4 @@ ingress:
 requirements: []
 agents: {}
 runtimes: {}
-digest: sha256:d546bf6198c4a81a87c5cae1c497242a9a37606c7ffb53c47209fc5871f67239
+digest: sha256:7047ea1406359c4bf9a21fa58668d0094660c76fb805cbd6e112e65f84a1065c
