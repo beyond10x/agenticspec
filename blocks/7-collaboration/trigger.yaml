@@ -34,7 +34,9 @@ types:
     variants: [Skip, Queue, Parallel]
 
   # What a trigger does with a firing for a subject that already has a firing started and not
-  # ended (M35). The subject is the firing's `subject_key`. Another starts one more run beside it,
+  # ended (M35). The subject is the firing's `subject_key`: two firings of a trigger with an equal
+  # key are two firings of one subject, and FireTrigger records both; a repeat of one event is told
+  # by the firing's identity instead (FiringExists). Another starts one more run beside it,
   # under the trigger's ConcurrencyPolicy. Skip, Queue and Replace allow one started run per
   # subject: RecordStart refuses to start a second one (SubjectRunning). The dispatcher then skips
   # the waiting firing (SkipFiring) under Skip, starts it after the running one ended (RecordEnd)
@@ -196,17 +198,12 @@ entities:
         type: Optional<Timestamp>
       - name: failure
         type: Optional<String>
-      # UNMAPPED: the refusal of a duplicate (a second firing for the same entry) is not written
-      # (consumer gap G15). The key serves both the duplicate and the subject policy, which reads
-      # an equal key as the same subject, not the same entry. Open question for the owner: is a
-      # firing with the key of an earlier one refused as a duplicate (a row-set guard over the
-      # trigger's firings in FireTrigger), or another firing of the same subject?
       - name: subject_key
         type: Optional<String>
         summary: >-
-          The subject and the state entry an OnEvent firing is for, so a second firing for the
-          same entry can be told as a duplicate. Under a subject policy other than Another,
-          RecordStart refuses to start a firing while another of the same subject has started.
+          The subject a firing is for. A firing with an earlier one's key is another firing of that
+          subject, not a duplicate: unless the subject policy is Another, it does not start while
+          that one runs. A repeated event is told by the firing's identity.
     relations:
       - {name: post, kind: references, target: agentic.channel.Post, cardinality: one, via: post_id}
       - {name: run, kind: references, target: agentic.work.Run, cardinality: one, via: run_id}
@@ -584,12 +581,15 @@ commands:
 
   # The trigger fires. The caller names the firing's identity once per firing it means (the tick,
   # the post, the event's state entry): it is the idempotency key, and a repeat records and starts
-  # nothing (M32). A disabled trigger is refused, and so is a firing beyond a Parallel trigger's
-  # limit, and so is a firing without a subject key for a trigger whose subject policy is not
-  # Another (M35). While its started runs fill its limit, the concurrency policy answers: Skip
-  # records the firing Skipped, Queue records it Fired to start when a run ends. The subject policy
-  # answers when the firing starts (RecordStart): FireTrigger reads no other firing, because a
-  # guard over the trigger's firings here left synthesis with a wrong witness for cause-missing.
+  # nothing (M32). It is the one duplicate guard: a redelivered event names the identity it had,
+  # whatever its subject key, while a firing with the subject key of an earlier one is another
+  # firing of that subject and is recorded. A disabled trigger is refused, and so is a firing
+  # beyond a Parallel trigger's limit, and so is a firing without a subject key for a trigger whose
+  # subject policy is not Another (M35). While its started runs fill its limit, the concurrency
+  # policy answers: Skip records the firing Skipped, Queue records it Fired to start when a run
+  # ends. The subject policy answers when the firing starts (RecordStart): FireTrigger reads no
+  # other firing, because a guard over the trigger's firings here left synthesis with a wrong
+  # witness for cause-missing.
   - name: agentic.trigger.FireTrigger
     naming:
       display: Fire a trigger

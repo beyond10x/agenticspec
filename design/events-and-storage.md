@@ -80,7 +80,8 @@ and nothing holds data that a part writes and another part reads. Two existing b
   `design/view-layer.md:24-26`), its time and the digest of its payload.
 - **At least once.** Each subscription receives every matching event at least once. A reaction
   is deduplicated by (subscription, sequence), and a `Command` reaction by a key the command takes
-  (`subject_key` exists on `Firing`; its refusal of duplicates is the unwritten guard of G15).
+  (a firing's `firing_id`; an equal `subject_key` names the same subject, which the trigger's
+  subject policy answers, and is not refused as a duplicate).
 - **Order per source.** Events of one source and one subject arrive in the order they were
   emitted. No order is promised across sources.
 - **Resume.** A subscription keeps a cursor. Resuming from cursor c yields exactly the events after
@@ -260,8 +261,8 @@ an artifact names it from above (the turn-around rule of `AGENTS.md`).
 3. **event-channel**: `channel` kind `Event`, actor `Publisher`, event identity on a post, and
    `CursorExpired`.
 4. **trigger-reactions**: reaction kind `Wake` or `Command`, the condition as a guard predicate,
-   `intake` as a field mapping, and the duplicate refusal per subject key (closes G15's unmapped
-   rest).
+   `intake` as a field mapping (closes G15's unmapped rest). A second firing per subject key is
+   not refused: the subject policy answers it (decided 2026-11-29).
 5. **architecture-store-and-bus**: `PartKind` `Store`, `Carries` `Event`, settings `kind`,
    `scope`, `retention`, the check rules (reach for store and bus links, a semantic store's model
    path, an external store's egress), and docs.
