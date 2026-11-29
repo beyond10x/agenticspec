@@ -60,6 +60,7 @@ types:
   - {name: agentic.shared.QuestionId, kind: newtype, of: Uuid}
   - {name: agentic.shared.SubscriptionId, kind: newtype, of: Uuid}
   - {name: agentic.shared.PostId, kind: newtype, of: Uuid}
+  - {name: agentic.shared.EventPostId, kind: newtype, of: Uuid}
   - {name: agentic.shared.TriggerId, kind: newtype, of: Uuid}
   - {name: agentic.shared.ScheduleId, kind: newtype, of: Uuid}
   - {name: agentic.shared.FiringId, kind: newtype, of: Uuid}

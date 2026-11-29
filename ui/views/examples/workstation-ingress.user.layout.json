@@ -38,6 +38,17 @@
                     "channel": "level",
                     "channel_id": "00000000-0000-4000-8000-f4f3536e0000"
                   },
+                  "name": "channel_channel_events",
+                  "part": "chat",
+                  "row_actions": [],
+                  "title": "Events of a channel",
+                  "widget": "agentic.channel.ChannelEvents"
+                },
+                {
+                  "args": {
+                    "channel": "level",
+                    "channel_id": "00000000-0000-4000-8000-f4f3536e0000"
+                  },
                   "name": "channel_channel_messages",
                   "part": "chat",
                   "row_actions": [],
@@ -54,6 +65,16 @@
                   "row_actions": [],
                   "title": "Posts of a channel",
                   "widget": "agentic.channel.ChannelPosts"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_event_posts",
+                  "part": "chat",
+                  "row_actions": [],
+                  "title": "Published events",
+                  "widget": "agentic.channel.EventPosts"
                 },
                 {
                   "args": {
@@ -317,6 +338,17 @@
                     "channel": "level",
                     "channel_id": "00000000-0000-4000-8000-f4f3536e0000"
                   },
+                  "name": "channel_channel_events",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Events of a channel",
+                  "widget": "agentic.channel.ChannelEvents"
+                },
+                {
+                  "args": {
+                    "channel": "level",
+                    "channel_id": "00000000-0000-4000-8000-f4f3536e0000"
+                  },
                   "name": "channel_channel_messages",
                   "part": "operator",
                   "row_actions": [],
@@ -343,6 +375,16 @@
                   "row_actions": [],
                   "title": "Channels",
                   "widget": "agentic.channel.Channels"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_event_posts",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Published events",
+                  "widget": "agentic.channel.EventPosts"
                 },
                 {
                   "args": {
@@ -421,6 +463,17 @@
                     "channel": "level",
                     "channel_id": "00000000-0000-4000-8000-f4f3536e0000"
                   },
+                  "name": "channel_channel_events",
+                  "part": "owner",
+                  "row_actions": [],
+                  "title": "Events of a channel",
+                  "widget": "agentic.channel.ChannelEvents"
+                },
+                {
+                  "args": {
+                    "channel": "level",
+                    "channel_id": "00000000-0000-4000-8000-f4f3536e0000"
+                  },
                   "name": "channel_channel_messages",
                   "part": "owner",
                   "row_actions": [],
@@ -447,6 +500,16 @@
                   "row_actions": [],
                   "title": "Channels",
                   "widget": "agentic.channel.Channels"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_event_posts",
+                  "part": "owner",
+                  "row_actions": [],
+                  "title": "Published events",
+                  "widget": "agentic.channel.EventPosts"
                 },
                 {
                   "args": {

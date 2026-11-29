@@ -7,9 +7,11 @@ summary: >-
   delivers: in order or not, and whether it may lose a message. Only a party sends, only while the
   channel is open, and every message and post says whether it requests an action or informs, how
   its sender is proven, and the delegation it is sent under when it is sent for another party. A
-  subscription may relay a principal's posts into a session and carries a heartbeat. The
-  message sequences over a channel are protocols of their own; this block is the contract they
-  run on.
+  subscription may relay a principal's posts into a session and carries a heartbeat. An event
+  channel, a topic or a queue, is a named bus: the runtime publishes the events of the blocks on
+  it by their identity in its log, no party sends, and each subscription keeps a cursor; a resume
+  from a cursor older than the channel's retention is refused, never skipped. The message
+  sequences over a channel are protocols of their own; this block is the contract they run on.
 
 naming:
   wire: channel
@@ -35,7 +37,7 @@ types:
 
   - name: agentic.channel.ChannelKind
     kind: enum
-    variants: [Prompt, Operator, AgentMessage, AgentToAgent, Chat, Notification, Control, Screen]
+    variants: [Prompt, Operator, AgentMessage, AgentToAgent, Chat, Notification, Control, Screen, Event]
     naming:
       summary: >-
         Prompt is a human typing into a session; Operator a human's private channel to the agent
@@ -43,7 +45,8 @@ types:
         over a network; Chat a chat adapter; Notification one-way news to a party; Control a page
         or panel outside any session where a human acts by a button (send, pick, run, retry), each
         act one Request message or post; Screen a page of a user interface that shows a party what
-        the system holds, each page shown one post.
+        the system holds, each page shown one post; Event a named bus, a topic or a queue, on
+        which the runtime publishes the events of the blocks and no party sends.
 
   # The kinds Topic, Queue and Board (design/research-findings.md, `channel`) are held beside the
   # medium, not in ChannelKind: a board between agents on one host is an AgentMessage channel
@@ -158,6 +161,11 @@ entities:
       - name: audience
         type: Optional<agentic.channel.Audience>
         summary: Who reads what is sent on the channel; absent when nobody said.
+      - name: retention_seconds
+        type: Optional<Integer>
+        summary: >-
+          How long an event channel keeps its events, in seconds; absent, it keeps them while it is
+          open. Read on no other channel.
     relations:
       - {name: owner, kind: references, target: agentic.principal.Principal, cardinality: one, via: owner}
       - {name: delegation, kind: references, target: agentic.delegation.Delegation, cardinality: one, via: delegation_id}
@@ -263,6 +271,10 @@ entities:
   # parts, all of which must match when present: the act, the board entry kind, and a scope text.
   # How a scope text matches a post (equal, prefix, contained) is in no source; the matching runs
   # where posts are delivered, not in this contract. Open question for the owner.
+  # On an event channel the party is the principal that owns the reaction, of kind Service where
+  # no person or agent owns it, so PartyKind needs no third variant. A session subscribing there is
+  # not refused: ESS compares a caller attribute with a field only, never with a literal
+  # (ESS-COMMAND-003), and Subscribe takes no party kind as input.
   - name: agentic.channel.Subscription
     naming:
       summary: One party subscribed to one shared channel, with an optional filter.
@@ -295,6 +307,11 @@ entities:
         summary: >-
           The last heartbeat of the subscribed party. Whether it is online is a reader's threshold
           over this instant, not stored.
+      - name: cursor
+        type: Optional<Integer>
+        summary: >-
+          On an event channel, the sequence of the last event the subscription received or resumed
+          from; it then receives exactly the events after it. Absent on any other channel.
     relations:
       - name: channel
         kind: references
@@ -383,6 +400,76 @@ entities:
           from: [Posted]
           to: Taken
 
+  # A post on an event channel: one event of the blocks, by its identity in the runtime's log, in
+  # place of a message's act, content and proof. No party sends it; the publisher (the runtime)
+  # publishes it. Held apart from Post for the reason Post is held apart from Message: two commands
+  # creating one entity on channels of different kinds leave synthesis unable to arrange the
+  # channel either one references (ESS-SYNTH-001).
+  # The source is held by name: the architecture, its part and its instance are entities of
+  # layer 9, which a block of layer 7 does not name.
+  - name: agentic.channel.EventPost
+    naming:
+      summary: One event of the blocks, published on an event channel by its identity in the runtime's log.
+    identity:
+      name: event_post_id
+      type: agentic.shared.EventPostId
+    fields:
+      - name: channel_id
+        type: agentic.shared.ChannelId
+      - name: sequence
+        type: Integer
+        summary: The event's place in the runtime's log, the cursor a subscription resumes from.
+      - name: event_name
+        type: agentic.shared.Name
+        summary: The qualified name of the event (agentic.work.DeliverableAccepted).
+      - name: architecture
+        type: agentic.shared.Name
+        summary: The architecture whose part emitted the event.
+      - name: part_path
+        type: agentic.shared.Name
+        summary: The path of the part that emitted the event.
+      - name: instance
+        type: Optional<Integer>
+        summary: The copy of that part, when it runs more than one.
+      - name: subject_key
+        type: Optional<String>
+        summary: The key of the row of the event's view the event is about.
+      - name: emitted_at
+        type: Timestamp
+      - name: payload_digest
+        type: String
+        summary: The digest of the event's payload; the payload itself stays in the log.
+      - name: taken_by
+        type: Optional<agentic.shared.SubscriptionId>
+        summary: The subscription that took the event from a queue.
+      - name: taken_at
+        type: Optional<Timestamp>
+    relations:
+      - name: channel
+        kind: references
+        target: agentic.channel.Channel
+        cardinality: one
+        via: channel_id
+      - name: taker
+        kind: references
+        target: agentic.channel.Subscription
+        cardinality: one
+        via: taken_by
+    # Published and Taken are terminal and still have a way out: only an event on a queue is
+    # taken, and only an event past the channel's retention is dropped. A dropped event stays as
+    # a row so a cursor before it is told apart from one that misses nothing.
+    lifecycle:
+      initial: Published
+      states: [Published, Taken, Expired]
+      terminal: [Published, Taken, Expired]
+      transitions:
+        - name: take
+          from: [Published]
+          to: Taken
+        - name: expire
+          from: [Published, Taken]
+          to: Expired
+
 actors:
   - name: agentic.channel.Participant
     naming:
@@ -403,6 +490,19 @@ actors:
       - agentic.channel.Beat
       - agentic.channel.PostMessage
       - agentic.channel.TakePost
+      - agentic.channel.ReceiveEvent
+      - agentic.channel.TakeEvent
+      - agentic.channel.ResumeSubscription
+
+  - name: agentic.channel.Publisher
+    naming:
+      display: Publisher
+      summary: >-
+        The runtime: it publishes the events of the blocks on an event channel and drops those
+        past the channel's retention. It is no party; no party publishes.
+    may:
+      - agentic.channel.PublishEvent
+      - agentic.channel.ExpireEvent
 
   - name: agentic.channel.Transport
     naming:
@@ -544,6 +644,48 @@ errors:
   - name: agentic.channel.LosslessChannel
     summary: The message travels on a channel that does not lose messages.
 
+  - name: agentic.channel.EventChannelIsTopicOrQueue
+    summary: An event channel is a topic or a queue; it is neither direct nor a board.
+
+  - name: agentic.channel.EventChannelIsPublished
+    summary: Only the publisher, the runtime, puts events on an event channel; no party posts on it.
+
+  - name: agentic.channel.NotAnEventChannel
+    summary: The channel carries no events of the blocks; nothing is published on it and its subscriptions keep no cursor.
+
+  - name: agentic.channel.NotATopic
+    summary: Only a subscription of an event topic receives every event; on a queue one subscription takes each.
+
+  - name: agentic.channel.UnknownEvent
+    summary: The channel holds no event at this sequence; it was never published or was dropped past the retention.
+    fields:
+      - name: sequence
+        type: Integer
+
+  - name: agentic.channel.UnknownEventPost
+    summary: No event was published with this identity.
+    fields:
+      - name: event_post_id
+        type: agentic.shared.EventPostId
+
+  - name: agentic.channel.EventStateConflict
+    summary: >-
+      The event is not in a state this command acts from: another subscription already took it from
+      the queue, or the runtime dropped it past the retention.
+    fields:
+      - name: state
+        type: agentic.channel.EventPost.State
+
+  - name: agentic.channel.CursorExpired
+    summary: >-
+      The cursor is older than the channel's retention: events after it were dropped, so a resume
+      from it would skip them. Nothing is skipped; the consumer rereads state through the views.
+    fields:
+      - name: subscription_id
+        type: agentic.shared.SubscriptionId
+      - name: cursor
+        type: Integer
+
 commands:
   - name: agentic.channel.OpenChannel
     naming:
@@ -571,6 +713,9 @@ commands:
       - name: same-party
         when: peer == caller.party
         error: agentic.channel.SameParty
+      - name: event-channel-direct
+        when: kind == Event
+        error: agentic.channel.EventChannelIsTopicOrQueue
       - name: operator-without-owner
         when:
           all:
@@ -645,10 +790,17 @@ commands:
         type: Optional<agentic.channel.EntryLimits>
       - name: audience
         type: Optional<agentic.channel.Audience>
+      - name: retention_seconds
+        type: Optional<Integer>
+        summary: How long an event channel keeps its events, in seconds; absent, while it is open.
     outcomes:
       - name: direct
         when: distribution == Direct
         error: agentic.channel.DirectIsNotShared
+      - name: event-board
+        when:
+          all: [kind == Event, distribution == Board]
+        error: agentic.channel.EventChannelIsTopicOrQueue
       - name: board-without-limits
         when:
           all: [distribution == Board, not defined(entry_limits)]
@@ -665,6 +817,7 @@ commands:
           may_lose: input.may_lose
           entry_limits: input.entry_limits
           audience: input.audience
+          retention_seconds: input.retention_seconds
         emits: [agentic.channel.SharedChannelOpened]
         payload:
           agentic.channel.SharedChannelOpened:
@@ -1147,6 +1300,11 @@ commands:
           via: input.channel_id
           predicate: distribution == Direct
         error: agentic.channel.NotASharedChannel
+      - name: event-channel
+        when_related:
+          via: input.channel_id
+          predicate: kind == Event
+        error: agentic.channel.EventChannelIsPublished
       - name: channel-closed
         when_related:
           via: input.channel_id
@@ -1265,6 +1423,327 @@ commands:
           agentic.channel.PostAlreadyTaken:
             state: {subject: state}
 
+  # The runtime publishes one event of its log on an event channel, by the event's identity.
+  - name: agentic.channel.PublishEvent
+    naming:
+      wire: publish-event
+      display: Publish an event
+      summary: The runtime publishes one event of the blocks on an open event channel.
+    input:
+      - name: channel_id
+        type: agentic.shared.ChannelId
+      - name: sequence
+        type: Integer
+      - name: event_name
+        type: agentic.shared.Name
+      - name: architecture
+        type: agentic.shared.Name
+      - name: part_path
+        type: agentic.shared.Name
+      - name: instance
+        type: Optional<Integer>
+      - name: subject_key
+        type: Optional<String>
+      - name: emitted_at
+        type: Timestamp
+      - name: payload_digest
+        type: String
+    outcomes:
+      - name: unknown-channel
+        when_related:
+          via: input.channel_id
+          exists: false
+        error: agentic.channel.UnknownChannel
+        payload:
+          agentic.channel.UnknownChannel:
+            channel_id: input.channel_id
+      - name: not-an-event-channel
+        when_related:
+          via: input.channel_id
+          predicate: kind != Event
+        error: agentic.channel.NotAnEventChannel
+      - name: channel-closed
+        when_related:
+          via: input.channel_id
+          predicate: state == Closed
+        error: agentic.channel.ChannelIsClosed
+      - name: published
+        creates: agentic.channel.EventPost
+        instance: event_post_id
+        sets:
+          channel_id: input.channel_id
+          sequence: input.sequence
+          event_name: input.event_name
+          architecture: input.architecture
+          part_path: input.part_path
+          instance: input.instance
+          subject_key: input.subject_key
+          emitted_at: input.emitted_at
+          payload_digest: input.payload_digest
+        emits: [agentic.channel.EventPublished]
+        payload:
+          agentic.channel.EventPublished:
+            event_post_id: {generated: true}
+            channel_id: input.channel_id
+            sequence: input.sequence
+            event_name: input.event_name
+            architecture: input.architecture
+            part_path: input.part_path
+            instance: input.instance
+            subject_key: input.subject_key
+            emitted_at: input.emitted_at
+            payload_digest: input.payload_digest
+
+  # The runtime drops an event of an event channel past the channel's retention; which events are
+  # past it is the runtime's reading of its clock. The drop moves the event, not the channel: an
+  # update of the channel by the runtime would make an open channel a state that waits on the
+  # world, and every command on a channel a report of a port.
+  - name: agentic.channel.ExpireEvent
+    naming:
+      wire: expire-event
+      display: Drop an expired event
+      summary: The runtime drops one event of an event channel past the channel's retention.
+    input:
+      - name: event_post_id
+        type: agentic.shared.EventPostId
+    outcomes:
+      - name: unknown
+        unknown_instance: true
+        error: agentic.channel.UnknownEventPost
+        payload:
+          agentic.channel.UnknownEventPost:
+            event_post_id: input.event_post_id
+      - name: expired
+        moves: agentic.channel.EventPost.expire
+        instance: event_post_id
+        emits: [agentic.channel.EventExpired]
+        payload:
+          agentic.channel.EventExpired:
+            event_post_id: input.event_post_id
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.channel.EventStateConflict
+        payload:
+          agentic.channel.EventStateConflict:
+            state: {subject: state}
+
+  # On an event topic every subscription receives every event: a receipt moves the
+  # subscription's cursor to the event's sequence. The request names the channel, as a post does,
+  # and the subscription is matched to it, to the party and to Active through a row set: read
+  # through the subscription's own reference, synthesis arranged the subscription on a direct
+  # channel, where Subscribe refuses it, and the scenarios failed; and one command reads a row set
+  # or a `when_subject` guard, not both (ESS-COMMAND-009).
+  - name: agentic.channel.ReceiveEvent
+    naming:
+      wire: receive-event
+      display: Receive an event
+      summary: A subscription of an event topic receives the event at a sequence; its cursor moves there.
+    input:
+      - name: channel_id
+        type: agentic.shared.ChannelId
+      - name: subscription_id
+        type: agentic.shared.SubscriptionId
+      - name: party
+        type: agentic.channel.PartyId
+      - name: sequence
+        type: Integer
+    outcomes:
+      - name: party-not-the-caller
+        when: party != caller.party
+        error: agentic.channel.NotTheCaller
+      - name: unknown
+        unknown_instance: true
+        error: agentic.channel.UnknownSubscription
+        payload:
+          agentic.channel.UnknownSubscription:
+            subscription_id: input.subscription_id
+      - name: unknown-channel
+        when_related:
+          via: input.channel_id
+          exists: false
+        error: agentic.channel.UnknownChannel
+        payload:
+          agentic.channel.UnknownChannel:
+            channel_id: input.channel_id
+      - name: not-an-event-channel
+        when_related:
+          via: input.channel_id
+          predicate: kind != Event
+        error: agentic.channel.NotAnEventChannel
+      - name: not-a-topic
+        when_related:
+          via: input.channel_id
+          predicate: distribution != Topic
+        error: agentic.channel.NotATopic
+      - name: not-subscribed
+        when_related:
+          entity: agentic.channel.Subscription
+          where:
+            all:
+              - subscription_id == input.subscription_id
+              - channel_id == input.channel_id
+              - party == input.party
+              - state == Active
+          exists: false
+        error: agentic.channel.NotSubscribed
+      - name: unknown-event
+        when_related:
+          entity: agentic.channel.EventPost
+          where:
+            all:
+              - channel_id == input.channel_id
+              - sequence == input.sequence
+              - state == Published
+          exists: false
+        error: agentic.channel.UnknownEvent
+        payload:
+          agentic.channel.UnknownEvent:
+            sequence: input.sequence
+      - name: received
+        updates: agentic.channel.Subscription
+        instance: subscription_id
+        sets:
+          cursor: input.sequence
+        emits: [agentic.channel.EventReceived]
+        payload:
+          agentic.channel.EventReceived:
+            subscription_id: input.subscription_id
+            sequence: input.sequence
+
+  # On an event queue each event goes to one subscription: the first that takes it.
+  - name: agentic.channel.TakeEvent
+    naming:
+      wire: take-event
+      display: Take an event from a queue
+      summary: A subscription of an event queue takes one event; it goes to that subscription alone.
+    input:
+      - name: event_post_id
+        type: agentic.shared.EventPostId
+      - name: subscription_id
+        type: agentic.shared.SubscriptionId
+      - name: party
+        type: agentic.channel.PartyId
+    outcomes:
+      - name: party-not-the-caller
+        when: party != caller.party
+        error: agentic.channel.NotTheCaller
+      - name: unknown
+        unknown_instance: true
+        error: agentic.channel.UnknownEventPost
+        payload:
+          agentic.channel.UnknownEventPost:
+            event_post_id: input.event_post_id
+      - name: not-a-queue
+        when_related:
+          via: channel_id
+          predicate: distribution != Queue
+        error: agentic.channel.NotAQueue
+      - name: not-subscribed
+        when_related:
+          entity: agentic.channel.Subscription
+          where:
+            all:
+              - subscription_id == input.subscription_id
+              - channel_id == subject.channel_id
+              - party == input.party
+              - state == Active
+          exists: false
+        error: agentic.channel.NotSubscribed
+      - name: taken
+        moves: agentic.channel.EventPost.take
+        instance: event_post_id
+        sets:
+          taken_by: input.subscription_id
+          taken_at: {generated: true}
+        emits: [agentic.channel.EventTaken]
+        payload:
+          agentic.channel.EventTaken:
+            event_post_id: input.event_post_id
+            subscription_id: input.subscription_id
+      - name: already-taken
+        wrong_state: true
+        error: agentic.channel.EventStateConflict
+        payload:
+          agentic.channel.EventStateConflict:
+            state: {subject: state}
+
+  # A subscription resumes from a cursor and then receives exactly the events after it. When the
+  # runtime dropped an event after the cursor, the resume is refused by name, never skipped. The
+  # request names the channel and the subscription is matched to it through a row set, for the
+  # reason ReceiveEvent gives.
+  - name: agentic.channel.ResumeSubscription
+    naming:
+      wire: resume-subscription
+      display: Resume a subscription
+      summary: A subscription of an event channel resumes from a cursor; it receives the events after it.
+    input:
+      - name: channel_id
+        type: agentic.shared.ChannelId
+      - name: subscription_id
+        type: agentic.shared.SubscriptionId
+      - name: party
+        type: agentic.channel.PartyId
+      - name: cursor
+        type: Integer
+    outcomes:
+      - name: party-not-the-caller
+        when: party != caller.party
+        error: agentic.channel.NotTheCaller
+      - name: unknown
+        unknown_instance: true
+        error: agentic.channel.UnknownSubscription
+        payload:
+          agentic.channel.UnknownSubscription:
+            subscription_id: input.subscription_id
+      - name: unknown-channel
+        when_related:
+          via: input.channel_id
+          exists: false
+        error: agentic.channel.UnknownChannel
+        payload:
+          agentic.channel.UnknownChannel:
+            channel_id: input.channel_id
+      - name: not-an-event-channel
+        when_related:
+          via: input.channel_id
+          predicate: kind != Event
+        error: agentic.channel.NotAnEventChannel
+      - name: not-subscribed
+        when_related:
+          entity: agentic.channel.Subscription
+          where:
+            all:
+              - subscription_id == input.subscription_id
+              - channel_id == input.channel_id
+              - party == input.party
+              - state == Active
+          exists: false
+        error: agentic.channel.NotSubscribed
+      - name: cursor-expired
+        when_related:
+          entity: agentic.channel.EventPost
+          where:
+            all:
+              - channel_id == input.channel_id
+              - sequence > input.cursor
+              - state == Expired
+          exists: true
+        error: agentic.channel.CursorExpired
+        payload:
+          agentic.channel.CursorExpired:
+            subscription_id: input.subscription_id
+            cursor: input.cursor
+      - name: resumed
+        updates: agentic.channel.Subscription
+        instance: subscription_id
+        sets:
+          cursor: input.cursor
+        emits: [agentic.channel.SubscriptionResumed]
+        payload:
+          agentic.channel.SubscriptionResumed:
+            subscription_id: input.subscription_id
+            cursor: input.cursor
+
 events:
   - name: agentic.channel.ChannelOpened
     fields:
@@ -1342,6 +1821,38 @@ events:
       - {name: post_id, type: agentic.shared.PostId}
       - {name: reader, type: agentic.channel.PartyId}
 
+  - name: agentic.channel.EventPublished
+    fields:
+      - {name: event_post_id, type: agentic.shared.EventPostId}
+      - {name: channel_id, type: agentic.shared.ChannelId}
+      - {name: sequence, type: Integer}
+      - {name: event_name, type: agentic.shared.Name}
+      - {name: architecture, type: agentic.shared.Name}
+      - {name: part_path, type: agentic.shared.Name}
+      - {name: instance, type: Optional<Integer>}
+      - {name: subject_key, type: Optional<String>}
+      - {name: emitted_at, type: Timestamp}
+      - {name: payload_digest, type: String}
+
+  - name: agentic.channel.EventExpired
+    fields:
+      - {name: event_post_id, type: agentic.shared.EventPostId}
+
+  - name: agentic.channel.EventReceived
+    fields:
+      - {name: subscription_id, type: agentic.shared.SubscriptionId}
+      - {name: sequence, type: Integer}
+
+  - name: agentic.channel.EventTaken
+    fields:
+      - {name: event_post_id, type: agentic.shared.EventPostId}
+      - {name: subscription_id, type: agentic.shared.SubscriptionId}
+
+  - name: agentic.channel.SubscriptionResumed
+    fields:
+      - {name: subscription_id, type: agentic.shared.SubscriptionId}
+      - {name: cursor, type: Integer}
+
 views:
   - name: agentic.channel.Channels
     source: agentic.channel.Channel
@@ -1360,6 +1871,7 @@ views:
       - {name: owner, type: Optional<agentic.shared.PrincipalId>}
       - {name: delegation_id, type: Optional<agentic.shared.DelegationId>}
       - {name: audience, type: Optional<agentic.channel.Audience>}
+      - {name: retention_seconds, type: Optional<Integer>}
       - {name: state, type: agentic.channel.Channel.State}
     naming:
       wire: channels
@@ -1418,6 +1930,7 @@ views:
       - {name: subscribed_at, type: Timestamp}
       - {name: relays_for, type: Optional<agentic.shared.PrincipalId>}
       - {name: last_beat_at, type: Optional<Timestamp>}
+      - {name: cursor, type: Optional<Integer>}
       - {name: state, type: agentic.channel.Subscription.State}
     naming:
       wire: subscriptions
@@ -1461,3 +1974,42 @@ views:
     naming:
       wire: channel-posts
       display: Posts of a channel
+
+  - name: agentic.channel.EventPosts
+    source: agentic.channel.EventPost
+    consistency: read_your_writes
+    fields:
+      - {name: event_post_id, type: agentic.shared.EventPostId}
+      - {name: channel_id, type: agentic.shared.ChannelId}
+      - {name: sequence, type: Integer}
+      - {name: event_name, type: agentic.shared.Name}
+      - {name: architecture, type: agentic.shared.Name}
+      - {name: part_path, type: agentic.shared.Name}
+      - {name: instance, type: Optional<Integer>}
+      - {name: subject_key, type: Optional<String>}
+      - {name: emitted_at, type: Timestamp}
+      - {name: payload_digest, type: String}
+      - {name: taken_by, type: Optional<agentic.shared.SubscriptionId>}
+      - {name: taken_at, type: Optional<Timestamp>}
+      - {name: state, type: agentic.channel.EventPost.State}
+    naming:
+      wire: event-posts
+      display: Published events
+
+  - name: agentic.channel.ChannelEvents
+    source: agentic.channel.EventPost
+    consistency: read_your_writes
+    params:
+      - {name: channel_id, type: agentic.shared.ChannelId}
+    filter: channel_id == param.channel_id
+    fields:
+      - {name: event_post_id, type: agentic.shared.EventPostId}
+      - {name: sequence, type: Integer}
+      - {name: event_name, type: agentic.shared.Name}
+      - {name: subject_key, type: Optional<String>}
+      - {name: emitted_at, type: Timestamp}
+      - {name: taken_by, type: Optional<agentic.shared.SubscriptionId>}
+      - {name: state, type: agentic.channel.EventPost.State}
+    naming:
+      wire: channel-events
+      display: Events of a channel

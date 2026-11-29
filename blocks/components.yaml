@@ -38,6 +38,7 @@ components:
         - agentic.channel.CloseChannel
         - agentic.channel.CloseSharedChannel
         - agentic.channel.PostMessage
+        - agentic.channel.PublishEvent
         - agentic.channel.SendMessage
         - agentic.channel.Subscribe
         - agentic.delegation.RevokeDelegation

@@ -1,0 +1,109 @@
+# An event channel is a bus: the runtime publishes the events of the blocks on it, and no party
+# sends. A principal that subscribed to it and posts like on any other topic is refused; the
+# publisher's post of an event, by its identity in the runtime's log, is accepted. A board and a
+# direct channel never carry events.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: event-published-not-sent
+summary: On an event channel a party's post is refused and the publisher's event is accepted.
+
+arrange:
+  - instance: bus
+    entity: agentic.channel.Channel
+  - instance: evt
+    entity: agentic.channel.EventPost
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    input: {kind: Event, distribution: Board, ordered: true, may_lose: false}
+    outcome: event-board
+    error:
+      name: agentic.channel.EventChannelIsTopicOrQueue
+    no_events: [agentic.channel.SharedChannelOpened]
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    input:
+      kind: Event
+      peer: 00000000-0000-4000-8000-0000000000b1
+      peer_kind: Principal
+      ordered: true
+      may_lose: false
+    outcome: event-channel-direct
+    error:
+      name: agentic.channel.EventChannelIsTopicOrQueue
+    no_events: [agentic.channel.ChannelOpened]
+
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    input: {kind: Event, distribution: Topic, ordered: true, may_lose: false, retention_seconds: 3600}
+    outcome: opened
+    capture: {instance: bus, event: agentic.channel.SharedChannelOpened, field: channel_id}
+
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    input: {channel_id: {$instance: bus}, party: 00000000-0000-4000-8000-0000000000a1}
+    outcome: subscribed
+
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    input:
+      channel_id: {$instance: bus}
+      from: 00000000-0000-4000-8000-0000000000a1
+      act: Inform
+      content: {digest: sha256-note-1, length: 40, class: note}
+    outcome: event-channel
+    error:
+      name: agentic.channel.EventChannelIsPublished
+    no_events: [agentic.channel.Posted]
+
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.channel.PublishEvent
+    actor: agentic.channel.Publisher
+    input:
+      channel_id: {$instance: bus}
+      sequence: 1
+      event_name: agentic.work.DeliverableAccepted
+      architecture: factory
+      part_path: lead
+      instance: 1
+      subject_key: deliverable-1
+      emitted_at: 2026-11-27T09:00:04Z
+      payload_digest: sha256-payload-1
+    outcome: published
+    capture: {instance: evt, event: agentic.channel.EventPublished, field: event_post_id}
+    events:
+      - event: agentic.channel.EventPublished
+        payload: {channel_id: {$instance: bus}, sequence: 1}
+
+assert:
+  - view: agentic.channel.ChannelEvents
+    params:
+      channel_id: {$instance: bus}
+    counts:
+      at_least: 1
+      at_most: 1
+  - view: agentic.channel.ChannelEvents
+    params:
+      channel_id: {$instance: bus}
+    contains:
+      event_post_id: {$instance: evt}
+      sequence: 1
+      event_name: agentic.work.DeliverableAccepted
+      state: Published
+  - view: agentic.channel.ChannelPosts
+    params:
+      channel_id: {$instance: bus}
+    counts:
+      at_most: 0

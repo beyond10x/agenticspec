@@ -1,0 +1,94 @@
+# An event queue gives each event to one subscription: the first that takes it. The runtime
+# publishes one event; the first subscription takes it, the second one's take is refused, and
+# nobody receives a queue event by cursor as on a topic.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: event-queue-taken-once
+summary: On an event queue, exactly one of two subscriptions takes a published event.
+
+arrange:
+  - instance: q
+    entity: agentic.channel.Channel
+  - instance: s1
+    entity: agentic.channel.Subscription
+  - instance: s2
+    entity: agentic.channel.Subscription
+  - instance: evt
+    entity: agentic.channel.EventPost
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    input: {kind: Event, distribution: Queue, ordered: true, may_lose: false}
+    outcome: opened
+    capture: {instance: q, event: agentic.channel.SharedChannelOpened, field: channel_id}
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    input: {channel_id: {$instance: q}, party: 00000000-0000-4000-8000-0000000000c1}
+    outcome: subscribed
+    capture: {instance: s1, event: agentic.channel.Subscribed, field: subscription_id}
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c2, party_kind: Principal}
+    input: {channel_id: {$instance: q}, party: 00000000-0000-4000-8000-0000000000c2}
+    outcome: subscribed
+    capture: {instance: s2, event: agentic.channel.Subscribed, field: subscription_id}
+
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.channel.PublishEvent
+    actor: agentic.channel.Publisher
+    input:
+      channel_id: {$instance: q}
+      sequence: 1
+      event_name: agentic.work.TaskCreated
+      architecture: factory
+      part_path: intake
+      emitted_at: 2026-11-27T09:00:02Z
+      payload_digest: sha256-payload-1
+    outcome: published
+    capture: {instance: evt, event: agentic.channel.EventPublished, field: event_post_id}
+
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.channel.ReceiveEvent
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    input: {channel_id: {$instance: q}, subscription_id: {$instance: s1}, party: 00000000-0000-4000-8000-0000000000c1, sequence: 1}
+    outcome: not-a-topic
+    error:
+      name: agentic.channel.NotATopic
+    no_events: [agentic.channel.EventReceived]
+
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.channel.TakeEvent
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    input: {event_post_id: {$instance: evt}, subscription_id: {$instance: s1}, party: 00000000-0000-4000-8000-0000000000c1}
+    outcome: taken
+    events:
+      - event: agentic.channel.EventTaken
+        payload: {event_post_id: {$instance: evt}, subscription_id: {$instance: s1}}
+
+  - at: 2026-11-27T09:00:06Z
+    command: agentic.channel.TakeEvent
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c2, party_kind: Principal}
+    input: {event_post_id: {$instance: evt}, subscription_id: {$instance: s2}, party: 00000000-0000-4000-8000-0000000000c2}
+    outcome: already-taken
+    error:
+      name: agentic.channel.EventStateConflict
+    no_events: [agentic.channel.EventTaken]
+
+assert:
+  - view: agentic.channel.ChannelEvents
+    params:
+      channel_id: {$instance: q}
+    contains:
+      event_post_id: {$instance: evt}
+      taken_by: {$instance: s1}
+      state: Taken
