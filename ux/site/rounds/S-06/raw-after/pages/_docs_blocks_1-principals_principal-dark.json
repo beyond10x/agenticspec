@@ -1,0 +1,19 @@
+{
+  "path": "/docs/blocks/1-principals/principal",
+  "theme": "dark",
+  "axe": {
+    "1440x900": []
+  },
+  "layout": {},
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795953900628,
+    "end": 1795953901970
+  },
+  "axe_scans": {
+    "run": 1,
+    "shared": 0,
+    "cached": 0
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "scenario": "price-type-of-model",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "theme": "dark",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/",
+      "shot": "price-type-of-model-390x844-dark-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after opening Toggle navigation bar",
+      "path": "/",
+      "shot": "price-type-of-model-390x844-dark-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Building blocks in the navbar",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-390x844-dark-02.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-390x844-dark-03.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-390x844-dark-04.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-390x844-dark-05.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-390x844-dark-06.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-390x844-dark-07.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-390x844-dark-08.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-390x844-dark-09.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-390x844-dark-10.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-390x844-dark-11.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-390x844-dark-12.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "after the link ^model\\b in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-390x844-dark-13.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (417 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (360 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (493 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (466 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (471 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-390x844-dark-14.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (417 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (360 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (493 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (466 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (471 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-390x844-dark-15.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (417 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (360 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (493 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (466 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (471 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-390x844-dark-16.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (417 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (360 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (493 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (466 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (471 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-390x844-dark-17.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (417 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (360 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (493 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (466 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (471 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-390x844-dark-18.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (417 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (360 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (493 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (466 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (471 > 358)"
+      ]
+    },
+    {
+      "label": "after the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-390x844-dark-19.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (417 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (360 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (493 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (466 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (471 > 358)"
+      ]
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-390x844-dark-20.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (417 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (360 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (493 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (466 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (471 > 358)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 19,
+    "screen_only.looks": 19,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 11,
+    "glance_cost.median": 3,
+    "glance_cost.p95": 3,
+    "reading_load.max": 269,
+    "reading_load.median": 98,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "open Toggle navigation bar",
+    "look the link Building blocks in the navbar: 1, 97 words",
+    "act the link Building blocks in the navbar",
+    "look the link ^model\\b in the main: 3, 134 words",
+    "scroll 616",
+    "look the link ^model\\b in the main: 3, 269 words",
+    "scroll 616",
+    "look the link ^model\\b in the main: 3, 168 words",
+    "scroll 616",
+    "look the link ^model\\b in the main: 3, 132 words",
+    "scroll 616",
+    "look the link ^model\\b in the main: 3, 122 words",
+    "scroll 616",
+    "look the link ^model\\b in the main: 3, 83 words",
+    "scroll 616",
+    "look the link ^model\\b in the main: 3, 142 words",
+    "scroll 616",
+    "look the link ^model\\b in the main: 3, 114 words",
+    "scroll 616",
+    "look the link ^model\\b in the main: 3, 102 words",
+    "scroll 616",
+    "look the link ^model\\b in the main: 3, 90 words",
+    "scroll 173",
+    "look the link ^model\\b in the main: 1, 93 words",
+    "act the link ^model\\b in the main",
+    "look the link TokenPrice in the main: 3, 98 words",
+    "scroll 616",
+    "look the link TokenPrice in the main: 3, 116 words",
+    "scroll 616",
+    "look the link TokenPrice in the main: 3, 70 words",
+    "scroll 616",
+    "look the link TokenPrice in the main: 3, 98 words",
+    "scroll 616",
+    "look the link TokenPrice in the main: 3, 78 words",
+    "scroll 582",
+    "look the link TokenPrice in the main: 1, 69 words",
+    "act the link TokenPrice in the main",
+    "look the target: 1, 78 words"
+  ],
+  "ms": {
+    "start": 1795953801209,
+    "end": 1795953827077
+  },
+  "axe_scans": {
+    "run": 2,
+    "shared": 19,
+    "cached": 0
+  }
+}

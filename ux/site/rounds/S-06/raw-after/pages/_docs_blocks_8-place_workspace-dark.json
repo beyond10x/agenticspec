@@ -1,0 +1,19 @@
+{
+  "path": "/docs/blocks/8-place/workspace",
+  "theme": "dark",
+  "axe": {
+    "1440x900": []
+  },
+  "layout": {},
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795953927857,
+    "end": 1795953929493
+  },
+  "axe_scans": {
+    "run": 1,
+    "shared": 0,
+    "cached": 0
+  }
+}

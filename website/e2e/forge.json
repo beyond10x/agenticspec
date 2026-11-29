@@ -1,4 +1,6 @@
 {
   "about": "The forge's runner of the gate (GitHub Actions ubuntu-latest, .github/workflows/pages.yml and release.yml): its CPUs. playwright.config.ts runs one worker per CPU; scripts/check-site.sh runs the tests on that many CPUs of a larger host, so the local gate meets the forge's 120 s at about the forge's speed, and fails on the forge when the runner has another count.",
-  "cpus": 4
+  "cpus": 4,
+  "cpu_budget_about": "The local gate's bound of the Playwright step in CPU seconds of every process of the step (scripts/cpu-budget.sh), on cpus threads of whole cores: on a shared host the step's wall time grows with the load, its CPU time does not. Calibrated on a build node, 2026-11-29: the specs of the S-06 change set 327 and 338 s (wall 126 and 121 s at load 5 to 38), the specs of 712f434, which ran over 120 s on the forge, 461 and 455 s. A step that needs more is made cheaper; the budget is not raised.",
+  "cpu_budget_s": 400
 }

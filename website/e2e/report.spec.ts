@@ -145,7 +145,12 @@ test('write the round report', async ({page}) => {
   const timed = spans.every((s) => s && s.end >= s.start);
   const wallS = timed ? Math.round((Math.max(...spans.map((s) => s.end)) - Math.min(...spans.map((s) => s.start))) / 1000) : null;
   const summed = (rs: {ms?: {start: number; end: number}}[]) => (timed ? Math.round(rs.reduce((a, r) => a + (r.ms?.end ?? 0) - (r.ms?.start ?? 0), 0) / 1000) : null);
-  const time = {wall_s: wallS, bound_s: MEASURE_BOUND_S, tasks_s: summed(runs), sweep_s: summed(pages), tests: runs.length + pages.length};
+  // Where the axe-core results came from (S-05, T12): a record older than S-06 has no counts (null).
+  const scanned = [...runs, ...pages].every((r) => r.axe_scans);
+  const axe = scanned
+    ? [...runs, ...pages].reduce((a, r) => ({run: a.run + r.axe_scans!.run, shared: a.shared + r.axe_scans!.shared, cached: a.cached + r.axe_scans!.cached}), {run: 0, shared: 0, cached: 0})
+    : null;
+  const time = {wall_s: wallS, bound_s: MEASURE_BOUND_S, tasks_s: summed(runs), sweep_s: summed(pages), tests: runs.length + pages.length, axe};
 
   // Shots: completion frames at the first gating viewport, the worst moments, contact sheets.
   const first = vpName(adapter.gating_viewports[0]);
@@ -200,6 +205,12 @@ test('write the round report', async ({page}) => {
   lines.push(`Docs tasks: ${adapter.scenarios.join(', ')}; anchors ${adapter.anchor_scenarios.join(' and ')}.`, '');
   lines.push(
     wallS === null ? 'Time of the measure step: not recorded (records without times).' : `Time of the measure step: ${wallS} s of wall time for ${time.tests} tests, bound ${MEASURE_BOUND_S} s; summed test time ${time.tasks_s} s for the task runs and ${time.sweep_s} s for the sweep${last?.time ? ` (${lastId}: ${last.time.wall_s} s wall)` : ''}.`,
+    '',
+  );
+  lines.push(
+    axe === null
+      ? 'axe-core results: not counted (records older than S-06), so the time above cannot be told apart from the cache of an earlier run.'
+      : `axe-core results: ${axe.run} scanned in this run, ${axe.shared} read from a scan of this run, ${axe.cached} read from the cache of an earlier run of the same build (target/site-ux/axe/).${axe.cached ? ' The time above is not comparable with a run that scanned them: compare rounds only when both scanned every result.' : ''}${last?.time && !last.time.axe ? ` ${lastId} did not count its results, so its time may rest on the cache.` : ''}`,
     '',
   );
   lines.push('## Gates at the gating viewports', '');

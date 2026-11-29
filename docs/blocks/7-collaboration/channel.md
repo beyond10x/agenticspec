@@ -461,7 +461,7 @@ Called by: Participant.
 | <Anchor id="type-entrylimits" />`EntryLimits`<br/>The longest content, in the unit of agentic.shared.Content.length, each entry kind of a board admits. | a record | `observed` integer, `fact` integer, `fail` integer, `claim` integer, `patch_summary` integer |
 | <Anchor id="type-partyid" />`PartyId`<br/>One party: the value of an agentic.shared.PrincipalId or of an agentic.shared.HarnessSessionId, as the party's kind says. | an identifier or value | `uuid` |
 | <Anchor id="type-partykind" />`PartyKind` | one of | `Principal`, `Session` |
-| <Anchor id="type-proof" />`Proof`<br/>How a message or post is shown to come from the party it names. None: nothing beyond the channel. ClientRecord: the record carries marks only the party's own client writes (a user and a client message id, and no application or bot id). ProcessIdentity: the sending process was checked to be the party's session. Passkey: the party confirmed the act with a passkey. UNMAPPED: the four kinds come from one consumer's setup (consumer gap G1); other kinds (a signature) may be needed. | one of | `None`, `ClientRecord`, `ProcessIdentity`, `Passkey` |
+| <Anchor id="type-proof" />`Proof`<br/>How a message or post is shown to come from the party it names. None: nothing beyond the channel. ClientRecord: the record carries marks only the party's own client writes (a user and a client message id, and no application or bot id). ProcessIdentity: the sending process was checked to be the party's session. Passkey: the party confirmed the act with a passkey. **Not specified yet:** the four kinds come from one consumer's setup; other kinds (a signature) may be needed. | one of | `None`, `ClientRecord`, `ProcessIdentity`, `Passkey` |
 
 ## KPIs
 

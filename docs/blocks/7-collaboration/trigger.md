@@ -89,9 +89,9 @@ Identified by `trigger_id` ([`TriggerId`](../0-foundation/shared.md#type-trigger
 | `policy` | [`ConcurrencyPolicy`](#type-concurrencypolicy) |  |
 | `max_parallel` | `integer` | How many of its runs may overlap; 1 under Skip and Queue. |
 | `running` | `integer` | Its firings started and not yet ended. |
-| `condition` | `optional string` | A condition over the subject of the event an OnEvent trigger waits for, such as an entity of one kind entering one state with a field over a bound. UNMAPPED: its grammar is not stated; the scheduler evaluates it (consumer gap G15). |
+| `condition` | `optional string` | A condition over the subject of the event an OnEvent trigger waits for, such as an entity of one kind entering one state with a field over a bound. **Not specified yet:** its grammar is not stated; the scheduler evaluates it. |
 | `process_id` | `optional` [`ProcessId`](../0-foundation/shared.md#type-processid) | The process the task it starts follows. |
-| `intake` | `optional string` | How the task's intake is taken from the event's subject. UNMAPPED: a mapping in text; its form is not stated (consumer gap G15). |
+| `intake` | `optional string` | How the task's intake is taken from the event's subject. **Not specified yet:** a mapping in text; its form is not stated. |
 | `start_mode` | `optional` [`StartMode`](#type-startmode) | Absent means Auto. |
 | `subject_policy` | `optional` [`SubjectPolicy`](#type-subjectpolicy) | What a firing for a subject that already has a started firing does. Absent means Another; any other policy needs a subject key on every firing. |
 

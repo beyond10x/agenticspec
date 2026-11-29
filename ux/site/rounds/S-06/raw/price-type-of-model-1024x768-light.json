@@ -1,0 +1,126 @@
+{
+  "scenario": "price-type-of-model",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "theme": "light",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/",
+      "shot": "price-type-of-model-1024x768-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Building blocks in the navbar",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-1024x768-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-1024x768-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-1024x768-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^model\\b in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1024x768-light-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1024x768-light-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1024x768-light-06.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1024x768-light-07.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1024x768-light-08.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1024x768-light-09.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1024x768-light-10.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1024x768-light-11.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 10,
+    "screen_only.looks": 11,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 6,
+    "glance_cost.median": 3,
+    "glance_cost.p95": 3,
+    "reading_load.max": 537,
+    "reading_load.median": 155,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link Building blocks in the navbar: 1, 91 words",
+    "act the link Building blocks in the navbar",
+    "look the link ^model\\b in the main: 3, 380 words",
+    "scroll 556",
+    "look the link ^model\\b in the main: 3, 537 words",
+    "scroll 92",
+    "look the link ^model\\b in the main: 1, 529 words",
+    "act the link ^model\\b in the main",
+    "look the link TokenPrice in the main: 3, 155 words",
+    "scroll 556",
+    "look the link TokenPrice in the main: 3, 176 words",
+    "scroll 556",
+    "look the link TokenPrice in the main: 3, 122 words",
+    "scroll 556",
+    "look the link TokenPrice in the main: 3, 133 words",
+    "scroll 556",
+    "look the link TokenPrice in the main: 3, 125 words",
+    "scroll 58",
+    "look the link TokenPrice in the main: 1, 124 words",
+    "act the link TokenPrice in the main",
+    "look the target: 1, 189 words"
+  ],
+  "ms": {
+    "start": 1795950982620,
+    "end": 1795950999536
+  }
+}

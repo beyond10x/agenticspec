@@ -31,6 +31,9 @@
     { "id": "theme-toggle", "role": "button", "name": "^Switch between dark and light mode", "pages": ["home", "doc"], "min_width": 997 },
     { "id": "sidebar", "role": "navigation", "name": "Docs sidebar", "pages": ["doc"], "min_width": 997 }
   ],
+  "scroll_boxes": [
+    { "selector": ".as-map__frame", "max_width": 599, "decision": "S-05 decision on SUF-009, answered A: on a phone the layer map scrolls sideways in its frame, a named region the keyboard reaches (SUF-008)" }
+  ],
   "search": null,
   "search_note": "the site has no search box (no search plugin in website/docusaurus.config.ts); the KPI catalogue's own search field is a control of that page, not an always-visible element",
   "pages_checked": ["docs/blocks", "docs/architectures", "docs/catalog", "docs/kpis-catalogue"],
@@ -41,7 +44,7 @@
   "protected_focus": null,
   "screen_only_policy": "deterministic code, no model: website/e2e/bot.ts; the route of each task is the steps of its card, each a visible control found by role and name",
   "contract_notes": {
-    "pre": "a code block (pre) may scroll sideways in its box; every other element may not",
+    "pre": "a code block (pre) may scroll sideways in its box, and a box of scroll_boxes up to its max_width; every other element may not",
     "below_997": "the theme toggle and the sidebar sit in the collapsed menu below 997 px wide (Docusaurus), so they are always-visible only from 997 px"
   },
   "metric_notes": {

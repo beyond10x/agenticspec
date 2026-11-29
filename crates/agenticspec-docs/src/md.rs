@@ -6,6 +6,30 @@ use serde_json::Value;
 /// Text from the specification as MDX prose: braces, angle brackets and Markdown marks escaped;
 /// code spans in it (balanced backticks) stay code.
 pub fn text(s: &str) -> String {
+    reader_words(&escaped(s))
+}
+
+/// The markers of the specification's source files in reader words (SUF-021): `UNMAPPED:` reads
+/// as a labelled "Not specified yet:", and the id of a consumer's gap ("(consumer gap G15)"), a
+/// planning list the site does not publish, is left out.
+fn reader_words(s: &str) -> String {
+    let mut out = s.replace("UNMAPPED:", "**Not specified yet:**");
+    while let Some(at) = out.find("(consumer gap G") {
+        let digits = out[at + 15..]
+            .chars()
+            .take_while(char::is_ascii_digit)
+            .count();
+        let end = at + 15 + digits;
+        if digits == 0 || !out[end..].starts_with(')') {
+            break;
+        }
+        let start = if out[..at].ends_with(' ') { at - 1 } else { at };
+        out.replace_range(start..end + 1, "");
+    }
+    out
+}
+
+fn escaped(s: &str) -> String {
     let s = s.replace(['\n', '\r'], " ");
     if !s.matches('`').count().is_multiple_of(2) || !s.contains('`') {
         return plain(&s);

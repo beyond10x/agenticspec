@@ -1,0 +1,19 @@
+{
+  "path": "/docs/privacy",
+  "theme": "dark",
+  "axe": {
+    "1440x900": []
+  },
+  "layout": {},
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795954001669,
+    "end": 1795954002502
+  },
+  "axe_scans": {
+    "run": 1,
+    "shared": 0,
+    "cached": 0
+  }
+}

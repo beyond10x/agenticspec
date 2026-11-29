@@ -1,6 +1,7 @@
 //! The generated documentation pages: deterministic, complete, and held by `--check`.
 
 mod cache;
+mod markers;
 mod type_links;
 
 use agenticspec_docs::{Catalogue, Generated, OWNED_DIRS, OWNED_FILES, generate, layer_edges};

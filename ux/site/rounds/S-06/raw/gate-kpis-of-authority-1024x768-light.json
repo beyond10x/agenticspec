@@ -1,0 +1,110 @@
+{
+  "scenario": "gate-kpis-of-authority",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "theme": "light",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-00.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (939 > 690)"
+      ]
+    },
+    {
+      "label": "after the list Block",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-01.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (859 > 690)"
+      ]
+    },
+    {
+      "label": "scroll toward the button ^gate \\d+ KPIs?$ in the main",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-02.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (859 > 690)"
+      ]
+    },
+    {
+      "label": "after the button ^gate \\d+ KPIs?$ in the main",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-03.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (771 > 690)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-04.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (771 > 690)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-05.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (771 > 690)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-06.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (771 > 690)"
+      ]
+    },
+    {
+      "label": "completion",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-07.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (771 > 690)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 7,
+    "screen_only.looks": 7,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 2,
+    "glance_cost.median": 2,
+    "glance_cost.p95": 3,
+    "reading_load.max": 209,
+    "reading_load.median": 201,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 2,
+    "wrong": null,
+    "error": "the target is not fully in view and not covered (glance 2): clipped sideways by div.as-kpis__scroll"
+  },
+  "log": [
+    "look the list Block: 1, 201 words",
+    "act the list Block",
+    "look the button ^gate \\d+ KPIs?$ in the main: 2, 201 words",
+    "scroll 43",
+    "look the button ^gate \\d+ KPIs?$ in the main: 1, 208 words",
+    "act the button ^gate \\d+ KPIs?$ in the main",
+    "look the target: 3, 209 words",
+    "scroll 556",
+    "look the target: 2, 182 words",
+    "scroll 211",
+    "look the target: 2, 183 words",
+    "scroll -34",
+    "look the target: 2, 189 words"
+  ],
+  "ms": {
+    "start": 1795950813970,
+    "end": 1795950825469
+  }
+}

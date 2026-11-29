@@ -1,0 +1,83 @@
+{
+  "scenario": "best-variant-of-author-reviewer",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "theme": "light",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/docs",
+      "shot": "best-variant-of-author-reviewer-1280x800-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link Architectures in the sidebar",
+      "path": "/docs",
+      "shot": "best-variant-of-author-reviewer-1280x800-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Architectures in the sidebar",
+      "path": "/docs/architectures",
+      "shot": "best-variant-of-author-reviewer-1280x800-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^author-reviewer\\b in the main",
+      "path": "/docs/architectures/author-reviewer",
+      "shot": "best-variant-of-author-reviewer-1280x800-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/architectures/author-reviewer",
+      "shot": "best-variant-of-author-reviewer-1280x800-light-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/architectures/author-reviewer",
+      "shot": "best-variant-of-author-reviewer-1280x800-light-05.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 4,
+    "screen_only.looks": 5,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 2,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 271,
+    "reading_load.median": 217,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link Architectures in the sidebar: 3, 153 words",
+    "scroll 405",
+    "look the link Architectures in the sidebar: 1, 162 words",
+    "act the link Architectures in the sidebar",
+    "look the link ^author-reviewer\\b in the main: 1, 271 words",
+    "act the link ^author-reviewer\\b in the main",
+    "look the target: 3, 217 words",
+    "scroll 324",
+    "look the target: 1, 269 words"
+  ],
+  "ms": {
+    "start": 1795953664413,
+    "end": 1795953680796
+  },
+  "axe_scans": {
+    "run": 4,
+    "shared": 2,
+    "cached": 0
+  }
+}

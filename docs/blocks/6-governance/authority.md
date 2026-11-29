@@ -81,7 +81,7 @@ Relations:
 
 ### Grant
 
-A principal or an agent revision may perform an action class on a scope until the grant expires or is revoked. UNMAPPED: a scope is matched by equality of its text; prefix, glob or path-tree matching belongs to the evaluator that mints scopes.
+A principal or an agent revision may perform an action class on a scope until the grant expires or is revoked. **Not specified yet:** a scope is matched by equality of its text; prefix, glob or path-tree matching belongs to the evaluator that mints scopes.
 
 Identified by `grant_id` ([`GrantId`](../0-foundation/shared.md#type-grantid)).
 
@@ -95,7 +95,7 @@ Identified by `grant_id` ([`GrantId`](../0-foundation/shared.md#type-grantid)).
 | `granted_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |  |
 | `granted_at` | `timestamp` |  |
 | `effect` | [`Verdict`](../0-foundation/shared.md#type-verdict) | Allow lets the action happen without asking; ApprovalRequired lets it happen once approved; Deny is a standing prohibition, under which no Allow or ApprovalRequired decision is recorded. |
-| `condition` | `optional string` | A condition over state outside the request under which the grant applies, such as no pipeline running. UNMAPPED: its grammar and who evaluates it are not stated; the evaluator that names the grant checks it (consumer gap G2). |
+| `condition` | `optional string` | A condition over state outside the request under which the grant applies, such as no pipeline running. **Not specified yet:** its grammar and who evaluates it are not stated; the evaluator that names the grant checks it. |
 | `excludes` | `list of` [`Name`](../0-foundation/shared.md#type-name) | The cases the grant does not cover, by name, though they fall in its action class and scope. |
 | `supersedes` | `optional` [`GrantId`](../0-foundation/shared.md#type-grantid) | The earlier grant this one replaces; revoking that one is a separate command. |
 
@@ -119,7 +119,7 @@ Called by: Steward.
 | `decision_id` | [`DecisionId`](../0-foundation/shared.md#type-decisionid) |  |
 | `approver` | [`Decider`](../0-foundation/shared.md#type-decider) |  |
 | `delegation` | `optional` [`DelegationId`](../0-foundation/shared.md#type-delegationid) |  |
-| `tool_call_id` | `optional` [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) | The harness tool call the approved request is for, when it is one. UNMAPPED: nothing checks that it is the tool call the decision was recorded for; a value read from the stored decision left the binding that decides the call without a scenario (ESS-SYNTH-010), so the approver names it again. |
+| `tool_call_id` | `optional` [`ToolCallId`](../0-foundation/shared.md#type-toolcallid) | The harness tool call the approved request is for, when it is one. **Not specified yet:** nothing checks that it is the tool call the decision was recorded for; a value read from the stored decision left the binding that decides the call without a scenario (ESS-SYNTH-010), so the approver names it again. |
 | `at` | `timestamp` |  |
 
 | outcome | when | result |
@@ -135,7 +135,7 @@ Called by: Steward.
 
 ### DecideRequest
 
-**Decide a request.** Records an Allow or an ApprovalRequired verdict for one request, under the grant that covers it. Without an active grant the command is refused: default deny. A Deny is recorded by DenyRequest, which needs no grant. An ApprovalRequired decision awaits approval until approved or rejected; under a grant whose effect is ApprovalRequired an Allow is refused. A grant covers the request only when its grantee, action class and scope equal the request's and it has not expired at the request's instant; any other grant is refused as no grant covering it. UNMAPPED: the grant's condition and exclusions are not evaluated here; the evaluator that names the grant checks them.
+**Decide a request.** Records an Allow or an ApprovalRequired verdict for one request, under the grant that covers it. Without an active grant the command is refused: default deny. A Deny is recorded by DenyRequest, which needs no grant. An ApprovalRequired decision awaits approval until approved or rejected; under a grant whose effect is ApprovalRequired an Allow is refused. A grant covers the request only when its grantee, action class and scope equal the request's and it has not expired at the request's instant; any other grant is refused as no grant covering it. **Not specified yet:** the grant's condition and exclusions are not evaluated here; the evaluator that names the grant checks them.
 
 Called by: Authority.
 
@@ -235,7 +235,7 @@ Called by: Steward.
 
 ### RecordSpend
 
-**Record spend.** The meter reports the cumulative total spent. UNMAPPED: the command carries the new total, not the amount; the meter is the one that adds. ESS 0.99.17 stores a sum (`spent: {expr: "subject.spent + input.amount"}`), but no guard compares one: a predicate's left side is a field and its right side a field or a literal offset, so `spent + input.amount > limit` (OverLimit) and `== limit` (exhausted) cannot be stated.
+**Record spend.** The meter reports the cumulative total spent. **Not specified yet:** the command carries the new total, not the amount; the meter is the one that adds. ESS 0.99.17 stores a sum (`spent: {expr: "subject.spent + input.amount"}`), but no guard compares one: a predicate's left side is a field and its right side a field or a literal offset, so `spent + input.amount > limit` (OverLimit) and `== limit` (exhausted) cannot be stated.
 
 Called by: Meter.
 
@@ -319,8 +319,8 @@ Called by: Steward.
 | type | is | values or fields |
 |---|---|---|
 | <Anchor id="type-budgetownerkind" />`BudgetOwnerKind`<br/>What a budget caps: everything a principal or an agent revision spends, one run of agentic.work, or one route of agentic.model (the starts of a Managed server behind it included). The identifier is a plain Uuid beside this kind, as for SubjectKind. | one of | `Principal`, `AgentRevision`, `Run`, `Route` |
-| <Anchor id="type-budgetresource" />`BudgetResource`<br/>What a budget counts. Tokens in tokens, Money in micro-USD (agentic.shared.Money), WallTime in milliseconds, ToolCalls in calls. UNMAPPED: the unit per resource is a convention of this description; no type carries it. | one of | `Tokens`, `Money`, `WallTime`, `ToolCalls` |
-| <Anchor id="type-budgetwindow" />`BudgetWindow`<br/>The period a budget's limit holds for: the whole life of its owner, one call, one calendar day or one calendar month. UNMAPPED: a windowed budget is read as one budget per window, opened by the meter when the window starts; no command resets what was spent, and the timezone of a day is not stated (consumer gap G3). | one of | `Total`, `Call`, `Day`, `Month` |
+| <Anchor id="type-budgetresource" />`BudgetResource`<br/>What a budget counts. Tokens in tokens, Money in micro-USD (agentic.shared.Money), WallTime in milliseconds, ToolCalls in calls. **Not specified yet:** the unit per resource is a convention of this description; no type carries it. | one of | `Tokens`, `Money`, `WallTime`, `ToolCalls` |
+| <Anchor id="type-budgetwindow" />`BudgetWindow`<br/>The period a budget's limit holds for: the whole life of its owner, one call, one calendar day or one calendar month. **Not specified yet:** a windowed budget is read as one budget per window, opened by the meter when the window starts; no command resets what was spent, and the timezone of a day is not stated. | one of | `Total`, `Call`, `Day`, `Month` |
 | <Anchor id="type-subjectkind" />`SubjectKind`<br/>What a grantee or a budget owner identifies. The identifier is a plain Uuid beside this kind because a row-set guard compares fields, not a union of two identifier types. | one of | `Principal`, `AgentRevision` |
 
 ## KPIs

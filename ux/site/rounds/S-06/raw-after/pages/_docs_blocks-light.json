@@ -1,0 +1,31 @@
+{
+  "path": "/docs/blocks",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795953895609,
+    "end": 1795953896643
+  },
+  "axe_scans": {
+    "run": 0,
+    "shared": 3,
+    "cached": 2
+  }
+}

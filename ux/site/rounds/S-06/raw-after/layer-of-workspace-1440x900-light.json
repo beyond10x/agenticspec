@@ -1,0 +1,67 @@
+{
+  "scenario": "layer-of-workspace",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "theme": "light",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/",
+      "shot": "layer-of-workspace-1440x900-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Building blocks in the navbar",
+      "path": "/docs/blocks",
+      "shot": "layer-of-workspace-1440x900-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks",
+      "shot": "layer-of-workspace-1440x900-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks",
+      "shot": "layer-of-workspace-1440x900-light-03.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 2,
+    "screen_only.looks": 3,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 2,
+    "reading_load.max": 429,
+    "reading_load.median": 393,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link Building blocks in the navbar: 1, 107 words",
+    "act the link Building blocks in the navbar",
+    "look the target: 2, 393 words",
+    "scroll 75",
+    "look the target: 1, 429 words"
+  ],
+  "ms": {
+    "start": 1795953587366,
+    "end": 1795953595429
+  },
+  "axe_scans": {
+    "run": 1,
+    "shared": 0,
+    "cached": 3
+  }
+}

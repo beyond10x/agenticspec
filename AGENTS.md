@@ -98,6 +98,8 @@ change.
   `task docs:generate` in the same change, and `task check:docs` (in the gate) fails on any byte
   difference. Generated pages carry their route and header in their own front matter, not in
   `pages` of `docusaurus.config.ts`, and draw with the components in `website/src/components/blocks/`.
+  A source marker `UNMAPPED:` in a description reaches the pages as "Not specified yet:", and a
+  consumer's gap id ("(consumer gap G15)") not at all (`md.rs`, `text`; SUF-021).
   The short optimization run on an architecture page uses a fixed budget (`DOCS_BUDGET`), so the
   page changes when the simulator changes.
 - The catalog (`docs/catalog/`, `website/static/catalog/<architecture>/`) is generated the same
@@ -381,13 +383,29 @@ Beside the crates, `ui/` holds:
   that cache first, as the forge starts without one, and each state is scanned by one worker. The
   gate runs one Playwright worker per CPU of the forge's runner (`website/e2e/forge.json`, 4) and,
   on a host with more, on that many threads of whole cores (`taskset`), so its 120 s holds at about
-  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. A
+  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. On
+  the forge the step ends at 120 s of wall time. On a shared host it is held instead to the CPU
+  time of every process of the step, `cpu_budget_s` of `website/e2e/forge.json` (400 s;
+  `scripts/cpu-budget.sh`, counted in a transient systemd scope), since load stretches the wall
+  time and not the CPU time; its wall bound there (`SITE_UX_WALL_S`, 480 s) only catches a hang.
+  The budget lies between the step at S-06 (about 330 s) and the specs of 712f434 (about 460 s),
+  which ran over 120 s on the forge; it is not raised for a slower step. A
   gate test plays one card at one gating viewport in both themes. A round's page
   sweep runs every axe-core rule once per page and theme and only the rules that depend on the
   width (`LAYOUT_RULES` in `website/e2e/layout.ts`) at the other viewports; `report.spec.ts` fails
   the round, after writing its report, when the measure step took more than `MEASURE_BOUND_S`
   (600 s) of wall time, 4 min under Playwright's 14-min bound. A name in a table cell gets break
-  points between its words from the rehype plugin `website/src/rehype/codeBreaks.ts`.
+  points between its words from the rehype plugin `website/src/rehype/codeBreaks.ts`. Each run
+  file records where its axe-core results came from (scanned, read from a scan of the same run,
+  read from the cache of an earlier run of the same build), and the report says the three counts
+  beside the measure step's time.
+  - The adapter's `scroll_boxes` names the boxes a design decision lets scroll sideways, each up to
+    a viewport width and with its decision (the layer map's frame on a phone: S-05, SUF-009 answered
+    A); the layout contract accepts them as it accepts a code block, and accepts no other box.
+  - Version B of an open design decision is built behind a flag and stays off on the site. S-06
+    (SUF-026): `?tables=rows` keeps `as-tables=rows` in the browser (an inline script of
+    `website/docusaurus.config.ts`), and below 997 px a Markdown table row is then one block, each
+    cell under the `data-label` that `website/src/rehype/cellLabels.ts` gives it.
   - The adapter's `rotating` names the round's rotating card: gated and measured like the rest,
     left out of the trend's counts, distinct problems and sums and out of the ratchet (`SUMMED` in
     `website/e2e/site.ts`); the trend gives it a column of its own.
@@ -419,6 +437,7 @@ Beside the crates, `ui/` holds:
 | `ui/operator/built/`, `ui/operator/built.sources.sha256` | the committed build of the app (`index.html`, `app.js`, `app.css`, fixed names), which the binary embeds, and the digest of its sources (the app without `e2e/`, `ui/kit/src`, `ui/views/src`, the generated panels, `ui/package.json`, `ui/package-lock.json`) and of the built files. Never edited: `task operator:build` (`scripts/operator-app.sh --write`) rebuilds both after a change of those sources; `task check:operator` compares the digest without node, `task slow:operator` builds afresh and compares bytes |
 | `scripts/operator-app.sh`, `scripts/check-operator.sh` | the digest check, `--write` and `--slow` of the operator app; `task check:operator`: the digest, the app's types, `agenticspec ui build` of the workstation into `target/operator/workstation` and its browser test over one static server and fixture adapter |
 | `scripts/check-app.sh` | `task check:app`: types, vitest, the build, and the Playwright gates and ratchet of `ux/` |
+| `scripts/cpu-budget.sh`, `cpu-budget.test.sh` | `cpu-budget.sh BUDGET_S CMD...`: CMD fails when it fails or uses more CPU time than the budget, counted over every process in a transient systemd user scope where the host has one (else what `times` reports); the local site gate runs its Playwright step this way. The test (in `task check:scripts`) runs four cases |
 | `scripts/check-ui-kit.sh`, `scripts/check-studio.sh` | `task check:ui-kit` and `task check:studio` (`ui/kit`, `ui/studio`, `crates/agenticstudio/e2e`); `SCREENS=1` writes screenshots into `target/screens` |
 | `studio/studio.ui.yaml` | the studio app as an `ess-ui/1` document over the `studio` model (`studio/components.yaml` serves it); its `unmapped` entries name what the document cannot say yet |
 | `ux/` | the ui-iteration-loop: adapter, scenarios, `baseline.json`, `round.sh`, rounds and findings |
