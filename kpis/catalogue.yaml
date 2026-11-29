@@ -1920,6 +1920,54 @@ kpis:
     status: simulated
     source: design
 
+  - id: store_reach_not_record_or_read
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Links to a store part that carry neither record nor read.
+    how: Count of links whose to is a store part and whose carries is neither record (a write) nor read. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: bus_reach_not_event
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Links to, from or over an event channel that do not carry event.
+    how: Count of links whose from, to or over is a channel part of kind event and whose carries is not event. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: semantic_store_without_model
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Semantic stores that make their vectors and reach no model part over model_call links.
+    how: Count of store parts of kind semantic with vectors made and no path of model_call links to a model part. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: external_store_not_in_egress
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: External stores a part reaches that the egress of its sandbox does not name.
+    how: Count of pairs of a sandbox part and an external store part (scope external) that a part the sandbox is per links to, where the sandbox's egress does not name the store. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
   - id: backlog_wait_p50_seconds
     block: work
     kind: quality

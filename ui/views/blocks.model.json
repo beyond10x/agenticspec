@@ -3818,7 +3818,8 @@
           "Report",
           "Record",
           "Read",
-          "Run"
+          "Run",
+          "Event"
         ]
       }
     },
@@ -3922,7 +3923,8 @@
           "Question",
           "Process",
           "Delegation",
-          "Architecture"
+          "Architecture",
+          "Store"
         ]
       }
     },

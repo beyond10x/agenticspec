@@ -213,7 +213,9 @@ fn link_of(r: &ArchRefusal) -> Option<usize> {
         | ArchRefusal::TriggerSourceNotTrigger { link, .. }
         | ArchRefusal::TriggerTargetNotAgent { link, .. }
         | ArchRefusal::NotAChannel { link, .. }
-        | ArchRefusal::LinkExists { link, .. } => Some(*link),
+        | ArchRefusal::LinkExists { link, .. }
+        | ArchRefusal::StoreReachNotRecordOrRead { link, .. }
+        | ArchRefusal::BusReachNotEvent { link, .. } => Some(*link),
         ArchRefusal::SelfReference { link, .. } => *link,
         _ => None,
     }

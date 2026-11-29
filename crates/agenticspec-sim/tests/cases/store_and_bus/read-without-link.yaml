@@ -1,0 +1,19 @@
+format: agenticspec-architecture/1
+architecture: store-read-without-link
+summary: A reviewer takes the evidence store as context, with no read link to it.
+parts:
+  owner:    { block: principal, kind: human }
+  worker:   { block: agent, harness: coding, acts_for: owner }
+  reviewer: { block: agent, harness: coding, role: reviewer }
+  gateway:  { block: gateway }
+  model:    { block: model, route: frontier }
+  evidence: { block: store, kind: record }
+links:
+  - { from: owner,    to: worker,   carries: prompt }
+  - { from: worker,   to: reviewer, carries: review }
+  - { from: worker,   to: gateway,  carries: model_call }
+  - { from: reviewer, to: gateway,  carries: model_call }
+  - { from: gateway,  to: model,    carries: model_call }
+  - { from: worker,   to: evidence, carries: record }
+  - { from: reviewer, to: evidence, carries: context }
+border: [worker]

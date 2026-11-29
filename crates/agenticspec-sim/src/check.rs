@@ -144,6 +144,30 @@ pub enum Refusal {
     ActsForNotPrincipal { part: String, names: String },
     /// A gateway part has no `model_call` link to a model part.
     GatewayWithoutModel { part: String },
+    /// A link to a store part carries neither `record` nor `read`; `part` is the link's `from`.
+    StoreReachNotRecordOrRead {
+        link: usize,
+        part: String,
+        store: String,
+        carries: Option<String>,
+    },
+    /// A link to, from or over an event channel (a bus) does not carry `event`; `part` is the
+    /// link's end that is not the bus (its `from` for a link over the bus).
+    BusReachNotEvent {
+        link: usize,
+        part: String,
+        bus: String,
+        carries: Option<String>,
+    },
+    /// A semantic store that makes its own vectors reaches no model part over `model_call`.
+    SemanticStoreWithoutModel { part: String },
+    /// The sandbox of a part that reaches an external store does not name it in its `egress`;
+    /// `part` is the sandbox.
+    ExternalStoreNotInEgress {
+        part: String,
+        store: String,
+        reacher: String,
+    },
 }
 
 /// The values of `coordination` on an agent part (agentic.architecture.Coordination).
@@ -181,6 +205,10 @@ pub const GATE_KPIS: &[&str] = &[
     "acts_for_not_principal",
     "not_reached_by_principal",
     "gateway_without_model",
+    "store_reach_not_record_or_read",
+    "bus_reach_not_event",
+    "semantic_store_without_model",
+    "external_store_not_in_egress",
 ];
 
 impl Refusal {
@@ -214,6 +242,10 @@ impl Refusal {
             Refusal::LinkExists { .. } => "link_exists",
             Refusal::ActsForNotPrincipal { .. } => "acts_for_not_principal",
             Refusal::GatewayWithoutModel { .. } => "gateway_without_model",
+            Refusal::StoreReachNotRecordOrRead { .. } => "store_reach_not_record_or_read",
+            Refusal::BusReachNotEvent { .. } => "bus_reach_not_event",
+            Refusal::SemanticStoreWithoutModel { .. } => "semantic_store_without_model",
+            Refusal::ExternalStoreNotInEgress { .. } => "external_store_not_in_egress",
         }
     }
 
@@ -245,7 +277,11 @@ impl Refusal {
             | Refusal::NotAChannel { part, .. }
             | Refusal::LinkExists { part, .. }
             | Refusal::ActsForNotPrincipal { part, .. }
-            | Refusal::GatewayWithoutModel { part } => part,
+            | Refusal::GatewayWithoutModel { part }
+            | Refusal::StoreReachNotRecordOrRead { part, .. }
+            | Refusal::BusReachNotEvent { part, .. }
+            | Refusal::SemanticStoreWithoutModel { part }
+            | Refusal::ExternalStoreNotInEgress { part, .. } => part,
         }
     }
 }
@@ -334,6 +370,30 @@ impl fmt::Display for Refusal {
             Refusal::GatewayWithoutModel { .. } => {
                 "a gateway with no model_call link to a model".into()
             }
+            Refusal::StoreReachNotRecordOrRead {
+                link,
+                store,
+                carries: c,
+                ..
+            } => format!(
+                "link {link} reaches store `{store}` carrying {}; a part reaches a store only over a record or read link",
+                carried(c)
+            ),
+            Refusal::BusReachNotEvent {
+                link,
+                bus,
+                carries: c,
+                ..
+            } => format!(
+                "link {link} reaches bus `{bus}` carrying {}; a part reaches an event channel only over an event link",
+                carried(c)
+            ),
+            Refusal::SemanticStoreWithoutModel { .. } => {
+                "a semantic store that makes its vectors with no model_call path to a model".into()
+            }
+            Refusal::ExternalStoreNotInEgress { store, reacher, .. } => format!(
+                "the egress of the sandbox of `{reacher}` does not name external store `{store}`, which `{reacher}` reaches"
+            ),
         };
         write!(f, "{}: part `{}`: {detail}", self.rule(), self.part())
     }
@@ -468,14 +528,19 @@ fn settings(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec
             if v.is_null() {
                 continue;
             }
-            if let Err(expected) = setting.ty.accepts(v) {
+            let typed = if b == "store" && key == RETENTION {
+                retention(v)
+            } else {
+                setting.ty.accepts(v)
+            };
+            if let Err(expected) = typed {
                 out.push(Refusal::SettingInvalid {
                     part: name.clone(),
                     setting: key.clone(),
                     value: v.to_string(),
                     expected,
                 });
-            } else if let Some(expected) = beside(b, key, p) {
+            } else if let Some(expected) = beside(b, key, v, p) {
                 out.push(Refusal::SettingInvalid {
                     part: name.clone(),
                     setting: key.clone(),
@@ -546,14 +611,140 @@ fn shares_reach(
     })
 }
 
-/// What setting `key` of a part of block `b` needs beside it, when the part lacks it: a
-/// runtime's `state_writers` names writers of its durable state, so it needs
-/// `durable_state: true` (R109).
-fn beside(b: &str, key: &str, p: &Value) -> Option<&'static str> {
-    (b == "runtime"
-        && key == crate::deploy::binding::STATE_WRITERS
-        && *value(&p["durable_state"]) != Value::Bool(true))
-    .then_some("writers of durable state, on a part with `durable_state: true`")
+/// What setting `key` (value `v`) of a part of block `b` needs beside it, when the part lacks
+/// it: a runtime's `state_writers` names writers of its durable state, so it needs
+/// `durable_state: true` (R109); a store of scope `part` is kept for the part its `per` names;
+/// only a semantic store makes or is given vectors.
+fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
+    match (b, key) {
+        ("runtime", crate::deploy::binding::STATE_WRITERS) => (*value(&p["durable_state"])
+            != Value::Bool(true))
+        .then_some("writers of durable state, on a part with `durable_state: true`"),
+        ("store", "scope") => (s(v) == Some("part") && value(&p["per"]).is_null())
+            .then_some("`part` on a store with `per` naming the part it is kept for"),
+        ("store", "vectors") => (s(value(&p["kind"])) != Some("semantic"))
+            .then_some("supplied or made, on a store of kind semantic"),
+        _ => None,
+    }
+}
+
+/// The setting of a store part that says how long a record is kept.
+const RETENTION: &str = "retention";
+
+/// Whether `v` is a store's retention: a positive duration, `run` or `forever`.
+fn retention(v: &Value) -> Result<(), String> {
+    let ok = match v {
+        Value::String(w) if w == "run" || w == "forever" => true,
+        other => num(other).is_some_and(|x| x > 0.0),
+    };
+    if ok {
+        Ok(())
+    } else {
+        Err("a duration above 0 (`30d`), `run` or `forever`".to_string())
+    }
+}
+
+/// The value a refused link carries, in words.
+fn carried(c: &Option<String>) -> String {
+    c.as_ref()
+        .map_or_else(|| "no value".to_string(), |c| format!("`{c}`"))
+}
+
+/// Whether part `name` is an event bus: a channel of kind `event`.
+pub fn is_bus(architecture: &Value, name: &str) -> bool {
+    let p = &architecture["parts"][name];
+    p["block"] == "channel" && s(value(&p["kind"])) == Some("event")
+}
+
+/// `n`, when it names an event bus.
+fn bus_at<'a>(architecture: &Value, n: Option<&'a str>) -> Option<&'a str> {
+    n.filter(|n| is_bus(architecture, n))
+}
+
+/// The rules of store parts and event buses (design/events-and-storage.md E1, E4, E6): a link to
+/// a store carries `record` or `read`; a link to, from or over a bus carries `event`; a semantic
+/// store that makes its vectors reaches a model over `model_call`; the sandbox (`per` the part)
+/// of each part that links to an external store names the store in its `egress`.
+fn store_rules(
+    architecture: &Value,
+    parts: &serde_json::Map<String, Value>,
+    links: &[Value],
+) -> Vec<Refusal> {
+    let mut out = Vec::new();
+    let is_store = |n: Option<&str>| n.and_then(|n| block(architecture, n)) == Some("store");
+    let carries_of = |l: &Value| s(&l["carries"]).map(str::to_string);
+    for (i, l) in links.iter().enumerate() {
+        let (from, to) = (s(&l["from"]), s(&l["to"]));
+        let c = s(&l["carries"]);
+        if is_store(to) && c != Some("record") && c != Some("read") {
+            out.push(Refusal::StoreReachNotRecordOrRead {
+                link: i,
+                part: from.unwrap_or("").to_string(),
+                store: to.unwrap_or("").to_string(),
+                carries: carries_of(l),
+            });
+        }
+        if c == Some("event") {
+            continue;
+        }
+        let reached = if let Some(bus) = bus_at(architecture, to) {
+            Some((from, bus))
+        } else if let Some(bus) = bus_at(architecture, from) {
+            Some((to, bus))
+        } else {
+            bus_at(architecture, s(&l["over"])).map(|bus| (from, bus))
+        };
+        if let Some((part, bus)) = reached {
+            out.push(Refusal::BusReachNotEvent {
+                link: i,
+                part: part.unwrap_or("").to_string(),
+                bus: bus.to_string(),
+                carries: carries_of(l),
+            });
+        }
+    }
+    for (name, p) in parts {
+        if s(&p["block"]) == Some("store")
+            && s(value(&p["kind"])) == Some("semantic")
+            && s(value(&p["vectors"])) == Some("made")
+            && !reach(architecture, name, "model_call")
+                .iter()
+                .any(|r| block(architecture, r) == Some("model"))
+        {
+            out.push(Refusal::SemanticStoreWithoutModel { part: name.clone() });
+        }
+    }
+    let external = |n: &str| {
+        let p = &parts[n];
+        p["block"] == "store" && s(value(&p["scope"])) == Some("external")
+    };
+    let mut reaches: BTreeSet<(&str, &str)> = BTreeSet::new();
+    for l in links {
+        if let (Some(from), Some(to)) = (s(&l["from"]), s(&l["to"]))
+            && parts.contains_key(to)
+            && external(to)
+        {
+            reaches.insert((from, to));
+        }
+    }
+    for (sandbox, p) in parts {
+        if s(&p["block"]) != Some("sandbox") {
+            continue;
+        }
+        let egress = names(value(&p["egress"]));
+        for reacher in names(&p["per"]) {
+            for (_, store) in reaches.iter().filter(|(f, _)| *f == reacher) {
+                if !egress.contains(store) {
+                    out.push(Refusal::ExternalStoreNotInEgress {
+                        part: sandbox.clone(),
+                        store: (*store).to_string(),
+                        reacher: reacher.to_string(),
+                    });
+                }
+            }
+        }
+    }
+    out
 }
 
 pub fn check(architecture: &Value) -> Vec<Refusal> {
@@ -769,6 +960,7 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
         }
     }
     out.extend(block_rules(architecture, parts, &links));
+    out.extend(store_rules(architecture, parts, &links));
     out
 }
 

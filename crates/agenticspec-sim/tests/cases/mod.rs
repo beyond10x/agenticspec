@@ -41,6 +41,7 @@ mod search;
 mod settings;
 mod shares_check;
 mod sim;
+mod store_and_bus;
 mod suite;
 mod swarm;
 mod table_refusals;

@@ -1,0 +1,16 @@
+format: agenticspec-architecture/1
+architecture: external-outside-egress
+summary: An agent reads an external store its sandbox's egress does not name.
+parts:
+  owner:    { block: principal, kind: human }
+  worker:   { block: agent, harness: coding, acts_for: owner }
+  gateway:  { block: gateway }
+  model:    { block: model, route: frontier }
+  box:      { block: sandbox, isolation: process, egress: [gateway], per: worker }
+  shared:   { block: store, kind: key_value, scope: external, retention: forever }
+links:
+  - { from: owner,    to: worker,   carries: prompt }
+  - { from: worker,   to: gateway,  carries: model_call }
+  - { from: gateway,  to: model,    carries: model_call }
+  - { from: worker,   to: shared,   carries: read }
+border: [worker]
