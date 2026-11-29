@@ -490,7 +490,7 @@ contract:
         sharing: exclusive
     ports_digest: b15d64e933666f8197d47725974b75177f483b718749bb8a0d47a781dde929e1
 binding:
-  digest: sha256:c9cf3b69ce293a19b4ba642e0b293dd7ae9b9787155f74d44d0454d8d95c53d0
+  digest: sha256:b709a7de99fbb1d9d3343afdc2e9b8aee0a84caae8524bcbcdd5ff5d785d47dc
   document:
     architecture: shared-board
     binding: local
@@ -505,7 +505,13 @@ binding:
         volumes:
         - mount: /workspace
           name: tree
+    runtimes:
+      core:
+        image: agenticspec-core
+        tag: dev
     summary: 'The local test: every part in the core unit, principals and hosted model routes outside. The base of each local-<architecture>.yaml, which declares where its parts reach. Fits any architecture whose sandboxes ask for no more than a container.'
+    target:
+      images: local
   name: local
 packing:
   digest: sha256:4018824a6708616569e57b0eb96a932730d743c507cc22836d1db707e76486a3
@@ -549,7 +555,7 @@ units:
       name: tree
       per_instance: true
   code:
-    role: core-runtime
+    runtime: agenticspec-core:dev
   egress:
   - carries: model_call
     external: true
@@ -665,7 +671,6 @@ units:
       sharing: exclusive
   replicas: 1
   roles:
-  - core-runtime
   - model-route:frontier
   secrets: []
   source:
@@ -715,5 +720,9 @@ ingress:
   unit: core
 requirements: []
 agents: {}
-runtimes: {}
-digest: sha256:d546bf6198c4a81a87c5cae1c497242a9a37606c7ffb53c47209fc5871f67239
+runtimes:
+  agenticspec-core:dev:
+    image: agenticspec-core
+    name: core
+    tag: dev
+digest: sha256:c347d9a968485717667d7bf475155a12c25ed773f4cecc4edfffded26aca2074

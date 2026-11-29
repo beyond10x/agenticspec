@@ -2,7 +2,10 @@
 //! packing default`, admission and its refusals (one refusing binding per refusal under
 //! `deploy/`), `agenticspec deploy bundle` and the fixture bundles of `bundles/`.
 
-use super::common::{repo_root, scratch};
+use super::common::{
+    accepts_hosting, accepts_hosting_core_runtime, accepts_text_hosting_core_runtime, repo_root,
+    scratch,
+};
 use agenticspec_sim::cli::{self, BundleOptions};
 use agenticspec_sim::deploy::admit::{self, Accepts, REFUSALS};
 use agenticspec_sim::deploy::binding;
@@ -52,7 +55,9 @@ fn bundle_with(
 ) -> Result<Value, cli::Refusal> {
     let root = repo_root();
     let ports = root.join("blocks/ports.json");
-    let default_accepts = root.join("bundles/cloudspec-accepts.yaml");
+    // The bindings of these cases name no core image; cloudspec refuses the role `core-runtime`
+    // (`deploy_kinds`), so they admit against a list that holds it.
+    let default_accepts = accepts_hosting_core_runtime();
     cli::deploy_bundle(&BundleOptions {
         architecture,
         binding,
@@ -94,6 +99,8 @@ fn every_part_once(doc: &Value, p: &Packing) {
 
 #[test]
 fn the_default_packing_is_single_and_every_accepted_architecture_is_admitted_under_it() {
+    // An empty binding names no core image: admitted where the target supplies the core runtime.
+    let hosting = Accepts::parse(&accepts_text_hosting_core_runtime()).unwrap();
     for path in architectures() {
         let doc = load_yaml(&path).unwrap();
         let p = packing::resolve(&doc, &Value::Null).unwrap();
@@ -105,7 +112,7 @@ fn the_default_packing_is_single_and_every_accepted_architecture_is_admitted_und
             let block = doc["parts"][e]["block"].as_str().unwrap();
             assert!(matches!(block, "principal" | "model"), "{e}: {block}");
         }
-        let plan = admit::admit(&doc, &json!({}), &p, &accepts())
+        let plan = admit::admit(&doc, &json!({}), &p, &hosting)
             .unwrap_or_else(|f| panic!("{}: {f:?}", path.display()));
         assert_eq!(plan.units.len(), 1);
         assert!(plan.crossings.is_empty());
@@ -663,7 +670,7 @@ fn deploy_bundle_and_deploy_check_carry_the_derived_cron_and_the_bindings_wins()
         packed.get("schedule").is_none(),
         "the packing keeps the binding's rules only"
     );
-    let accepts = root.join("bundles/cloudspec-accepts.yaml");
+    let accepts = accepts_hosting_core_runtime();
     cli::deploy_check(&out_file, Some(&accepts))
         .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
     // `deploy check` holds the unit to the same rule.
@@ -747,7 +754,10 @@ fn an_agent_unit_carries_its_shape_service_job_or_scheduled() {
             repo_root().join("bundles/agents/coder.yaml").display()
         ),
     );
-    let out = bundle_with(&arch("workstation"), &file, None, None)
+    // Its core needs `start-jobs`, which cloudspec does not hold (`deploy_kinds`): bundled against
+    // a list that holds it.
+    let starts_jobs = accepts_hosting(&["core-runtime", "start-jobs"]);
+    let out = bundle_with(&arch("workstation"), &file, Some(&starts_jobs), None)
         .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
     let v = parse_yaml(out["bundle"].as_str().unwrap()).unwrap();
     let worker = unit_of(&v, "worker");
@@ -974,7 +984,7 @@ fn a_part_of_a_pack_block_is_packed_bundled_and_checked_like_any_part() {
             .all(|p| !pack.contains(&p["part"].as_str().unwrap())),
         "a pack block declares no port of the contract"
     );
-    let accepts = repo_root().join("bundles/cloudspec-accepts.yaml");
+    let accepts = accepts_hosting_core_runtime();
     cli::deploy_check(&out_file, Some(&accepts))
         .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
 }
@@ -1062,6 +1072,12 @@ fn the_fixture_bundles_are_current_and_hold_only_accepted_kinds_and_roles() {
                 "{}",
                 f.file
             );
+            if let Some(s) = u["shape"].as_str() {
+                assert!(accepts.shapes.contains(s), "{}: shape {s}", f.file);
+            }
+            if let Some(r) = u["code"]["role"].as_str() {
+                assert!(accepts.roles.contains(r), "{}: code role {r}", f.file);
+            }
             for r in u["roles"].as_array().unwrap() {
                 let name = r.as_str().unwrap().split(':').next().unwrap();
                 assert!(accepts.roles.contains(name), "{}: role {r}", f.file);
@@ -1582,7 +1598,7 @@ fn any_part_may_be_external_with_its_kind_and_reach_and_egress_names_what_the_ta
     assert_eq!(to("chat-relay")["name"], "chat-relay");
     assert!(to("chat-relay").get("unresolved").is_none());
     // Read back, the packing with its reach resolves to the same units.
-    let accepts = repo_root().join("bundles/cloudspec-accepts.yaml");
+    let accepts = accepts_hosting_core_runtime();
     let written = dir.join("bundle.yaml");
     std::fs::write(&written, out["bundle"].as_str().unwrap()).unwrap();
     cli::deploy_check(&written, Some(&accepts))

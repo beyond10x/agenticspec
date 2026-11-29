@@ -2,6 +2,9 @@ format: agenticspec-binding/1
 binding: local
 architecture: orchestrator-workers
 refines: local.yaml
+target: {images: local}
+runtimes:
+  core: {image: agenticspec-core, tag: dev}
 parts:
   workers: {egress: [owner], volumes: [{name: tree, mount: /workspace}]}
   gateway: {egress: [model]}

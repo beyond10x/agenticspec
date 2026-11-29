@@ -113,3 +113,39 @@ pub fn scratch(name: &str) -> PathBuf {
     std::fs::create_dir_all(&dir).expect("scratch dir");
     dir
 }
+
+/// The text of the copy of cloudspec's accepted list (`bundles/cloudspec-accepts.yaml`) with
+/// `roles` added: a target that supplies them. cloudspec holds neither `core-runtime` (a core or
+/// service unit the binding gives no image) nor `start-jobs` (the core, when a job unit exists),
+/// so a binding that needs one is refused against the copy itself (`deploy_kinds`); a case whose
+/// binding needs one and whose subject is not the accepted list admits against this one.
+pub fn accepts_text_hosting(roles: &[&str]) -> String {
+    let text = std::fs::read_to_string(repo_root().join("bundles/cloudspec-accepts.yaml"))
+        .expect("the copy reads");
+    let out = text.replacen("roles: [", &format!("roles: [{}, ", roles.join(", ")), 1);
+    assert_ne!(out, text, "the copy lists its roles in flow form");
+    out
+}
+
+/// [`accepts_text_hosting`] in a file of this test process's own.
+pub fn accepts_hosting(roles: &[&str]) -> PathBuf {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("agenticspec-sim");
+    std::fs::create_dir_all(&dir).expect("scratch dir");
+    let file = dir.join(format!(
+        "accepts-{}-{}.yaml",
+        roles.join("-"),
+        std::process::id()
+    ));
+    std::fs::write(&file, accepts_text_hosting(roles)).expect("accepts file");
+    file
+}
+
+/// The copy with the role `core-runtime`, for the cases whose binding names no core image.
+pub fn accepts_text_hosting_core_runtime() -> String {
+    accepts_text_hosting(&["core-runtime"])
+}
+
+/// [`accepts_text_hosting_core_runtime`] in a file.
+pub fn accepts_hosting_core_runtime() -> PathBuf {
+    accepts_hosting(&["core-runtime"])
+}

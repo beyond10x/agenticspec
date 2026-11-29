@@ -2,6 +2,9 @@ format: agenticspec-binding/1
 binding: local
 architecture: author-reviewer
 refines: local.yaml
+target: {images: local}
+runtimes:
+  core: {image: agenticspec-core, tag: dev}
 parts:
   operator: {egress: [owner]}
   gateway: {egress: [model]}

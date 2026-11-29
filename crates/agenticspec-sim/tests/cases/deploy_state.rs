@@ -5,7 +5,7 @@
 //! Programs outside the runtime that write the state too (`state_writers`, R109) are named in the
 //! claim, which stays one volume.
 
-use super::common::{repo_root, scratch};
+use super::common::{accepts_hosting_core_runtime, accepts_text_hosting, repo_root, scratch};
 use agenticspec_sim::cli::{self, BundleOptions};
 use agenticspec_sim::doc::parse_yaml;
 use serde_json::{Value, json};
@@ -57,8 +57,20 @@ fn write(dir: &Path, name: &str, text: &str) -> PathBuf {
     file
 }
 
-/// `deploy bundle` of `architecture` under `binding`: the bundle's text, or the refusal.
+/// `deploy bundle` of `architecture` under `binding`: the bundle's text, or the refusal. The
+/// bindings of these cases name no core image, and cloudspec refuses the role `core-runtime`
+/// (`deploy_kinds`): they admit against a list that holds it.
 fn bundle_text(dir: &Path, architecture: &Path, binding: &Value) -> Result<String, cli::Refusal> {
+    bundle_text_under(dir, architecture, binding, &accepts_hosting_core_runtime())
+}
+
+/// [`bundle_text`] against the accepted list in `accepts`.
+fn bundle_text_under(
+    dir: &Path,
+    architecture: &Path,
+    binding: &Value,
+    accepts: &Path,
+) -> Result<String, cli::Refusal> {
     let root = repo_root();
     let file = write(dir, "b.yaml", &binding.to_string());
     let out = cli::deploy_bundle(&BundleOptions {
@@ -66,7 +78,7 @@ fn bundle_text(dir: &Path, architecture: &Path, binding: &Value) -> Result<Strin
         binding: &file,
         out: None,
         ports: Some(&root.join("blocks/ports.json")),
-        accepts: Some(&root.join("bundles/cloudspec-accepts.yaml")),
+        accepts: Some(accepts),
         kpis: Some(&root.join("kpis/catalogue.yaml")),
     })?;
     Ok(out["bundle"].as_str().unwrap().to_owned())
@@ -231,10 +243,21 @@ fn durable_state_without_an_absolute_mount_is_refused_as_a_workspace_is() {
 #[test]
 fn durable_state_in_a_unit_that_holds_no_volume_is_refused() {
     let dir = scratch("deploy-state-unplaceable");
+    // A job unit's core needs `start-jobs`; a model unit is of a kind, and needs a role
+    // (`model-server`), cloudspec does not hold (`deploy_kinds`): a list that holds them.
+    let hosting = write(
+        &dir,
+        "accepts.yaml",
+        &accepts_text_hosting(&["core-runtime", "start-jobs", "model-server"]).replacen(
+            "unit_kinds: [",
+            "unit_kinds: [model, ",
+            1,
+        ),
+    );
     for kind in ["job", "model"] {
         let mut b = base();
         b["packing"]["units"][1] = json!({ "name": "flow", "kind": kind, "parts": ["flow"] });
-        let r = refused(&dir, &b);
+        let r = bundle_text_under(&dir, &architecture(), &b, &hosting).unwrap_err();
         refused_by(&r, "durable_state_unplaceable");
         assert!(
             r.detail.contains(&format!(

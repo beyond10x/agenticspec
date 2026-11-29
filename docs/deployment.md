@@ -28,7 +28,7 @@ but `format` and `binding` is optional.
 | `target` | what the target gives each unit: `isolation`, one of `none`, `process`, `container`, `user_kernel`, `micro_vm` (`container` when absent); `images`, where it takes runtime images from, `registry` (the default) or `local` (its own image store); `network_policy`, `enforced` or `not_enforced` (unknown when absent) |
 | `parts` | per part: `agent` (the agent document that plays it, a path relative to the binding file), `digest` (that document's `sha256:`, checked), `state` (`memory`, the default, or `service`: where a part with shared state keeps it), `inside` (a sandbox that runs inside the unit), `secrets` (the secret names it needs, never values), `egress` (the destinations it reaches, below), `size` (of a workspace's volume, or of the durable state volume of a runtime part), `volumes` (where the part mounts a workspace's volume or a runtime part's durable state: `[{name: <workspace>, mount: <absolute path>}]`, or `name: <runtime part>-state`), `network: isolated` (the part may reach only what its unit's egress lists), `image` (the runtime image of its core or service unit,below), `env`, `args` and `secret_files` (configuration of its unit, see [configuration of a unit](#configuration-of-a-unit)), `scratch` (writable directories of its unit that hold nothing after a restart, see [scratch directories of a unit](#scratch-directories-of-a-unit)) |
 | `transports` | per carried value (`model_call`, `order`, `question`, `claim`, ...), the transport a link that crosses units uses |
-| `runtimes` | runtime images: `core` for the core unit, `agent-runtime` for the agent units (the role it plays; without it the target binds the role, and the older name `agent` is refused). Each has `image`, the image name without tag or digest (`registry.example/agenticspec-core`). From a registry it is pinned by `digest` (`sha256:` and 64 hex digits, the repository digest), and a runtime without either, or with a `tag`, is refused. From the target's local store (`target: {images: local}`) it is pinned by `tag`, by `digest` (the image's config id) or both. A core or service unit may run an image of its own, in the same form: `image` of the unit as `packing.units` lists it, else `parts.<part>.image` of its parts, which must all name the same one (`unit_image_conflict`), else, for the core unit only, `runtimes.core`. A service unit with none names the role `core-runtime`; a core or service unit that holds a runtime part (block `runtime`) and has none is refused (`unit_image_missing`) |
+| `runtimes` | runtime images: `core` for the core unit, `agent-runtime` for the agent units (the role it plays; without it the target binds the role, and the older name `agent` is refused). Each has `image`, the image name without tag or digest (`registry.example/agenticspec-core`). From a registry it is pinned by `digest` (`sha256:` and 64 hex digits, the repository digest), and a runtime without either, or with a `tag`, is refused. From the target's local store (`target: {images: local}`) it is pinned by `tag`, by `digest` (the image's config id) or both. A core or service unit may run an image of its own, in the same form: `image` of the unit as `packing.units` lists it, else `parts.<part>.image` of its parts, which must all name the same one (`unit_image_conflict`), else, for the core unit only, `runtimes.core`. A service unit with none names the role `core-runtime`, which the copy of cloudspec's accepted list does not hold; a core or service unit that holds a runtime part (block `runtime`) and has none is refused (`unit_image_missing`) |
 | `claims` | per unit name: `cpu_millis`, `memory_mib`, `accelerators` (500, 512 and 0 when absent; a model unit takes one accelerator). The operator UI's unit is `operator-ui`, the control-plane UI's `control-plane-ui` |
 | `checks` | per unit name, the `port` of its `startup`, `ready` or `alive` check: `{core: {ready: {port: 8080}, alive: {port: 8080}}}`. A unit has only the checks of its kind (below); the UI units, `operator-ui` and `control-plane-ui`, have `ready` and `alive` |
 | `ingress` | per ingress of the contract and per protocol it exports, where it listens: `{operator: {exports: {http: {port: 8080, bind: all}}}}`. `port` (1 to 65535), `bind` (`loopback`, the default, or `all`), `address` (the address it is reached at, text) and `part` (a part of a unit that serves it, when not the control plane of the core) |
@@ -278,7 +278,7 @@ order of the table, and writes nothing.
 | `scheduled_with_inputs` | a `scheduled` unit takes an input other than its clock, or neither a clock nor a cron rule of the binding wakes it |
 | `schedule_not_cron` | a `scheduled` unit without a cron rule of the binding whose schedule has an `every` no cron rule states exactly (`90m`, `7h`, `45s`); the finding names the unit, the part, the interval and the schedule. Give the part a rule (`packing.parts.<part>.schedule: <cron>`) |
 | `core_count` | the packing has not exactly one `core` unit |
-| `unit_not_hosted` | a unit's kind or one of its roles is not in the accepted list; so is what the copy states the translator does not hold: Interface ports on a unit (`interface_ports: false`), a `{served_names: host_port}` value of `env` (no `served_names` in `env_forms`), and a UI's `ui.<ui>.upstream.secret` (no `secret` in `ui_upstream_keys`), the last naming the UI |
+| `unit_not_hosted` | a unit's kind, its shape or one of its roles is not in the accepted list, each by the unit (`unit core: role start-jobs is not in the accepted list`): a unit is checked by the kind and shape the bundle writes it with, so a `job` or `scheduled` unit is an agent unit of that shape; so is what the copy states the translator does not hold: Interface ports on a unit (`interface_ports: false`), a `{served_names: host_port}` value of `env` (no `served_names` in `env_forms`), and a UI's `ui.<ui>.upstream.secret` (no `secret` in `ui_upstream_keys`), the last naming the UI |
 | `agent_document_missing` | an agent, job or scheduled unit holds an agent part the binding names no readable agent document for |
 | `agent_document_digest` | an agent document is not the digest the binding pins |
 | `image_unpinned` | a runtime, a part's `image` or a unit's `image` from the target's local store names neither a `tag` nor a `digest` |
@@ -307,15 +307,21 @@ order of the table, and writes nothing.
 The **accepted list** (`bundles/cloudspec-accepts.yaml`, `agenticspec-cloudspec-accepts/1`) is
 the copy of what the translator accepts, with the commit it was copied from (`cloudspec_commit`,
 `af104709c228e89942a128b370e536a391ff5a5b` today; `null` when a list is not copied from a commit).
-It states the unit kinds (`unit_kinds`) and roles (`roles`), whether the translator maps a unit's
-Interface ports (`interface_ports`, a boolean), the forms of an `env` value beyond text it accepts
-(`env_forms`: `served_names`) and the keys of a UI's `upstream` it accepts (`ui_upstream_keys`:
-`unit`, `port`, `path`). The translator has no construct that presents an upstream credential, so
-the committed copy lacks `secret` there: `deploy bundle` and `deploy check` refuse a UI with
-`upstream.secret` as `unit_not_hosted`, naming the UI (`ui: operator: upstream.secret is not in the
-accepted list`). The file is a committed copy; nothing reads the translator's own file at build or
-test time. A file without the three keys is refused (`accepts_unreadable`). `--accepts <file>`
-reads another.
+It states the unit kinds (`unit_kinds`: `core`, `service`, `agent`), the shapes of an agent unit
+(`shapes`: `service`, `job`, `scheduled`, the last with a five-field cron `schedule`) and the roles
+(`roles`: `agent-runtime`, `model-route`, `operator-ui`, `control-plane-ui`, `ui`), whether the
+translator maps a unit's Interface ports (`interface_ports`, a boolean), the forms of an `env`
+value beyond text it accepts (`env_forms`: `served_names`) and the keys of a UI's `upstream` it
+accepts (`ui_upstream_keys`: `unit`, `port`, `path`). The translator has no construct that
+presents an upstream credential, so the committed copy lacks `secret` there: `deploy bundle` and
+`deploy check` refuse a UI with `upstream.secret` as `unit_not_hosted`, naming the UI (`ui:
+operator: upstream.secret is not in the accepted list`). cloudspec maps no `job` or `scheduled`
+unit kind (an agent unit takes that shape instead, as the bundle writes it), no `store` or `model`
+unit and no core runtime by role: against the copy a core or service unit runs an image the
+binding names (`runtimes.core`, the unit's or its parts'), and the core of a packing with a job
+unit is refused for the role `start-jobs`. The file is a committed copy; nothing reads the
+translator's own file at build or test time. A file without `shapes` or one of the three keys
+before it is refused (`accepts_unreadable`). `--accepts <file>` reads another.
 
 ## The bundle
 
@@ -360,7 +366,7 @@ Each unit:
 | `scratch` | the scratch directories the binding gives the unit, when it gives any: `{mount, size}` each, `size` when given, sorted by `mount`; writable, empty when an instance starts, and claimed as no volume (see [scratch directories of a unit](#scratch-directories-of-a-unit)) |
 | `secrets` | the secret names its parts declare, never a value |
 | `egress` | every destination its parts declare, each with the part it starts at (`from`), the secret it authenticates with, when declared (`secret`), and `name`, what the target resolves: a link to another unit, with its transport, named by that unit; a link to an external part (`external: true`), named by its reach (its name, or its address, which is then also `address`); or a destination outside the architecture (`named: true`, no link), named by its own name, with the `address` the binding gives it, else `unresolved: true`. Nothing that is not listed is granted |
-| `roles` | what the unit needs from its target, never a provider: `agent-runtime`, `core-runtime` (a core or service unit without an image), `start-jobs` (the core, when a job unit exists), `model-server`, `store`, `model-route:<route>` for each hosted model route it calls, `operator-ui` for the operator UI's unit, `control-plane-ui` for the control-plane UI's unit |
+| `roles` | what the unit needs from its target, never a provider: `agent-runtime`, `core-runtime` (a core or service unit without an image), `start-jobs` (the core, when a job unit exists), `model-server`, `store`, `model-route:<route>` for each hosted model route it calls, `operator-ui` for the operator UI's unit, `control-plane-ui` for the control-plane UI's unit. The copy of cloudspec's list holds `agent-runtime`, `model-route`, `operator-ui`, `control-plane-ui` and `ui`; a bundle that needs `core-runtime`, `start-jobs`, `model-server` or `store` is refused against it |
 | `ports` | the contract ports its parts use, by their derived names, with their settings and instances; and, for each export of an ingress the unit serves, each Interface port the export's protocol carries and the ingress's interface uses (`http`: `architecture.read` with views, `architecture.command` and `architecture.actions` with commands, `architecture.describe`; `event_stream`: `architecture.feed` with feeds; other protocols none), as `{port, part, instances: 1, settings: {ingress, protocol}}` with the part that serves the export; sorted by part, then port |
 | `source` | the unit and its parts, carried into what the translator makes of it |
 
