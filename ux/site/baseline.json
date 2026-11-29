@@ -1,5 +1,5 @@
 {
-  "about": "Lower is better. Written by SITE_UX_RATCHET=write from target/site-ux/metrics (website/e2e/ratchet.spec.ts); one entry per docs task and gating viewport, light theme.\nS-02, 2026-11-27: the tool fixes T3 (a control whose box runs past a box that clips it is judged by its text), T4 (a target taller than the viewport is in view when its top is) and T5 (a run that stops reports null, not 0) change what website/e2e/bot.ts measures; T2, T6 and T9 change the round report only. best-variant-of-author-reviewer is measured with the architecture in its frame (SUF-001) and the search result above it (SUF-002); trigger-block-lifecycle is new.",
+  "about": "Lower is better. Written by SITE_UX_RATCHET=write from target/site-ux/metrics (website/e2e/ratchet.spec.ts); one entry per docs task and gating viewport, light theme.\nS-02, 2026-11-27: the tool fixes T3 (a control whose box runs past a box that clips it is judged by its text), T4 (a target taller than the viewport is in view when its top is) and T5 (a run that stops reports null, not 0) change what website/e2e/bot.ts measures; T2, T6 and T9 change the round report only. best-variant-of-author-reviewer is measured with the architecture in its frame (SUF-001) and the search result above it (SUF-002); trigger-block-lifecycle is new.\nS-03, 2026-11-29: price-type-of-model is new (a field type followed to its row in the Types table). Change set: linked type names keep their width in a table cell (SUF-015) and the end states of a lifecycle in words under it (SUF-017), so the Firing lifecycle of trigger-block-lifecycle is one scroll nearer at 1440x900. Values within their tolerance are kept as they were.",
   "tolerances": {
     "counts": "exact (0), for actions, looks, steers and glances",
     "steps": "5 % of the value, for time to act in steps and reading load in words",
@@ -486,12 +486,12 @@
     },
     "trigger-block-lifecycle@1440x900": {
       "screen_only.actions": {
-        "value": 6,
+        "value": 5,
         "tolerance": 0,
         "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
       },
       "screen_only.looks": {
-        "value": 7,
+        "value": 6,
         "tolerance": 0,
         "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
       },
@@ -517,8 +517,9 @@
         "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
       },
       "reading_load.median": {
-        "value": 209,
-        "tolerance": 10.45
+        "value": 224.5,
+        "tolerance": 11.23,
+        "decision": "S-03 trade-off of the change set (SUF-015, SUF-017): one scroll fewer to the Firing lifecycle (actions 6 to 5, looks 7 to 6) drops a sparse look mid-scroll, so the median of the six looks that remain is 15.5 words higher; reading_load.max is unchanged; open for the owner, default: keep"
       },
       "layout_shift.score": {
         "value": 0,
@@ -559,6 +560,82 @@
         "value": 192,
         "tolerance": 9.6,
         "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+      },
+      "layout_shift.score": {
+        "value": 0,
+        "tolerance": 0.01
+      }
+    },
+    "price-type-of-model@1440x900": {
+      "screen_only.actions": {
+        "value": 8,
+        "tolerance": 0
+      },
+      "screen_only.looks": {
+        "value": 9,
+        "tolerance": 0
+      },
+      "screen_only.steers": {
+        "value": 0,
+        "tolerance": 0
+      },
+      "screen_only.time_to_act_steps.max": {
+        "value": 4,
+        "tolerance": 0.2
+      },
+      "glance_cost.median": {
+        "value": 3,
+        "tolerance": 0
+      },
+      "glance_cost.p95": {
+        "value": 3,
+        "tolerance": 0
+      },
+      "reading_load.max": {
+        "value": 441,
+        "tolerance": 22.05
+      },
+      "reading_load.median": {
+        "value": 202,
+        "tolerance": 10.1
+      },
+      "layout_shift.score": {
+        "value": 0,
+        "tolerance": 0.01
+      }
+    },
+    "price-type-of-model@1280x800": {
+      "screen_only.actions": {
+        "value": 9,
+        "tolerance": 0
+      },
+      "screen_only.looks": {
+        "value": 10,
+        "tolerance": 0
+      },
+      "screen_only.steers": {
+        "value": 0,
+        "tolerance": 0
+      },
+      "screen_only.time_to_act_steps.max": {
+        "value": 5,
+        "tolerance": 0.25
+      },
+      "glance_cost.median": {
+        "value": 3,
+        "tolerance": 0
+      },
+      "glance_cost.p95": {
+        "value": 3,
+        "tolerance": 0
+      },
+      "reading_load.max": {
+        "value": 456,
+        "tolerance": 22.8
+      },
+      "reading_load.median": {
+        "value": 179,
+        "tolerance": 8.95
       },
       "layout_shift.score": {
         "value": 0,

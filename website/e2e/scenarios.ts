@@ -5,7 +5,10 @@
 import type {Locator, Page} from '@playwright/test';
 import {sitePath, type Card} from './site';
 
-type Kind = 'section' | 'section-list' | 'map-card' | 'kpi-rows' | 'section-table' | 'lifecycle';
+type Kind = 'section' | 'section-list' | 'map-card' | 'kpi-rows' | 'section-table' | 'lifecycle' | 'type-row';
+
+/** The anchor id of a type's row in a block page's Types table, as the docs generator writes it. */
+const typeAnchor = (name: string) => `type-${name.toLowerCase()}`;
 
 const heading = (page: Page, name: string) =>
   page.locator('main article h2').filter({hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\W*$`)});
@@ -42,6 +45,8 @@ export function target(page: Page, c: Card): Locator {
       return after(page, t.heading, 'table');
     case 'lifecycle':
       return page.locator('figure.as-life').filter({has: page.getByRole('img', {name: new RegExp(`^Lifecycle of ${t.entity}:`)})});
+    case 'type-row':
+      return page.locator('main article tr').filter({has: page.locator(`[id="${typeAnchor(t.type)}"]`)});
   }
 }
 
@@ -103,6 +108,12 @@ export async function truth(page: Page, c: Card): Promise<string | null> {
     case 'lifecycle': {
       const got = (await target(page, c).locator('.as-life__node--terminal text').allTextContents()).map((s) => s.trim());
       return same(got, want.terminal as string[]) ? null : `the end states drawn are ${got.join(', ') || 'none'}`;
+    }
+    case 'type-row': {
+      const hash = new URL(page.url()).hash;
+      if (hash !== want.hash) return `the address ends in ${hash || 'no anchor'}, not ${want.hash as string}`;
+      const got = (await target(page, c).locator('td').nth(2).locator(':scope > code').allTextContents()).map((s) => s.trim());
+      return same(got, want.fields as string[]) ? null : `the row names ${got.join(', ') || 'no field'}`;
     }
   }
 }

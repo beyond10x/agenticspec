@@ -9,7 +9,8 @@
     "what-question-depends-on",
     "best-variant-of-author-reviewer",
     "toolcall-lifecycle",
-    "trigger-block-lifecycle"
+    "trigger-block-lifecycle",
+    "price-type-of-model"
   ],
   "anchor_scenarios": ["find-harness-kpis", "layer-of-workspace"],
   "gating_viewports": [

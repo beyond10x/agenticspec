@@ -212,6 +212,17 @@ export default function Lifecycle({entity, initial, states, terminal: terminalPr
           {labels}
         </svg>
       </div>
+      {terminal.length > 0 && (
+        <figcaption className="as-life__ends">
+          Ends in {terminal.map((s, i) => (
+            <span key={s}>
+              {i > 0 && ', '}
+              <code>{s}</code>
+            </span>
+          ))}
+          .
+        </figcaption>
+      )}
     </figure>
   );
 }
