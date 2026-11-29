@@ -32,6 +32,7 @@ function open(r: SessionListRow) {
           :key="r.session_id"
           class="row"
           tabindex="0"
+          :data-session="r.session_id"
           @click="open(r)"
           @keydown.enter="open(r)"
           @keydown.space.prevent="open(r)"

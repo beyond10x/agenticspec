@@ -325,3 +325,68 @@ test('UXF-026 the note "1 refused" opens the decisions of the event log with the
   await expect(events.getByRole('radio', { name: /^Decisions\b/ })).toHaveAttribute('aria-checked', 'true');
   expect(await where(events.locator('tbody tr').filter({ hasText: 'Refuse' }))).toBe(1);
 });
+
+for (const way of ['the back link', 'the browser'] as const) {
+  test(`UXF-022 back on the list by ${way}, the keyboard goes on from the row of the session left`, async ({ page }) => {
+    await at(page, '/?q=planner&slice=24h', 'light');
+    await page.getByRole('row').filter({ hasText: 'Fix the planner' }).click();
+    await settle(page);
+    if (way === 'the back link') await page.getByRole('link', { name: '← Sessions' }).click();
+    else await page.goBack();
+    await settle(page);
+    await expect(page.getByRole('row').filter({ hasText: 'Fix the planner' })).toBeFocused();
+  });
+}
+
+test('UXF-024 a session within one minute shows one time, a longer one a range', async ({ page }) => {
+  const meta = page.locator('.head .meta .num');
+  await at(page, '/session/ses-demo-0002', 'light');
+  await expect(meta).toHaveText('Nov 20, 10:00');
+  await at(page, SESSION, 'light');
+  await expect(meta).toHaveText('Nov 20, 09:00 – 09:20');
+});
+
+// UXF-027: no two time labels of the axis print over each other, on the embed and the session
+// page, of Port the store and of Read the logs (R-06, report review § 2 item 1, at 1024 px), at every
+// width from 960 to 1920 px in 32 px steps; the end of the session keeps its label.
+for (const [path, end] of [
+  ['/embed/session/ses-demo-0001', '09:20'],
+  [SESSION, '09:20'],
+  ['/embed/session/ses-demo-0003', '11:00'],
+  ['/session/ses-demo-0003', '11:00'],
+] as const) {
+  test(`UXF-027 the axis labels of ${path} never print over each other`, async ({ page }) => {
+    await at(page, path, 'light');
+    const found: string[] = [];
+    for (let w = 960; w <= 1920; w += 32) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await settle(page);
+      const labels = await page.locator('[data-ux-region="timeline"] svg[role="group"] text.tick').evaluateAll((els) =>
+        els.map((e) => ({ text: e.textContent ?? '', l: e.getBoundingClientRect().left, r: e.getBoundingClientRect().right })),
+      );
+      for (let i = 1; i < labels.length; i++) {
+        if (labels[i].l < labels[i - 1].r) found.push(`${w} px: ${labels[i - 1].text} over ${labels[i].text}`);
+      }
+      if (!labels.at(-1)?.text.startsWith(end)) found.push(`${w} px: the last label is ${labels.at(-1)?.text}`);
+    }
+    expect(found).toEqual([]);
+  });
+}
+
+test('UXF-032 the Agents table says a refused tool call beside the agent\'s tool calls, as the list does', async ({ page }) => {
+  await at(page, SESSION, 'light');
+  const row = page.locator('[data-ux-region="agents"] tbody tr').filter({ hasText: 'Sub-agent 1' });
+  await expect(row).toContainText('1 · 1 refused');
+  await expect(page.locator('[data-ux-region="agents"] tbody tr').filter({ hasText: 'Main agent' })).not.toContainText('refused');
+});
+
+// UXF-033: a check's line says what the check looks for, so a passed check does not read as if the
+// condition had happened.
+for (const [path, check] of [['/session/ses-demo-0003', 'Waiting on human'], [SESSION, 'Refused then retried']] as const) {
+  test(`UXF-033 the passed check ${check} says what it looks for, not that it happened`, async ({ page }) => {
+    await at(page, path, 'light');
+    const row = page.locator('[data-ux-region="checks"] li').filter({ hasText: check });
+    await expect(row.locator('.status')).toHaveText('Passed');
+    await expect(row.locator('.about')).toHaveText(/^Looks for: /);
+  });
+}

@@ -48,6 +48,16 @@ export const route = ref<Route>(typeof location === 'undefined' ? { page: 'overv
 // The list's search and slice, as the overview left them in its address when a session was opened.
 let listQuery = '';
 
+// The session the list was left for, so that back on the list the keyboard goes on from its row (UXF-022).
+let left: string | null = null;
+
+/** The session the list was left for, once: the list focuses its row when it comes back. */
+export function takeReturn(): string | null {
+  const id = left;
+  left = null;
+  return id;
+}
+
 /** The way back to the list, with the search and the slice it had. */
 export function backToList(): Route {
   return { page: 'overview', query: listQuery || undefined };
@@ -55,6 +65,7 @@ export function backToList(): Route {
 
 export function go(to: Route): void {
   if (route.value.page === 'overview' && to.page === 'session') listQuery = location.search.replace(/^\?/, '');
+  left = route.value.page === 'session' && to.page === 'overview' ? route.value.sessionId : null;
   const url = href(to);
   if (location.pathname !== url) history.pushState(null, '', url);
   route.value = to;
@@ -63,6 +74,8 @@ export function go(to: Route): void {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {
-    route.value = parse(location.pathname);
+    const to = parse(location.pathname);
+    left = route.value.page === 'session' && to.page === 'overview' ? route.value.sessionId : null;
+    route.value = to;
   });
 }

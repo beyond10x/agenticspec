@@ -9,7 +9,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Metrics } from './bot.ts';
-import { summed } from './round-lib.ts';
+import { summed, unmeasured } from './round-lib.ts';
 import { adapter, OUT, UX } from './scenarios.ts';
 
 // A rotating card is gated but not ratcheted (T31 of R-05): it would enter the baseline in one round
@@ -31,7 +31,7 @@ interface Baseline {
 }
 
 const TOLERANCES = {
-  counts: 'exact (0), for actions, looks, steers and glances',
+  counts: 'exact (0), for actions, looks and glances',
   steps: '5 % of the value, for time to act in steps and reading load in words',
   layout_shift: '0.01',
 };
@@ -74,8 +74,15 @@ test('the metrics hold the baseline', () => {
   if (process.env.UX_RATCHET === 'write') {
     for (const [id, m] of Object.entries(now)) {
       const old = base.scenarios[id] ?? {};
+      // A value within its tolerance keeps the baseline's entry (R-06): writing it would let the
+      // baseline drift worse by a tolerance at each write.
       base.scenarios[id] = Object.fromEntries(
-        Object.entries(m).map(([k, v]) => [k, { value: v, tolerance: tolerance(k, v), ...(old[k]?.decision ? { decision: old[k].decision } : {}) }]),
+        Object.entries(m).map(([k, v]) => [
+          k,
+          old[k] && Math.abs(v - old[k].value) <= old[k].tolerance
+            ? old[k]
+            : { value: v, tolerance: tolerance(k, v), ...(old[k]?.decision ? { decision: old[k].decision } : {}) },
+        ]),
       );
     }
     base.about = 'Lower is better. Written by UX_RATCHET=write from target/ux/metrics (ui/app/e2e/ratchet.spec.ts); one scenario per gating viewport, light theme.';
@@ -108,6 +115,8 @@ test('the baseline is no worse than on main without a decision id', () => {
   const problems: string[] = [];
   for (const [id, keys] of Object.entries(main!.scenarios)) {
     for (const [k, e] of Object.entries(keys)) {
+      // A key the UI does not measure leaves the baseline by rule (T6 of R-01), not by a worse value.
+      if (unmeasured(adapter.guidance_cue).includes(k)) continue;
       const cur = base.scenarios[id]?.[k];
       if (!cur) problems.push(`${id} ${k}: dropped from the baseline`);
       else if (cur.value > e.value + e.tolerance && !cur.decision) problems.push(`${id} ${k}: ${e.value} to ${cur.value} without a decision id`);

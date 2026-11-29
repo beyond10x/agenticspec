@@ -93,6 +93,13 @@ export function dayClock(at: number): string {
   return `${day(at)}, ${clock(at)}`;
 }
 
+/** The span from `from` to `to`: one time when both fall in the same minute, the day once when both fall on it (UXF-024). */
+export function timeSpan(from: number, to: number): string {
+  const sameDay = new Date(from).toDateString() === new Date(to).toDateString();
+  if (sameDay && clock(from) === clock(to)) return dayClock(from);
+  return `${dayClock(from)} – ${sameDay ? clock(to) : dayClock(to)}`;
+}
+
 function pad(n: number): string {
   return n < 10 ? `0${n}` : `${n}`;
 }

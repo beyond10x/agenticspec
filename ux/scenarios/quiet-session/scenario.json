@@ -1,0 +1,11 @@
+{
+  "name": "quiet-session",
+  "card": {
+    "persona": "An engineer who sees a session on the list with no tool calls and wants to know whether it only sat waiting for the person.",
+    "task": "Open the session that read the logs and read the verdict of its check on waiting for the person."
+  },
+  "start": "/",
+  "input": { "session": "Read the logs" },
+  "truth": { "check": "Waiting on human", "status": "Passed" },
+  "expectations": ["a session without tool calls still reads as finished, not as broken or empty", "the check on waiting says its verdict in words, in view"]
+}

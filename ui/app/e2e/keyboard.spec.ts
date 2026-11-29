@@ -49,6 +49,10 @@ const KEYS: Record<string, (page: Page, input: Record<string, string>) => Promis
     await tabTo(page, page.locator('[data-ux-region="events"]').getByRole('radio', { name: new RegExp(`^${input.filter}\\b`) }), 'the filter');
     await page.keyboard.press('Enter');
   },
+  async 'quiet-session'(page, input) {
+    await tabTo(page, page.getByRole('row').filter({ hasText: input.session }), 'the session row');
+    await page.keyboard.press('Enter');
+  },
   async 'embed-session'() {},
   async 'back-to-list'(page, input) {
     await tabTo(page, page.getByRole('searchbox', { name: 'Search sessions' }), 'the search box');

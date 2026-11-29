@@ -9,6 +9,9 @@ const props = defineProps<{ checks: SessionChecksRow[] }>();
 const order = { Gap: 0, Unk: 1, Ok: 2 } as const;
 const sorted = computed(() => props.checks.slice().sort((a, b) => order[a.verdict] - order[b.verdict] || a.check.localeCompare(b.check)));
 
+// The line under a check is the catalogue's statement of what the check looks for: beside "Found" it
+// says what happened; beside "Passed" it would read as if it had happened too, so there it is said as
+// what the check looks for (UXF-033).
 // The verdict in words and what the check counted: matches, the possible ones (those resting on a
 // fact that is not certain) said apart.
 function status(c: SessionChecksRow): string {
@@ -37,7 +40,7 @@ function title(check: string): string {
           <span class="name">{{ title(c.check) }}</span>
           <span class="status secondary">{{ status(c) }}</span>
         </div>
-        <div class="about muted">{{ c.about }}</div>
+        <div class="about muted">{{ c.verdict === 'Ok' ? `Looks for: ${c.about}` : c.about }}</div>
       </div>
     </li>
     <li v-if="!checks.length" class="muted none">No check verdicts yet; they follow the session within 30 s.</li>

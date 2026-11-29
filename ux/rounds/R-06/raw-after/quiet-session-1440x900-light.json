@@ -1,0 +1,47 @@
+{
+  "scenario": "quiet-session",
+  "variant": "A",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "theme": "light",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "quiet-session-1440x900-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the row of Read the logs",
+      "shot": "quiet-session-1440x900-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "shot": "quiet-session-1440x900-light-02.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 1,
+    "screen_only.looks": 2,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 1,
+    "reading_load.max": 146,
+    "reading_load.median": 144,
+    "layout_shift.score": 0.0001
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the row of Read the logs: 1",
+    "act the row of Read the logs",
+    "look the target: 1"
+  ]
+}

@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import type { SessionTimelineRow } from '../generated/types.ts';
 import { CALL_FIELDS, callsOf, topCategory, type AgentLane } from '../session.ts';
-import { scale, breakLabel } from '../timeline.ts';
+import { breakLabel, placeTicks, scale } from '../timeline.ts';
 import { clock, clockSeconds, compact, money, modelName, int, plural } from '../format.ts';
 import { TOOL_CATEGORIES, toolColor, toolLabel } from '../legend.ts';
 import { ms } from '../stats.ts';
@@ -19,10 +19,15 @@ const emit = defineEmits<{ select: [string | null] }>();
 
 const root = ref<HTMLElement | null>(null);
 const width = ref(900);
+// The axis font, read once mounted, and a canvas to measure time labels in it.
+const font = ref('');
+let pen: CanvasRenderingContext2D | null = null;
 let observer: ResizeObserver | null = null;
 onMounted(() => {
   if (!root.value) return;
   width.value = root.value.clientWidth || 900;
+  pen = document.createElement('canvas').getContext?.('2d') ?? null;
+  font.value = `11px ${getComputedStyle(root.value).fontFamily}`;
   if (typeof ResizeObserver !== 'undefined') {
     observer = new ResizeObserver(([e]) => (width.value = Math.max(320, Math.floor(e.contentRect.width))));
     observer.observe(root.value);
@@ -34,8 +39,20 @@ const narrow = computed(() => width.value < 640);
 const labelW = computed(() => (narrow.value ? 104 : 176));
 const plotW = computed(() => Math.max(120, width.value - labelW.value - 8));
 // A time label is drawn right of its tick; at the plot's right end it ends at its tick instead, so it
-// stays inside the chart (11 px tabular digits, about 6.7 px a character).
-const tickEnds = (t: { x: number; label: string }) => t.x + 3 + t.label.length * 6.7 > plotW.value + 6;
+// stays inside the chart, and a label that would print over the one before it is left out
+// (timeline.ts, placeTicks). Labels are measured in the axis font (11 px, tabular digits, so every
+// digit is as wide as 0); without a canvas, 6.7 px a character.
+function labelWidth(label: string, f: string): number {
+  if (pen && f) {
+    pen.font = f;
+    return Math.ceil(pen.measureText(label.replace(/\d/g, '0')).width);
+  }
+  return label.length * 6.7;
+}
+const ticks = computed(() => {
+  const f = font.value;
+  return placeTicks(sc.value.ticks, plotW.value, (l) => labelWidth(l, f));
+});
 const laneH = 38;
 const costH = computed(() => (props.showCost ? 64 : 0));
 const axisH = 26;
@@ -288,12 +305,12 @@ function laneMeta(l: AgentLane): string {
 
         <!-- axis -->
         <g>
-          <template v-for="(t, i) in sc.ticks" :key="`t${i}`">
+          <template v-for="(t, i) in ticks" :key="`t${i}`">
             <line :x1="t.x" :x2="t.x" :y1="costH + axisH - 6" :y2="height - 4" class="grid" />
             <text
-              :x="tickEnds(t) ? t.x - 3 : t.x + 3"
+              :x="t.end ? t.x - 3 : t.x + 3"
               :y="costH + axisH - 9"
-              :text-anchor="tickEnds(t) ? 'end' : undefined"
+              :text-anchor="t.end ? 'end' : undefined"
               class="tick"
             >{{ t.label }}</text>
           </template>

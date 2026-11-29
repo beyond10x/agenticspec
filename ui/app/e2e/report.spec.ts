@@ -10,7 +10,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { fileURLToPath } from 'node:url';
 import { test } from '@playwright/test';
 import type { Run } from './measure.spec.ts';
-import { cell, measureDir, moved, openAt, problemKey, problemNodes, runId, scrolls, summed, TREND_HEAD, trendRow, worstShot, type Entry, type FindingHead, type RoundSummary, type RunSummary } from './round-lib.ts';
+import { cell, measureDir, moved, openAt, pickWorst, problemKey, problemNodes, runId, scrolls, summed, TREND_HEAD, trendRow, worstShot, type Entry, type FindingHead, type RoundSummary, type RunSummary } from './round-lib.ts';
 import { adapter, OUT, UX, variants } from './scenarios.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -75,12 +75,19 @@ test('write the round report', async ({ page }) => {
   mkdirSync(`${rdir}${shots}`, { recursive: true });
   rmSync(`${rdir}${raw}`, { recursive: true, force: true });
   mkdirSync(`${rdir}${raw}`, { recursive: true });
-  const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim();
-  // The uncommitted files, by name and split into the app and the round's tools and cards (T28 of
-  // R-05): a change of the tools or the cards moves numbers that the app did not move.
-  const changed = execFileSync('git', ['status', '--porcelain', '--', 'ui', 'ux', ':!ux/rounds', ':!ux/findings'], { cwd: ROOT })
-    .toString()
-    .split('\n')
+  // The commit and the uncommitted files, by name and split into the app and the round's tools and
+  // cards (T28 of R-05): a change of the tools or the cards moves numbers that the app did not move.
+  // ux/round.sh writes them before the build (T32 of R-06); without that file, the worktree now.
+  const stateFile = `${OUT}measure/${ROUND}${SUFFIX}.state`;
+  const state = existsSync(stateFile)
+    ? readFileSync(stateFile, 'utf8').split('\n')
+    : [
+        execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim(),
+        ...execFileSync('git', ['status', '--porcelain', '--', 'ui', 'ux', ':!ux/rounds', ':!ux/findings'], { cwd: ROOT }).toString().split('\n'),
+      ];
+  const commit = state[0];
+  const changed = state
+    .slice(1)
     .map((l) => l.slice(3).trim())
     .filter(Boolean);
   const app = changed.filter((p) => p.startsWith('ui/app/src/'));
@@ -131,27 +138,51 @@ test('write the round report', async ({ page }) => {
     return `${shots}/${as}`;
   };
   const completions = runs.filter((r) => vpName(r.viewport) === first).map((r) => ({ r, shot: copy(r.moments[r.moments.length - 1].shot) }));
-  const worst = all
-    .flatMap((r) => r.moments.map((m) => ({ r, m, weight: m.problems.length + (m.label === 'completion' && !completes(r) ? 10 : 0) })))
-    .filter((x) => x.weight > 0)
-    .sort((a, b) => b.weight - a.weight || Number(b.r.gating) - Number(a.r.gating))
-    .filter((x, i, rest) => rest.findIndex((y) => y.r.scenario === x.r.scenario && y.r.variant === x.r.variant && vpName(y.r.viewport) === vpName(x.r.viewport)) === i)
-    .slice(0, 6)
-    .map((x) => ({ ...x, shot: copy(worstShot(x.m)) }));
+  // One slot per defect and per run group (T24 of R-04): the defect of a moment is the run not
+  // completing, else the set of its problem keys.
+  const worst = pickWorst(
+    all.flatMap((r) =>
+      r.moments.map((m) => {
+        const misses = m.label === 'completion' && !completes(r);
+        return {
+          r,
+          m,
+          gating: r.gating,
+          group: `${r.scenario}${r.variant} ${vpName(r.viewport)}`,
+          defect: misses ? `${r.scenario}${r.variant} does not complete` : [...new Set(m.problems.map(problemKey))].sort().join(' + '),
+          weight: m.problems.length + (misses ? 10 : 0),
+        };
+      }),
+    ),
+    6,
+  ).map((x) => ({ ...x, shot: copy(worstShot(x.m)) }));
 
-  for (const theme of adapter.themes) {
-    const frames = runs.filter((r) => r.theme === theme);
-    const cells = frames
-      .map((r) => {
-        const img = readFileSync(`${DIR}shots/${r.moments[r.moments.length - 1].shot}`).toString('base64');
-        return `<figure><img src="data:image/jpeg;base64,${img}"><figcaption>${r.scenario} · ${vpName(r.viewport)}${r.gating ? '' : ' (measured)'}${completes(r) ? '' : ' · does not complete'}${clean(r) ? '' : ' · problems'}</figcaption></figure>`;
-      })
-      .join('');
+  // Contact sheets per theme (T11 of R-01): contact-<theme>.jpg holds the key moments (SKILL.md
+  // § 3.2), every moment of every scenario at the first gating viewport, one scenario a row;
+  // contact-<theme>-completion.jpg the completion frame of every run at every viewport.
+  const figure = (shot: string, caption: string) =>
+    `<figure><img src="data:image/jpeg;base64,${readFileSync(`${DIR}shots/${shot}`).toString('base64')}"><figcaption>${caption}</figcaption></figure>`;
+  const sheet = async (title: string, rows: string[][], cols: number, path: string) => {
     await page.setViewportSize({ width: 1800, height: 1000 });
     await page.setContent(
-      `<style>body{margin:16px;font:13px system-ui;background:#fff;color:#111}main{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}figure{margin:0}img{width:100%;height:360px;object-fit:contain;object-position:top;border:1px solid #ccc;background:#eee}figcaption{margin-top:4px}</style><h1>${ROUND}${SUFFIX} contact sheet, ${theme} theme: completion frames</h1><main>${cells}</main>`,
+      `<style>body{margin:16px;font:13px system-ui;background:#fff;color:#111}main{display:grid;grid-template-columns:repeat(${cols},1fr);gap:16px}figure{margin:0}img{width:100%;height:360px;object-fit:contain;object-position:top;border:1px solid #ccc;background:#eee}figcaption{margin-top:4px}</style><h1>${title}</h1><main>${rows.map((r) => r.join('') + '<figure></figure>'.repeat(Math.max(0, cols - r.length))).join('')}</main>`,
     );
-    await page.screenshot({ path: `${rdir}${shots}/contact-${theme}.jpg`, type: 'jpeg', quality: 75, fullPage: true });
+    await page.screenshot({ path, type: 'jpeg', quality: 75, fullPage: true });
+  };
+  for (const theme of adapter.themes) {
+    const frames = runs.filter((r) => r.theme === theme);
+    const key = frames.filter((r) => vpName(r.viewport) === first);
+    const cols = Math.max(1, ...key.map((r) => r.moments.length));
+    await sheet(
+      `${ROUND}${SUFFIX} contact sheet, ${theme} theme: key moments at ${first}`,
+      key.map((r) => r.moments.map((m) => figure(m.shot, `${r.scenario} · ${m.label}${m.problems.length ? ' · problems' : ''}`))),
+      cols,
+      `${rdir}${shots}/contact-${theme}.jpg`,
+    );
+    const done = frames.map((r) =>
+      figure(r.moments[r.moments.length - 1].shot, `${r.scenario} · ${vpName(r.viewport)}${r.gating ? '' : ' (measured)'}${completes(r) ? '' : ' · does not complete'}${clean(r) ? '' : ' · problems'}`),
+    );
+    await sheet(`${ROUND}${SUFFIX} contact sheet, ${theme} theme: completion frames`, [done], 3, `${rdir}${shots}/contact-${theme}-completion.jpg`);
   }
 
   // Metrics against the baseline and the last round.
@@ -167,6 +198,23 @@ test('write the round report', async ({ page }) => {
   const metricRuns = gating.filter((r) => r.theme === adapter.metric_viewport_theme);
   const keys = Object.keys(metricRuns[0]?.metrics ?? {});
   const fs = findings();
+  // The summed set and whether it changed since the last measure (T33 of R-06): a card made fixed or
+  // dropped moves the trend's sums with no change in the app. A round.json before R-06 names no set;
+  // the trend's last row gives its count then.
+  const set = summed(adapter.scenarios, adapter.rotating);
+  const lastSet: string[] | undefined = last?.summed;
+  const lastRow = existsSync(`${UX}rounds/trend.md`)
+    ? readFileSync(`${UX}rounds/trend.md`, 'utf8')
+        .split('\n')
+        .filter((l) => /^\| R-\d{2} /.test(l) && !l.startsWith(`| ${ROUND} `))
+        .at(-1)
+    : undefined;
+  const lastCount = lastSet ? lastSet.length : lastRow ? Number(lastRow.split('|')[3].trim()) : NaN;
+  const setNote = lastSet
+    ? [...set.filter((s) => !lastSet.includes(s)).map((s) => `+ ${s}`), ...lastSet.filter((s) => !set.includes(s)).map((s) => `- ${s}`)].join(', ')
+    : lastCount !== set.length && !Number.isNaN(lastCount)
+      ? `${lastCount} to ${set.length} scenarios`
+      : '';
 
   const lines: string[] = [];
   lines.push(`# ${ROUND} report${PHASE ? `, ${PHASE} the change set` : ''}`, '');
@@ -176,6 +224,9 @@ test('write the round report', async ({ page }) => {
     lines.push(`- Uncommitted in the app (ui/app/src): ${names(app)}.`);
     lines.push(`- Uncommitted in the round's tools, cards and adapter: ${names(tools)}. A number that moved with no change in the app moved with these.`, '');
   }
+  lines.push('## Scenarios', '');
+  lines.push(`- Summed (${set.length}): ${set.join(', ')}. Rotating: ${(adapter.rotating ?? []).join(', ') || 'none'}.`);
+  lines.push(setNote ? `- The summed set changed since ${lastName}: ${setNote}. The trend's sums and pass counts move with it, whatever the app does.` : `- The summed set is the one of ${lastName}.`, '');
   lines.push('## Levels', '');
   lines.push('- This report: L2 layout contract and axe-core at every moment, L3 screen-only user, on every scenario, viewport and theme.');
   lines.push('- Outside it: L1 unit tests and the gates run in `task check:app` (the keyboard half of gate 5 too); L7, the two review agents, write review-heuristics.md and review-report.md after this report.');
@@ -206,7 +257,7 @@ test('write the round report', async ({ page }) => {
   lines.push(`| scenario | ${keys.join(' | ')} |`, `|---|${keys.map(() => '---').join('|')}|`);
   for (const r of metricRuns) {
     const id = `${r.scenario}@${vpName(r.viewport)}`;
-    const cells = keys.map((k) => cell(r.metrics[k], baseline.scenarios[id]?.[k] as Entry | undefined, last?.metrics?.[id]?.[k], lastId));
+    const cells = keys.map((k) => cell(r.metrics[k], baseline.scenarios[id]?.[k] as Entry | undefined, last?.metrics?.[id]?.[k], lastId, (adapter.rotating ?? []).includes(r.scenario)));
     lines.push(`| ${id} | ${cells.join(' | ')} |`);
   }
 
@@ -266,12 +317,12 @@ test('write the round report', async ({ page }) => {
   if (!worst.length) lines.push('none');
   for (const w of worst) {
     lines.push(
-      `- ${w.r.scenario}${w.r.variant === 'B' ? ' on B' : ''} ${vpName(w.r.viewport)} ${w.r.theme}, ${w.m.label}: ${w.m.problems.length} problem(s)${completes(w.r) ? '' : ', the run does not complete'}${w.r.gating ? '' : ' (measured only)'}. ![](${w.shot})`,
+      `- ${w.r.scenario}${w.r.variant === 'B' ? ' on B' : ''} ${vpName(w.r.viewport)} ${w.r.theme}, ${w.m.label}: ${w.m.problems.length} problem(s)${completes(w.r) ? '' : `, the run does not complete${w.r.completion.error ? ` (${w.r.completion.error})` : ''}`}${w.r.gating ? '' : ' (measured only)'}. ![](${w.shot})`,
     );
   }
   lines.push('', '## Completion frames', '');
   for (const c of completions) lines.push(`- ${c.r.scenario} ${first} ${c.r.theme}: ![](${c.shot})`);
-  lines.push('', `Contact sheets: ![light](${shots}/contact-light.jpg) ![dark](${shots}/contact-dark.jpg)`, '');
+  lines.push('', `Contact sheets, key moments at ${first}: ![light](${shots}/contact-light.jpg) ![dark](${shots}/contact-dark.jpg); completion frames at every viewport: ![light](${shots}/contact-light-completion.jpg) ![dark](${shots}/contact-dark-completion.jpg)`, '');
   lines.push('## Findings', '', 'As of this report; the review agents file theirs after it.', '');
   // found_on names the version a finding shows on (T25 of R-04): step 2 of the decision order counts it.
   lines.push(fs.length ? fs.map((f) => `- ${f.id} ${f.severity} ${f.status}, found on ${f.found_on || '?'}: ${f.title}`).join('\n') : 'none');
@@ -287,6 +338,8 @@ test('write the round report', async ({ page }) => {
         phase: PHASE || 'first',
         date,
         commit: commit + (dirty ? '+dirty' : ''),
+        summed: set,
+        rotating: adapter.rotating ?? [],
         gating: { runs: gating.length, complete: gating.filter(completes).length, clean: gating.filter(clean).length, pass: gating.filter(ok).length },
         measured: { runs: measured.length, complete: measured.filter(completes).length, clean: measured.filter(clean).length, pass: measured.filter(ok).length },
         problems: Object.fromEntries([...problems.entries()].map(([p, e]) => [p, [...e.where].sort()])),
@@ -315,7 +368,6 @@ test('write the round report', async ({ page }) => {
   const rows = existsSync(trend) ? readFileSync(trend, 'utf8').split('\n').filter((l) => /^\| R-\d{2} /.test(l) && !l.startsWith(`| ${ROUND} `)) : [];
   // The sums and the pass counts leave out the rotating cards (T21 of R-04, T29 of R-05), so a row
   // compares with the one before it; the report counts every run.
-  const set = summed(adapter.scenarios, adapter.rotating);
   const sumRuns = metricRuns.filter((r) => set.includes(r.scenario));
   const sum = (k: string) => sumRuns.reduce((a, r) => a + (r.metrics[k] ?? 0), 0);
   rows.push(
@@ -337,5 +389,8 @@ test('write the round report', async ({ page }) => {
     cells[cells.length - 2] = ` ${o.S1}/${o.S2}/${o.S3} `;
     return cells.join('|');
   });
-  writeFileSync(trend, TREND_HEAD + withOpen.join('\n') + '\n');
+  // A note under the table for each round whose summed set changed (T33 of R-06), kept across rewrites.
+  const notes = existsSync(trend) ? readFileSync(trend, 'utf8').split('\n').filter((l) => /^- R-\d{2}: /.test(l) && !l.startsWith(`- ${ROUND}: `)) : [];
+  if (setNote) notes.push(`- ${ROUND}: the summed set changed (${setNote}); the sums and pass counts are not comparable with the row before.`);
+  writeFileSync(trend, TREND_HEAD + withOpen.join('\n') + '\n' + (notes.length ? `\n${notes.sort().join('\n')}\n` : ''));
 });
