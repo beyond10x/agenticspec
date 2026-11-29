@@ -1,0 +1,176 @@
+# A deliverable of kind Artifact hands back a record of an artifact store (agentic.work,
+# SubmitDeliverable `artifact-not-found` and `not-an-artifact`). Synthesis arranges no store
+# record (its store and record identities are minted), so this scenario walks the path by hand:
+# an artifact named by no record is refused, a record of a record store is refused, and a record
+# of an artifact store is accepted.
+type: ess-scenario/7
+domain: agentic.work
+scenario: artifact-deliverable
+summary: A deliverable's artifact must be a record of an artifact store; an unknown record and a record of another kind of store are refused.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: artifacts
+    entity: agentic.store.Store
+  - instance: records
+    entity: agentic.store.Store
+  - instance: artifact
+    entity: agentic.store.Record
+  - instance: entry
+    entity: agentic.store.Record
+  - instance: deliverable
+    entity: agentic.work.Deliverable
+
+timeline:
+  - at: 2026-11-29T11:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e6a1, kind: Agent, name: coder, at: 2026-11-29T11:00:00Z}
+    outcome: registered
+  - at: 2026-11-29T11:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e6a2, principal_id: 00000000-0000-4000-8000-00000000e6a1, name: coder, at: 2026-11-29T11:00:01Z}
+    outcome: defined
+  - at: 2026-11-29T11:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e601
+      agent_id: 00000000-0000-4000-8000-00000000e6a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e6a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T11:00:02Z
+    outcome: published
+  - at: 2026-11-29T11:00:03Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c601
+      name: release-notes
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-11-29T11:00:03Z
+    outcome: published
+  - at: 2026-11-29T11:00:04Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000006c1
+      process_id: 00000000-0000-4000-8000-00000000c601
+      at: 2026-11-29T11:00:04Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+  - at: 2026-11-29T11:00:05Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d601
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e601
+      on_behalf_of: 00000000-0000-4000-8000-0000000006c1
+      at: 2026-11-29T11:00:05Z
+    outcome: offered
+  - at: 2026-11-29T11:00:06Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input: {assignment_id: 00000000-0000-4000-8000-00000000d601, at: 2026-11-29T11:00:06Z}
+    outcome: activated
+
+  # An artifact store with one confirmed artifact, and a record store with one record.
+  - at: 2026-11-29T11:00:07Z
+    command: agentic.store.CreateStore
+    actor: agentic.store.StoreOwner
+    input: {name: artifacts, kind: Artifact, scope: Architecture, retention: Forever}
+    outcome: created
+    capture: {instance: artifacts, event: agentic.store.StoreCreated, field: store_id}
+  - at: 2026-11-29T11:00:08Z
+    command: agentic.store.PutRecord
+    actor: agentic.store.Writer
+    input:
+      store_id: {$instance: artifacts}
+      key: sha256-notes-1
+      content: {digest: sha256-notes-1, length: 900, class: report}
+      recorded_by: 00000000-0000-4000-8000-00000000e6a1
+      derived_from: []
+      at: 2026-11-29T11:00:08Z
+    outcome: requested
+    capture: {instance: artifact, event: agentic.store.PutRequested, field: record_id}
+  - at: 2026-11-29T11:00:09Z
+    command: agentic.store.ConfirmPut
+    actor: agentic.store.StoreService
+    input: {record_id: {$instance: artifact}, at: 2026-11-29T11:00:09Z}
+    outcome: confirmed
+  - at: 2026-11-29T11:00:10Z
+    command: agentic.store.CreateStore
+    actor: agentic.store.StoreOwner
+    input: {name: findings, kind: Record, scope: Architecture, retention: Forever, record_type: finding}
+    outcome: created
+    capture: {instance: records, event: agentic.store.StoreCreated, field: store_id}
+  - at: 2026-11-29T11:00:11Z
+    command: agentic.store.PutRecord
+    actor: agentic.store.Writer
+    input:
+      store_id: {$instance: records}
+      key: finding-1
+      content: {digest: sha256-finding-1, length: 120, class: finding}
+      recorded_by: 00000000-0000-4000-8000-00000000e6a1
+      derived_from: []
+      at: 2026-11-29T11:00:11Z
+    outcome: requested
+    capture: {instance: entry, event: agentic.store.PutRequested, field: record_id}
+
+  - at: 2026-11-29T11:00:12Z
+    command: agentic.work.SubmitDeliverable
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d601
+      kind: Artifact
+      content: {digest: sha256-notes-1, length: 900, class: report}
+      artifact_id: 00000000-0000-4000-8000-0000000006f9
+      evidence: []
+      at: 2026-11-29T11:00:12Z
+    outcome: artifact-not-found
+    error:
+      name: agentic.work.ArtifactNotFound
+      fields: {artifact_id: 00000000-0000-4000-8000-0000000006f9}
+    no_events: [agentic.work.DeliverableSubmitted]
+
+  - at: 2026-11-29T11:00:13Z
+    command: agentic.work.SubmitDeliverable
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d601
+      kind: Artifact
+      content: {digest: sha256-finding-1, length: 120, class: finding}
+      artifact_id: {$instance: entry}
+      evidence: []
+      at: 2026-11-29T11:00:13Z
+    outcome: not-an-artifact
+    error:
+      name: agentic.work.NotAnArtifact
+    no_events: [agentic.work.DeliverableSubmitted]
+
+  - at: 2026-11-29T11:00:14Z
+    command: agentic.work.SubmitDeliverable
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d601
+      kind: Artifact
+      content: {digest: sha256-notes-1, length: 900, class: report}
+      artifact_id: {$instance: artifact}
+      evidence: [{$instance: entry}]
+      at: 2026-11-29T11:00:14Z
+    outcome: submitted
+    capture: {instance: deliverable, event: agentic.work.DeliverableSubmitted, field: deliverable_id}
+
+assert:
+  - view: agentic.work.Deliverables
+    contains:
+      deliverable_id: {$instance: deliverable}
+      kind: Artifact
+      artifact_id: {$instance: artifact}
+      state: Proposed

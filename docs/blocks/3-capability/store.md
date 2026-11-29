@@ -23,7 +23,7 @@ Data a part writes and another part reads. A store has one of five kinds (record
 
 ## Used by
 
-- [work](../5-work/work.md) · layer 5 · 5 references
+- [work](../5-work/work.md) · layer 5 · 8 references
 - [workspace](../8-place/workspace.md) · layer 8 · 5 references
 
 ## Entities

@@ -1,0 +1,143 @@
+# An Operator channel is a human's private channel to the agent acting for it (agentic.channel,
+# OpenChannel `unknown-owner`, `owner-not-human`, `unknown-delegation` and
+# `delegation-not-from-owner`). Its owner is a registered human principal, and its delegation is
+# an active delegation from that owner. An owner nobody registered, an owner that is an agent, a
+# delegation nobody granted, and a delegation granted by another human are refused.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: operator-channel-owner
+summary: An Operator channel opens only for a registered human owner and an active delegation from that owner.
+
+arrange:
+  - instance: operator
+    entity: agentic.channel.Channel
+
+timeline:
+  - at: 2026-11-29T14:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000009a1, kind: Human, name: owner, at: 2026-11-29T14:00:00Z}
+    outcome: registered
+  - at: 2026-11-29T14:00:01Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000009a2, kind: Human, name: other, at: 2026-11-29T14:00:01Z}
+    outcome: registered
+  - at: 2026-11-29T14:00:02Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000009a3, kind: Agent, name: operator, at: 2026-11-29T14:00:02Z}
+    outcome: registered
+  - at: 2026-11-29T14:00:03Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000009d1
+      delegator: 00000000-0000-4000-8000-0000000009a1
+      delegate: 00000000-0000-4000-8000-0000000009a3
+      action: AnswerQuestions
+      excludes: []
+      at: 2026-11-29T14:00:03Z
+    outcome: granted
+  - at: 2026-11-29T14:00:04Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000009d2
+      delegator: 00000000-0000-4000-8000-0000000009a2
+      delegate: 00000000-0000-4000-8000-0000000009a3
+      action: AnswerQuestions
+      excludes: []
+      at: 2026-11-29T14:00:04Z
+    outcome: granted
+
+  - at: 2026-11-29T14:00:05Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal}
+    input:
+      kind: Operator
+      peer: 00000000-0000-4000-8000-0000000009a3
+      peer_kind: Principal
+      ordered: true
+      may_lose: false
+      owner: 00000000-0000-4000-8000-0000000009a9
+      delegation_id: 00000000-0000-4000-8000-0000000009d1
+    outcome: unknown-owner
+    error:
+      name: agentic.channel.UnknownOwner
+      fields: {owner: 00000000-0000-4000-8000-0000000009a9}
+    no_events: [agentic.channel.ChannelOpened]
+
+  - at: 2026-11-29T14:00:06Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal}
+    input:
+      kind: Operator
+      peer: 00000000-0000-4000-8000-0000000009a3
+      peer_kind: Principal
+      ordered: true
+      may_lose: false
+      owner: 00000000-0000-4000-8000-0000000009a3
+      delegation_id: 00000000-0000-4000-8000-0000000009d1
+    outcome: owner-not-human
+    error:
+      name: agentic.channel.OwnerNotHuman
+      fields: {owner: 00000000-0000-4000-8000-0000000009a3}
+    no_events: [agentic.channel.ChannelOpened]
+
+  - at: 2026-11-29T14:00:07Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal}
+    input:
+      kind: Operator
+      peer: 00000000-0000-4000-8000-0000000009a3
+      peer_kind: Principal
+      ordered: true
+      may_lose: false
+      owner: 00000000-0000-4000-8000-0000000009a1
+      delegation_id: 00000000-0000-4000-8000-0000000009d9
+    outcome: unknown-delegation
+    error:
+      name: agentic.channel.UnknownDelegation
+      fields: {delegation_id: 00000000-0000-4000-8000-0000000009d9}
+    no_events: [agentic.channel.ChannelOpened]
+
+  - at: 2026-11-29T14:00:08Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal}
+    input:
+      kind: Operator
+      peer: 00000000-0000-4000-8000-0000000009a3
+      peer_kind: Principal
+      ordered: true
+      may_lose: false
+      owner: 00000000-0000-4000-8000-0000000009a1
+      delegation_id: 00000000-0000-4000-8000-0000000009d2
+    outcome: delegation-not-from-owner
+    error:
+      name: agentic.channel.DelegationNotFromOwner
+      fields: {delegation_id: 00000000-0000-4000-8000-0000000009d2}
+    no_events: [agentic.channel.ChannelOpened]
+
+  - at: 2026-11-29T14:00:09Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal}
+    input:
+      kind: Operator
+      peer: 00000000-0000-4000-8000-0000000009a3
+      peer_kind: Principal
+      ordered: true
+      may_lose: false
+      owner: 00000000-0000-4000-8000-0000000009a1
+      delegation_id: 00000000-0000-4000-8000-0000000009d1
+    outcome: opened
+    capture: {instance: operator, event: agentic.channel.ChannelOpened, field: channel_id}
+
+assert:
+  - view: agentic.channel.Channels
+    contains:
+      channel_id: {$instance: operator}
+      kind: Operator
+      owner: 00000000-0000-4000-8000-0000000009a1
+      delegation_id: 00000000-0000-4000-8000-0000000009d1
+      state: Open

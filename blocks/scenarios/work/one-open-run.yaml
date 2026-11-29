@@ -1,0 +1,141 @@
+# An assignment has at most one open run (agentic.work, StartRun `run-open`). While its run is
+# Running or Suspended a second StartRun is refused as RunAlreadyOpen and records nothing; once
+# the run has ended, the next run starts.
+type: ess-scenario/7
+domain: agentic.work
+scenario: one-open-run
+summary: A second run of an assignment is refused while its first run is running or suspended, and starts once the first has ended.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: first
+    entity: agentic.work.Run
+  - instance: second
+    entity: agentic.work.Run
+
+timeline:
+  - at: 2026-11-29T10:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e5a1, kind: Agent, name: coder, at: 2026-11-29T10:00:00Z}
+    outcome: registered
+  - at: 2026-11-29T10:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e5a2, principal_id: 00000000-0000-4000-8000-00000000e5a1, name: coder, at: 2026-11-29T10:00:01Z}
+    outcome: defined
+  - at: 2026-11-29T10:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e501
+      agent_id: 00000000-0000-4000-8000-00000000e5a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e5a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T10:00:02Z
+    outcome: published
+  - at: 2026-11-29T10:00:03Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c501
+      name: release-notes
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-11-29T10:00:03Z
+    outcome: published
+  - at: 2026-11-29T10:00:04Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000005c1
+      process_id: 00000000-0000-4000-8000-00000000c501
+      at: 2026-11-29T10:00:04Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+  - at: 2026-11-29T10:00:05Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d501
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e501
+      on_behalf_of: 00000000-0000-4000-8000-0000000005c1
+      at: 2026-11-29T10:00:05Z
+    outcome: offered
+  - at: 2026-11-29T10:00:06Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input: {assignment_id: 00000000-0000-4000-8000-00000000d501, at: 2026-11-29T10:00:06Z}
+    outcome: activated
+
+  - at: 2026-11-29T10:00:07Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d501
+      harness_session_id: 00000000-0000-4000-8000-00000000f501
+      at: 2026-11-29T10:00:07Z
+    outcome: started
+    capture: {instance: first, event: agentic.work.RunStarted, field: run_id}
+
+  - at: 2026-11-29T10:00:08Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d501
+      harness_session_id: 00000000-0000-4000-8000-00000000f502
+      at: 2026-11-29T10:00:08Z
+    outcome: run-open
+    error:
+      name: agentic.work.RunAlreadyOpen
+      fields: {assignment_id: 00000000-0000-4000-8000-00000000d501}
+    no_events: [agentic.work.RunStarted]
+
+  - at: 2026-11-29T10:00:09Z
+    command: agentic.work.SuspendRun
+    actor: agentic.work.Worker
+    input: {run_id: {$instance: first}, reason: AwaitingAnswer, at: 2026-11-29T10:00:09Z}
+    outcome: suspended
+
+  - at: 2026-11-29T10:00:10Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d501
+      harness_session_id: 00000000-0000-4000-8000-00000000f502
+      at: 2026-11-29T10:00:10Z
+    outcome: run-open
+    error:
+      name: agentic.work.RunAlreadyOpen
+    no_events: [agentic.work.RunStarted]
+
+  - at: 2026-11-29T10:00:11Z
+    command: agentic.work.EndRun
+    actor: agentic.work.Worker
+    input: {run_id: {$instance: first}, outcome: Stopped, at: 2026-11-29T10:00:11Z}
+    outcome: ended
+
+  - at: 2026-11-29T10:00:12Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d501
+      harness_session_id: 00000000-0000-4000-8000-00000000f502
+      at: 2026-11-29T10:00:12Z
+    outcome: started
+    capture: {instance: second, event: agentic.work.RunStarted, field: run_id}
+
+assert:
+  - view: agentic.work.Runs
+    contains:
+      run_id: {$instance: first}
+      state: Ended
+  - view: agentic.work.Runs
+    contains:
+      run_id: {$instance: second}
+      harness_session_id: 00000000-0000-4000-8000-00000000f502
+      state: Running

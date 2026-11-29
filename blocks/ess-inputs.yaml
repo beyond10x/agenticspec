@@ -91,6 +91,11 @@ scenarios:
   - scenarios/work/complete-offered-assignment.yaml
   - scenarios/work/offer-to-retired-revision.yaml
   - scenarios/work/release-assignment.yaml
+  - scenarios/work/one-open-run.yaml
+  - scenarios/work/artifact-deliverable.yaml
+  - scenarios/authority/approve-under-delegation.yaml
+  - scenarios/question/answer-under-delegation.yaml
+  - scenarios/channel/operator-channel-owner.yaml
   - scenarios/store/record-revised-by-compare-and-set.yaml
   - scenarios/store/artifact-immutable.yaml
   - scenarios/store/expire-and-delete.yaml
