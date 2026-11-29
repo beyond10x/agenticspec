@@ -368,6 +368,21 @@ fn ui_serve_answers_the_default_control_plane_on_fixtures_and_passes_ui_conform(
         names.contains(&"R1 agentic.gateway.Calls at workstation"),
         "{names:?}"
     );
+    // R6 and the 410 of a cursor the channel no longer holds are checked, not skipped.
+    let passed = |name: &str| {
+        v["checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["name"] == name && c["status"] == "passed")
+    };
+    for name in [
+        "R6 at workstation",
+        "R6 at workstation/gateway",
+        "R2 expired harness at workstation",
+    ] {
+        assert!(passed(name), "{name}: {v}");
+    }
 }
 
 /// Against an address that answers nothing, the conformance mode exits non-zero and names each

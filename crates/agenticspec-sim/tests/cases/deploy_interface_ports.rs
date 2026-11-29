@@ -50,17 +50,30 @@ fn workstation_with(dir: &Path, ingress: Value) -> PathBuf {
 
 /// `deploy bundle` of `architecture` under `binding`, parsed.
 fn bundle_of(architecture: &Path, binding: &Path) -> Value {
+    bundle_under(
+        architecture,
+        binding,
+        &repo_root().join("bundles/cloudspec-accepts.yaml"),
+    )
+    .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail))
+}
+
+/// `deploy bundle` of `architecture` under `binding` against the accepted list in `accepts`.
+fn bundle_under(
+    architecture: &Path,
+    binding: &Path,
+    accepts: &Path,
+) -> Result<Value, cli::Refusal> {
     let root = repo_root();
     let out = cli::deploy_bundle(&BundleOptions {
         architecture,
         binding,
         out: None,
         ports: Some(&root.join("blocks/ports.json")),
-        accepts: Some(&root.join("bundles/cloudspec-accepts.yaml")),
+        accepts: Some(accepts),
         kpis: Some(&root.join("kpis/catalogue.yaml")),
-    })
-    .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
-    parse_yaml(out["bundle"].as_str().unwrap()).unwrap()
+    })?;
+    Ok(parse_yaml(out["bundle"].as_str().unwrap()).unwrap())
 }
 
 fn workstation() -> PathBuf {
@@ -310,4 +323,86 @@ fn every_port_an_export_binds_is_an_interface_port_of_the_catalogue_and_each_is_
             "{port} over {protocol}"
         );
     }
+}
+
+/// A binding that gives the core unit's part `chat` an `env` value `{served_names: host_port}` and
+/// the operator `http` export a port.
+const SERVED: &str = "parts:\n  chat:\n    env:\n      ALLOWED_HOSTS: {served_names: host_port}\ningress:\n  operator:\n    exports:\n      http: {port: 8080}\n";
+
+/// The committed accepted list with `from` replaced by `to`, written to `dir`.
+fn copy_with(dir: &Path, from: &str, to: &str) -> PathBuf {
+    let text = std::fs::read_to_string(repo_root().join("bundles/cloudspec-accepts.yaml")).unwrap();
+    let with = text.replace(from, to);
+    assert_ne!(text, with, "{from}");
+    let file = dir.join("accepts.yaml");
+    std::fs::write(&file, with).unwrap();
+    file
+}
+
+/// What the translator accepts of the interface slice: a bundle with Interface ports on a unit
+/// and a served-names value in its environment is admitted by `deploy bundle` and by `deploy
+/// check` against the committed copy.
+#[test]
+fn interface_ports_and_served_names_are_admitted_against_the_copy() {
+    let dir = scratch("deploy-interface-copy");
+    let v = bundle_of(&workstation(), &binding(&dir, SERVED));
+    assert!(!interface_of(&v, "core").is_empty());
+    assert!(
+        unit(&v, "core")["config"]["env"]["ALLOWED_HOSTS"]
+            .as_str()
+            .is_some_and(|h| h.starts_with("core:")),
+        "{}",
+        unit(&v, "core")["config"]
+    );
+    check_tampered(&dir, &v, |_| {}).unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+}
+
+/// A copy that does not accept Interface ports refuses each unit that carries them, in `deploy
+/// bundle` and in `deploy check`, as `unit_not_hosted`.
+#[test]
+fn a_copy_without_interface_ports_refuses_a_unit_that_lists_them() {
+    let dir = scratch("deploy-interface-copy-none");
+    let accepts = copy_with(&dir, "interface_ports: true", "interface_ports: false");
+    let r = bundle_under(&workstation(), &binding(&dir, ""), &accepts).unwrap_err();
+    assert_eq!(r.code, "not_admitted", "{}", r.detail);
+    assert_eq!(names(&r), BTreeSet::from(["unit_not_hosted".to_owned()]));
+    assert!(
+        r.detail
+            .contains("unit core: Interface ports is not in the accepted list"),
+        "{}",
+        r.detail
+    );
+    let v = bundle_of(&workstation(), &binding(&dir, ""));
+    let file = dir.join("bundle.yaml");
+    std::fs::write(&file, bundle::write(&v)).unwrap();
+    let r = cli::deploy_check(&file, Some(&accepts)).unwrap_err();
+    assert_eq!(names(&r), BTreeSet::from(["unit_not_hosted".to_owned()]));
+    assert!(
+        r.detail.contains("unit core: Interface ports"),
+        "{}",
+        r.detail
+    );
+}
+
+/// A copy that does not hold the `served_names` form of `env` refuses the unit whose binding
+/// gives it, naming the unit and the variable, in `deploy bundle` and in `deploy check`.
+#[test]
+fn a_copy_without_the_served_names_form_refuses_a_binding_that_gives_it() {
+    let dir = scratch("deploy-interface-copy-env");
+    let accepts = copy_with(&dir, "env_forms: [served_names]", "env_forms: []");
+    let r = bundle_under(&workstation(), &binding(&dir, SERVED), &accepts).unwrap_err();
+    assert_eq!(r.code, "not_admitted", "{}", r.detail);
+    assert_eq!(names(&r), BTreeSet::from(["unit_not_hosted".to_owned()]));
+    assert!(r.detail.contains("unit core: "), "{}", r.detail);
+    assert!(r.detail.contains("env: ALLOWED_HOSTS"), "{}", r.detail);
+    assert!(r.detail.contains("served_names"), "{}", r.detail);
+    let v = bundle_of(&workstation(), &binding(&dir, SERVED));
+    let file = dir.join("bundle.yaml");
+    std::fs::write(&file, bundle::write(&v)).unwrap();
+    let r = cli::deploy_check(&file, Some(&accepts)).unwrap_err();
+    assert_eq!(names(&r), BTreeSet::from(["unit_not_hosted".to_owned()]));
+    assert!(r.detail.contains("env: ALLOWED_HOSTS"), "{}", r.detail);
+    // Without the form the same copy admits the binding.
+    bundle_under(&workstation(), &binding(&dir, ""), &accepts)
+        .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
 }

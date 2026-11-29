@@ -65,6 +65,9 @@ info:
     of the ports it uses (from the contract and the surface of the port catalogue), each marked
     `served` true or false by this source; and the ingress the source answers for, with the
     operations it answers. A view marked served does not answer `view_not_served` on R1. A source
+    whose channels no longer hold their first events states that retention per channel as served
+    (`channels`): the cursor of the first event it still holds (`retained_from`) and a cursor it
+    no longer holds the events after (`expired`), whose reconnect is answered 410. A source
     without R6 answers 404; `agenticspec ui conform` then counts R6 as skipped.
 
 
@@ -385,6 +388,28 @@ components:
               type: array
               description: The `operationId` of each operation of this document the source answers.
               items: {type: string}
+        channels:
+          type: array
+          description: >-
+            Each channel at the scope that no longer holds its first events, with its retention;
+            absent when every channel holds every event.
+          items: {$ref: '#/components/schemas/Retention'}
+    Retention:
+      type: object
+      required: [name, retained_from, expired]
+      properties:
+        name:
+          type: string
+          description: The channel as served, such as `level` or `harness`.
+        retained_from:
+          type: string
+          description: The cursor of the first event the channel still holds.
+        expired:
+          type: string
+          description: >-
+            A cursor the channel no longer holds the events after: a reconnect with it as
+            `Last-Event-ID` is answered 410 `cursor_expired`.
+      additionalProperties: false
     Served:
       type: object
       required: [name, served]

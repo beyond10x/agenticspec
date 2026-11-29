@@ -979,24 +979,67 @@ fn a_part_of_a_pack_block_is_packed_bundled_and_checked_like_any_part() {
         .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
 }
 
-/// Every module of the deploy directory but the fixtures' own shapes a bundle, so its digest is a
-/// source of every fixture bundle: a module left out lets a bundle change while its digest holds.
-#[test]
-fn every_module_of_the_deploy_directory_is_a_source_of_the_fixture_bundles() {
-    let root = repo_root();
-    let dir = "crates/agenticspec-sim/src/deploy";
-    let mut missing = Vec::new();
-    for e in std::fs::read_dir(root.join(dir)).unwrap() {
-        let name = e.unwrap().file_name().into_string().unwrap();
-        let path = format!("{dir}/{name}");
-        if name.ends_with(".rs")
-            && name != "fixtures.rs"
-            && !fixtures::GENERATOR.contains(&path.as_str())
-        {
-            missing.push(path);
+/// Every `.rs` file under a directory, by path.
+fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    for e in std::fs::read_dir(dir).unwrap() {
+        let p = e.unwrap().path();
+        if p.is_dir() {
+            rust_files(&p, out);
+        } else if p.extension().is_some_and(|x| x == "rs") {
+            out.push(p);
         }
     }
-    assert_eq!(missing, Vec::<String>::new());
+}
+
+/// The digest of the fixture bundles reads every source file of the simulator crate, so a change
+/// of a module the bundle code reaches (`settings.rs`, `check.rs`, ...) moves it. The sources of
+/// one fixture without a built-in UI are copied into a scratch root and one file at a time has
+/// bytes appended.
+#[test]
+fn a_change_of_any_simulator_source_changes_the_digest_of_the_fixture_bundles() {
+    let root = repo_root();
+    let f = fixtures::fixtures(&root)
+        .unwrap()
+        .into_iter()
+        .find(|f| {
+            !fixtures::sources(&root, f)
+                .unwrap()
+                .iter()
+                .any(|p| p.to_string_lossy().contains("ui/operator/built"))
+        })
+        .expect("a fixture without a built-in UI");
+    let tmp = scratch("fixtures-digest");
+    let mut files = fixtures::sources(&root, &f).unwrap();
+    rust_files(&root.join("crates/agenticspec-sim/src"), &mut files);
+    for p in files {
+        let to = tmp.join(p.strip_prefix(&root).unwrap());
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::copy(&p, &to).unwrap();
+    }
+    let rebased = fixtures::Fixture {
+        file: f.file.clone(),
+        architecture: tmp.join(f.architecture.strip_prefix(&root).unwrap()),
+        binding: tmp.join(f.binding.strip_prefix(&root).unwrap()),
+    };
+    let before = fixtures::digest(&tmp, &rebased).unwrap();
+    for file in [
+        "settings.rs",
+        "check.rs",
+        "contract/ports.rs",
+        "sim.rs",
+        "deploy/ui.rs",
+    ] {
+        let path = tmp.join("crates/agenticspec-sim/src").join(file);
+        let text = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(&path, format!("{text}\n// changed\n")).unwrap();
+        let after = fixtures::digest(&tmp, &rebased).unwrap();
+        std::fs::write(&path, text).unwrap();
+        assert_ne!(
+            before, after,
+            "a change of {file} leaves the digest as it was"
+        );
+    }
+    assert_eq!(before, fixtures::digest(&tmp, &rebased).unwrap());
 }
 
 #[test]

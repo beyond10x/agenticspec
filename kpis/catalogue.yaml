@@ -1715,3 +1715,267 @@ kpis:
     reads: [agentic.work.DeliverableSubmitted, agentic.work.DeliverableAccepted, agentic.store.RecordPut]
     status: planned
     source: design
+
+  - id: unknown_blocks
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Parts whose block is neither a part kind of the architecture block nor a block of a pack.
+    how: Count of parts in the architecture document whose block names no part kind and no pack block. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: unknown_carries
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Links that carry a kind the architecture block does not declare.
+    how: Count of links in the architecture document whose carries value is not one of the declared carries. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded]
+    status: simulated
+    source: design
+
+  - id: setting_unknown
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Settings a part names that its block does not have.
+    how: Count of settings in the architecture document that are not a setting of the block of their part. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: setting_invalid
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Settings whose value is not of the kind or in the range its block expects.
+    how: Count of settings in the architecture document whose value fails the check of the block's setting table. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: review_without_reviewer
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Review links whose target is not an agent with the role reviewer.
+    how: Count of links that carry a review to a part that is not an agent of role reviewer. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: trigger_source_not_trigger
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Trigger links that start at a part that is neither a trigger nor a schedule.
+    how: Count of links that carry a trigger from a part that is not a trigger or schedule. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: trigger_target_not_agent
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Trigger links that end at a part that is not an agent, a runtime or a process.
+    how: Count of links that carry a trigger to a part that is not an agent, a runtime or a process. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: trigger_without_source
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Trigger parts that name no source they can fire on.
+    how: Count of trigger parts of the architecture document that name no source to fire on. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: invalid_concurrency
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Triggers whose concurrency policy or parallel limit is not valid.
+    how: Count of triggers whose policy is not skip, queue or parallel, or whose max_parallel is below 1 or above 1 under a policy other than parallel. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: invalid_schedule
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Schedules without a positive interval.
+    how: Count of schedule parts whose every is missing or not positive. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: swarm_needs_agent
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Parts that set a coordination or a start stagger and are no agent.
+    how: Count of parts that name coordination or start_stagger and whose block is not agent. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.SwarmSet, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: empty_architecture
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Architectures with no part.
+    how: 1 when the architecture document has no part, else 0. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.ArchitectureCreated, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: self_reference
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Links from a part to itself, and per or acts_for that name the part itself.
+    how: Count of links whose from and to are the same part, plus parts whose per or acts_for names themselves. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartPerSet, agentic.architecture.AgentActsFor]
+    status: simulated
+    source: design
+
+  - id: not_a_channel
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Links that travel over a part that is not a channel.
+    how: Count of links whose over names a part whose block is not channel. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: link_exists
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Links that repeat the from, to and carries of an earlier link.
+    how: Count of links in the architecture document whose from, to and carries equal those of an earlier link. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded]
+    status: simulated
+    source: design
+
+  - id: acts_for_not_principal
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Agents that act for a part that is not a principal.
+    how: Count of acts_for names in the architecture document that resolve to a part whose block is not principal. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.AgentActsFor, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: gateway_without_model
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Gateways with no model_call link to a model.
+    how: Count of gateway parts that have no link carrying model_call to a model. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: backlog_wait_p50_seconds
+    block: work
+    kind: quality
+    unit: seconds
+    summary: Seconds a task waits before its first run starts, median.
+    how: Seconds between TaskCreated and the first RunStarted of the task, 50th percentile. The simulator measures it over tasks that start inside the horizon.
+    direction: lower
+    gate: false
+    reads: [agentic.work.TaskCreated, agentic.work.RunStarted]
+    status: simulated
+    source: design
+
+  - id: steps_failed
+    block: work
+    kind: quality
+    unit: count
+    summary: Steps of a task's chain that failed their check.
+    how: StepRecorded events that did not pass. The simulator counts each step of a task's chain at its check.
+    direction: lower
+    gate: false
+    reads: [agentic.work.StepRecorded]
+    status: simulated
+    source: design
+
+  - id: wrong_assumptions
+    block: question
+    kind: quality
+    unit: count
+    summary: Defaults taken in place of an answer that turned out wrong.
+    how: DefaultTaken events whose assumption proved wrong and cost rework. The simulator draws a wrong default with the role's default_wrong chance.
+    direction: lower
+    gate: false
+    reads: [agentic.question.DefaultTaken]
+    status: simulated
+    source: design
+
+  - id: operator_wait_share
+    block: delegation
+    kind: quality
+    unit: share
+    summary: Share of agent time spent waiting on an operator agent.
+    how: Seconds agents wait for an operator's answer to a question, divided by instance time. The simulator divides operator wait by instance time, as it does owner wait.
+    direction: lower
+    gate: false
+    reads: [agentic.question.QuestionAsked, agentic.question.QuestionAnswered]
+    status: simulated
+    source: design
+
+  - id: agent_time_cost_usd
+    block: agent
+    kind: quality
+    unit: usd
+    summary: Cost of agent time at the hourly price of an agent, over the horizon.
+    how: Seconds each agent copy is alive over the horizon, in hours, times the agent hour price. The simulator adds it to the cost of model messages in cost_usd.
+    direction: lower
+    gate: false
+    reads: [agentic.harness.TurnRecorded]
+    status: simulated
+    source: design

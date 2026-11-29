@@ -177,9 +177,14 @@ fn a_view_the_source_does_not_serve_is_skipped_by_name_and_another_404_fails() {
             .all(|n| n.contains("agentic.gateway.Gateways")),
         "{failed:?}"
     );
+    // The other skips are the optional parts of the interface this source lacks: R6 (404),
+    // and with it any retention to check an expired cursor against.
     for c in report.checks.iter().filter(|c| c.status == Status::Skipped) {
         assert!(
-            NOT_SERVED.iter().any(|v| c.name.contains(v)) || c.name.starts_with("R4 withheld"),
+            NOT_SERVED.iter().any(|v| c.name.contains(v))
+                || c.name.starts_with("R4 withheld")
+                || (c.name.starts_with("R6 at ") && c.detail.contains("no R6 (404)"))
+                || (c.name == "R2 expired at workstation" && c.detail.contains("no channel")),
             "{c}"
         );
     }

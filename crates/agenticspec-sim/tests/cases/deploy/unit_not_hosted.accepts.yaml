@@ -2,3 +2,6 @@ format: agenticspec-cloudspec-accepts/1
 cloudspec_commit: null
 unit_kinds: [core, agent, service, job, store, model]
 roles: [agent-runtime, core-runtime, start-jobs, model-route, model-server, store]
+interface_ports: true
+env_forms: [served_names]
+ui_upstream_keys: [unit, port, path, secret]

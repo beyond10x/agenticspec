@@ -61,6 +61,8 @@ pub struct Plane {
     pub commands: BTreeSet<String>,
     /// The events the ingress carries on its feeds; empty when it names none.
     pub feeds: BTreeSet<String>,
+    /// The ports the contract binds to the parts, `(port, part)`, in the contract's order.
+    pub ports: Vec<(String, String)>,
     pub shapes: BTreeMap<String, Shape>,
 }
 
@@ -242,6 +244,17 @@ impl Plane {
                 _ => {}
             }
         }
+        let ports = contract["ports"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|u| {
+                Some((
+                    u["port"].as_str()?.to_string(),
+                    u["part"].as_str()?.to_string(),
+                ))
+            })
+            .collect();
         let panels = Panels::read(crate::operator::PANELS)?;
         let shapes = panels
             .list
@@ -271,6 +284,7 @@ impl Plane {
             views,
             commands,
             feeds,
+            ports,
             shapes,
         })
     }
