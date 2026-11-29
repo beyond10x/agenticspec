@@ -1,5 +1,5 @@
 format: agenticspec-deployment/1
-generator: agenticspec 0.4.1
+generator: agenticspec 0.5.0
 architecture:
   document:
     architecture: orchestrator-workers
@@ -615,4 +615,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:a5688e27f2f7a15457e931cfa38d34693f010e1e6390b2d907feaea7c3e172c9
+digest: sha256:71dd21536d5cb717cfbd6bf9a93d21475883430bf28f46ab8ff8e02e53b481c4
