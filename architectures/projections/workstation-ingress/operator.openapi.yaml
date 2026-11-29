@@ -2720,7 +2720,7 @@ info:
     authenticated: true
     ingress: operator
   x-ess-provenance:
-    contract_digest: slice-sha256/2:8b0820b6e44aca7bbfad15896e01cf85c4a8cf64832da8611ab65caa62ef4213
+    contract_digest: slice-sha256/2:9a9cfba450837ba122441f10ceef895595fb1d55b35a09094304c0fcd56b0851
     specification_version: v1
     system: agentic
   x-ess-reached-by: network

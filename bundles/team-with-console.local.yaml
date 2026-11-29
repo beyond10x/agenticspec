@@ -93,7 +93,7 @@ nested:
     - console
     sha256: sha256:330bd69675b94a9461baed62f67557b88ecf6c349f975fbea5fff5f0daa59623
 contract:
-  digest: sha256:658c96b54ff53909303282ab6c2e9555fa512be23785fd8ec830bf1d52f98359
+  digest: sha256:9d6db44d24bad2162a23b0946f4bec11d85a962d437bf4c1c618a34091d69843
   document:
     architecture: team-with-console
     border:
@@ -373,7 +373,7 @@ contract:
       port: question.question
       protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
       settings: {}
-    ports_digest: b8635b6aae6ecec5818b13ccd14458cbb1aae05b27a6d776b697e7365e442cad
+    ports_digest: 129ce3cff57266b2a7e13fa28dfaee0aa262b16708394eb7bfb7c6e1e0d0dea1
 binding:
   digest: sha256:d3819f7191d1374252e4ea0cbe8fea51618292b4de4f1aed452b0c5ff7433c84
   document:
@@ -604,4 +604,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:d3934940b2b5942e95dd816af78c551bc724f4997e5387356a2435e2d097e0a0
+digest: sha256:ca3ed19ffb5c0977375cd529f6563d2facb6cabff340c1e8af558a9f024e0daf
