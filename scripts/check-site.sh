@@ -5,7 +5,7 @@
 # docusaurus serve on a free port: the layout contract, axe-core, the keyboard, the screen-only
 # user, the page sweep (L2, L3) and the large-graph checks on the page of a 37-part fixture, then
 # the ratchet against ux/site/baseline.json and the findings rule. Playwright ends a test at
-# 60 s and the run at 120 s.
+# 60 s and the run at 120 s, with the forge runner's workers on as many CPUs (website/e2e/forge.json).
 #
 # Builds and tests go through slot where the host has it (scripts/pool.sh); on the forge's runner
 # they run as they are. The browser is the one of ui/app's Playwright (the same version, checked
@@ -66,6 +66,43 @@ cargo build --quiet --locked -p agenticspec
 ../target/debug/agenticspec sim render ../crates/agenticspec-render/tests/fixtures/collapsed-regions.json --out "../$scratch/collapsed-regions.html" >/dev/null
 
 npx playwright install --only-shell chromium >/dev/null
+
+# The forge's runner has e2e/forge.json's CPUs, two threads of each core, and runs one Playwright
+# worker per CPU (playwright.config.ts). A host with more CPUs runs the tests on as many threads of
+# whole cores, the server and the browsers included, so its run takes about the forge's time and
+# meets the same 120 s. 712f434 passed in 109 s on four separate cores of a build node and ran over
+# 120 s on the forge and on two cores (four threads) of that node. On the forge the count is
+# checked, so the number stays the runner's.
+cpus=$(sed -n 's/^ *"cpus": *\([0-9][0-9]*\).*/\1/p' e2e/forge.json)
+have=$(nproc)
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ "$have" != "$cpus" ]; then
+  echo "check-site: the runner has $have CPUs, website/e2e/forge.json names $cpus; set it to $have" >&2
+  exit 1
+fi
+# The threads of whole cores, core after core, until there are $cpus of them.
+threads() {
+  picked=
+  n=0
+  for d in /sys/devices/system/cpu/cpu[0-9]*; do
+    [ "$n" -lt "$cpus" ] || break
+    sib=$(cat "$d/topology/thread_siblings_list" 2>/dev/null) || continue
+    for part in $(echo "$sib" | tr ',' ' '); do
+      case $part in *-*) set -- $(seq "${part%-*}" "${part#*-}") ;; *) set -- "$part" ;; esac
+      for c in "$@"; do
+        case ",$picked," in *",$c,"*) continue ;; esac
+        [ "$n" -lt "$cpus" ] || break
+        picked=${picked:+$picked,}$c
+        n=$((n + 1))
+      done
+    done
+  done
+  echo "$picked"
+}
+on=
+[ "$have" -le "$cpus" ] || on="taskset -c $(threads)"
+# A run starts with no axe-core results, as on the forge's fresh checkout; within the run each
+# result is kept for the later tests (e2e/layout.ts, axeOnce).
+rm -rf "../$scratch/axe"
 started=$(date +%s)
-pool npx playwright test --project=ratchet --workers=4
-echo "check-site: gates and ratchet in $(($(date +%s) - started)) s"
+pool --tokens "$cpus" $on npx playwright test --project=ratchet
+echo "check-site: gates and ratchet in $(($(date +%s) - started)) s on ${on:-all $have CPUs}"

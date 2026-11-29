@@ -1,5 +1,5 @@
 // The recorded debt of the docs-site gates: each test title (or, for the gates, a prefix of
-// `<scenario> <viewport> <theme>`) that fails on the current site, with the finding of
+// `<scenario> <viewport>`) that fails on the current site, with the finding of
 // ux/site/findings that names its defect. Such a test is marked test.fail: the gate stays green
 // and the debt stays visible; the test turns red the day the defect is gone, and the line goes
 // with the fix. Empty from S-01's change set (SUF-001) to S-04, when the page gate took the whole

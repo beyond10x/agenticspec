@@ -377,7 +377,12 @@ Beside the crates, `ui/` holds:
   `ux/site/baseline.json` and rounds `ux/site/rounds/S-nn/` (`task ux:site-round -- S-nn`). Its
   fast loop is `task check:site` (`scripts/check-site.sh`, specs in `website/e2e/`) on the built
   site, run as `slot task check:site`; only `task docs:generate` runs with `slot --here`. axe-core
-  results are cached under `target/site-ux/axe/` by a digest of the built HTML. A round's page
+  results are cached under `target/site-ux/axe/` by a digest of the built HTML; the gate empties
+  that cache first, as the forge starts without one, and each state is scanned by one worker. The
+  gate runs one Playwright worker per CPU of the forge's runner (`website/e2e/forge.json`, 4) and,
+  on a host with more, on that many threads of whole cores (`taskset`), so its 120 s holds at about
+  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. A
+  gate test plays one card at one gating viewport in both themes. A round's page
   sweep runs every axe-core rule once per page and theme and only the rules that depend on the
   width (`LAYOUT_RULES` in `website/e2e/layout.ts`) at the other viewports; `report.spec.ts` fails
   the round, after writing its report, when the measure step took more than `MEASURE_BOUND_S`

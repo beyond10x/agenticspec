@@ -1,10 +1,13 @@
 import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
 import {defineConfig} from '@playwright/test';
 
 // The fast loop of ux/site/adapter.json on the built site (website/build), served by
 // `docusaurus serve` on a free port of 127.0.0.1: the gates (layout contract, axe-core, keyboard,
 // the screen-only user, the page sweep), then the ratchet against ux/site/baseline.json.
-// A test is killed at 60 s and the run at 120 s; the ten slowest tests are printed.
+// A test is killed at 60 s and the run at 120 s; the ten slowest tests are printed. One worker per
+// CPU of the forge's runner (e2e/forge.json), here and on the forge; scripts/check-site.sh runs the
+// gate on that many CPUs, so a host with more meets the 120 s at about the forge's speed.
 // A round (ux/site/round.sh, SITE_UX_ROUND set) runs the projects measure and report instead.
 
 // The workers load this file again; the port is chosen once, in the runner, and passed on in the
@@ -34,6 +37,7 @@ export default defineConfig({
   timeout: 60_000,
   globalTimeout: round ? 840_000 : 120_000,
   fullyParallel: true,
+  workers: JSON.parse(readFileSync(`${__dirname}/e2e/forge.json`, 'utf8')).cpus,
   forbidOnly: true,
   retries: 0,
   reporter: [['list'], ['./e2e/slowest.ts']],

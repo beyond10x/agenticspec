@@ -19,5 +19,5 @@ sh scripts/check-site.sh --build-only
 rm -rf target/site-ux/measure
 cd website
 npx playwright install --only-shell chromium >/dev/null
-SITE_UX_ROUND=$round SITE_UX_AFTER=$after pool --timeout 15m npx playwright test --project=report --workers=4
+SITE_UX_ROUND=$round SITE_UX_AFTER=$after pool --timeout 15m npx playwright test --project=report
 echo "round.sh: ux/site/rounds/$round/report${after:+-after}.md"

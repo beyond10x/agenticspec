@@ -91,9 +91,15 @@ export interface AxeHit {
  */
 export const LAYOUT_RULES = ['scrollable-region-focusable', 'target-size'];
 
-/** Serious and critical axe-core violations of the page under the adapter's tags, or of `rules` only. */
+/**
+ * Serious and critical axe-core violations of the page under the adapter's tags, or of `rules` only.
+ * One `axe.run` in the page, its same-origin frames included (legacy mode), collecting violations
+ * only: the default runs each frame apart and joins the results in a new blank page, which cost
+ * three times as much on four CPUs (the KPI catalogue 6.7 s against 2.3 s) for the same violations.
+ */
 export async function axeHits(page: Page, rules?: string[]): Promise<AxeHit[]> {
-  const b = new AxeBuilder({page});
+  // options() replaces the options, so it comes before the rules or tags.
+  const b = new AxeBuilder({page}).options({resultTypes: ['violations']}).setLegacyMode(true);
   const r = await (rules ? b.withRules(rules) : b.withTags(adapter.axe_tags)).analyze();
   return r.violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
@@ -126,19 +132,39 @@ function digest(): string {
 /**
  * axe-core on the page, once per build: the result for a page state (its path and a label), a
  * viewport and a theme is kept on disk under target/site-ux/axe/<digest of the build>/ and read by every later
- * test and run. A scan costs up to 5 s, and the same page is opened by many runs.
+ * test and run. A scan costs up to 5 s, and the same page is opened by many runs. The first worker
+ * to need a result scans; another that needs it meanwhile waits for that file, at most 20 s, instead
+ * of scanning the same state on the same CPUs (scripts/check-site.sh starts the gate with no results).
  */
 export async function axeOnce(page: Page, theme: string, state = '', rules?: string[]): Promise<AxeHit[]> {
   const key = `${sitePath(page)}${state ? `#${state}` : ''}`.replace(/[^A-Za-z0-9_-]+/g, '_');
   const vp = page.viewportSize();
   const dir = `${OUT}axe/${digest()}/${vp?.width}x${vp?.height}-${theme}${rules ? `-${rules.join('+')}` : ''}/`;
   const f = `${dir}${key}.json`;
-  if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8'));
   // A full scan of the same state answers a scan of some rules too.
   const full = `${OUT}axe/${digest()}/${vp?.width}x${vp?.height}-${theme}/${key}.json`;
-  if (rules && existsSync(full)) return (JSON.parse(readFileSync(full, 'utf8')) as AxeHit[]).filter((h) => rules.includes(h.id));
-  const hits = await axeHits(page, rules);
+  const known = (): AxeHit[] | null => {
+    if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8'));
+    if (rules && existsSync(full)) return (JSON.parse(readFileSync(full, 'utf8')) as AxeHit[]).filter((h) => rules.includes(h.id));
+    return null;
+  };
+  let hit = known();
+  if (hit) return hit;
   mkdirSync(dir, {recursive: true});
+  let mine = true;
+  try {
+    writeFileSync(`${f}.lock`, String(process.pid), {flag: 'wx'});
+  } catch {
+    mine = false;
+  }
+  if (!mine) {
+    for (const end = Date.now() + 20_000; Date.now() < end; ) {
+      await page.waitForTimeout(100);
+      hit = known();
+      if (hit) return hit;
+    }
+  }
+  const hits = await axeHits(page, rules);
   const tmp = `${f}.${process.pid}`;
   writeFileSync(tmp, JSON.stringify(hits));
   renameSync(tmp, f);

@@ -1,0 +1,4 @@
+{
+  "about": "The forge's runner of the gate (GitHub Actions ubuntu-latest, .github/workflows/pages.yml and release.yml): its CPUs. playwright.config.ts runs one worker per CPU; scripts/check-site.sh runs the tests on that many CPUs of a larger host, so the local gate meets the forge's 120 s at about the forge's speed, and fails on the forge when the runner has another count.",
+  "cpus": 4
+}
