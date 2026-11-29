@@ -209,6 +209,20 @@ jobs:
         with:
           path: target/system-conform
           key: system-conform-ess-0.99.22-${{ hashFiles('ess-inputs.yaml', 'blocks/**', 'packs/**', 'scripts/check-blocks-conform.sh') }}
+      - name: Restore the docs site built from these sources
+        if: steps.class.outputs.task == 'check'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            website/build
+            target/site-ux/build.digest
+          key: site-build-node22-${{ hashFiles('docs/**', 'website/**') }}
+      - name: Restore the docs site's node_modules of this lockfile
+        if: steps.class.outputs.task == 'check'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: website/node_modules
+          key: site-node-modules-node22-${{ hashFiles('website/package-lock.json') }}
       - name: Run the repository gate
         if: steps.class.outputs.task != 'none'
         env:
