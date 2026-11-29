@@ -94,16 +94,52 @@ pub(super) struct Trigger {
     pub(super) wakes: Vec<usize>,
     /// For an `on_event` trigger, the part whose events alone fire it (`source`).
     pub(super) on: Option<String>,
+    /// For an `on_event` trigger whose `source` is an event bus: the bus.
+    pub(super) bus: Option<Bus>,
+}
+
+/// An event bus an `on_event` trigger listens on: a channel part of kind `event`.
+#[derive(Debug, Clone)]
+pub(super) struct Bus {
+    /// The parts that emit onto it: the sources of the links `carries: event` to it.
+    pub(super) emitters: Vec<String>,
+    /// The time from an event's emit to its delivery (`delivery_delay`).
+    pub(super) delay: f64,
 }
 
 impl Trigger {
-    /// Whether an event of timeline kind `kind` at part `part` fires this trigger.
-    pub(super) fn fires_on(&self, kind: &str, part: &str) -> bool {
-        match self.source {
-            Source::Event(e) => e == kind && self.on.as_deref().is_none_or(|on| on == part),
-            _ => false,
+    /// When an event of timeline kind `kind` at part `part` fires this trigger: after the delay
+    /// of the bus it is delivered over, 0 without a bus; `None` when it does not fire it.
+    pub(super) fn fires_on(&self, kind: &str, part: &str) -> Option<f64> {
+        match (self.source, &self.bus) {
+            (Source::Event(e), _) if e != kind => None,
+            (Source::Event(_), Some(b)) => b.emitters.iter().any(|p| p == part).then_some(b.delay),
+            (Source::Event(_), None) => self
+                .on
+                .as_deref()
+                .is_none_or(|on| on == part)
+                .then_some(0.0),
+            _ => None,
         }
     }
+}
+
+/// Bus part `name`: the parts that emit onto it and its delivery delay.
+fn bus_of(arch: &Value, name: &str) -> Bus {
+    let mut emitters: Vec<String> = Vec::new();
+    for l in links(arch).filter(|l| l["to"] == name && l["carries"] == "event") {
+        if let Some(from) = l["from"].as_str()
+            && !emitters.iter().any(|e| e == from)
+        {
+            emitters.push(from.to_string());
+        }
+    }
+    let delay = parts(arch)
+        .find(|(n, _)| *n == name)
+        .and_then(|(_, b)| num(super::setting(b, "delivery_delay")))
+        .unwrap_or(0.0)
+        .max(0.0);
+    Bus { emitters, delay }
 }
 
 /// A firing waiting for a free copy or for a run to end: when it fired, the topic copy it
@@ -260,6 +296,10 @@ pub(super) fn wire(
                 .max(1.0) as usize,
             _ => 1,
         };
+        let on = super::setting(p, "source").as_str();
+        let bus = on
+            .filter(|b| check::is_bus(arch, b))
+            .map(|b| bus_of(arch, b));
         triggers.push(Trigger {
             part: name.clone(),
             source,
@@ -268,7 +308,8 @@ pub(super) fn wire(
             template: !super::setting(p, "task_template").is_null(),
             takes_all: super::setting(p, "takes") == "all",
             wakes: Vec::new(),
-            on: super::setting(p, "source").as_str().map(str::to_string),
+            on: on.map(str::to_string),
+            bus,
         });
     }
     for l in links(arch).filter(|l| l["carries"] == "trigger") {
@@ -292,6 +333,7 @@ pub(super) fn wire(
                         takes_all: false,
                         wakes: Vec::new(),
                         on: None,
+                        bus: None,
                     });
                     triggers.len() - 1
                 }

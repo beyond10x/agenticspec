@@ -648,6 +648,7 @@ A part `channel`:
 |---|---|---|---|---|---|
 | `kind` | enum `ChannelKind`: `prompt`, `operator`, `agent_message`, `agent_to_agent`, `chat`, `notification`, `control`, `screen`, `event` |  |  | every port | What the channel carries. |
 | `distribution` | enum `Distribution`: `direct`, `topic`, `queue`, `board` |  | `direct` | every port | Who receives a message; on a topic, queue or board a trigger can listen. |
+| `delivery_delay` | duration of at least 0s |  | `0s` |  | On an event channel: the time from an event a part emits onto it to its delivery to each on_event trigger whose source is the channel. |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |
 | `notes` | notes |  |  |  | Free notes on the part, a map with keys and values of any kind: what no setting of its block types. The check takes any map; the simulator, the search and the contract never read it. |
