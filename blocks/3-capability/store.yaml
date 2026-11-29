@@ -4,7 +4,8 @@ summary: >-
   Data a part writes and another part reads. A store has one of five kinds (record, artifact,
   key-value, semantic, graph), a scope and a retention. A record is one entry of a store under a
   key: it is put, confirmed by the service that plays the store, and stays present until a newer
-  revision supersedes it, it expires or it is deleted. The block records that a write happened, its
+  revision supersedes it, it expires or it is deleted once the authority approved a request to
+  delete it. The block records that a write happened, its
   key, the digest of its content and who wrote it, never the bytes; the bytes live behind the
   store's port. An artifact is a record of an artifact store: its content is never revised, its key
   is its digest, and its provenance (who recorded it, which artifacts it derives from) is required.
@@ -300,8 +301,13 @@ actors:
     may:
       - agentic.store.PutRecord
       - agentic.store.ReviseRecord
-      - agentic.store.DeleteRecord
       - agentic.store.Records
+
+  # No actor deletes a record: DeleteRecord is issued only by the binding
+  # delete-record-on-approval of blocks/components.yaml, from the authority's approval of a request
+  # of action class Delete that names the record (design/events-and-storage.md, E5: deleting data
+  # cannot be undone, so it needs an approval). A writer asks for a delete through
+  # agentic.authority, never here.
 
   - name: agentic.store.Reader
     naming:
@@ -802,19 +808,18 @@ commands:
       wire: delete-record
       display: Delete a record
       summary: >-
-        A writer deletes a present record; it leaves a tombstone. Deleting data cannot be undone;
-        whether it needed an approval is decided by `agentic.authority` before the writer reports
-        the delete here, and this block does not check that decision.
-    # UNMAPPED: nothing here refuses a delete that no one approved. design/events-and-storage.md
-    # (E5, E6) wants a delete approved, by a default grant effect ApprovalRequired on a delete row
-    # of a planned action class catalog; the action class is still agentic.shared.ToolCategory,
-    # which has no delete, and no grant has a default. The decision lives in agentic.authority
-    # (layer 6), which this block (layer 3) cannot name. Open question for the owner: a delete
-    # that waits in the store for its approval (a new state and an approving command here), or an
-    # approval in agentic.authority that causes the delete through a binding.
+        The authority's approval deletes a present record; it leaves a tombstone. Deleting data
+        cannot be undone, so no actor issues this command: a request of action class Delete that
+        names the record (agentic.authority.DecideRequest, recorded as ApprovalRequired) awaits a
+        human or a delegate, and its approval issues it through the binding
+        delete-record-on-approval. A rejected request issues nothing: the record stays present.
     input:
       - {name: record_id, type: agentic.shared.RecordId}
-      - {name: deleted_by, type: agentic.shared.PrincipalId}
+      - name: approved_by
+        type: agentic.shared.Decider
+        summary: >-
+          Who approved the request to delete: a human, or a delegate under a delegation of
+          approval.
       - {name: at, type: Timestamp}
     outcomes:
       - name: unknown
@@ -829,7 +834,7 @@ commands:
         payload:
           agentic.store.RecordDeleted:
             record_id: input.record_id
-            deleted_by: input.deleted_by
+            approved_by: input.approved_by
             at: input.at
         summary: The record is Deleted; a get of its key finds nothing from now on.
       - name: wrong-state
@@ -1162,7 +1167,7 @@ events:
   - name: agentic.store.RecordDeleted
     fields:
       - {name: record_id, type: agentic.shared.RecordId}
-      - {name: deleted_by, type: agentic.shared.PrincipalId}
+      - {name: approved_by, type: agentic.shared.Decider}
       - {name: at, type: Timestamp}
 
   - name: agentic.store.ReadRequested

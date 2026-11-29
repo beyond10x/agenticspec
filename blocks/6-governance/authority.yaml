@@ -190,6 +190,11 @@ entities:
         summary: >-
           The grant the decision rests on: the one an Allow or ApprovalRequired was recorded under,
           or the standing prohibition a Deny names. Absent on a Deny no grant names.
+      - name: record_id
+        type: Optional<agentic.shared.RecordId>
+        summary: >-
+          The store record a request of action class Delete asks to delete. Its approval deletes
+          the record (binding delete-record-on-approval); its rejection leaves the record present.
     relations:
       - name: grant
         kind: references
@@ -206,6 +211,11 @@ entities:
         target: agentic.delegation.Delegation
         cardinality: one
         via: approval_delegation
+      - name: record
+        kind: references
+        target: agentic.store.Record
+        cardinality: one
+        via: record_id
     lifecycle:
       initial: Recorded
       states: [Recorded, Approved, Rejected]
@@ -370,6 +380,20 @@ errors:
     fields:
       - name: state
         type: agentic.authority.Decision.State
+
+  - name: agentic.authority.DeleteNeedsApproval
+    summary: >-
+      A request to delete a store record is never allowed outright: it is recorded as
+      ApprovalRequired, and only its approval deletes the record.
+    fields:
+      - name: record_id
+        type: Optional<agentic.shared.RecordId>
+
+  - name: agentic.authority.RecordNeedsDelete
+    summary: A request that names a store record asks to delete it, so its action class is Delete.
+    fields:
+      - name: action_class
+        type: agentic.shared.ToolCategory
 
 commands:
   - name: agentic.authority.GrantAuthority
@@ -602,8 +626,10 @@ commands:
         approved or rejected; under a grant whose effect is ApprovalRequired an Allow is refused.
         A grant covers the request only when its grantee, action class and scope equal the
         request's and it has not expired at the request's instant; any other grant is refused as
-        no grant covering it. UNMAPPED: the grant's condition and exclusions are not evaluated
-        here; the evaluator that names the grant checks them.
+        no grant covering it. A request to delete a store record names the record and has action
+        class Delete; it is recorded only as ApprovalRequired, and its approval deletes the
+        record. UNMAPPED: the grant's condition and exclusions are not evaluated here; the
+        evaluator that names the grant checks them.
     input:
       - name: grant_id
         type: agentic.shared.GrantId
@@ -626,6 +652,9 @@ commands:
       - name: tool_call_id
         type: Optional<agentic.shared.ToolCallId>
         summary: The harness tool call the request is for, when it is one.
+      - name: record_id
+        type: Optional<agentic.shared.RecordId>
+        summary: The store record the request asks to delete, when it is a request to delete one.
       - name: at
         type: Timestamp
     outcomes:
@@ -635,6 +664,22 @@ commands:
       - name: delegation-required
         when: {all: [decider == Delegate, not defined(delegation)]}
         error: agentic.authority.DelegationRequired
+      - name: record-without-delete
+        when: {all: [defined(record_id), action_class != Delete]}
+        error: agentic.authority.RecordNeedsDelete
+        payload:
+          agentic.authority.RecordNeedsDelete:
+            action_class: input.action_class
+        summary: A request that names a record asks to delete it; under another action class it is refused.
+      - name: delete-allowed
+        when: {all: [defined(record_id), verdict == Allow]}
+        error: agentic.authority.DeleteNeedsApproval
+        payload:
+          agentic.authority.DeleteNeedsApproval:
+            record_id: input.record_id
+        summary: >-
+          Deleting data cannot be undone, so a delete is approved, never allowed outright, whatever
+          the grant's effect; nothing is recorded and the record stays present.
       - name: no-such-grant
         when_related: {via: input.grant_id, exists: false}
         error: agentic.authority.NoGrantCovers
@@ -694,6 +739,7 @@ commands:
           delegation: input.delegation
           decided_at: input.at
           grant_id: input.grant_id
+          record_id: input.record_id
         emits:
           - agentic.authority.DecisionRecorded
         payload:
@@ -709,6 +755,7 @@ commands:
             delegation: input.delegation
             grant_id: input.grant_id
             tool_call_id: input.tool_call_id
+            record_id: input.record_id
             at: input.at
 
   - name: agentic.authority.DenyRequest
@@ -737,6 +784,9 @@ commands:
       - name: tool_call_id
         type: Optional<agentic.shared.ToolCallId>
         summary: The harness tool call the request is for, when it is one.
+      - name: record_id
+        type: Optional<agentic.shared.RecordId>
+        summary: The store record the request asked to delete, when it is a request to delete one; a denial leaves it present.
       - name: at
         type: Timestamp
     outcomes:
@@ -757,6 +807,7 @@ commands:
           delegation: input.delegation
           decided_at: input.at
           grant_id: input.grant_id
+          record_id: input.record_id
         emits:
           - agentic.authority.DecisionRecorded
         payload:
@@ -772,6 +823,7 @@ commands:
             delegation: input.delegation
             grant_id: input.grant_id
             tool_call_id: input.tool_call_id
+            record_id: input.record_id
             at: input.at
 
   - name: agentic.authority.ApproveDecision
@@ -795,6 +847,15 @@ commands:
           checks that it is the tool call the decision was recorded for; a value read from the
           stored decision left the binding that decides the call without a scenario
           (ESS-SYNTH-010), so the approver names it again.
+      - name: record_id
+        type: Optional<agentic.shared.RecordId>
+        summary: >-
+          The store record the approved request asks to delete (the decision's record_id), which
+          the approval deletes through the binding delete-record-on-approval. UNMAPPED: nothing
+          checks that it is the record the decision names. The approver names it again, as for
+          tool_call_id: read from the stored decision, it left the binding without a scenario,
+          and a guard comparing it with the decision's record left every binding of the approval
+          without one (ESS 0.99.19, ESS-SYNTH-003: no candidate decision and input satisfy it).
       - name: at
         type: Timestamp
     outcomes:
@@ -853,6 +914,7 @@ commands:
             approver: input.approver
             delegation: input.delegation
             tool_call_id: input.tool_call_id
+            record_id: input.record_id
             at: input.at
       - name: wrong-state
         wrong_state: true
@@ -963,6 +1025,7 @@ events:
       - {name: delegation, type: "Optional<agentic.shared.DelegationId>"}
       - {name: grant_id, type: "Optional<agentic.shared.GrantId>"}
       - {name: tool_call_id, type: "Optional<agentic.shared.ToolCallId>"}
+      - {name: record_id, type: "Optional<agentic.shared.RecordId>"}
       - {name: at, type: Timestamp}
 
   - name: agentic.authority.ApprovalGranted
@@ -971,6 +1034,7 @@ events:
       - {name: approver, type: agentic.shared.Decider}
       - {name: delegation, type: "Optional<agentic.shared.DelegationId>"}
       - {name: tool_call_id, type: "Optional<agentic.shared.ToolCallId>"}
+      - {name: record_id, type: "Optional<agentic.shared.RecordId>"}
       - {name: at, type: Timestamp}
 
   - name: agentic.authority.ApprovalRejected
@@ -1036,6 +1100,7 @@ views:
       - {name: approval_delegation, type: "Optional<agentic.shared.DelegationId>"}
       - {name: resolved_at, type: "Optional<Timestamp>"}
       - {name: grant_id, type: "Optional<agentic.shared.GrantId>"}
+      - {name: record_id, type: "Optional<agentic.shared.RecordId>"}
       - {name: state, type: agentic.authority.Decision.State}
     naming:
       wire: decisions
@@ -1054,6 +1119,7 @@ views:
       - {name: decider, type: agentic.shared.Decider}
       - {name: delegation, type: "Optional<agentic.shared.DelegationId>"}
       - {name: decided_at, type: Timestamp}
+      - {name: record_id, type: "Optional<agentic.shared.RecordId>"}
     naming:
       wire: open-approvals
       display: Open approvals

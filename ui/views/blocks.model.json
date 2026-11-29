@@ -444,6 +444,9 @@
           "name": "tool_call_id"
         },
         {
+          "name": "record_id"
+        },
+        {
           "name": "at"
         }
       ],
@@ -484,6 +487,9 @@
           "name": "tool_call_id"
         },
         {
+          "name": "record_id"
+        },
+        {
           "name": "at"
         }
       ],
@@ -519,6 +525,9 @@
         },
         {
           "name": "tool_call_id"
+        },
+        {
+          "name": "record_id"
         },
         {
           "name": "at"
@@ -2583,7 +2592,7 @@
           "name": "record_id"
         },
         {
-          "name": "deleted_by"
+          "name": "approved_by"
         },
         {
           "name": "at"
@@ -4735,6 +4744,7 @@
           "Spawn",
           "Message",
           "Plan",
+          "Delete",
           "Other"
         ]
       }

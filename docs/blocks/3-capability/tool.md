@@ -164,7 +164,7 @@ A part `tool`:
 | setting | type | unit | default | contract | what |
 |---|---|---|---|---|---|
 | `kind` | string |  |  |  | What the tool is. |
-| `category` | enum `ToolCategory`: `read`, `search`, `edit`, `execute`, `network`, `spawn`, `message`, `plan`, `other` |  |  |  | The category of the tool's calls, the one an authority decides on. |
+| `category` | enum `ToolCategory`: `read`, `search`, `edit`, `execute`, `network`, `spawn`, `message`, `plan`, `delete`, `other` |  |  |  | The category of the tool's calls, the one an authority decides on. |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |
 | `notes` | notes |  |  |  | Free notes on the part, a map with keys and values of any kind: what no setting of its block types. The check takes any map; the simulator, the search and the contract never read it. |
