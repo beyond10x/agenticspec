@@ -203,6 +203,12 @@ jobs:
         with:
           path: target/blocks-conform
           key: blocks-conform-ess-0.99.22-${{ hashFiles('blocks/**', 'studio/**', 'scripts/check-blocks-conform.sh') }}
+      - name: Restore the synthesized system suite of these sources
+        if: steps.class.outputs.task == 'check'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: target/system-conform
+          key: system-conform-ess-0.99.22-${{ hashFiles('ess-inputs.yaml', 'blocks/**', 'packs/**', 'scripts/check-blocks-conform.sh') }}
       - name: Run the repository gate
         if: steps.class.outputs.task != 'none'
         env:

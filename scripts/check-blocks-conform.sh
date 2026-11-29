@@ -4,8 +4,8 @@
 # the same for the whole system: the core and the packs, from the root ess-inputs.yaml.
 #
 # Synthesis is the expensive part: for blocks/ about 60 s on one thread and 29 s on four for 623
-# scenarios; for the whole system about 85-100 s on four for 909 scenarios. Running the suite
-# takes about 2-6 s. So the suite is synthesized once per state of its sources and kept in a cache
+# scenarios; for the whole system 249 s on the forge's four threads for 1122 scenarios (ess
+# 0.99.22). Running the suite takes about 2-6 s. So the suite is synthesized once per state of its sources and kept in a cache
 # on disk, keyed by the digest of those sources:
 #
 #   target/blocks-conform/<digest>.json     (blocks/)
