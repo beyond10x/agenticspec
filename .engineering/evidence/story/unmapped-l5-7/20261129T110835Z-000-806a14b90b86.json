@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-29T11:08:35Z",
+  "actor": "human:operator",
+  "artifact": "story:unmapped-l5-7",
+  "kind": "story",
+  "revision": 1,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot --timeout 30m task check on integration/2026-11-29-f at 32f79a6; CI of PR 57 passed; merged as de16166",
+    "reference": "https://github.com/beyond10x/agenticspec/pull/57"
+  }
+}
