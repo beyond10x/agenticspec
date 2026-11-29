@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:architecture-store-and-bus
 kind: story
-status: draft
+status: implemented
 title: Store parts and event links in the architecture format, with their check rules
 summary: PartKind Store, Carries Event, settings kind, scope, retention; sim check refuses unlinked reach to a store or bus, a semantic store without a model path, an external store outside egress.
 relations:
@@ -27,7 +27,11 @@ scope:
   path: docs/blocks/9-composition/architecture.md
 - confidence: inferred
   path: website/src/generated
-revision: 3
+revision: 7
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T20:37:01Z", actor: "human:operator", revision: 5, decided_on: {"recorded":{"test_result":1}}}
+- {from: "proposed", to: "active", at: "2026-11-29T20:37:01Z", actor: "human:operator", revision: 6, decided_on: {"recorded":{"test_result":1}}}
+- {from: "active", to: "implemented", at: "2026-11-29T20:37:01Z", actor: "human:operator", revision: 7, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 
@@ -71,3 +75,7 @@ Design: `design/events-and-storage.md` E1, E5, E6, E10, P8 A, P9 A. Epic:
 
 Simulating store parts (`story:sim-store-and-bus`); contract ports (`story:store-and-bus-ports`);
 the ladder documents (`story:evidence-stores`).
+
+## Delivered
+
+In batch 14 (integration/2026-11-29-h, PR #62, merge d519333). PartKind Store with settings kind, scope, retention and vectors; Carries Event. sim check gate KPIs store_reach_not_record_or_read, bus_reach_not_event, semantic_store_without_model and external_store_not_in_egress. sim check output over the 30 documents under architectures/ is unchanged. Open: the renderer and ladder.rs do not draw store parts yet.
