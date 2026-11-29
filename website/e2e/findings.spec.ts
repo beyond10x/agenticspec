@@ -128,7 +128,6 @@ test('SUF-009 the layer map does not scroll sideways at 390x844', async ({page})
 });
 
 test('SUF-010 the links of the menu end inside its drawer at 768x1024', async ({page}) => {
-  test.fail(true, 'SUF-010 open');
   await at(page, '/', {width: 768, height: 1024});
   await page.getByRole('button', {name: 'Toggle navigation bar'}).click();
   await settle(page);
@@ -141,7 +140,6 @@ test('SUF-010 the links of the menu end inside its drawer at 768x1024', async ({
 });
 
 test('SUF-011 the site title in the open menu is not cut off at 768x1024', async ({page}) => {
-  test.fail(true, 'SUF-011 open');
   await at(page, '/', {width: 768, height: 1024});
   await page.getByRole('button', {name: 'Toggle navigation bar'}).click();
   await settle(page);
@@ -173,4 +171,78 @@ test('SUF-013 the gate marker and the KPI table cells are at least 14 px at 1440
   await at(page, '/docs/architectures/author-reviewer');
   const arch = await under14(page, ['article table th', 'article table td', 'article .as-tag--marked']);
   expect([...catalogue, ...block.map((b) => `harness ${b}`), ...arch.map((a) => `author-reviewer ${a}`)]).toEqual([]);
+});
+
+/** The code elements (`sel`) of the article's tables that hold one word and still run over more than one line. */
+async function brokenCode(page: Page, sel: string): Promise<string[]> {
+  return page.locator('main article').evaluate(
+    (a, s) =>
+      Array.from(a.querySelectorAll(s))
+        .filter((c) => !/\s/.test((c.textContent ?? '').trim()) && (c as HTMLElement).offsetParent !== null && c.getClientRects().length > 1)
+        .map((c) => (c.textContent ?? '').trim()),
+    sel,
+  );
+}
+
+async function brokenOnBlockPages(page: Page, sel: string): Promise<string[]> {
+  const broken: string[] = [];
+  for (const vp of adapter.gating_viewports) {
+    for (const path of ['/docs/blocks/4-agent/harness', '/docs/blocks/7-collaboration/trigger']) {
+      await at(page, path, vp);
+      broken.push(...[...new Set(await brokenCode(page, sel))].map((c) => `${vp.width}x${vp.height} ${path}: ${c}`));
+    }
+  }
+  return broken;
+}
+
+test('SUF-015 a linked type name in a table of the harness or trigger page never breaks inside the name at the gating viewports', async ({page}) => {
+  expect(await brokenOnBlockPages(page, 'table td a > code'), 'linked type names broken inside the name').toEqual([]);
+});
+
+test('SUF-015 no one-word code in a table of the harness or trigger page breaks over two lines at the gating viewports', async ({page}) => {
+  test.fail(true, 'SUF-015 open: command, error and builtin names in columns without a linked type still break');
+  expect(await brokenOnBlockPages(page, 'table code'), 'names broken inside a word').toEqual([]);
+});
+
+test('SUF-016 the Building blocks page states one number of blocks and layers', async ({page}) => {
+  await at(page, '/docs/blocks');
+  const text = await page.locator('main').innerText();
+  const counts = [...text.matchAll(/(\d+) blocks in (\d+) layers/g)].map((m) => `${m[1]} blocks in ${m[2]} layers`);
+  expect(counts.length, 'the header and the text both state the count').toBeGreaterThanOrEqual(2);
+  expect([...new Set(counts)], 'every count on the page is the same').toHaveLength(1);
+});
+
+test('SUF-017 the ToolCall lifecycle names its end states in visible text', async ({page}) => {
+  await at(page, '/docs/blocks/4-agent/harness');
+  const fig = page.locator('figure.as-life').filter({has: page.getByRole('img', {name: /^Lifecycle of ToolCall:/})});
+  const words = await fig.evaluate((f) => Array.from(f.querySelectorAll(':scope > :not(div), :scope > div > :not(svg)')).map((e) => (e as HTMLElement).innerText).join(' '));
+  expect(words).toMatch(/Ends in/);
+  for (const s of ['Completed', 'CouldNotRead', 'Denied', 'Failed']) expect(words, `end state ${s} in words`).toContain(s);
+});
+
+/** The row of a Types table whose anchor is `id`: its top against the navbar's bottom, and whether it is drawn apart from another row of its stripe. */
+async function targetRow(page: Page, id: string): Promise<{below: boolean; marked: boolean}> {
+  return page.evaluate((anchor) => {
+    const row = document.getElementById(anchor)?.closest('tr');
+    if (!row) return {below: false, marked: false};
+    const look = (el: Element) => { const s = getComputedStyle(el); return `${s.backgroundColor} ${s.boxShadow} ${s.outlineStyle}`; };
+    // A row of the same parity, so the striping of the table does not count as a mark.
+    const rows = Array.from(row.parentElement?.children ?? []);
+    const i = rows.indexOf(row);
+    const other = rows.find((r, j) => j !== i && j % 2 === i % 2);
+    const bar = document.querySelector('.navbar')?.getBoundingClientRect().bottom ?? 0;
+    return {below: row.getBoundingClientRect().top >= bar, marked: !!other && look(row) !== look(other)};
+  }, id);
+}
+
+test('SUF-018 a type link lands its row below the navbar and marks it, on the same page and on the page of another block', async ({page}) => {
+  await at(page, '/docs/blocks/2-intelligence/model');
+  await page.locator('main article').getByRole('link', {name: 'TokenPrice', exact: true}).first().click();
+  await page.waitForURL((u) => u.hash === '#type-tokenprice');
+  await settle(page);
+  expect(await targetRow(page, 'type-tokenprice'), 'TokenPrice on the model page').toEqual({below: true, marked: true});
+  await page.locator('main article').getByRole('link', {name: 'Usage', exact: true}).first().click();
+  await page.waitForURL((u) => u.pathname.endsWith('/0-foundation/shared') && u.hash === '#type-usage');
+  await settle(page);
+  expect(await targetRow(page, 'type-usage'), 'Usage on the shared page').toEqual({below: true, marked: true});
 });

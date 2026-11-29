@@ -79,7 +79,9 @@
 .as-tag--marked { color: var(--as-edge-on); background: color-mix(in srgb, var(--as-edge-on) 9%, transparent); }
 .as-tag--planned { color: var(--as-muted); }
 
-/* Generated tables read as reference tables: compact, top-aligned, code never wraps mid-name.
+/* Generated tables read as reference tables: compact, top-aligned, code never wraps mid-name:
+   a linked type name keeps its whole width, which also keeps its column wide enough for the short
+   words beside it (optional, timestamp); a long expression may still break (SUF-015).
    Heads, cells and the names in them at 14 px (SUF-013), the heads in sentence case. */
 .markdown:has(.as-head, .as-arch, .as-map) table { font-size: 0.875rem; }
 .markdown:has(.as-head, .as-arch, .as-map) table th { font-size: 0.875rem; letter-spacing: 0; text-transform: none; }
@@ -87,6 +89,7 @@
 .markdown:has(.as-head, .as-arch, .as-map) table td, .markdown:has(.as-head, .as-arch, .as-map) table th { vertical-align: top; padding: 0.45rem 0.65rem; }
 .markdown:has(.as-head, .as-arch, .as-map) table td:first-child code { white-space: nowrap; }
 .markdown:has(.as-head, .as-arch, .as-map) table td:not(:first-child) code { white-space: normal; overflow-wrap: anywhere; }
+.markdown:has(.as-head, .as-arch, .as-map) table td:not(:first-child) a > code { white-space: nowrap; }
 .markdown:has(.as-head, .as-arch, .as-map) table small { color: var(--as-muted); font-size: 0.92em; line-height: 1.45; display: inline-block; margin-top: 0.15rem; }
 
 /* ---------- layer map ---------- */
@@ -202,6 +205,9 @@
 }
 .as-life__title { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--as-muted); margin: 0 0 2px; }
 .as-life svg { display: block; }
+/* The end states in words under the diagram, outside its sideways scroll (SUF-017). */
+.as-life__ends { font-size: 0.875rem; color: var(--as-muted); margin: 4px 0 0; }
+.as-life__ends code { font-size: 0.875rem; }
 .as-life__node rect { fill: var(--as-card); stroke: color-mix(in srgb, var(--as-edge-on) 55%, var(--as-line)); stroke-width: 1.2; }
 .as-life__node--terminal rect.outer { fill: none; stroke: color-mix(in srgb, var(--as-muted) 60%, transparent); }
 .as-life__node--terminal rect:not(.outer) { stroke: color-mix(in srgb, var(--as-muted) 70%, transparent); }
@@ -272,3 +278,12 @@
 
 /* A box that scrolls sideways takes focus (SUF-008): its ring is the one of the cards. */
 .as-life__frame:focus-visible, .as-kpis__scroll:focus-visible, .as-map__frame:focus-visible { outline: 2px solid var(--as-edge-on); outline-offset: 2px; }
+
+/* The open menu below 997 px: its panels are as wide as the drawer the docs-system theme draws, so no
+ * link runs under its edge (SUF-010); the site title in it drops its "/ beyond10x" suffix, which the
+ * drawer has no room for, so the title is not cut off (SUF-011). */
+html:root { --ifm-navbar-sidebar-width: min(22rem, 86vw); }
+.navbar-sidebar__brand .navbar__title::after { display: none; }
+
+/* The row a type link led to (SUF-018): tinted, with a bar at its start, until the address changes. */
+.markdown table tr.as-target { background: color-mix(in srgb, var(--as-edge-on) 14%, transparent); box-shadow: inset 3px 0 0 var(--as-edge-on); }
