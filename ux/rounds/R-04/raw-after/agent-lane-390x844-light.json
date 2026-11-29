@@ -1,0 +1,62 @@
+{
+  "scenario": "agent-lane",
+  "variant": "A",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "theme": "light",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "agent-lane-390x844-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the row of Port the store",
+      "shot": "agent-lane-390x844-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the lane of Sub-agent 1",
+      "shot": "agent-lane-390x844-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the lane of Sub-agent 1",
+      "shot": "agent-lane-390x844-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "shot": "agent-lane-390x844-light-04.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 3,
+    "screen_only.looks": 4,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 2,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 2,
+    "reading_load.max": 108,
+    "reading_load.median": 93.5,
+    "layout_shift.score": 0.0007
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the row of Port the store: 1",
+    "act the row of Port the store",
+    "look the lane of Sub-agent 1: 2",
+    "scroll 46.046875",
+    "look the lane of Sub-agent 1: 1",
+    "act the lane of Sub-agent 1",
+    "look the target: 1"
+  ]
+}

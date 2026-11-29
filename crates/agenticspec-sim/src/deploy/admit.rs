@@ -1,8 +1,10 @@
 //! Admission of a packing: the plan (the units with the roles each needs and the links that
 //! cross units), or every refusal, each by name. The accepted unit kinds and roles come from the
-//! copy of cloudspec's accepted list (`bundles/cloudspec-accepts.yaml`, [`Accepts`]).
+//! copy of cloudspec's accepted list (`bundles/cloudspec-accepts.yaml`, [`Accepts`]): a unit is
+//! admitted by the kind and shape the bundle writes it with ([`agent_shape`]).
 
 use super::binding::{isolation_rank, target_isolation};
+use super::bundle::agent_shape;
 use super::packing::{Packing, Unit, is_clock, schedule_of};
 use crate::check::value;
 use crate::contract::derive::link_name;
@@ -89,7 +91,10 @@ pub const ACCEPTS_FORMAT: &str = "agenticspec-cloudspec-accepts/1";
 pub struct Accepts {
     /// The cloudspec commit the list was copied from; `None` while cloudspec publishes none.
     pub cloudspec_commit: Option<String>,
+    /// The unit kinds a bundle may write (`kind` of a bundle unit, [`super::bundle::agent_shape`]).
     pub unit_kinds: BTreeSet<String>,
+    /// The shapes an agent unit may take (`shape` of a bundle unit).
+    pub shapes: BTreeSet<String>,
     /// Role names; a role written `<name>:<argument>` is accepted by its name.
     pub roles: BTreeSet<String>,
     /// Whether the translator maps a unit's Interface ports to the served port of the ingress
@@ -125,6 +130,7 @@ impl Accepts {
         Ok(Accepts {
             cloudspec_commit: v["cloudspec_commit"].as_str().map(str::to_owned),
             unit_kinds: set("unit_kinds")?,
+            shapes: set("shapes")?,
             roles: set("roles")?,
             interface_ports,
             env_forms: set("env_forms")?,
@@ -438,13 +444,19 @@ pub fn admit(
 
     let mut planned = Vec::new();
     for u in &packing.units {
-        if !accepts.unit_kinds.contains(&u.kind) {
-            out.push(finding(
-                "unit_not_hosted",
-                format!(
-                    "unit {}: kind {} is not in the accepted list",
-                    u.name, u.kind
-                ),
+        // Admitted as the bundle writes it: a `job` or `scheduled` unit is an agent unit of
+        // that shape.
+        let (kind, shape) = agent_shape(&u.kind);
+        if !accepts.unit_kinds.contains(kind) {
+            out.push(Accepts::unmet(
+                &format!("unit {}", u.name),
+                &format!("kind {kind}"),
+            ));
+        }
+        if let Some(s) = shape.filter(|s| !accepts.shapes.contains(*s)) {
+            out.push(Accepts::unmet(
+                &format!("unit {}", u.name),
+                &format!("shape {s}"),
             ));
         }
         let rs = roles(arch, binding, packing, u);

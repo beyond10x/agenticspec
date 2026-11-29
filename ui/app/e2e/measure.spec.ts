@@ -1,23 +1,29 @@
 // The Measure step of a round (not part of task check): every scenario at every gating and
 // measured viewport in both themes, played by the screen-only user, with the layout contract and
-// axe-core at every moment and a screenshot 0.75 s after it. Writes target/ux/measure/*.json and
-// target/ux/measure/shots/; e2e/report.spec.ts turns them into the round's report.
+// axe-core at every moment and a screenshot 0.75 s after it (and a full-page one at a moment with a
+// problem). The B of an open design decision (ux/adapter.json `decision`) is played beside A on its
+// scenarios. Writes target/ux/measure/<round>[-<phase>]/*.json and shots/ there, one directory per
+// round and phase; e2e/report.spec.ts turns them into the round's report.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { test } from '@playwright/test';
 import { Bot, settle, shiftObserver, where } from './bot.ts';
 import { open } from './harness.ts';
 import { axe, contract } from './layout.ts';
-import { adapter, card, OUT, SCENARIOS } from './scenarios.ts';
+import { measureDir, runId } from './round-lib.ts';
+import { adapter, card, OUT, SCENARIOS, startOf, variants, type Variant } from './scenarios.ts';
 
 export interface Moment {
   label: string;
   shot: string;
+  /** The full page at a moment with a problem, so the problem's element is in the frame. */
+  full?: string;
   problems: string[];
 }
 
 export interface Run {
   scenario: string;
+  variant: Variant;
   viewport: { width: number; height: number };
   theme: 'light' | 'dark';
   gating: boolean;
@@ -27,19 +33,20 @@ export interface Run {
   log: string[];
 }
 
-const DIR = `${OUT}measure/`;
+const MEASURE = `${OUT}${measureDir(process.env.UX_ROUND || 'local', process.env.UX_PHASE ?? '')}`;
 const viewports = [
   ...adapter.gating_viewports.map((v) => ({ ...v, gating: true })),
   ...adapter.measured_viewports.map((v) => ({ ...v, gating: false })),
 ];
 
-for (const name of adapter.scenarios) {
+
+for (const { name, variant } of variants()) {
   for (const vp of viewports) {
     for (const theme of adapter.themes) {
-      const id = `${name}-${vp.width}x${vp.height}-${theme}`;
+      const id = runId(name, variant, vp, theme);
       test(id, async ({ page }) => {
         const c = card(name);
-        mkdirSync(`${DIR}shots`, { recursive: true });
+        mkdirSync(`${MEASURE}shots`, { recursive: true });
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.addInitScript(shiftObserver);
@@ -47,11 +54,16 @@ for (const name of adapter.scenarios) {
         const moment = async (label: string) => {
           const problems = [...(await contract(page)), ...(await axe(page))];
           await page.waitForTimeout(750);
-          const shot = `${id}-${String(moments.length).padStart(2, '0')}.jpg`;
-          await page.screenshot({ path: `${DIR}shots/${shot}`, type: 'jpeg', quality: 80 });
-          moments.push({ label, shot, problems });
+          const stem = `${id}-${String(moments.length).padStart(2, '0')}`;
+          await page.screenshot({ path: `${MEASURE}shots/${stem}.jpg`, type: 'jpeg', quality: 80 });
+          let full: string | undefined;
+          if (problems.length) {
+            full = `${stem}-full.jpg`;
+            await page.screenshot({ path: `${MEASURE}shots/${full}`, type: 'jpeg', quality: 70, fullPage: true });
+          }
+          moments.push({ label, shot: `${stem}.jpg`, ...(full ? { full } : {}), problems });
         };
-        await open(page, c.start, theme);
+        await open(page, startOf(c, variant), theme);
         const bot = new Bot(page, moment);
         await settle(page);
         await moment('start');
@@ -68,6 +80,7 @@ for (const name of adapter.scenarios) {
         await moment('completion');
         const run: Run = {
           scenario: name,
+          variant,
           viewport: { width: vp.width, height: vp.height },
           theme,
           gating: vp.gating,
@@ -76,7 +89,7 @@ for (const name of adapter.scenarios) {
           completion,
           log: bot.log,
         };
-        writeFileSync(`${DIR}${id}.json`, `${JSON.stringify(run, null, 2)}\n`);
+        writeFileSync(`${MEASURE}${id}.json`, `${JSON.stringify(run, null, 2)}\n`);
       });
     }
   }

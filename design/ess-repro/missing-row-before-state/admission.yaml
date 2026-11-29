@@ -1,0 +1,171 @@
+# A gateway that is draining admits no call, whatever upstream the call names, and records
+# nothing. A call that names an upstream that does not exist is recorded as NoUpstream. Where both
+# hold (a draining gateway, a missing upstream) the refusal should win. ESS answers a missing row
+# (`exists: false`) before it reads the state of any row, and a command that reads the fields of
+# the row `input.upstream_id` names must declare the missing-row branch beside them, so the missing
+# upstream always answers first. Declaring the refusal first is refused:
+#
+#   ess specify validate --path design/ess-repro/missing-row-before-state
+#
+# answers `conflicting_declaration`: "`no-upstream` answers at step 4 of the precedence order
+# before `gateway-not-serving`, declared above it, wherever both hold" (ess 0.99.2). With the
+# refusal declared second the file validates, and a draining gateway records NoUpstream for a call
+# on a missing upstream. Dropping the missing-row branch is refused as `non_exhaustive_branches`;
+# reading the missing upstream through a row set (`entity`, `where`, `exists: false`) leaves it
+# accepting at step 5 but the branches over the upstream's fields are still `non_exhaustive_branches`
+# without the `via` form. Until a missing row can answer after a state, the blocks leave
+# `agentic.gateway.AdmitCall` recording NoUpstream on a draining gateway (`UNMAPPED` there).
+domain: repro.admission
+
+types:
+  - {name: repro.admission.GatewayId, kind: newtype, of: Uuid}
+  - {name: repro.admission.UpstreamId, kind: newtype, of: Uuid}
+  - {name: repro.admission.CallId, kind: newtype, of: Uuid}
+
+entities:
+  - name: repro.admission.Gateway
+    identity: {name: gateway_id, type: repro.admission.GatewayId}
+    fields:
+      - {name: name, type: String}
+    lifecycle:
+      initial: Serving
+      states: [Serving, Draining]
+      terminal: [Draining]
+      transitions:
+        - {name: drain, from: [Serving], to: Draining}
+
+  - name: repro.admission.Upstream
+    identity: {name: upstream_id, type: repro.admission.UpstreamId}
+    fields:
+      - {name: gateway_id, type: repro.admission.GatewayId}
+    lifecycle:
+      initial: Attached
+      states: [Attached, Detached]
+      terminal: [Detached]
+      transitions:
+        - {name: detach, from: [Attached], to: Detached}
+
+  - name: repro.admission.Call
+    identity: {name: call_id, type: repro.admission.CallId}
+    fields:
+      - {name: gateway_id, type: repro.admission.GatewayId}
+      - {name: upstream_id, type: repro.admission.UpstreamId}
+    relations:
+      - {name: gateway, kind: references, target: repro.admission.Gateway, cardinality: one, via: gateway_id}
+      - {name: upstream, kind: references, target: repro.admission.Upstream, cardinality: one, via: upstream_id}
+    lifecycle:
+      initial: Recorded
+      states: [Recorded]
+      terminal: [Recorded]
+
+errors:
+  - name: repro.admission.GatewayNotServing
+  - name: repro.admission.UnknownGateway
+
+commands:
+  - name: repro.admission.OpenGateway
+    input:
+      - {name: name, type: String}
+    outcomes:
+      - name: opened
+        creates: repro.admission.Gateway
+        instance: gateway_id
+        sets: {name: input.name}
+        emits: [repro.admission.GatewayOpened]
+        payload:
+          repro.admission.GatewayOpened: {gateway_id: {generated: true}, name: input.name}
+
+  - name: repro.admission.DrainGateway
+    input:
+      - {name: gateway_id, type: repro.admission.GatewayId}
+    outcomes:
+      - name: draining
+        moves: repro.admission.Gateway.drain
+        instance: gateway_id
+        emits: [repro.admission.GatewayDrained]
+        payload:
+          repro.admission.GatewayDrained: {gateway_id: input.gateway_id}
+      - name: unknown
+        unknown_instance: true
+        error: repro.admission.UnknownGateway
+
+  - name: repro.admission.AttachUpstream
+    input:
+      - {name: gateway_id, type: repro.admission.GatewayId}
+    outcomes:
+      - name: attached
+        creates: repro.admission.Upstream
+        instance: upstream_id
+        sets: {gateway_id: input.gateway_id}
+        emits: [repro.admission.UpstreamAttached]
+        payload:
+          repro.admission.UpstreamAttached: {upstream_id: {generated: true}, gateway_id: input.gateway_id}
+
+  - name: repro.admission.DetachUpstream
+    input:
+      - {name: upstream_id, type: repro.admission.UpstreamId}
+    outcomes:
+      - name: detached
+        moves: repro.admission.Upstream.detach
+        instance: upstream_id
+        emits: [repro.admission.UpstreamDetached]
+        payload:
+          repro.admission.UpstreamDetached: {upstream_id: input.upstream_id}
+      - name: unknown
+        unknown_instance: true
+        error: repro.admission.UnknownGateway
+
+  - name: repro.admission.AdmitCall
+    input:
+      - {name: gateway_id, type: repro.admission.GatewayId}
+      - {name: upstream_id, type: repro.admission.UpstreamId}
+    outcomes:
+      - name: unknown-gateway
+        when_related: {via: input.gateway_id, exists: false}
+        error: repro.admission.UnknownGateway
+      - name: gateway-not-serving
+        when_related: {via: input.gateway_id, predicate: state != Serving}
+        error: repro.admission.GatewayNotServing
+      - name: no-upstream
+        when_related: {via: input.upstream_id, exists: false}
+        creates: repro.admission.Call
+        instance: call_id
+        sets: {gateway_id: input.gateway_id, upstream_id: input.upstream_id}
+        emits: [repro.admission.CallRecorded]
+        payload:
+          repro.admission.CallRecorded: {call_id: {generated: true}, gateway_id: input.gateway_id}
+      - name: no-upstream-detached
+        when_related: {via: input.upstream_id, predicate: state == Detached}
+        creates: repro.admission.Call
+        instance: call_id
+        sets: {gateway_id: input.gateway_id, upstream_id: input.upstream_id}
+        emits: [repro.admission.CallRecorded]
+        payload:
+          repro.admission.CallRecorded: {call_id: {generated: true}, gateway_id: input.gateway_id}
+      - name: admitted
+        creates: repro.admission.Call
+        instance: call_id
+        sets: {gateway_id: input.gateway_id, upstream_id: input.upstream_id}
+        emits: [repro.admission.CallRecorded]
+        payload:
+          repro.admission.CallRecorded: {call_id: {generated: true}, gateway_id: input.gateway_id}
+
+events:
+  - name: repro.admission.GatewayOpened
+    fields:
+      - {name: gateway_id, type: repro.admission.GatewayId}
+      - {name: name, type: String}
+  - name: repro.admission.GatewayDrained
+    fields:
+      - {name: gateway_id, type: repro.admission.GatewayId}
+  - name: repro.admission.UpstreamAttached
+    fields:
+      - {name: upstream_id, type: repro.admission.UpstreamId}
+      - {name: gateway_id, type: repro.admission.GatewayId}
+  - name: repro.admission.UpstreamDetached
+    fields:
+      - {name: upstream_id, type: repro.admission.UpstreamId}
+  - name: repro.admission.CallRecorded
+    fields:
+      - {name: call_id, type: repro.admission.CallId}
+      - {name: gateway_id, type: repro.admission.GatewayId}

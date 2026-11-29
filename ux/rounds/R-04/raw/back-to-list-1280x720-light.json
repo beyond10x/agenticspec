@@ -1,0 +1,65 @@
+{
+  "scenario": "back-to-list",
+  "variant": "A",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "theme": "light",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "back-to-list-1280x720-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the search box",
+      "shot": "back-to-list-1280x720-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the row of Fix the planner",
+      "shot": "back-to-list-1280x720-light-02.jpg",
+      "full": "back-to-list-1280x720-light-02-full.jpg",
+      "problems": [
+        "svg text runs past its svg: text.tick \"11:00:30\" (1188..1231 of 52..1228)"
+      ]
+    },
+    {
+      "label": "after the way back to the list",
+      "shot": "back-to-list-1280x720-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "shot": "back-to-list-1280x720-light-04.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 4,
+    "screen_only.looks": 4,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 1,
+    "reading_load.max": 142,
+    "reading_load.median": 141.5,
+    "layout_shift.score": 0.0074
+  },
+  "completion": {
+    "seen": 1,
+    "right": false,
+    "error": null
+  },
+  "log": [
+    "look the search box: 1",
+    "act the search box",
+    "look the row of Fix the planner: 1",
+    "act the row of Fix the planner",
+    "look the way back to the list: 1",
+    "act the way back to the list",
+    "look the target: 1"
+  ]
+}

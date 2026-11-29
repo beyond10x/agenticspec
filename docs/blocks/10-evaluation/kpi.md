@@ -215,7 +215,7 @@ Lifecycle: one state, `Set`; a recorded WorkModeDirection does not change.
 
 | type | is | values or fields |
 |---|---|---|
-| <Anchor id="type-block" />`Block` | one of | `Principal`, `Delegation`, `Model`, `Gateway`, `Tool`, `Knowledge`, `Agent`, `Harness`, `Work`, `Process`, `Authority`, `Channel`, `Question`, `Workspace`, `Sandbox`, `Runtime`, `Resource`, `Architecture`, `Run` |
+| <Anchor id="type-block" />`Block` | one of | `Principal`, `Delegation`, `Model`, `Gateway`, `Tool`, `Knowledge`, `Store`, `Agent`, `Harness`, `Work`, `Process`, `Authority`, `Channel`, `Question`, `Trigger`, `Workspace`, `Sandbox`, `Runtime`, `Resource`, `Architecture`, `Deployment`, `Run` |
 | <Anchor id="type-direction" />`Direction` | one of | `Higher`, `Lower`, `Ignore` |
 | <Anchor id="type-directionid" />`DirectionId` | an identifier or value | `uuid` |
 | <Anchor id="type-eventname" />`EventName` | an identifier or value | `string` |
@@ -245,7 +245,7 @@ Lifecycle: one state, `Set`; a recorded WorkModeDirection does not change.
 
 ## Settings
 
-The settings a part of this block carries in an architecture document. `agenticspec sim check` refuses any other setting (`setting_unknown`) and a value outside its type (`setting_invalid`); the contract copies a setting into the ports it narrows. The last rows of each table are the settings every part takes. What no setting here types (a file, a path, an audience, the use of a model) goes into the part's `notes`, a map with free keys and values that the check takes as written and nothing reads.
+The settings a part of this block carries in an architecture document. `agenticspec sim check` refuses any other setting (`setting_unknown`) and a value outside its type (`setting_invalid`), and a part that lacks a setting marked `required` in the default column; the contract copies a setting into the ports it narrows. The last rows of each table are the settings every part takes. What no setting here types (a file, a path, an audience, the use of a model) goes into the part's `notes`, a map with free keys and values that the check takes as written and nothing reads.
 
 A part `kpi`:
 

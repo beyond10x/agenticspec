@@ -1,0 +1,105 @@
+# A workload is placed in a sandbox; the sandbox is retired later; starting an instance of the
+# workload must then be refused. The guard has to read the workload (named by the input) and the
+# sandbox the workload references: two relations in one guard. `via:` takes one text, so a list
+# (the form `{related: {via: [a, b], field: f}}` has for a value) is refused:
+#
+#   ess specify validate --path design/ess-repro/guard-through-two-relations
+#
+# answers `invalid type: sequence, expected a string` (ess 0.99.2 and 0.99.14); with the guard's
+# `via` as `input.workload_id` alone the file validates, and the guard can then read only the
+# workload's own fields. A row-set guard (`entity`, `where`) has no way to name the sandbox the
+# workload references either. Until a guard can follow two references, the blocks leave
+# `agentic.runtime.StartInstance` unguarded against a retired sandbox (`UNMAPPED` there).
+domain: repro.placement
+
+types:
+  - {name: repro.placement.SandboxId, kind: newtype, of: Uuid}
+  - {name: repro.placement.WorkloadId, kind: newtype, of: Uuid}
+  - {name: repro.placement.InstanceId, kind: newtype, of: Uuid}
+
+entities:
+  - name: repro.placement.Sandbox
+    identity: {name: sandbox_id, type: repro.placement.SandboxId}
+    fields:
+      - {name: label, type: String}
+    lifecycle:
+      initial: Active
+      states: [Active, Retired]
+      terminal: [Retired]
+      transitions:
+        - {name: retire, from: [Active], to: Retired}
+
+  - name: repro.placement.Workload
+    identity: {name: workload_id, type: repro.placement.WorkloadId}
+    fields:
+      - {name: sandbox_id, type: repro.placement.SandboxId}
+    relations:
+      - {name: sandbox, kind: references, target: repro.placement.Sandbox, cardinality: one, via: sandbox_id}
+    lifecycle:
+      initial: Defined
+      states: [Defined]
+      terminal: [Defined]
+
+  - name: repro.placement.Instance
+    identity: {name: instance_id, type: repro.placement.InstanceId}
+    fields:
+      - {name: workload_id, type: repro.placement.WorkloadId}
+    relations:
+      - {name: workload, kind: references, target: repro.placement.Workload, cardinality: one, via: workload_id}
+    lifecycle:
+      initial: Started
+      states: [Started]
+      terminal: [Started]
+
+errors:
+  - name: repro.placement.SandboxNotActive
+  - name: repro.placement.UnknownWorkload
+  - name: repro.placement.UnknownSandbox
+
+commands:
+  - name: repro.placement.StartInstance
+    input:
+      - {name: workload_id, type: repro.placement.WorkloadId}
+    outcomes:
+      - name: unknown-workload
+        when_related:
+          via: input.workload_id
+          exists: false
+        error: repro.placement.UnknownWorkload
+      - name: sandbox-retired
+        when_related:
+          via: [input.workload_id, sandbox_id]
+          predicate: state == Retired
+        error: repro.placement.SandboxNotActive
+      - name: started
+        creates: repro.placement.Instance
+        instance: instance_id
+        sets: {workload_id: input.workload_id}
+        emits: [repro.placement.InstanceStarted]
+        payload:
+          repro.placement.InstanceStarted:
+            instance_id: {generated: true}
+            workload_id: input.workload_id
+
+  - name: repro.placement.RetireSandbox
+    input:
+      - {name: sandbox_id, type: repro.placement.SandboxId}
+    outcomes:
+      - name: retired
+        moves: repro.placement.Sandbox.retire
+        instance: sandbox_id
+        emits: [repro.placement.SandboxRetired]
+        payload:
+          repro.placement.SandboxRetired: {sandbox_id: input.sandbox_id}
+      - name: unknown
+        unknown_instance: true
+        error: repro.placement.UnknownSandbox
+
+events:
+  - name: repro.placement.InstanceStarted
+    fields:
+      - {name: instance_id, type: repro.placement.InstanceId}
+      - {name: workload_id, type: repro.placement.WorkloadId}
+  - name: repro.placement.SandboxRetired
+    fields:
+      - {name: sandbox_id, type: repro.placement.SandboxId}

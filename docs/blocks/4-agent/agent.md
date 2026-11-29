@@ -26,8 +26,8 @@ The definition of an agent. An agent is a principal of kind Agent with a name. I
 
 ## Used by
 
-- [harness](harness.md) · layer 4 · 9 references
-- [work](../5-work/work.md) · layer 5 · 4 references
+- [harness](harness.md) · layer 4 · 10 references
+- [work](../5-work/work.md) · layer 5 · 7 references
 - [trigger](../7-collaboration/trigger.md) · layer 7 · 6 references
 
 ## Entities
@@ -231,7 +231,7 @@ Lifecycle: one state, `Recorded`; a recorded RevisionUsage does not change.
 
 ## Settings
 
-The settings a part of this block carries in an architecture document. `agenticspec sim check` refuses any other setting (`setting_unknown`) and a value outside its type (`setting_invalid`); the contract copies a setting into the ports it narrows. The last rows of each table are the settings every part takes. What no setting here types (a file, a path, an audience, the use of a model) goes into the part's `notes`, a map with free keys and values that the check takes as written and nothing reads.
+The settings a part of this block carries in an architecture document. `agenticspec sim check` refuses any other setting (`setting_unknown`) and a value outside its type (`setting_invalid`), and a part that lacks a setting marked `required` in the default column; the contract copies a setting into the ports it narrows. The last rows of each table are the settings every part takes. What no setting here types (a file, a path, an audience, the use of a model) goes into the part's `notes`, a map with free keys and values that the check takes as written and nothing reads.
 
 A part `agent`:
 

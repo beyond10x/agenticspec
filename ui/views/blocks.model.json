@@ -126,6 +126,9 @@
           "name": "audience_part_id"
         },
         {
+          "name": "implied_audience"
+        },
+        {
           "name": "authenticated"
         },
         {
@@ -1743,6 +1746,9 @@
         },
         {
           "name": "harness_session_id"
+        },
+        {
+          "name": "agent_revision_id"
         },
         {
           "name": "input"
@@ -3742,6 +3748,14 @@
         ]
       }
     },
+    "agentic.architecture.ImpliedAudience": {
+      "body": {
+        "variants": [
+          "Operator",
+          "Monitor"
+        ]
+      }
+    },
     "agentic.architecture.Ingress.State": {
       "body": {
         "variants": [
@@ -4375,6 +4389,7 @@
           "Gateway",
           "Tool",
           "Knowledge",
+          "Store",
           "Agent",
           "Harness",
           "Work",
@@ -4382,11 +4397,13 @@
           "Authority",
           "Channel",
           "Question",
+          "Trigger",
           "Workspace",
           "Sandbox",
           "Runtime",
           "Resource",
           "Architecture",
+          "Deployment",
           "Run"
         ]
       }

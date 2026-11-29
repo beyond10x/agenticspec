@@ -1,0 +1,107 @@
+# A promotion is a new deployment of the same revision with another binding and packing
+# (design/deployment.md K11): it must not change the revision or the contract digest. The
+# deployment promoted from must exist. A deployment of the same revision and contract, promoted
+# from another, is recorded.
+type: ess-scenario/7
+domain: agentic.deployment
+scenario: promotion-keeps-revision-and-contract
+summary: A promotion that changes the revision or the contract digest, or names no deployment, is refused and records nothing.
+
+arrange:
+  - instance: local
+    entity: agentic.deployment.Deployment
+  - instance: promoted
+    entity: agentic.deployment.Deployment
+
+timeline:
+  - at: 2026-11-29T11:00:00Z
+    command: agentic.deployment.RequestDeployment
+    input:
+      architecture_id: 00000000-0000-4000-8000-000000000511
+      revision_id: 00000000-0000-4000-8000-000000000512
+      in_process: true
+      target: local
+      scope: test
+      contract_digest: sha256:c0
+      binding_digest: sha256:b0
+      packing_digest: sha256:p0
+      findings: []
+    outcome: requested
+    capture: {instance: local, event: agentic.deployment.DeploymentRequested, field: deployment_id}
+
+  - at: 2026-11-29T11:00:01Z
+    command: agentic.deployment.RequestDeployment
+    input:
+      architecture_id: 00000000-0000-4000-8000-000000000511
+      revision_id: 00000000-0000-4000-8000-000000000513
+      in_process: false
+      target: lab
+      scope: promoted
+      contract_digest: sha256:c0
+      binding_digest: sha256:b1
+      packing_digest: sha256:p1
+      findings: []
+      promoted_from: {$instance: local}
+    outcome: promotion-changes-revision
+    error:
+      name: agentic.deployment.PromotionChangesRevision
+    no_events: [agentic.deployment.DeploymentRequested]
+
+  - at: 2026-11-29T11:00:02Z
+    command: agentic.deployment.RequestDeployment
+    input:
+      architecture_id: 00000000-0000-4000-8000-000000000511
+      revision_id: 00000000-0000-4000-8000-000000000512
+      in_process: false
+      target: lab
+      scope: promoted
+      contract_digest: sha256:c1
+      binding_digest: sha256:b1
+      packing_digest: sha256:p1
+      findings: []
+      promoted_from: {$instance: local}
+    outcome: promotion-changes-contract
+    error:
+      name: agentic.deployment.PromotionChangesContract
+    no_events: [agentic.deployment.DeploymentRequested]
+
+  - at: 2026-11-29T11:00:03Z
+    command: agentic.deployment.RequestDeployment
+    input:
+      architecture_id: 00000000-0000-4000-8000-000000000511
+      revision_id: 00000000-0000-4000-8000-000000000512
+      in_process: false
+      target: lab
+      scope: promoted
+      contract_digest: sha256:c0
+      binding_digest: sha256:b1
+      packing_digest: sha256:p1
+      findings: []
+      promoted_from: 00000000-0000-4000-8000-0000000005ff
+    outcome: unknown-promoted
+    error:
+      name: agentic.deployment.UnknownDeployment
+    no_events: [agentic.deployment.DeploymentRequested]
+
+  - at: 2026-11-29T11:00:04Z
+    command: agentic.deployment.RequestDeployment
+    input:
+      architecture_id: 00000000-0000-4000-8000-000000000511
+      revision_id: 00000000-0000-4000-8000-000000000512
+      in_process: false
+      target: lab
+      scope: promoted
+      contract_digest: sha256:c0
+      binding_digest: sha256:b1
+      packing_digest: sha256:p1
+      findings: []
+      promoted_from: {$instance: local}
+    outcome: requested
+    capture: {instance: promoted, event: agentic.deployment.DeploymentRequested, field: deployment_id}
+
+assert:
+  - view: agentic.deployment.Deployments
+    contains:
+      deployment_id: {$instance: promoted}
+      promoted_from: {$instance: local}
+      state: Requested

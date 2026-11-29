@@ -3,7 +3,7 @@ title: "Building blocks"
 sidebar_label: "Layer map"
 slug: /blocks
 description: "Every building block of agentic development, by layer, with the blocks it depends on."
-lede: "What agentic development is made of: 21 blocks in 11 layers. Each block is a contract of commands, events and views. Dependencies point down only."
+lede: "What agentic development is made of: 24 blocks in 11 layers. Each block is a contract of commands, events and views. Dependencies point down only."
 source: "blocks/"
 source_url: "https://github.com/beyond10x/agenticspec/tree/main/blocks"
 hide_table_of_contents: true

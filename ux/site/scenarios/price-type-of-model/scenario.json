@@ -1,0 +1,21 @@
+{
+  "name": "price-type-of-model",
+  "anchor": false,
+  "card": {
+    "persona": "An integrator who fills in the price of a model and must know what a price is made of.",
+    "task": "On the model block page, follow the declared type of a model's price to its row in the Types table and read its fields."
+  },
+  "start": "/",
+  "steps": [
+    { "click": "link", "name": "Building blocks", "in": "navbar" },
+    { "click": "link", "name": "^model\\b", "in": "main" },
+    { "click": "link", "name": "TokenPrice", "in": "main" }
+  ],
+  "target": { "kind": "type-row", "type": "TokenPrice" },
+  "truth": {
+    "path": "/docs/blocks/2-intelligence/model",
+    "hash": "#type-tokenprice",
+    "fields": ["input", "cache_read", "cache_write", "output"]
+  },
+  "expectations": ["the row of TokenPrice in the Types table is in view, below the navbar, and names its fields input, cache_read, cache_write and output"]
+}

@@ -1,0 +1,76 @@
+# An OnSchedule trigger is enabled only while its schedule is enabled (trigger.yaml, EnableTrigger).
+# DisableSchedule disables the triggers of the schedule that are Enabled, so the tick that follows
+# is refused as the firing of a disabled trigger (`disabled`, TriggerIsDisabled).
+type: ess-scenario/7
+domain: agentic.trigger
+scenario: fire-after-schedule-disabled
+summary: Once its schedule is disabled, an OnSchedule trigger does not fire.
+
+arrange:
+  - instance: sched
+    entity: agentic.trigger.Schedule
+  - instance: trig
+    entity: agentic.trigger.Trigger
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000007a1, kind: Agent, name: nightly-worker, at: 2026-11-27T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000007a2, principal_id: 00000000-0000-4000-8000-0000000007a1, name: nightly-worker, at: 2026-11-27T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000007a3
+      agent_id: 00000000-0000-4000-8000-0000000007a2
+      number: 1
+      role: worker
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000007a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-27T09:00:02Z
+    outcome: published
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.trigger.CreateSchedule
+    input: {expression: "0 2 * * *", timezone: Europe/Berlin, next_fire_at: 2026-11-28T01:00:00Z}
+    outcome: created
+    capture: {instance: sched, event: agentic.trigger.ScheduleCreated, field: schedule_id}
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.trigger.PassScheduleChecks
+    input: {schedule_id: {$instance: sched}}
+    outcome: passed
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.trigger.EnableSchedule
+    input: {schedule_id: {$instance: sched}}
+    outcome: enabled
+  - at: 2026-11-27T09:00:06Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnSchedule
+      schedule_id: {$instance: sched}
+      agent_revision_id: 00000000-0000-4000-8000-0000000007a3
+      policy: Skip
+      max_parallel: 1
+    outcome: created
+    capture: {instance: trig, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-27T09:00:07Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: trig}}
+    outcome: enabled
+  - at: 2026-11-27T09:00:08Z
+    command: agentic.trigger.DisableSchedule
+    input: {schedule_id: {$instance: sched}}
+    outcome: disabled
+
+  - at: 2026-11-28T01:00:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000007d1, trigger_id: {$instance: trig}, tick: 2026-11-28T01:00:00Z}
+    outcome: disabled
+    error:
+      name: agentic.trigger.TriggerIsDisabled
+    no_events: [agentic.trigger.TriggerFired]

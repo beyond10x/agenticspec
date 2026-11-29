@@ -1,0 +1,83 @@
+# A job or scheduled unit has no replicas, and a unit that has replicas has at least one
+# (design/deployment.md, the units of a bundle). A refused unit is not recorded.
+type: ess-scenario/7
+domain: agentic.deployment
+scenario: record-unit-replicas
+summary: A job or scheduled unit with replicas, and a unit with fewer than one replica, is refused and recorded nowhere.
+
+arrange:
+  - instance: d1
+    entity: agentic.deployment.Deployment
+  - instance: svc
+    entity: agentic.deployment.DeploymentUnit
+  - instance: job
+    entity: agentic.deployment.DeploymentUnit
+
+timeline:
+  - at: 2026-11-29T12:00:00Z
+    command: agentic.deployment.RequestDeployment
+    input:
+      architecture_id: 00000000-0000-4000-8000-000000000521
+      revision_id: 00000000-0000-4000-8000-000000000522
+      in_process: false
+      target: lab
+      scope: units
+      contract_digest: sha256:c0
+      binding_digest: sha256:b0
+      packing_digest: sha256:p0
+      findings: []
+    outcome: requested
+    capture: {instance: d1, event: agentic.deployment.DeploymentRequested, field: deployment_id}
+
+  - at: 2026-11-29T12:00:01Z
+    command: agentic.deployment.RecordBundle
+    input: {deployment_id: {$instance: d1}, bundle_digest: sha256:d0}
+    outcome: bundled
+
+  - at: 2026-11-29T12:00:02Z
+    command: agentic.deployment.RecordUnit
+    input: {deployment_id: {$instance: d1}, name: batch, kind: Job, parts: [batch], replicas: 2}
+    outcome: replicas-on-run-to-completion
+    error:
+      name: agentic.deployment.ReplicasOnRunToCompletion
+    no_events: [agentic.deployment.UnitRecorded]
+
+  - at: 2026-11-29T12:00:03Z
+    command: agentic.deployment.RecordUnit
+    input: {deployment_id: {$instance: d1}, name: nightly, kind: Scheduled, parts: [nightly], replicas: 1}
+    outcome: replicas-on-run-to-completion
+    error:
+      name: agentic.deployment.ReplicasOnRunToCompletion
+    no_events: [agentic.deployment.UnitRecorded]
+
+  - at: 2026-11-29T12:00:04Z
+    command: agentic.deployment.RecordUnit
+    input: {deployment_id: {$instance: d1}, name: core, kind: Core, parts: [gateway], replicas: 0}
+    outcome: replicas-below-one
+    error:
+      name: agentic.deployment.ReplicasBelowOne
+    no_events: [agentic.deployment.UnitRecorded]
+
+  - at: 2026-11-29T12:00:05Z
+    command: agentic.deployment.RecordUnit
+    input: {deployment_id: {$instance: d1}, name: core, kind: Core, parts: [gateway], replicas: 1}
+    outcome: recorded
+    capture: {instance: svc, event: agentic.deployment.UnitRecorded, field: unit_id}
+
+  - at: 2026-11-29T12:00:06Z
+    command: agentic.deployment.RecordUnit
+    input: {deployment_id: {$instance: d1}, name: batch, kind: Job, parts: [batch]}
+    outcome: recorded
+    capture: {instance: job, event: agentic.deployment.UnitRecorded, field: unit_id}
+
+assert:
+  - view: agentic.deployment.Units
+    params:
+      deployment_id: {$instance: d1}
+    contains:
+      unit_id: {$instance: svc}
+  - view: agentic.deployment.Units
+    params:
+      deployment_id: {$instance: d1}
+    contains:
+      unit_id: {$instance: job}

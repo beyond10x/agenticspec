@@ -19,7 +19,7 @@ parts:
   model:     { block: model, route: frontier }
   repo:      { block: workspace, kind: checkout, sharing: exclusive, per: session }
   trees:     { block: workspace, kind: worktree, sharing: exclusive, per: sessions }
-  base:      { block: workspace, kind: snapshot, sharing: shared_read_only }
+  base:      { block: workspace, kind: scratch_copy, sharing: shared_read_only }
   box:       { block: sandbox, isolation: container, egress: [gateway], per: night }
   grants:    { block: authority, kind: permissions }
   context:   { block: knowledge, kind: context_files }

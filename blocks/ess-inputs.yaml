@@ -45,19 +45,32 @@ scenarios:
   - scenarios/architecture/nested-console-committed.yaml
   - scenarios/architecture/border-through-grant.yaml
   - scenarios/architecture/question-forwarded-to-principal.yaml
+  - scenarios/architecture/border-before-principal.yaml
+  - scenarios/architecture/trigger-to-runtime.yaml
+  - scenarios/architecture/implied-audience-ingress.yaml
+  - scenarios/principal/deployer-registers-and-retires.yaml
   - scenarios/channel/queue-post-taken-once.yaml
+  - scenarios/channel/close-channel-refusals.yaml
+  - scenarios/delegation/onward-refusal-order.yaml
+  - scenarios/experiment/best-variant-order.yaml
   - scenarios/deployment/install-drain-roll-back.yaml
   - scenarios/deployment/install-refusals.yaml
   - scenarios/deployment/deployment-runs-and-degrades.yaml
   - scenarios/deployment/deployment-refused-by-coverage-and-target.yaml
   - scenarios/deployment/observe-unit-refuses-negative-ready.yaml
   - scenarios/deployment/roll-back-keeps-one-active.yaml
+  - scenarios/deployment/report-from-wrong-state.yaml
+  - scenarios/deployment/promotion-keeps-revision-and-contract.yaml
+  - scenarios/deployment/record-unit-replicas.yaml
+  - scenarios/deployment/observe-unit-by-host.yaml
   - scenarios/question/answer-after-deadline.yaml
   - scenarios/question/unreadable-after-deadline.yaml
+  - scenarios/question/withdraw-after-deadline.yaml
   - scenarios/agent/use-leaves-revision-unchanged.yaml
   - scenarios/harness/restart-lineage.yaml
   - scenarios/resource/claim-withdrawn-from-queue.yaml
   - scenarios/trigger/schedule-queue-and-skip.yaml
+  - scenarios/trigger/fire-after-schedule-disabled.yaml
   - scenarios/trigger/subject-one-run.yaml
   - scenarios/work/run-records-steps.yaml
   - scenarios/workspace/exclusive-and-shared-leases.yaml
@@ -65,9 +78,21 @@ scenarios:
   - scenarios/workspace/supersede-by-itself.yaml
   - scenarios/workspace/write-past-lease-expiry.yaml
   - scenarios/workspace/proposal-merged-rejected-superseded.yaml
+  - scenarios/workspace/supersede-by-ended-proposal.yaml
+  - scenarios/workspace/write-read-only-precedence.yaml
   - scenarios/authority/tool-call-decided-by-authority.yaml
   - scenarios/authority/allow-under-approval-grant.yaml
+  - scenarios/authority/allow-under-foreign-grant.yaml
+  - scenarios/authority/deny-by-delegate-without-delegation.yaml
+  - scenarios/authority/record-spend-refusals.yaml
+  - scenarios/authority/record-spend-stores-total.yaml
+  - scenarios/harness/tool-call-for-retired-revision.yaml
+  - scenarios/agent/publish-invalid-number-without-model.yaml
+  - scenarios/work/complete-offered-assignment.yaml
+  - scenarios/work/offer-to-retired-revision.yaml
+  - scenarios/work/release-assignment.yaml
   - scenarios/store/record-revised-by-compare-and-set.yaml
   - scenarios/store/artifact-immutable.yaml
   - scenarios/store/expire-and-delete.yaml
+  - scenarios/store/create-store-refusal-order.yaml
   - scenarios/store/artifact-put-once.yaml

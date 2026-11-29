@@ -6,5 +6,5 @@ summary: Each coding agent's workspace is in a unit of its own, away from its ag
 packing:
   units:
     - {name: core, kind: core, parts: [box, builds, chat, gateway, operator, worker]}
-    - {name: trees, kind: store, parts: [tree]}
+    - {name: trees, kind: service, parts: [tree]}
   external: [model, owner]

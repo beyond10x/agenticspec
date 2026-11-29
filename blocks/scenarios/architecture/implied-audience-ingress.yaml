@@ -1,0 +1,129 @@
+# The default control plane (docs/contract.md): an ingress's audience is a principal part of the
+# architecture or one of the implied audiences `control.operator` and `control.monitor`, which are
+# parts of the contract only. The ingresses `operator` and `metrics` are added with an implied
+# audience and no audience part. An ingress that names no audience, one that names both a part and
+# an implied audience, and one whose audience part does not exist are refused.
+type: ess-scenario/7
+domain: agentic.architecture
+scenario: implied-audience-ingress
+summary: The ingresses operator and metrics are added for the implied audiences; no audience, two audiences and an audience part that does not exist are refused.
+
+arrange:
+  - instance: cp
+    entity: agentic.architecture.Architecture
+
+timeline:
+  - at: 2026-11-29T12:00:00Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: control-plane}
+    outcome: created
+    capture: {instance: cp, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+
+  - at: 2026-11-29T12:00:01Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-000000000a01
+      architecture_id: {$instance: cp}
+      name: owner
+      kind: Principal
+      count: 1
+      settings: [{name: kind, value: human}]
+    outcome: added
+
+  - at: 2026-11-29T12:00:02Z
+    command: agentic.architecture.AddIngress
+    input:
+      ingress_id: 00000000-0000-4000-8000-000000000a11
+      architecture_id: {$instance: cp}
+      name: operator
+      implied_audience: Operator
+      authenticated: true
+      interface: "{scope: all, commands: [{principal: all}, {plays: administration}], views: true, feeds: true}"
+    outcome: added
+    events:
+      - event: agentic.architecture.IngressAdded
+        payload:
+          ingress_id: 00000000-0000-4000-8000-000000000a11
+          name: operator
+          implied_audience: Operator
+
+  - at: 2026-11-29T12:00:03Z
+    command: agentic.architecture.AddIngress
+    input:
+      ingress_id: 00000000-0000-4000-8000-000000000a12
+      architecture_id: {$instance: cp}
+      name: metrics
+      implied_audience: Monitor
+      authenticated: false
+      interface: "{scope: all, metrics: computed}"
+    outcome: added
+    events:
+      - event: agentic.architecture.IngressAdded
+        payload:
+          ingress_id: 00000000-0000-4000-8000-000000000a12
+          name: metrics
+          implied_audience: Monitor
+
+  - at: 2026-11-29T12:00:04Z
+    command: agentic.architecture.AddIngress
+    input:
+      ingress_id: 00000000-0000-4000-8000-000000000a13
+      architecture_id: {$instance: cp}
+      name: nobody
+      authenticated: true
+      interface: "{views: true}"
+    outcome: no-audience
+    error:
+      name: agentic.architecture.NoAudience
+    no_events: [agentic.architecture.IngressAdded]
+
+  - at: 2026-11-29T12:00:05Z
+    command: agentic.architecture.AddIngress
+    input:
+      ingress_id: 00000000-0000-4000-8000-000000000a14
+      architecture_id: {$instance: cp}
+      name: both
+      audience_part_id: 00000000-0000-4000-8000-000000000a01
+      implied_audience: Operator
+      authenticated: true
+      interface: "{views: true}"
+    outcome: two-audiences
+    error:
+      name: agentic.architecture.TwoAudiences
+    no_events: [agentic.architecture.IngressAdded]
+
+  - at: 2026-11-29T12:00:06Z
+    command: agentic.architecture.AddIngress
+    input:
+      ingress_id: 00000000-0000-4000-8000-000000000a15
+      architecture_id: {$instance: cp}
+      name: stranger
+      audience_part_id: 00000000-0000-4000-8000-000000000aff
+      authenticated: true
+      interface: "{views: true}"
+    outcome: no-such-audience
+    error:
+      name: agentic.architecture.NoSuchPart
+    no_events: [agentic.architecture.IngressAdded]
+
+assert:
+  - view: agentic.architecture.Ingresses
+    params:
+      architecture_id: {$instance: cp}
+    counts:
+      at_least: 2
+      at_most: 2
+  - view: agentic.architecture.Ingresses
+    params:
+      architecture_id: {$instance: cp}
+    contains:
+      name: operator
+      implied_audience: Operator
+      authenticated: true
+  - view: agentic.architecture.Ingresses
+    params:
+      architecture_id: {$instance: cp}
+    contains:
+      name: metrics
+      implied_audience: Monitor
+      authenticated: false

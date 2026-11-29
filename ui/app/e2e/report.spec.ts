@@ -1,22 +1,27 @@
-// The round report: reads target/ux/measure (written by e2e/measure.spec.ts) and writes
-// ux/rounds/<UX_ROUND>/report.md, round.json, shots/ (the completion frames at the first gating
-// viewport, the worst moments and a contact sheet per theme) and a row of ux/rounds/trend.md.
-// Run by ux/round.sh; not part of task check.
+// The round report: reads target/ux/measure/<round>[-<phase>] (written by e2e/measure.spec.ts) and
+// writes ux/rounds/<UX_ROUND>/report.md, round.json, raw/ (every run file), shots/ (the completion
+// frames at the first gating viewport, the worst moments, the A and B frames of an open decision
+// and a contact sheet per theme) and the round's row of ux/rounds/trend.md. With UX_PHASE=after the
+// files are report-after.md, round-after.json, raw-after/ and shots-after/, and "what moved"
+// compares with the round's own first measure. Run by ux/round.sh; not part of task check.
 
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from '@playwright/test';
 import type { Run } from './measure.spec.ts';
-import { adapter, OUT, UX } from './scenarios.ts';
+import { cell, measureDir, moved, openAt, problemKey, problemNodes, runId, scrolls, worstShot, type Entry, type FindingHead, type RoundSummary, type RunSummary } from './round-lib.ts';
+import { adapter, OUT, UX, variants } from './scenarios.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const ROUND = process.env.UX_ROUND ?? '';
-const DIR = `${OUT}measure/`;
+const PHASE = process.env.UX_PHASE ?? '';
+const DIR = `${OUT}${measureDir(ROUND, PHASE)}`;
+const SUFFIX = PHASE ? `-${PHASE}` : '';
 
 const vpName = (v: { width: number; height: number }) => `${v.width}x${v.height}`;
 
-function findings(): { id: string; severity: string; status: string; title: string }[] {
+function findings(): (FindingHead & { title: string })[] {
   const dir = `${UX}findings`;
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
@@ -25,160 +30,286 @@ function findings(): { id: string; severity: string; status: string; title: stri
     .map((f) => {
       const head = readFileSync(`${dir}/${f}`, 'utf8').split('\n\n')[0];
       const get = (k: string) => new RegExp(`^${k}:\\s*(.*)$`, 'm').exec(head)?.[1]?.trim() ?? '';
-      return { id: get('id'), severity: get('severity'), status: get('status'), title: get('title') };
+      return { id: get('id'), severity: get('severity'), status: get('status'), title: get('title'), filed_in: get('filed_in'), closed_in: get('closed_in') };
     });
+}
+
+// A run completes when its target is in view and right; it is clean when no moment had a layout or
+// axe problem; it passes when both hold.
+const completes = (r: Run) => r.completion.seen === 1 && r.completion.right;
+const clean = (r: Run) => r.moments.every((m) => m.problems.length === 0);
+const ok = (r: Run) => completes(r) && clean(r);
+const distinct = (r: Run) => new Set(r.moments.flatMap((m) => m.problems.map(problemKey))).size;
+const label = (r: { scenario: string; variant?: string; viewport: string; theme: string }) =>
+  `${r.scenario}${r.variant === 'B' ? ' on B' : ''} ${r.viewport} ${r.theme}`;
+
+/** The runs and metric cells of a round.json, for "what moved"; old files carry no variant and no scrolls. */
+function summary(j: {
+  runs: { scenario: string; variant?: string; viewport: string; theme: string; completion: { seen: number; right: boolean }; problems: string[]; log: string[] }[];
+  metrics: Record<string, Record<string, number>>;
+}): RoundSummary {
+  return {
+    runs: j.runs.map(
+      (r): RunSummary => ({
+        id: label(r),
+        complete: r.completion.seen === 1 && r.completion.right,
+        clean: r.problems.length === 0,
+        scrolls: scrolls(r.log),
+        problems: new Set(r.problems.map((p) => problemKey(p.replace(/^[^:]+: /, '')))).size,
+      }),
+    ),
+    metrics: j.metrics,
+  };
 }
 
 test('write the round report', async ({ page }) => {
   test.skip(!/^R-\d{2}$/.test(ROUND), 'UX_ROUND=R-nn is not set');
   test.setTimeout(60_000);
-  const runs: Run[] = readdirSync(DIR)
+  const all: Run[] = readdirSync(DIR)
     .filter((f) => f.endsWith('.json'))
     .map((f) => JSON.parse(readFileSync(`${DIR}${f}`, 'utf8')) as Run)
-    .sort((a, b) => a.scenario.localeCompare(b.scenario) || b.viewport.width - a.viewport.width || a.theme.localeCompare(b.theme));
+    .sort((a, b) => a.scenario.localeCompare(b.scenario) || a.variant.localeCompare(b.variant) || b.viewport.width - a.viewport.width || a.theme.localeCompare(b.theme));
   const rdir = `${UX}rounds/${ROUND}/`;
-  mkdirSync(`${rdir}shots`, { recursive: true });
+  const shots = `shots${SUFFIX}`;
+  const raw = `raw${SUFFIX}`;
+  mkdirSync(`${rdir}${shots}`, { recursive: true });
+  rmSync(`${rdir}${raw}`, { recursive: true, force: true });
+  mkdirSync(`${rdir}${raw}`, { recursive: true });
   const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim();
   const dirty = execFileSync('git', ['status', '--porcelain', '--', 'ui', 'ux', ':!ux/rounds'], { cwd: ROOT }).toString().trim()
     ? ' with uncommitted changes in ui/ or ux/'
     : '';
   const date = new Date().toISOString().slice(0, 10);
-  const want = adapter.scenarios.length * (adapter.gating_viewports.length + adapter.measured_viewports.length) * adapter.themes.length;
-  if (runs.length !== want) throw new Error(`${runs.length} measured runs, the adapter names ${want}`);
+  const want = variants().length * (adapter.gating_viewports.length + adapter.measured_viewports.length) * adapter.themes.length;
+  if (all.length !== want) throw new Error(`${all.length} measured runs, the adapter names ${want}`);
 
-  // A run completes when its target is in view and right; it is clean when no moment had a
-  // layout or axe problem; it passes when both hold.
-  const completes = (r: Run) => r.completion.seen === 1 && r.completion.right;
-  const clean = (r: Run) => r.moments.every((m) => m.problems.length === 0);
-  const ok = (r: Run) => completes(r) && clean(r);
-  const distinct = (r: Run) => new Set(r.moments.flatMap((m) => m.problems)).size;
+  // Every run file is kept with the round (T18 of R-03): a later round cannot overwrite it.
+  for (const r of all) copyFileSync(`${DIR}${runId(r.scenario, r.variant, r.viewport, r.theme)}.json`, `${rdir}${raw}/${runId(r.scenario, r.variant, r.viewport, r.theme)}.json`);
+
+  const runs = all.filter((r) => r.variant === 'A');
+  const bruns = all.filter((r) => r.variant === 'B');
   const gating = runs.filter((r) => r.gating);
   const measured = runs.filter((r) => !r.gating);
 
-  // Distinct problems, with where they were seen.
-  const problems = new Map<string, Set<string>>();
-  for (const r of runs) {
-    for (const m of r.moments) {
-      for (const p of m.problems) {
-        const key = p.replace(/\d+ node\(s\)/, 'n nodes');
-        problems.set(key, (problems.get(key) ?? new Set()).add(`${vpName(r.viewport)} ${r.theme}${r.gating ? '' : ' (measured)'}`));
+  // Distinct problems by key (rule or element), with where they were seen and the most nodes; A's
+  // in the report's own sections and the trend, B's in the decision's section.
+  const problemsOf = (rs: Run[]) => {
+    const out = new Map<string, { where: Set<string>; nodes: number }>();
+    for (const r of rs) {
+      for (const m of r.moments) {
+        for (const p of m.problems) {
+          const key = problemKey(p);
+          const e = out.get(key) ?? { where: new Set<string>(), nodes: 0 };
+          e.where.add(`${r.scenario} ${vpName(r.viewport)} ${r.theme}${r.gating ? '' : ' (measured)'}`);
+          e.nodes = Math.max(e.nodes, problemNodes(p));
+          out.set(key, e);
+        }
       }
     }
-  }
+    return out;
+  };
+  const problems = problemsOf(runs);
+  const listProblems = (ps: Map<string, { where: Set<string>; nodes: number }>) => {
+    if (!ps.size) lines.push('none');
+    for (const [p, e] of [...ps.entries()].sort((a, b) => b[1].where.size - a[1].where.size)) {
+      lines.push(`- ${p}${e.nodes > 1 ? ` (up to ${e.nodes} nodes)` : ''} (${e.where.size}: ${[...e.where].sort().join(', ')})`);
+    }
+  };
 
-  // Shots: completion frames at the first gating viewport, the worst moments, contact sheets.
+  // Shots: completion frames at the first gating viewport, the worst moments, the decision's
+  // frames, contact sheets.
   const first = vpName(adapter.gating_viewports[0]);
-  const copy = (shot: string) => {
-    copyFileSync(`${DIR}shots/${shot}`, `${rdir}shots/${shot}`);
-    return `shots/${shot}`;
+  const copy = (shot: string, as = shot) => {
+    copyFileSync(`${DIR}shots/${shot}`, `${rdir}${shots}/${as}`);
+    return `${shots}/${as}`;
   };
   const completions = runs.filter((r) => vpName(r.viewport) === first).map((r) => ({ r, shot: copy(r.moments[r.moments.length - 1].shot) }));
-  const worst = runs
+  const worst = all
     .flatMap((r) => r.moments.map((m) => ({ r, m, weight: m.problems.length + (m.label === 'completion' && !completes(r) ? 10 : 0) })))
     .filter((x) => x.weight > 0)
     .sort((a, b) => b.weight - a.weight || Number(b.r.gating) - Number(a.r.gating))
-    .filter((x, i, all) => all.findIndex((y) => y.r.scenario === x.r.scenario && vpName(y.r.viewport) === vpName(x.r.viewport)) === i)
+    .filter((x, i, rest) => rest.findIndex((y) => y.r.scenario === x.r.scenario && y.r.variant === x.r.variant && vpName(y.r.viewport) === vpName(x.r.viewport)) === i)
     .slice(0, 6)
-    .map((x) => ({ ...x, shot: copy(x.m.shot) }));
+    .map((x) => ({ ...x, shot: copy(worstShot(x.m)) }));
 
   for (const theme of adapter.themes) {
     const frames = runs.filter((r) => r.theme === theme);
     const cells = frames
       .map((r) => {
         const img = readFileSync(`${DIR}shots/${r.moments[r.moments.length - 1].shot}`).toString('base64');
-        return `<figure><img src="data:image/jpeg;base64,${img}"><figcaption>${r.scenario} · ${vpName(r.viewport)}${r.gating ? '' : ' (measured)'}${ok(r) ? '' : ' · problems'}</figcaption></figure>`;
+        return `<figure><img src="data:image/jpeg;base64,${img}"><figcaption>${r.scenario} · ${vpName(r.viewport)}${r.gating ? '' : ' (measured)'}${completes(r) ? '' : ' · does not complete'}${clean(r) ? '' : ' · problems'}</figcaption></figure>`;
       })
       .join('');
     await page.setViewportSize({ width: 1800, height: 1000 });
     await page.setContent(
-      `<style>body{margin:16px;font:13px system-ui;background:#fff;color:#111}main{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}figure{margin:0}img{width:100%;height:360px;object-fit:contain;object-position:top;border:1px solid #ccc;background:#eee}figcaption{margin-top:4px}</style><h1>${ROUND} contact sheet, ${theme} theme: completion frames</h1><main>${cells}</main>`,
+      `<style>body{margin:16px;font:13px system-ui;background:#fff;color:#111}main{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}figure{margin:0}img{width:100%;height:360px;object-fit:contain;object-position:top;border:1px solid #ccc;background:#eee}figcaption{margin-top:4px}</style><h1>${ROUND}${SUFFIX} contact sheet, ${theme} theme: completion frames</h1><main>${cells}</main>`,
     );
-    await page.screenshot({ path: `${rdir}shots/contact-${theme}.jpg`, type: 'jpeg', quality: 75, fullPage: true });
+    await page.screenshot({ path: `${rdir}${shots}/contact-${theme}.jpg`, type: 'jpeg', quality: 75, fullPage: true });
   }
 
   // Metrics against the baseline and the last round.
   const baseline = existsSync(`${UX}baseline.json`) ? JSON.parse(readFileSync(`${UX}baseline.json`, 'utf8')) : { scenarios: {} };
   const n = Number(ROUND.slice(2));
-  const lastId = `R-${String(n - 1).padStart(2, '0')}`;
-  const last = existsSync(`${UX}rounds/${lastId}/round.json`) ? JSON.parse(readFileSync(`${UX}rounds/${lastId}/round.json`, 'utf8')) : null;
+  const lastId = PHASE ? ROUND : `R-${String(n - 1).padStart(2, '0')}`;
+  // The last measure before this one: this round's first measure for the after phase, else the last
+  // round's measure after its change set (round-after.json) where it has one (T20 of R-04).
+  const lastAfter = `${UX}rounds/${lastId}/round-after.json`;
+  const lastFile = !PHASE && existsSync(lastAfter) ? lastAfter : `${UX}rounds/${lastId}/round.json`;
+  const lastName = lastFile.slice(UX.length + 'rounds/'.length);
+  const last = existsSync(lastFile) ? JSON.parse(readFileSync(lastFile, 'utf8')) : null;
   const metricRuns = gating.filter((r) => r.theme === adapter.metric_viewport_theme);
   const keys = Object.keys(metricRuns[0]?.metrics ?? {});
+  const fs = findings();
 
   const lines: string[] = [];
-  lines.push(`# ${ROUND} report`, '');
-  lines.push(`Date ${date}. App at commit ${commit}${dirty}. Fixtures: ui/fixtures (synthetic). Written by ux/round.sh.`, '');
+  lines.push(`# ${ROUND} report${PHASE ? `, ${PHASE} the change set` : ''}`, '');
+  lines.push(`Date ${date}. App at commit ${commit}${dirty}. Fixtures: ui/fixtures (synthetic). Written by ux/round.sh. Raw run files: \`${raw}/\`.`, '');
   lines.push('## Levels', '');
   lines.push('- This report: L2 layout contract and axe-core at every moment, L3 screen-only user, on every scenario, viewport and theme.');
-  lines.push('- Outside it: L1 unit tests and the gates run in `task check:app`; L7, the two review agents, write review-heuristics.md and review-report.md after this report.');
+  lines.push('- Outside it: L1 unit tests and the gates run in `task check:app` (the keyboard half of gate 5 too); L7, the two review agents, write review-heuristics.md and review-report.md after this report.');
   lines.push('- Not run: L0 (the UI has no guidance cue), L4 and L5 (paid levels), L6 and L8 (people).');
-  lines.push('- So: no survey, no recordings of people, no probe misses. Each run\'s recording is its screenshots and the bot\'s log in round.json.', '');
+  lines.push('- So: no survey, no recordings of people, no probe misses. Each run\'s recording is its screenshots and the bot\'s log in round.json and raw/.', '');
   lines.push('## Gates at the gating viewports', '');
   lines.push(`- ${gating.filter(completes).length} of ${gating.length} runs complete: the target in view and right.`);
   lines.push(`- ${gating.filter(clean).length} of ${gating.length} runs are clean: no layout or axe problem at any moment.`, '');
   const table = (rs: Run[]) => {
-    lines.push('| scenario | viewport | theme | completion | right | distinct problems |', '|---|---|---|---|---|---|');
+    lines.push('| scenario | viewport | theme | end glance | scrolls | right | distinct problems |', '|---|---|---|---|---|---|---|');
     for (const r of rs) {
-      lines.push(`| ${r.scenario} | ${vpName(r.viewport)} | ${r.theme} | glance ${r.completion.seen} | ${r.completion.right ? 'yes' : 'no'} | ${distinct(r)} |`);
+      lines.push(`| ${r.scenario}${r.variant === 'B' ? ' on B' : ''} | ${vpName(r.viewport)} | ${r.theme} | ${r.completion.seen} | ${scrolls(r.log)} | ${r.completion.right ? 'yes' : 'no'} | ${distinct(r)} |`);
     }
   };
+  lines.push('End glance is where the target was at the end (1 in view); scrolls are the scroll actions the bot needed on the way.', '');
   table(gating);
   lines.push('', '## Measured-only viewports (not gated)', '');
   lines.push(`- ${measured.filter(completes).length} of ${measured.length} runs complete.`);
   lines.push(`- ${measured.filter(clean).length} of ${measured.length} runs are clean.`, '');
   table(measured);
   lines.push('', '## Problems seen', '');
-  if (!problems.size) lines.push('none');
-  for (const [p, where] of [...problems.entries()].sort((a, b) => b[1].size - a[1].size)) lines.push(`- ${p} (${where.size}: ${[...where].sort().join(', ')})`);
+  listProblems(problems);
   lines.push('', `## Metrics, ${adapter.metric_viewport_theme} theme (lower is better)`, '');
+  lines.push(
+    `Each cell: the value; the baseline of \`ux/baseline.json\` with the difference and whether it is within the tolerance, beyond it, or better (to be taken into the baseline); the value of ${lastName} (marked ${lastId}) where it differs.`,
+    '',
+  );
   lines.push(`| scenario | ${keys.join(' | ')} |`, `|---|${keys.map(() => '---').join('|')}|`);
   for (const r of metricRuns) {
     const id = `${r.scenario}@${vpName(r.viewport)}`;
-    const cells = keys.map((k) => {
-      const b = baseline.scenarios[id]?.[k]?.value;
-      const l = last?.metrics?.[id]?.[k];
-      return `${r.metrics[k]}${b !== undefined ? ` (base ${b})` : ''}${l !== undefined && l !== r.metrics[k] ? ` (${lastId} ${l})` : ''}`;
-    });
+    const cells = keys.map((k) => cell(r.metrics[k], baseline.scenarios[id]?.[k] as Entry | undefined, last?.metrics?.[id]?.[k], lastId));
     lines.push(`| ${id} | ${cells.join(' | ')} |`);
   }
+
+  // What moved since the last measure (triage rule 4): every run and metric cell that changed.
+  const nowSummary: RoundSummary = {
+    runs: all.map((r) => ({ id: label({ ...r, viewport: vpName(r.viewport) }), complete: completes(r), clean: clean(r), scrolls: scrolls(r.log), problems: distinct(r) })),
+    metrics: Object.fromEntries(metricRuns.map((r) => [`${r.scenario}@${vpName(r.viewport)}`, r.metrics])),
+  };
+  lines.push('', `## What moved since ${lastName}`, '');
+  if (!last) lines.push(`no ${lastName}`);
+  else {
+    const m = moved(summary(last), nowSummary);
+    lines.push(m.length ? m.map((l) => `- ${l}`).join('\n') : 'nothing');
+  }
+
+  // The open design decision: A and B side by side on B's scenarios.
+  const d = adapter.decision;
+  const decision: Record<string, Record<string, { A: number; B: number }>> = {};
+  if (d && bruns.length) {
+    lines.push('', `## Decision ${d.id}: A against B (${d.finding})`, '');
+    lines.push(`B: ${d.b}; built behind the address parameter \`${d.param}\`. A is the default.`, '');
+    const bg = bruns.filter((r) => r.gating);
+    const bm = bruns.filter((r) => !r.gating);
+    lines.push(`- B at the gating viewports: ${bg.filter(completes).length} of ${bg.length} runs complete, ${bg.filter(clean).length} of ${bg.length} clean.`);
+    lines.push(`- B at the measured-only viewports: ${bm.filter(completes).length} of ${bm.length} complete, ${bm.filter(clean).length} of ${bm.length} clean.`, '');
+    lines.push('| scenario | key | A | B | B against A |', '|---|---|---|---|---|');
+    for (const b of bg.filter((r) => r.theme === adapter.metric_viewport_theme)) {
+      const a = runs.find((r) => r.scenario === b.scenario && vpName(r.viewport) === vpName(b.viewport) && r.theme === b.theme);
+      if (!a) continue;
+      const id = `${b.scenario}@${vpName(b.viewport)}`;
+      decision[id] = {};
+      for (const k of keys) {
+        decision[id][k] = { A: a.metrics[k], B: b.metrics[k] };
+        if (a.metrics[k] === b.metrics[k]) continue;
+        const tol = (baseline.scenarios[id]?.[k] as Entry | undefined)?.tolerance ?? 0;
+        const diff = b.metrics[k] - a.metrics[k];
+        const verdict = diff > tol ? 'worse beyond tolerance' : diff < -tol ? 'better beyond tolerance' : 'within tolerance';
+        lines.push(`| ${id} | ${k} | ${a.metrics[k]} | ${b.metrics[k]} | ${verdict} |`);
+      }
+    }
+    lines.push('', 'Keys not listed are equal on A and B. Problems seen on B:', '');
+    listProblems(problemsOf(bruns));
+    lines.push('', 'B at the measured-only viewports:', '');
+    table(bm);
+    lines.push('', 'Frames after the session opens, first gating viewport, light theme:', '');
+    for (const b of bg.filter((r) => vpName(r.viewport) === first && r.theme === 'light')) {
+      const a = runs.find((r) => r.scenario === b.scenario && vpName(r.viewport) === first && r.theme === 'light');
+      if (!a) continue;
+      // The moment after the row was clicked: the session as it opens.
+      const at = (r: Run) => r.moments.find((m) => m.label.startsWith('after the row')) ?? r.moments[r.moments.length - 1];
+      lines.push(`- ${b.scenario}: A ![](${copy(at(a).shot, `decision-a-${b.scenario}.jpg`)}) B ![](${copy(at(b).shot, `decision-b-${b.scenario}.jpg`)})`);
+    }
+  }
+
   lines.push('', '## Worst moments', '');
   if (!worst.length) lines.push('none');
-  for (const w of worst) lines.push(`- ${w.r.scenario} ${vpName(w.r.viewport)} ${w.r.theme}, ${w.m.label}: ${w.m.problems.length} problem(s)${completes(w.r) ? '' : ', the run does not complete'}${w.r.gating ? '' : ' (measured only)'}. ![](${w.shot})`);
+  for (const w of worst) {
+    lines.push(
+      `- ${w.r.scenario}${w.r.variant === 'B' ? ' on B' : ''} ${vpName(w.r.viewport)} ${w.r.theme}, ${w.m.label}: ${w.m.problems.length} problem(s)${completes(w.r) ? '' : ', the run does not complete'}${w.r.gating ? '' : ' (measured only)'}. ![](${w.shot})`,
+    );
+  }
   lines.push('', '## Completion frames', '');
   for (const c of completions) lines.push(`- ${c.r.scenario} ${first} ${c.r.theme}: ![](${c.shot})`);
-  lines.push('', `Contact sheets: ![light](shots/contact-light.jpg) ![dark](shots/contact-dark.jpg)`, '');
-  const fs = findings();
+  lines.push('', `Contact sheets: ![light](${shots}/contact-light.jpg) ![dark](${shots}/contact-dark.jpg)`, '');
   lines.push('## Findings', '', 'As of this report; the review agents file theirs after it.', '');
   lines.push(fs.length ? fs.map((f) => `- ${f.id} ${f.severity} ${f.status}: ${f.title}`).join('\n') : 'none');
   lines.push('');
-  writeFileSync(`${rdir}report.md`, lines.join('\n'));
+  writeFileSync(`${rdir}report${SUFFIX}.md`, lines.join('\n'));
 
-  const metrics = Object.fromEntries(metricRuns.map((r) => [`${r.scenario}@${vpName(r.viewport)}`, r.metrics]));
+  const metrics = nowSummary.metrics;
   writeFileSync(
-    `${rdir}round.json`,
+    `${rdir}round${SUFFIX}.json`,
     `${JSON.stringify(
       {
         round: ROUND,
+        phase: PHASE || 'first',
         date,
         commit: commit + (dirty ? '+dirty' : ''),
-        gating: { runs: gating.length, pass: gating.filter(ok).length },
-        measured: { runs: measured.length, pass: measured.filter(ok).length },
-        problems: Object.fromEntries([...problems.entries()].map(([p, w]) => [p, [...w].sort()])),
+        gating: { runs: gating.length, complete: gating.filter(completes).length, clean: gating.filter(clean).length, pass: gating.filter(ok).length },
+        measured: { runs: measured.length, complete: measured.filter(completes).length, clean: measured.filter(clean).length, pass: measured.filter(ok).length },
+        problems: Object.fromEntries([...problems.entries()].map(([p, e]) => [p, [...e.where].sort()])),
         metrics,
-        runs: runs.map((r) => ({ scenario: r.scenario, viewport: vpName(r.viewport), theme: r.theme, gating: r.gating, completion: r.completion, problems: r.moments.flatMap((m) => m.problems.map((p) => `${m.label}: ${p}`)), log: r.log })),
+        ...(d ? { decision: { id: d.id, metrics: decision } } : {}),
+        runs: all.map((r) => ({
+          scenario: r.scenario,
+          variant: r.variant,
+          viewport: vpName(r.viewport),
+          theme: r.theme,
+          gating: r.gating,
+          completion: r.completion,
+          scrolls: scrolls(r.log),
+          problems: r.moments.flatMap((m) => m.problems.map((p) => `${m.label}: ${p}`)),
+          log: r.log,
+        })),
       },
       null,
       2,
     )}\n`,
   );
 
-  // trend.md: one row per round.
+  // trend.md: one row per round, the last measure of the round. The open counts of every row are
+  // recomputed from the finding records (filed_in, closed_in) at the end of that row's round.
   const trend = `${UX}rounds/trend.md`;
-  const head = '# Trend\n\nOne row per round (ux/round.sh).\n\n| round | date | gating pass | measured pass | distinct problems | actions (sum) | looks (sum) | reading load max (sum) | open S1/S2/S3 |\n|---|---|---|---|---|---|---|---|---|\n';
+  const head =
+    '# Trend\n\nOne row per round (ux/round.sh), from the round\'s last measure. Open S1/S2/S3: the findings open at the end of the round, recomputed from the records (`filed_in`, `closed_in`) whenever a row is written.\n\n| round | date | gating pass | measured pass | distinct problems | actions (sum) | looks (sum) | reading load max (sum) | open S1/S2/S3 |\n|---|---|---|---|---|---|---|---|---|\n';
   const rows = existsSync(trend) ? readFileSync(trend, 'utf8').split('\n').filter((l) => /^\| R-\d{2} /.test(l) && !l.startsWith(`| ${ROUND} `)) : [];
   const sum = (k: string) => metricRuns.reduce((a, r) => a + (r.metrics[k] ?? 0), 0);
-  const open = (s: string) => fs.filter((f) => f.severity === s && f.status !== 'closed').length;
   rows.push(
-    `| ${ROUND} | ${date} | ${gating.filter(ok).length}/${gating.length} | ${measured.filter(ok).length}/${measured.length} | ${problems.size} | ${sum('screen_only.actions')} | ${sum('screen_only.looks')} | ${sum('reading_load.max')} | ${open('S1')}/${open('S2')}/${open('S3')} |`,
+    `| ${ROUND} | ${date} | ${gating.filter(ok).length}/${gating.length} | ${measured.filter(ok).length}/${measured.length} | ${problems.size} | ${sum('screen_only.actions')} | ${sum('screen_only.looks')} | ${sum('reading_load.max')} | x |`,
   );
-  writeFileSync(trend, head + rows.sort().join('\n') + '\n');
+  const withOpen = rows.sort().map((l) => {
+    const cells = l.split('|');
+    const o = openAt(fs, cells[1].trim());
+    cells[cells.length - 2] = ` ${o.S1}/${o.S2}/${o.S3} `;
+    return cells.join('|');
+  });
+  writeFileSync(trend, head + withOpen.join('\n') + '\n');
 });

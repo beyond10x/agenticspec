@@ -18,6 +18,30 @@ arrange:
     entity: agentic.authority.Decision
 
 timeline:
+  # The agent revision whose calls these are lists the tool.
+  - at: 2026-11-28T08:59:57Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000f0a1, kind: Agent, name: coder, at: 2026-11-28T08:59:57Z}
+    outcome: registered
+  - at: 2026-11-28T08:59:58Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000f0a2, principal_id: 00000000-0000-4000-8000-00000000f0a1, name: coder, at: 2026-11-28T08:59:58Z}
+    outcome: defined
+  - at: 2026-11-28T08:59:59Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000f001
+      agent_id: 00000000-0000-4000-8000-00000000f0a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000f0a4}}]
+      tools: [00000000-0000-4000-8000-00000000c101]
+      knowledge: []
+      budget: {}
+      at: 2026-11-28T08:59:59Z
+    outcome: published
+
   - at: 2026-11-28T09:00:00Z
     command: agentic.tool.RegisterToolProvider
     actor: agentic.tool.ToolCatalogue
@@ -47,6 +71,7 @@ timeline:
       tool_call_id: 00000000-0000-4000-8000-00000000d001
       tool_id: 00000000-0000-4000-8000-00000000c101
       harness_session_id: 00000000-0000-4000-8000-00000000e001
+      agent_revision_id: 00000000-0000-4000-8000-00000000f001
       input: {digest: sha256-call-1, length: 20, class: command}
     outcome: requested
   - at: 2026-11-28T09:00:03Z
@@ -56,6 +81,7 @@ timeline:
       tool_call_id: 00000000-0000-4000-8000-00000000d002
       tool_id: 00000000-0000-4000-8000-00000000c101
       harness_session_id: 00000000-0000-4000-8000-00000000e001
+      agent_revision_id: 00000000-0000-4000-8000-00000000f001
       input: {digest: sha256-call-2, length: 20, class: command}
     outcome: requested
   - at: 2026-11-28T09:00:04Z
@@ -65,6 +91,7 @@ timeline:
       tool_call_id: 00000000-0000-4000-8000-00000000d003
       tool_id: 00000000-0000-4000-8000-00000000c101
       harness_session_id: 00000000-0000-4000-8000-00000000e001
+      agent_revision_id: 00000000-0000-4000-8000-00000000f001
       input: {digest: sha256-call-3, length: 20, class: command}
     outcome: requested
   - at: 2026-11-28T09:00:05Z
@@ -74,6 +101,7 @@ timeline:
       tool_call_id: 00000000-0000-4000-8000-00000000d004
       tool_id: 00000000-0000-4000-8000-00000000c101
       harness_session_id: 00000000-0000-4000-8000-00000000e001
+      agent_revision_id: 00000000-0000-4000-8000-00000000f001
       input: {digest: sha256-call-4, length: 20, class: command}
     outcome: requested
 

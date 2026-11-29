@@ -1,0 +1,123 @@
+# A tool call names the agent revision it runs for. A retired revision is refused wherever it would
+# be used (agent.yaml summary), a tool call included, and so is a revision nobody published: neither
+# call is recorded. A call for a published revision is requested and waits for the authority.
+type: ess-scenario/7
+domain: agentic.harness
+scenario: tool-call-for-retired-revision
+summary: A tool call for an unknown or a retired agent revision is refused and not recorded; one for a published revision is requested.
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.tool.RegisterToolProvider
+    actor: agentic.tool.ToolCatalogue
+    input:
+      tool_provider_id: 00000000-0000-4000-8000-00000000c201
+      name: shell
+      kind: Shell
+    outcome: registered
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.tool.PublishTool
+    actor: agentic.tool.ToolCatalogue
+    input:
+      tool_id: 00000000-0000-4000-8000-00000000c211
+      tool_provider_id: 00000000-0000-4000-8000-00000000c201
+      name: run
+      input_contract: {digest: sha256-in, length: 10, class: contract}
+      output_contract: {digest: sha256-out, length: 10, class: contract}
+      category: Execute
+      leaves_sandbox: false
+    outcome: published
+
+  - at: 2026-11-29T09:00:03Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000a211, kind: Agent, name: coder, at: 2026-11-29T09:00:03Z}
+    outcome: registered
+  - at: 2026-11-29T09:00:04Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000a212, principal_id: 00000000-0000-4000-8000-00000000a211, name: coder, at: 2026-11-29T09:00:04Z}
+    outcome: defined
+  - at: 2026-11-29T09:00:05Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000a213
+      agent_id: 00000000-0000-4000-8000-00000000a212
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000a214}}]
+      tools: [00000000-0000-4000-8000-00000000c211]
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T09:00:05Z
+    outcome: published
+  - at: 2026-11-29T09:00:06Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000a215
+      agent_id: 00000000-0000-4000-8000-00000000a212
+      number: 2
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000a214}}]
+      tools: [00000000-0000-4000-8000-00000000c211]
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T09:00:06Z
+    outcome: published
+  - at: 2026-11-29T09:00:07Z
+    command: agentic.agent.RetireRevision
+    input: {agent_revision_id: 00000000-0000-4000-8000-00000000a215, at: 2026-11-29T09:00:07Z}
+    outcome: retired
+
+  # No revision of this identity was published: refused.
+  - at: 2026-11-29T09:00:09Z
+    command: agentic.harness.RequestToolCall
+    actor: agentic.harness.CallingHarness
+    input:
+      tool_call_id: 00000000-0000-4000-8000-00000000d212
+      tool_id: 00000000-0000-4000-8000-00000000c211
+      harness_session_id: 00000000-0000-4000-8000-00000000e211
+      agent_revision_id: 00000000-0000-4000-8000-00000000a219
+      input: {digest: sha256-call-2, length: 20, class: command}
+    outcome: unknown-revision
+    error:
+      name: agentic.harness.UnknownRevision
+    no_events: [agentic.harness.ToolCallRequested]
+
+  # The revision was retired: refused.
+  - at: 2026-11-29T09:00:10Z
+    command: agentic.harness.RequestToolCall
+    actor: agentic.harness.CallingHarness
+    input:
+      tool_call_id: 00000000-0000-4000-8000-00000000d213
+      tool_id: 00000000-0000-4000-8000-00000000c211
+      harness_session_id: 00000000-0000-4000-8000-00000000e211
+      agent_revision_id: 00000000-0000-4000-8000-00000000a215
+      input: {digest: sha256-call-3, length: 20, class: command}
+    outcome: revision-retired
+    error:
+      name: agentic.harness.RevisionRetired
+    no_events: [agentic.harness.ToolCallRequested]
+
+  # The revision is published: requested.
+  - at: 2026-11-29T09:00:11Z
+    command: agentic.harness.RequestToolCall
+    actor: agentic.harness.CallingHarness
+    input:
+      tool_call_id: 00000000-0000-4000-8000-00000000d214
+      tool_id: 00000000-0000-4000-8000-00000000c211
+      harness_session_id: 00000000-0000-4000-8000-00000000e211
+      agent_revision_id: 00000000-0000-4000-8000-00000000a213
+      input: {digest: sha256-call-4, length: 20, class: command}
+    outcome: requested
+
+assert:
+  - view: agentic.harness.ToolCalls
+    counts:
+      at_least: 1
+      at_most: 1
+  - view: agentic.harness.ToolCalls
+    contains:
+      tool_call_id: 00000000-0000-4000-8000-00000000d214
+      tool_id: 00000000-0000-4000-8000-00000000c211
+      state: Requested

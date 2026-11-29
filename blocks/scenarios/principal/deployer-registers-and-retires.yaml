@@ -1,0 +1,51 @@
+# The deployer sets a system up from its architecture document and takes it down: it registers a
+# principal part's principal and later retires it. A second retirement is refused and the
+# principal stays Retired on record.
+type: ess-scenario/7
+domain: agentic.principal
+scenario: deployer-registers-and-retires
+summary: The deployer registers a principal and retires it; a second retirement is refused with PrincipalStateConflict.
+
+arrange:
+  - instance: owner
+    entity: agentic.principal.Principal
+
+timeline:
+  - at: 2026-11-29T13:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    actor: agentic.architecture.Deployer
+    caller: {party: 00000000-0000-4000-8000-0000000000d1, party_kind: Principal}
+    input:
+      principal_id: 00000000-0000-4000-8000-000000000c01
+      kind: Human
+      name: owner
+      at: 2026-11-29T13:00:00Z
+    outcome: registered
+    capture: {instance: owner, event: agentic.principal.PrincipalRegistered, field: principal_id}
+
+  - at: 2026-11-29T13:00:01Z
+    command: agentic.principal.RetirePrincipal
+    actor: agentic.architecture.Deployer
+    caller: {party: 00000000-0000-4000-8000-0000000000d1, party_kind: Principal}
+    input: {principal_id: {$instance: owner}, at: 2026-11-29T13:00:01Z}
+    outcome: retired
+    events:
+      - event: agentic.principal.PrincipalRetired
+        payload: {principal_id: {$instance: owner}}
+
+  - at: 2026-11-29T13:00:02Z
+    command: agentic.principal.RetirePrincipal
+    actor: agentic.architecture.Deployer
+    caller: {party: 00000000-0000-4000-8000-0000000000d1, party_kind: Principal}
+    input: {principal_id: {$instance: owner}, at: 2026-11-29T13:00:02Z}
+    outcome: wrong-state
+    error:
+      name: agentic.principal.PrincipalStateConflict
+    no_events: [agentic.principal.PrincipalRetired]
+
+assert:
+  - view: agentic.principal.Principals
+    contains:
+      principal_id: {$instance: owner}
+      name: owner
+      state: Retired

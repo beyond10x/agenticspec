@@ -1,0 +1,155 @@
+# Released gives the binding up (agentic.work.AssignmentEnd). An Active assignment released opens
+# its task again: the first task goes from Assigned back to Open. An offered assignment that was
+# never activated may be released too, and leaves its task as it was: the second task stays Assigned
+# to the assignment that was activated.
+type: ess-scenario/7
+domain: agentic.work
+scenario: release-assignment
+summary: Releasing an active assignment ends it as Released and opens its task again; releasing an offered one leaves its task bound to the active assignment.
+
+arrange:
+  - instance: first
+    entity: agentic.work.Task
+  - instance: second
+    entity: agentic.work.Task
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c401
+      name: release-notes
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-11-29T09:00:00Z
+    outcome: published
+
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000004a1
+      process_id: 00000000-0000-4000-8000-00000000c401
+      at: 2026-11-29T09:00:01Z
+    outcome: created
+    capture: {instance: first, event: agentic.work.TaskCreated, field: task_id}
+  - at: 2026-11-29T09:00:02Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-2, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000004a1
+      process_id: 00000000-0000-4000-8000-00000000c401
+      at: 2026-11-29T09:00:02Z
+    outcome: created
+    capture: {instance: second, event: agentic.work.TaskCreated, field: task_id}
+
+  - at: 2026-11-29T09:00:03Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e4a1, kind: Agent, name: coder, at: 2026-11-29T09:00:03Z}
+    outcome: registered
+  - at: 2026-11-29T09:00:04Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e4a2, principal_id: 00000000-0000-4000-8000-00000000e4a1, name: coder, at: 2026-11-29T09:00:04Z}
+    outcome: defined
+  - at: 2026-11-29T09:00:05Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e401
+      agent_id: 00000000-0000-4000-8000-00000000e4a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e4a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T09:00:05Z
+    outcome: published
+
+  # The first task: one offer, activated, then released.
+  - at: 2026-11-29T09:00:06Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d401
+      task_id: {$instance: first}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e401
+      on_behalf_of: 00000000-0000-4000-8000-0000000004a1
+      at: 2026-11-29T09:00:06Z
+    outcome: offered
+  - at: 2026-11-29T09:00:07Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d401
+      at: 2026-11-29T09:00:07Z
+    outcome: activated
+  - at: 2026-11-29T09:00:08Z
+    command: agentic.work.EndAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d401
+      outcome: Released
+      at: 2026-11-29T09:00:08Z
+    outcome: released
+
+  # The second task: two offers, the first activated, the second released while only offered.
+  - at: 2026-11-29T09:00:09Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d402
+      task_id: {$instance: second}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e401
+      on_behalf_of: 00000000-0000-4000-8000-0000000004a1
+      at: 2026-11-29T09:00:09Z
+    outcome: offered
+  - at: 2026-11-29T09:00:10Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d403
+      task_id: {$instance: second}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e401
+      on_behalf_of: 00000000-0000-4000-8000-0000000004a1
+      at: 2026-11-29T09:00:10Z
+    outcome: offered
+  - at: 2026-11-29T09:00:11Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d402
+      at: 2026-11-29T09:00:11Z
+    outcome: activated
+  - at: 2026-11-29T09:00:12Z
+    command: agentic.work.EndAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d403
+      outcome: Released
+      at: 2026-11-29T09:00:12Z
+    outcome: offer-released
+
+assert:
+  - view: agentic.work.Assignments
+    contains:
+      assignment_id: 00000000-0000-4000-8000-00000000d401
+      state: Released
+  - view: agentic.work.Tasks
+    contains:
+      task_id: {$instance: first}
+      state: Open
+  - view: agentic.work.Assignments
+    contains:
+      assignment_id: 00000000-0000-4000-8000-00000000d402
+      state: Active
+  - view: agentic.work.Assignments
+    contains:
+      assignment_id: 00000000-0000-4000-8000-00000000d403
+      state: Released
+  - view: agentic.work.Tasks
+    contains:
+      task_id: {$instance: second}
+      state: Assigned

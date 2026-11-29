@@ -52,6 +52,7 @@ components:
         - agentic.gateway.DetachUpstream
         - agentic.gateway.DrainGateway
         - agentic.gateway.StopGateway
+        - agentic.harness.RequestToolCall
         - agentic.harness.RetireHarness
         - agentic.knowledge.ReviseKnowledge
         - agentic.knowledge.WithdrawKnowledge
@@ -73,7 +74,6 @@ components:
         - agentic.store.QueryStore
         - agentic.store.ReviseRecord
         - agentic.tool.WithdrawTool
-        - agentic.trigger.CreateSchedule
         - agentic.trigger.DisableSchedule
         - agentic.trigger.DisableTrigger
         - agentic.trigger.EnableSchedule

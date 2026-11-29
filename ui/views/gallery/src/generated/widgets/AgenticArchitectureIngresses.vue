@@ -15,6 +15,7 @@ const fields_rows: FieldDef[] = [
   { field: 'name', label: 'Name', as: 'text' },
   { field: 'audience_part_id', label: 'Audience part id', as: 'text' },
   { field: 'audience_name', label: 'Audience name', as: 'text' },
+  { field: 'implied_audience', label: 'Implied audience', as: 'badge' },
   { field: 'authenticated', label: 'Authenticated', as: 'text' },
   { field: 'interface', label: 'Interface', as: 'text' },
 ];

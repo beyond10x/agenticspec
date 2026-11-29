@@ -68,7 +68,7 @@ architecture:
   sha256: sha256:39c335debbd256f23afd3fc1a0398b7c728ee8a687156b5ba9ba9cfbd703d8ab
 nested: {}
 contract:
-  digest: sha256:e70038da5144fd3c23410e5ac5e2d79c7d9740305d32bc8d57ac6842d47bd4ec
+  digest: sha256:947f2c498b992819ff0437f7be51ef10ba0be2088da455b8e9d9fdd5bf3f538e
   document:
     architecture: scope-partition
     border: []
@@ -359,9 +359,9 @@ contract:
       protocol: Propose (MergeProposal | RejectProposal | SupersedeProposal)
       settings:
         sharing: exclusive
-    ports_digest: b15d64e933666f8197d47725974b75177f483b718749bb8a0d47a781dde929e1
+    ports_digest: ec2c1e8f819840689514dfd0876524141433ffac44ce5c40c8b457632f6d421d
 binding:
-  digest: sha256:2e36b2c159fe6853627b84cb55870da28a3c8bed2ea2a31e266921687a7262d5
+  digest: sha256:e99ff68f3307575c4a6ce1306538683c6a1006db68535eecf602bee00c0da6c1
   document:
     architecture: scope-partition
     binding: local
@@ -376,7 +376,13 @@ binding:
         volumes:
         - mount: /workspace
           name: tree
+    runtimes:
+      core:
+        image: agenticspec-core
+        tag: dev
     summary: 'The local test: every part in the core unit, principals and hosted model routes outside. The base of each local-<architecture>.yaml, which declares where its parts reach. Fits any architecture whose sandboxes ask for no more than a container.'
+    target:
+      images: local
   name: local
 packing:
   digest: sha256:1538d852f0c8b72ea1d8e39003ba7ecaf94694dc362f2d29a994db27b700c2f1
@@ -418,7 +424,7 @@ units:
       name: tree
       per_instance: true
   code:
-    role: core-runtime
+    runtime: agenticspec-core:dev
   egress:
   - carries: model_call
     external: true
@@ -512,7 +518,6 @@ units:
       sharing: exclusive
   replicas: 1
   roles:
-  - core-runtime
   - model-route:frontier
   secrets: []
   source:
@@ -560,5 +565,9 @@ ingress:
   unit: core
 requirements: []
 agents: {}
-runtimes: {}
-digest: sha256:cadb52dc68df16030a76f82b1373206e867014422f5b1212e3650fdd94f89621
+runtimes:
+  agenticspec-core:dev:
+    image: agenticspec-core
+    name: core
+    tag: dev
+digest: sha256:45ea3136ea40467f80ce4f2437efaf979f1922a4fbd96bfe992b704cf5e25ebf

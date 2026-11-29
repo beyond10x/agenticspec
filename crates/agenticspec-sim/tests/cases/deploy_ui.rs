@@ -261,7 +261,7 @@ fn the_upstream_is_the_unit_serving_the_api_unless_the_binding_names_one() {
         &dir,
         &refining(
             "crates/agenticspec-sim/tests/cases/deploy/egress/workstation.yaml",
-            "ui:\n  operator: {port: 3000, bind: all}\n",
+            "target: {images: local}\nruntimes:\n  core: {image: agenticspec-core, tag: dev}\nui:\n  operator: {port: 3000, bind: all}\n",
         ),
     )
     .unwrap();

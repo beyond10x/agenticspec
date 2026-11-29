@@ -139,6 +139,11 @@ entities:
         target: agentic.work.Task
         cardinality: one
         via: task_id
+      - name: revision
+        kind: references
+        target: agentic.agent.AgentRevision
+        cardinality: one
+        via: agent_revision_id
     lifecycle:
       initial: Offered
       states: [Offered, Active, Completed, Released]
@@ -347,6 +352,18 @@ errors:
     fields:
       - name: state
         type: agentic.work.Task.State
+
+  - name: agentic.work.UnknownRevision
+    summary: The assignment names an agent revision nobody published.
+    fields:
+      - name: agent_revision_id
+        type: agentic.shared.AgentRevisionId
+
+  - name: agentic.work.RevisionRetired
+    summary: The agent revision is retired; no task is offered to it.
+    fields:
+      - name: agent_revision_id
+        type: agentic.shared.AgentRevisionId
 
   - name: agentic.work.UnknownProcess
     summary: The task names a process nobody published.
@@ -587,6 +604,20 @@ commands:
         payload:
           agentic.work.AssignmentAlreadyOffered:
             assignment_id: input.assignment_id
+      - name: no-such-revision
+        when_related: {via: input.agent_revision_id, exists: false}
+        error: agentic.work.UnknownRevision
+        payload:
+          agentic.work.UnknownRevision:
+            agent_revision_id: input.agent_revision_id
+        summary: No agent revision of this identity was published; nothing is offered.
+      - name: revision-retired
+        when_related: {via: input.agent_revision_id, predicate: state == Retired}
+        error: agentic.work.RevisionRetired
+        payload:
+          agentic.work.RevisionRetired:
+            agent_revision_id: input.agent_revision_id
+        summary: A retired revision is refused wherever it would be used; nothing is offered.
       - name: offered
         creates: agentic.work.Assignment
         instance: assignment_id
@@ -678,18 +709,16 @@ commands:
         payload:
           agentic.work.AssignmentNotFound:
             assignment_id: input.assignment_id
-      - name: completed
-        when: outcome == Completed
-        moves: agentic.work.Assignment.complete
-        instance: assignment_id
-        emits:
-          - agentic.work.AssignmentEnded
+      - name: ended
+        when_subject_state: [Completed, Released]
+        error: agentic.work.AssignmentStateConflict
         payload:
-          agentic.work.AssignmentEnded:
-            assignment_id: input.assignment_id
-            outcome: input.outcome
-            at: input.at
+          agentic.work.AssignmentStateConflict:
+            state: {subject: state}
+        summary: The assignment has ended already; nothing changes.
       - name: released
+        when: outcome == Released
+        when_subject_state: Active
         moves: agentic.work.Assignment.release
         instance: assignment_id
         emits:
@@ -703,6 +732,33 @@ commands:
           - entity: agentic.work.Task
             where: task_id == subject.task_id
             moves: agentic.work.Task.release
+        summary: The active assignment is Released and its task, bound to it, is Open again.
+      - name: offer-released
+        when: outcome == Released
+        when_subject_state: Offered
+        moves: agentic.work.Assignment.release
+        instance: assignment_id
+        emits:
+          - agentic.work.AssignmentEnded
+        payload:
+          agentic.work.AssignmentEnded:
+            assignment_id: input.assignment_id
+            outcome: input.outcome
+            at: input.at
+        summary: >-
+          The offered assignment is Released; it bound nothing, so its task stays as it is, bound
+          to another assignment or not.
+      - name: completed
+        when: outcome == Completed
+        moves: agentic.work.Assignment.complete
+        instance: assignment_id
+        emits:
+          - agentic.work.AssignmentEnded
+        payload:
+          agentic.work.AssignmentEnded:
+            assignment_id: input.assignment_id
+            outcome: input.outcome
+            at: input.at
       - name: wrong-state
         wrong_state: true
         error: agentic.work.AssignmentStateConflict

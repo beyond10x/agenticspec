@@ -4,7 +4,7 @@
 //! secrets, the refusals `unit_config_invalid` and `unit_config_conflict`, and `deploy check`
 //! reading `config` back.
 
-use super::common::{repo_root, scratch};
+use super::common::{accepts_hosting_core_runtime, repo_root, scratch};
 use agenticspec_sim::cli::{self, BundleOptions};
 use agenticspec_sim::deploy::bundle;
 use agenticspec_sim::deploy::config::is_env_name;
@@ -53,12 +53,14 @@ fn bundle_of(dir: &Path, binding: &Value) -> Result<Value, cli::Refusal> {
     let root = repo_root();
     let file = dir.join("b.yaml");
     std::fs::write(&file, binding.to_string()).unwrap();
+    // The bindings of these cases name no core image, and cloudspec refuses the role
+    // `core-runtime` (`deploy_kinds`): they admit against a list that holds it.
     let out = cli::deploy_bundle(&BundleOptions {
         architecture: &architecture(),
         binding: &file,
         out: None,
         ports: Some(&root.join("blocks/ports.json")),
-        accepts: Some(&root.join("bundles/cloudspec-accepts.yaml")),
+        accepts: Some(&accepts_hosting_core_runtime()),
         kpis: Some(&root.join("kpis/catalogue.yaml")),
     })?;
     Ok(parse_yaml(out["bundle"].as_str().unwrap()).unwrap())
@@ -342,10 +344,7 @@ fn rewritten(bundle: &Value, edit: impl FnOnce(&mut Value)) -> String {
 fn check(dir: &Path, text: &str) -> Result<Value, cli::Refusal> {
     let file = dir.join("bundle.yaml");
     std::fs::write(&file, text).unwrap();
-    cli::deploy_check(
-        &file,
-        Some(&repo_root().join("bundles/cloudspec-accepts.yaml")),
-    )
+    cli::deploy_check(&file, Some(&accepts_hosting_core_runtime()))
 }
 
 type Edit = Box<dyn FnOnce(&mut Value)>;

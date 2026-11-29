@@ -402,6 +402,10 @@ commands:
       - name: disabled
         moves: agentic.trigger.Schedule.disable
         instance: schedule_id
+        affects:
+          - entity: agentic.trigger.Trigger
+            where: {all: [schedule_id == input.schedule_id, state == Enabled]}
+            moves: agentic.trigger.Trigger.disable
         emits: [agentic.trigger.ScheduleDisabled]
         payload:
           agentic.trigger.ScheduleDisabled:
@@ -423,9 +427,10 @@ commands:
       - name: unknown
         unknown_instance: true
         error: agentic.trigger.UnknownSchedule
+      # Only an Enabled schedule ticks: the advance is stated against that state, so the port of
+      # the schedule waits in Enabled (its protocol starts at EnableSchedule).
       - name: not-enabled
-        when_subject:
-          predicate: state != Enabled
+        when_subject_state: [Unchecked, Disabled]
         error: agentic.trigger.ScheduleNotEnabled
       # A schedule only moves forward: a next fire time at or before the stored one is refused.
       - name: not-later
@@ -433,6 +438,7 @@ commands:
           predicate: input.next_fire_at <= next_fire_at
         error: agentic.trigger.FireTimeNotLater
       - name: advanced
+        when_subject_state: Enabled
         updates: agentic.trigger.Schedule
         instance: schedule_id
         sets:
@@ -442,6 +448,8 @@ commands:
           agentic.trigger.ScheduleAdvanced:
             schedule_id: input.schedule_id
             next_fire_at: input.next_fire_at
+      - name: not-ticking
+        error: agentic.trigger.ScheduleNotEnabled
 
   # A trigger is created disabled, with no run started. It names what it waits for, and that
   # thing exists; Skip and Queue let one run start, Parallel up to max_parallel.
@@ -629,8 +637,13 @@ commands:
           post_id: input.post_id
           tick: input.tick
           subject_key: input.subject_key
-        emits: [agentic.trigger.FiringSkipped]
+        emits: [agentic.trigger.TriggerFired, agentic.trigger.FiringSkipped]
         payload:
+          agentic.trigger.TriggerFired:
+            firing_id: input.firing_id
+            trigger_id: input.trigger_id
+            post_id: input.post_id
+            tick: input.tick
           agentic.trigger.FiringSkipped:
             firing_id: input.firing_id
             trigger_id: input.trigger_id
@@ -646,8 +659,13 @@ commands:
           post_id: input.post_id
           tick: input.tick
           subject_key: input.subject_key
-        emits: [agentic.trigger.FiringQueued]
+        emits: [agentic.trigger.TriggerFired, agentic.trigger.FiringQueued]
         payload:
+          agentic.trigger.TriggerFired:
+            firing_id: input.firing_id
+            trigger_id: input.trigger_id
+            post_id: input.post_id
+            tick: input.tick
           agentic.trigger.FiringQueued:
             firing_id: input.firing_id
             trigger_id: input.trigger_id

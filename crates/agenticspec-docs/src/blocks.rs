@@ -88,6 +88,20 @@ pub const GENERATED_NOTE: &str =
 
 pub fn index(ctx: &Ctx) -> String {
     let mut s = String::new();
+    let entities: usize = ctx.blocks.iter().map(|b| ctx.count(b, "entities")).sum();
+    let commands: usize = ctx.blocks.iter().map(|b| ctx.count(b, "commands")).sum();
+    let events: usize = ctx.blocks.iter().map(|b| ctx.count(b, "events")).sum();
+    let layers = ctx
+        .blocks
+        .iter()
+        .map(|b| b.layer)
+        .max()
+        .map_or(0, |l| l + 1);
+    let blocks = ctx.blocks.len();
+    // The lede counts the same blocks as the text under it, so the two never disagree (SUF-016).
+    let lede = format!(
+        "What agentic development is made of: {blocks} blocks in {layers} layers. Each block is a contract of commands, events and views. Dependencies point down only."
+    );
     front(
         &mut s,
         &[
@@ -100,12 +114,7 @@ pub fn index(ctx: &Ctx) -> String {
                     "Every building block of agentic development, by layer, with the blocks it depends on.",
                 ),
             ),
-            (
-                "lede",
-                yaml(
-                    "What agentic development is made of: 21 blocks in 11 layers. Each block is a contract of commands, events and views. Dependencies point down only.",
-                ),
-            ),
+            ("lede", yaml(&lede)),
             ("source", yaml("blocks/")),
             (
                 "source_url",
@@ -118,21 +127,11 @@ pub fn index(ctx: &Ctx) -> String {
         ],
     );
     s.push_str(GENERATED_NOTE);
-    let entities: usize = ctx.blocks.iter().map(|b| ctx.count(b, "entities")).sum();
-    let commands: usize = ctx.blocks.iter().map(|b| ctx.count(b, "commands")).sum();
-    let events: usize = ctx.blocks.iter().map(|b| ctx.count(b, "events")).sum();
-    let layers = ctx
-        .blocks
-        .iter()
-        .map(|b| b.layer)
-        .max()
-        .map_or(0, |l| l + 1);
     let _ = writeln!(
         s,
-        "The specification declares {} blocks in {layers} layers, with {entities} entities, {commands} commands and {events} events. \
+        "The specification declares {blocks} blocks in {layers} layers, with {entities} entities, {commands} commands and {events} events. \
 A block uses only blocks of its own layer or a lower one: an arrow points from a block to a block it depends on. \
-The foundation, `shared`, holds the identifiers, content and money types every block uses; its arrows are left out.\n",
-        ctx.blocks.len()
+The foundation, `shared`, holds the identifiers, content and money types every block uses; its arrows are left out.\n"
     );
     s.push_str("<BlockMap />\n\n");
     s.push_str("## Every block\n\n");
@@ -567,10 +566,14 @@ fn setting_rows<'a>(s: &mut String, settings: impl Iterator<Item = &'a Setting>)
             }
             _ => format!("{}{}", x.ty.name(), x.ty.range()),
         };
-        let default = x.default.as_ref().map_or_else(String::new, |d| match d {
-            Value::String(t) => code(t),
-            other => code(&other.to_string()),
-        });
+        let default = if x.required {
+            "required".to_string()
+        } else {
+            x.default.as_ref().map_or_else(String::new, |d| match d {
+                Value::String(t) => code(t),
+                other => code(&other.to_string()),
+            })
+        };
         let narrows = match &x.narrows {
             Narrows::None => String::new(),
             Narrows::All => "every port".to_string(),
@@ -605,7 +608,8 @@ fn settings_section(s: &mut String, b: &Block) {
     s.push_str(
         "\n## Settings\n\nThe settings a part of this block carries in an architecture document. \
          `agenticspec sim check` refuses any other setting (`setting_unknown`) and a value outside \
-         its type (`setting_invalid`); the contract copies a setting into the ports it narrows. \
+         its type (`setting_invalid`), and a part that lacks a setting marked `required` in the \
+         default column; the contract copies a setting into the ports it narrows. \
          The last rows of each table are the settings every part takes. What no setting here \
          types (a file, a path, an audience, the use of a model) goes into the part's `notes`, \
          a map with free keys and values that the check takes as written and nothing reads.\n\n",

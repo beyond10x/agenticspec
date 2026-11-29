@@ -1139,6 +1139,7 @@ widgets:
           - name
           - audience_part_id
           - audience_name
+          - {field: implied_audience, as: badge}
           - authenticated
           - interface
   agentic.architecture.Parts:
@@ -1900,8 +1901,8 @@ pages:
         grid: [[area_owner], [area_operator], [area_worker], [area_gateway], [area_model], [area_box], [area_placements]]
         place:
           area_owner: {sections: [ops_owner_principal_principals], frame: shared, title: owner, collapsed: true}
-          area_operator: {sections: [ops_operator_agent_agent_revisions, ops_operator_agent_agents, ops_operator_harness_harnesses], frame: shared, title: operator, collapsed: true}
-          area_worker: {sections: [ops_worker_agent_agent_revisions, ops_worker_agent_agents, ops_worker_harness_harnesses], frame: shared, title: worker, collapsed: true}
+          area_operator: {sections: [ops_operator_agent_agents, ops_operator_harness_harnesses], frame: shared, title: operator, collapsed: true}
+          area_worker: {sections: [ops_worker_agent_agents, ops_worker_harness_harnesses], frame: shared, title: worker, collapsed: true}
           area_gateway: {sections: [ops_gateway_gateway_gateways, ops_gateway_gateway_upstreams], frame: shared, title: gateway}
           area_model: {sections: [ops_model_model_models, ops_model_model_routes], frame: shared, title: model, collapsed: true}
           area_box: {sections: [ops_box_sandbox_sandboxes], frame: shared, title: box}
@@ -1911,10 +1912,6 @@ pages:
         title: Principals of owner
         component: agentic.principal.Principals
         args: {architecture: "'workstation'", part: "'owner'", channel: level}
-      - name: ops_operator_agent_agent_revisions
-        title: Agent revisions of operator
-        component: agentic.agent.AgentRevisions
-        args: {architecture: "'workstation'", part: "'operator'", channel: level}
       - name: ops_operator_agent_agents
         title: Agents of operator
         component: agentic.agent.Agents
@@ -1923,10 +1920,6 @@ pages:
         title: Harnesses of operator
         component: agentic.harness.Harnesses
         args: {architecture: "'workstation'", part: "'operator'", channel: level}
-      - name: ops_worker_agent_agent_revisions
-        title: Agent revisions of worker
-        component: agentic.agent.AgentRevisions
-        args: {architecture: "'workstation'", part: "'worker'", channel: level}
       - name: ops_worker_agent_agents
         title: Agents of worker
         component: agentic.agent.Agents

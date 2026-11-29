@@ -48,9 +48,9 @@ types:
     variants: [Requested, Replaced, RolledBack]
     naming:
       summary: >-
-        Why a run was cancelled: a principal asked for it, a trigger's Replace policy started
-        another run for its subject, or its installation was rolled back. Recorded as the caller
-        states it; no guard checks it.
+        Why a run was cancelled: a principal asked for it, a trigger's Replace subject policy
+        (`agentic.trigger.SubjectPolicy`) started another run for its subject, or its installation
+        was rolled back. Recorded as the caller states it; no guard checks it.
 
   - name: agentic.deployment.UnitKind
     kind: enum
@@ -442,6 +442,26 @@ errors:
     fields:
       - {name: unit_id, type: agentic.shared.DeploymentUnitId}
       - {name: ready, type: Integer}
+
+  - name: agentic.deployment.PromotionChangesRevision
+    summary: A promotion keeps the revision of the deployment it was promoted from (design/deployment.md K11).
+    fields:
+      - {name: promoted_from, type: agentic.shared.DeploymentId}
+
+  - name: agentic.deployment.PromotionChangesContract
+    summary: A promotion keeps the contract digest of the deployment it was promoted from (design/deployment.md K11).
+    fields:
+      - {name: promoted_from, type: agentic.shared.DeploymentId}
+
+  - name: agentic.deployment.ReplicasOnRunToCompletion
+    summary: A job or scheduled unit runs on demand and has no replicas.
+    fields:
+      - {name: kind, type: agentic.deployment.UnitKind}
+
+  - name: agentic.deployment.ReplicasBelowOne
+    summary: A unit that has replicas has at least one.
+    fields:
+      - {name: replicas, type: Integer}
 
 commands:
   # One Active installation per runtime: a second is refused until the first drains. A new
@@ -868,6 +888,23 @@ commands:
       - name: not-released
         when: {all: [in_process == false, missing(revision_id)]}
         error: agentic.deployment.NotReleased
+      # A promotion is a new deployment of the same revision under the same contract; only the
+      # binding, the packing, the target and the scope change (design/deployment.md K11).
+      - name: unknown-promoted
+        when_related: {via: input.promoted_from, exists: false}
+        error: agentic.deployment.UnknownDeployment
+        payload:
+          agentic.deployment.UnknownDeployment: {deployment_id: input.promoted_from}
+      - name: promotion-changes-revision
+        when_related: {via: input.promoted_from, predicate: revision_id != input.revision_id}
+        error: agentic.deployment.PromotionChangesRevision
+        payload:
+          agentic.deployment.PromotionChangesRevision: {promoted_from: input.promoted_from}
+      - name: promotion-changes-contract
+        when_related: {via: input.promoted_from, predicate: contract_digest != input.contract_digest}
+        error: agentic.deployment.PromotionChangesContract
+        payload:
+          agentic.deployment.PromotionChangesContract: {promoted_from: input.promoted_from}
       - name: scope-taken
         when_related:
           entity: agentic.deployment.Deployment
@@ -943,6 +980,16 @@ commands:
       - {name: parts, type: List<agentic.shared.Name>}
       - {name: replicas, type: Optional<Integer>}
     outcomes:
+      - name: replicas-on-run-to-completion
+        when: {all: [{any: [kind == Job, kind == Scheduled]}, defined(replicas)]}
+        error: agentic.deployment.ReplicasOnRunToCompletion
+        payload:
+          agentic.deployment.ReplicasOnRunToCompletion: {kind: input.kind}
+      - name: replicas-below-one
+        when: {all: [defined(replicas), replicas < 1]}
+        error: agentic.deployment.ReplicasBelowOne
+        payload:
+          agentic.deployment.ReplicasBelowOne: {replicas: input.replicas}
       - name: unknown-deployment
         when_related:
           via: input.deployment_id
@@ -1145,6 +1192,11 @@ commands:
         emits: [agentic.deployment.DeploymentRunning]
         payload:
           agentic.deployment.DeploymentRunning: {deployment_id: input.deployment_id}
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.deployment.DeploymentStateConflict
+        payload:
+          agentic.deployment.DeploymentStateConflict: {state: {subject: state}}
 
   - name: agentic.deployment.ReportDeploymentDegraded
     naming:
@@ -1169,6 +1221,11 @@ commands:
           agentic.deployment.DeploymentDegraded:
             deployment_id: input.deployment_id
             reason: input.reason
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.deployment.DeploymentStateConflict
+        payload:
+          agentic.deployment.DeploymentStateConflict: {state: {subject: state}}
 
   - name: agentic.deployment.ReportDeploymentFailed
     naming:
@@ -1193,6 +1250,11 @@ commands:
           agentic.deployment.DeploymentFailed:
             deployment_id: input.deployment_id
             reason: input.reason
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.deployment.DeploymentStateConflict
+        payload:
+          agentic.deployment.DeploymentStateConflict: {state: {subject: state}}
 
   - name: agentic.deployment.ObserveUnit
     naming:

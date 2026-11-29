@@ -1,0 +1,77 @@
+# CloseChannel closes a direct channel for one of its two parties. A caller that is no party of a
+# shared channel is told the channel is not direct (`shared-channel`, NotADirectChannel), not that
+# it is no party (`not-a-party`, NotAParty): the kind of channel is checked first. A caller that
+# is no party of a direct channel is told it is no party. Synthesis reaches each refusal alone, so
+# no run shows which one comes first when both could answer.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: close-channel-refusals
+summary: Closing a shared channel is refused as not direct, whoever asks; a stranger closing a direct channel is refused as no party.
+
+arrange:
+  - instance: board
+    entity: agentic.channel.Channel
+  - instance: pair
+    entity: agentic.channel.Channel
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    input: {kind: AgentMessage, distribution: Topic, ordered: true, may_lose: false}
+    outcome: opened
+    capture: {instance: board, event: agentic.channel.SharedChannelOpened, field: channel_id}
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    input:
+      kind: AgentMessage
+      peer: 00000000-0000-4000-8000-0000000000b1
+      peer_kind: Session
+      ordered: true
+      may_lose: false
+    outcome: opened
+    capture: {instance: pair, event: agentic.channel.ChannelOpened, field: channel_id}
+
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.channel.CloseChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Session}
+    input: {channel_id: {$instance: board}}
+    outcome: shared-channel
+    error:
+      name: agentic.channel.NotADirectChannel
+    no_events: [agentic.channel.ChannelClosed]
+
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.channel.CloseChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    input: {channel_id: {$instance: board}}
+    outcome: shared-channel
+    error:
+      name: agentic.channel.NotADirectChannel
+    no_events: [agentic.channel.ChannelClosed]
+
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.channel.CloseChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Session}
+    input: {channel_id: {$instance: pair}}
+    outcome: not-a-party
+    error:
+      name: agentic.channel.NotAParty
+    no_events: [agentic.channel.ChannelClosed]
+
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.channel.CloseChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000b1, party_kind: Session}
+    input: {channel_id: {$instance: pair}}
+    outcome: closed
+    events:
+      - event: agentic.channel.ChannelClosed
+        payload: {channel_id: {$instance: pair}}

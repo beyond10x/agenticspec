@@ -178,7 +178,7 @@ parts:
   owner:   {{ block: principal, kind: human }}
   agent:   {{ block: agent, harness: coding }}
   model:   {{ block: model }}
-  ask:     {{ block: question }}
+  ask:     {{ block: question, default: A, default_after: 15m }}
   flow:    {{ block: process }}
   nightly: {{ block: schedule, every: 24h }}
   grants:  {{ block: authority }}
