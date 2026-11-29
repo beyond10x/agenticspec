@@ -84,7 +84,7 @@ architecture:
   sha256: sha256:434ee4ca406f0bde030ae8ad1f892115a912b87f1579e1a23884021017afb36f
 nested: {}
 contract:
-  digest: sha256:3d7b6937013dc1340e73c2fb2de7c17e422e5b93d102a987d7712934007f8466
+  digest: sha256:1cec75640fe0f505ccbbfe1f55dab628ffb7f4523f82058f50321fc4d0fc006b
   document:
     architecture: orchestrator-workers
     border: []
@@ -391,7 +391,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: b8e4b0ad3c045400fb57e99459c12b3957c5a5c8f0ef7b82e8a9bdd538631f04
+    ports_digest: c53f229bb20f61012d8449777c0d7b0013f4ba27bbf20c01d0d3d4ff18de9b05
 binding:
   digest: sha256:887d55908dff77fdd9648945eadcb3b1237b965309997ce0c21b84fda9b5e72f
   document:
@@ -615,4 +615,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:63c4ca8e7daca02177e963e9e59babe4e8cae8d208a8f165699b8db291f1c34a
+digest: sha256:abe3280a4e935ede264d86c5b437f1a1c1b363167814a35af59333117e39991f

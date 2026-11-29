@@ -5,7 +5,7 @@ type: ess-http/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:e60b60fd568fe945ac46a33e18bed240172751b2af7c261c3eb653d3c4610d30
+  source_digest: sha256:ddd02b32a386638bdc4e71e4414a1cd8aa8c44c0d703ae965f00e7dacfdaa7b2
 routes:
   - {command: agentic.gateway.DetachUpstream, method: post}
   - {command: agentic.gateway.DrainGateway, method: post}
