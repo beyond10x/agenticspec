@@ -1,0 +1,40 @@
+# A revision number below 1 is refused before the models are read: a revision with number 0 and
+# no model is refused as an invalid number, not as one without a model. This pins the order of
+# `invalid-number` before `no-model`.
+type: ess-scenario/7
+domain: agentic.agent
+scenario: publish-invalid-number-without-model
+summary: A revision with number 0 and no model is refused as an invalid number and nothing is published.
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000007a1, kind: Agent, name: coder, at: 2026-11-29T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000007a2, principal_id: 00000000-0000-4000-8000-0000000007a1, name: coder, at: 2026-11-29T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-29T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000007a3
+      agent_id: 00000000-0000-4000-8000-0000000007a2
+      number: 0
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: []
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T09:00:02Z
+    outcome: invalid-number
+    error:
+      name: agentic.agent.InvalidRevisionNumber
+    no_events: [agentic.agent.AgentRevisionPublished]
+
+assert:
+  - view: agentic.agent.AgentRevisions
+    counts:
+      at_least: 0
+      at_most: 0

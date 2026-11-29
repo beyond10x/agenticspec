@@ -1,0 +1,47 @@
+# A Deny is recorded by DenyRequest, never by DecideRequest: DecideRequest answers a Deny verdict
+# with DenyNeedsNoGrant before it asks for a delegation. A Delegate that names no delegation and
+# sends a Deny is therefore told to use DenyRequest, not that a delegation is missing. This pins the
+# order of `verdict-is-deny` before `delegation-required`.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: deny-by-delegate-without-delegation
+summary: A Deny sent to DecideRequest by a Delegate without a delegation is refused as a Deny, and no decision is recorded.
+
+arrange:
+  - instance: grant
+    entity: agentic.authority.Grant
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.authority.GrantAuthority
+    actor: agentic.authority.Steward
+    input:
+      grantee_kind: AgentRevision
+      grantee_id: 00000000-0000-4000-8000-00000000f201
+      action_class: Execute
+      scope: repo
+      expires_at: 2026-11-30T09:00:00Z
+      granted_by: 00000000-0000-4000-8000-00000000a201
+      effect: Allow
+      excludes: []
+      at: 2026-11-29T09:00:00Z
+    outcome: granted
+    capture: {instance: grant, event: agentic.authority.GrantIssued, field: grant_id}
+
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: AgentRevision
+      requester_id: 00000000-0000-4000-8000-00000000f201
+      action_class: Execute
+      scope: repo
+      verdict: Deny
+      decider: Delegate
+      attribution: Known
+      at: 2026-11-29T09:00:01Z
+    outcome: verdict-is-deny
+    error:
+      name: agentic.authority.DenyNeedsNoGrant
+    no_events: [agentic.authority.DecisionRecorded]

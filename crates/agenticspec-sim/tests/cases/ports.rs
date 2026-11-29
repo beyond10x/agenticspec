@@ -141,7 +141,7 @@ fn the_committed_ports_carry_the_runtime_ui_interface_as_five_interface_ports() 
         ["NotFound", "Rows", "Unauthenticated", "ViewNotServed"]
     );
     assert_interface(&file.ports);
-    assert_eq!(file.ports.len(), 40);
+    assert_eq!(file.ports.len(), 41);
 }
 
 /// An answer of an Interface port is a wire name, never a command of the blocks: no command
@@ -586,5 +586,149 @@ fn a_state_named_as_ending_without_a_report_that_does_not_wait_is_refused() {
             .iter()
             .any(|r| r.contains("small.job.Job") && r.contains("Done") && r.contains("waits")),
         "{refusals:?}"
+/// The small system with a job the world requests: `Request` creates it Pending, and only the
+/// binding's `Start` moves it on, into the wait for `Finish`.
+fn small_with_pending_job() -> Value {
+    let mut ir = small();
+    ir["entities"]["small.job.Job"]["lifecycle"] = serde_json::json!({ "states": ["Done", "Pending", "Started"], "initial": "Pending", "terminal": ["Done"] });
+    ir["commands"]["small.job.Request"]["outcomes"][0]["subject"] =
+        serde_json::json!({ "entity": "small.job.Job", "effect": "creates" });
+    ir["commands"]["small.job.Start"]["outcomes"][0]["subject"] = serde_json::json!({
+        "entity": "small.job.Job", "effect": "moves",
+        "transition": { "name": "start", "from": ["Pending"], "to": "Started" }
+    });
+    ir
+}
+
+#[test]
+fn a_state_only_a_binding_moves_into_a_wait_starts_the_port_with_the_worlds_command() {
+    let d = derive(&small_with_pending_job()).unwrap();
+    let job = d.ports.iter().find(|p| p.name == "job.job").unwrap();
+    assert_eq!(job.protocol.to_string(), "Request Start RecordStep* Finish");
+    assert_eq!(job.intent_event.as_deref(), Some("small.job.Requested"));
+    assert_eq!(job.waiting_state.as_deref(), Some("small.job.Job.Pending"));
+    assert_eq!(d.commands["small.job.Start"], Class::Internal);
+    assert_eq!(
+        d.surface.role("small.job.Request"),
+        Some(ports::Role::Intent)
+    );
+    assert_eq!(
+        d.surface.role("small.job.Start"),
+        Some(ports::Role::Internal)
+    );
+}
+
+#[test]
+fn a_state_a_binding_moves_into_no_wait_is_no_port() {
+    let mut ir = small_with_pending_job();
+    ir["bindings"]["finish-job"] =
+        serde_json::json!({ "event": "small.job.Started", "command": "small.job.Finish" });
+    let d = derive(&ir).unwrap();
+    assert!(d.ports.iter().all(|p| p.name != "job.job"), "{:?}", d.ports);
+}
+
+#[test]
+fn a_use_an_actor_records_makes_a_state_only_the_deployer_ends_wait() {
+    let mut ir = small();
+    ir["entities"]["small.registry.Usage"] = serde_json::json!({
+        "identity": { "type_ref": { "kind": "declared", "name": "small.registry.UsageId" } },
+        "lifecycle": { "states": ["Recorded"], "initial": "Recorded", "terminal": ["Recorded"] }
+    });
+    ir["commands"]["small.registry.Use"] = serde_json::json!({
+        "input": [{ "name": "entry_id", "type_ref": { "kind": "declared", "name": "small.registry.EntryId" } }],
+        "outcomes": [
+            { "name": "retired", "condition": { "kind": "related", "entity": "small.registry.Entry",
+                                                "test": { "holds": { "predicate": "state == Retired" } } },
+              "subject": null, "emits": [], "error": "small.registry.EntryRetired" },
+            { "name": "used", "condition": { "kind": "otherwise" },
+              "subject": { "entity": "small.registry.Usage", "effect": "creates" },
+              "emits": ["small.registry.Used"], "error": null }
+        ]
+    });
+    // A record no actor issues (a part of an architecture, a measurement) makes no wait.
+    let d = derive(&ir).unwrap();
+    assert!(
+        d.ports.iter().all(|p| p.name != "registry.entry"),
+        "{:?}",
+        d.ports
+    );
+    ir["actors"]["small.registry.User"] = serde_json::json!({ "may": ["small.registry.Use"] });
+    let d = derive(&ir).unwrap();
+    let entry = d.ports.iter().find(|p| p.name == "registry.entry").unwrap();
+    assert_eq!(entry.protocol.to_string(), "Register Use*");
+    assert_eq!(entry.reports, ["small.registry.Use"]);
+    assert_eq!(
+        d.surface.role("small.registry.Use"),
+        Some(ports::Role::Report)
+    );
+}
+
+#[test]
+fn the_committed_tool_call_port_starts_with_the_request() {
+    let file = committed();
+    let call = file.port("harness.tool-call").unwrap();
+    assert_eq!(
+        call.waiting_state.as_deref(),
+        Some("agentic.harness.ToolCall.Requested")
+    );
+    assert_eq!(
+        call.intent_event.as_deref(),
+        Some("agentic.harness.ToolCallRequested")
+    );
+    assert_eq!(
+        call.protocol.first(),
+        std::collections::BTreeSet::from(["RequestToolCall".to_owned()])
+    );
+    assert!(
+        call.protocol
+            .accepts(&["RequestToolCall", "DecideToolCall", "CompleteToolCall"])
+            .unwrap(),
+        "{}",
+        call.protocol
+    );
+    assert_eq!(
+        file.surface.role("agentic.harness.RequestToolCall"),
+        Some(ports::Role::Intent)
+    );
+}
+
+#[test]
+fn no_actor_decides_a_tool_call_but_through_the_authority() {
+    // Design: a tool call with no grant is refused. A call is decided only by the bindings of the
+    // authority's decision, approval and rejection, never by an actor straight.
+    let file = committed();
+    let deciders: Vec<&String> = file
+        .surface
+        .actors
+        .iter()
+        .filter(|(_, may)| may.iter().any(|c| c == "agentic.harness.DecideToolCall"))
+        .map(|(a, _)| a)
+        .collect();
+    assert!(deciders.is_empty(), "{deciders:?}");
+    assert_eq!(
+        file.surface.role("agentic.harness.DecideToolCall"),
+        Some(ports::Role::Internal)
+    );
+}
+
+#[test]
+fn the_committed_revision_port_reports_each_use_by_the_runtime() {
+    let file = committed();
+    let revision = file.port("agent.revision").unwrap();
+    assert_eq!(
+        revision.protocol.to_string(),
+        "PublishRevision UseRevision*"
+    );
+    assert_eq!(revision.reports, ["agentic.agent.UseRevision"]);
+    assert_eq!(
+        file.surface.role("agentic.agent.UseRevision"),
+        Some(ports::Role::Report)
+    );
+    assert!(
+        file.surface.actors["agentic.runtime.Host"]
+            .iter()
+            .any(|c| c == "agentic.agent.UseRevision"),
+        "{:?}",
+        file.surface.actors["agentic.runtime.Host"]
     );
 }

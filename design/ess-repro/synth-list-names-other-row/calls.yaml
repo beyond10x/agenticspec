@@ -1,0 +1,101 @@
+# A call names a tool and a revision; the revision's list of tools says what it may call, so a call
+# of a tool the list does not name is refused (`not-listed`). The model is valid:
+#
+#   ess specify validate --path design/ess-repro/synth-list-names-other-row
+#
+# answers `demo v1 — 2 file(s), valid`. Synthesis (ess 0.99.2) arranges the revision with a list of
+# one fresh identity, then the tool between two decoys, and sends `Request` naming that tool: the
+# list misses it, so the interpreter answers `not-listed` where the suite expects `requested`:
+#
+#   ess verify conform synthesize --path design/ess-repro/synth-list-names-other-row --compact \
+#     --out suite.json
+#   ess verify conform run --target interpreted --path design/ess-repro/synth-list-names-other-row \
+#     --suite suite.json --report-format 2 --report-out report.json
+#
+# fails `demo.calls.Request/outcome/requested`. Without the `no-tool` guard on the tool's row the
+# suite passes: synthesis then puts the input's tool into the list. With the tool's row read through
+# a row-set guard instead, or the list test as a row-set guard, `requested` gets no scenario
+# (ESS-SYNTH-001). agentic.harness.RequestToolCall needs exactly this guard beside its guards on the
+# tool (unknown-tool, tool-withdrawn), so it does not check the revision's tools list yet.
+domain: demo.calls
+types:
+  - {name: demo.calls.ToolId, kind: newtype, of: Uuid}
+  - {name: demo.calls.RevId, kind: newtype, of: Uuid}
+  - {name: demo.calls.CallId, kind: newtype, of: Uuid}
+entities:
+  - name: demo.calls.Tool
+    identity: {name: tool_id, type: demo.calls.ToolId}
+    fields:
+      - {name: name, type: String}
+    lifecycle: {initial: Published, states: [Published], terminal: [Published]}
+  - name: demo.calls.Rev
+    identity: {name: rev_id, type: demo.calls.RevId}
+    fields:
+      - {name: tools, type: List<demo.calls.ToolId>}
+    relations:
+      - {name: tools, kind: references, target: demo.calls.Tool, cardinality: many, via: tools}
+    lifecycle: {initial: Published, states: [Published], terminal: [Published]}
+  - name: demo.calls.Call
+    identity: {name: call_id, type: demo.calls.CallId}
+    fields:
+      - {name: tool_id, type: demo.calls.ToolId}
+      - {name: rev_id, type: demo.calls.RevId}
+    relations:
+      - {name: tool, kind: references, target: demo.calls.Tool, cardinality: one, via: tool_id}
+      - {name: rev, kind: references, target: demo.calls.Rev, cardinality: one, via: rev_id}
+    lifecycle: {initial: Requested, states: [Requested], terminal: [Requested]}
+errors:
+  - {name: demo.calls.NoTool, fields: []}
+  - {name: demo.calls.NoRev, fields: []}
+  - {name: demo.calls.NotListed, fields: []}
+events:
+  - name: demo.calls.ToolPublished
+    fields: [{name: tool_id, type: demo.calls.ToolId}]
+  - name: demo.calls.RevPublished
+    fields: [{name: rev_id, type: demo.calls.RevId}]
+  - name: demo.calls.CallRequested
+    fields: [{name: call_id, type: demo.calls.CallId}]
+commands:
+  - name: demo.calls.PublishTool
+    input:
+      - {name: tool_id, type: demo.calls.ToolId}
+      - {name: name, type: String}
+    outcomes:
+      - name: published
+        creates: demo.calls.Tool
+        instance: tool_id
+        sets: {name: input.name}
+        emits: [demo.calls.ToolPublished]
+        payload: {demo.calls.ToolPublished: {tool_id: input.tool_id}}
+  - name: demo.calls.PublishRev
+    input:
+      - {name: rev_id, type: demo.calls.RevId}
+      - {name: tools, type: List<demo.calls.ToolId>}
+    outcomes:
+      - name: published
+        creates: demo.calls.Rev
+        instance: rev_id
+        sets: {tools: input.tools}
+        emits: [demo.calls.RevPublished]
+        payload: {demo.calls.RevPublished: {rev_id: input.rev_id}}
+  - name: demo.calls.Request
+    input:
+      - {name: call_id, type: demo.calls.CallId}
+      - {name: tool_id, type: demo.calls.ToolId}
+      - {name: rev_id, type: demo.calls.RevId}
+    outcomes:
+      - name: no-tool
+        when_related: {via: input.tool_id, exists: false}
+        error: demo.calls.NoTool
+      - name: no-rev
+        when_related: {via: input.rev_id, exists: false}
+        error: demo.calls.NoRev
+      - name: not-listed
+        when_related: {via: input.rev_id, predicate: {forall: {in: tools, as: t, that: t != input.tool_id}}}
+        error: demo.calls.NotListed
+      - name: requested
+        creates: demo.calls.Call
+        instance: call_id
+        sets: {tool_id: input.tool_id, rev_id: input.rev_id}
+        emits: [demo.calls.CallRequested]
+        payload: {demo.calls.CallRequested: {call_id: input.call_id}}

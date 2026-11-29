@@ -160,12 +160,15 @@ actors:
   - name: agentic.runtime.Host
     naming:
       display: Host
-      summary: The runtime itself, reporting what its instances do.
+      summary: >-
+        The runtime itself, reporting what its instances do and each use of an agent revision it
+        runs.
     may:
       - agentic.runtime.ReportRunning
       - agentic.runtime.ReportExited
       - agentic.runtime.ReportFailed
       - agentic.deployment.ObserveUnit
+      - agentic.agent.UseRevision
 
 errors:
   - name: agentic.runtime.NoKinds

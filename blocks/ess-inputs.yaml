@@ -82,6 +82,15 @@ scenarios:
   - scenarios/workspace/write-read-only-precedence.yaml
   - scenarios/authority/tool-call-decided-by-authority.yaml
   - scenarios/authority/allow-under-approval-grant.yaml
+  - scenarios/authority/allow-under-foreign-grant.yaml
+  - scenarios/authority/deny-by-delegate-without-delegation.yaml
+  - scenarios/authority/record-spend-refusals.yaml
+  - scenarios/authority/record-spend-stores-total.yaml
+  - scenarios/harness/tool-call-for-retired-revision.yaml
+  - scenarios/agent/publish-invalid-number-without-model.yaml
+  - scenarios/work/complete-offered-assignment.yaml
+  - scenarios/work/offer-to-retired-revision.yaml
+  - scenarios/work/release-assignment.yaml
   - scenarios/store/record-revised-by-compare-and-set.yaml
   - scenarios/store/artifact-immutable.yaml
   - scenarios/store/expire-and-delete.yaml

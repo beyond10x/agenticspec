@@ -1,0 +1,82 @@
+# An offered assignment that was never activated cannot end as Completed (guard analysis). The
+# `completed` outcome of EndAssignment moves `complete`, which starts only from Active, while
+# `released` also starts from Offered. ESS answers `wrong_state` from every state the selected
+# outcome's transition does not start from.
+# This scenario pins the answer for an Offered assignment ended with outcome Completed: refused as a
+# state conflict, nothing ended.
+type: ess-scenario/7
+domain: agentic.work
+scenario: complete-offered-assignment
+summary: Ending an offered, never activated assignment as Completed is refused and emits nothing.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+
+timeline:
+  - at: 2026-11-27T08:59:57Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e1a1, kind: Agent, name: coder, at: 2026-11-27T08:59:57Z}
+    outcome: registered
+  - at: 2026-11-27T08:59:58Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e1a2, principal_id: 00000000-0000-4000-8000-00000000e1a1, name: coder, at: 2026-11-27T08:59:58Z}
+    outcome: defined
+  - at: 2026-11-27T08:59:59Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e101
+      agent_id: 00000000-0000-4000-8000-00000000e1a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e1a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-27T08:59:59Z
+    outcome: published
+
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c101
+      name: release-notes
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-11-27T09:00:00Z
+    outcome: published
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000001a1
+      process_id: 00000000-0000-4000-8000-00000000c101
+      at: 2026-11-27T09:00:01Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d101
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e101
+      on_behalf_of: 00000000-0000-4000-8000-0000000001a1
+      at: 2026-11-27T09:00:02Z
+    outcome: offered
+
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.work.EndAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d101
+      outcome: Completed
+      at: 2026-11-27T09:00:03Z
+    outcome: wrong-state
+    error:
+      name: agentic.work.AssignmentStateConflict
+    no_events: [agentic.work.AssignmentEnded]

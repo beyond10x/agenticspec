@@ -8,7 +8,10 @@
 //! - an event a binding is triggered by is **consumed**, every other event an **exit**;
 //! - a lifecycle state is a **waiting state** when something enters it, no binding moves its
 //!   entity out of it, and the world moves it on or reports into it: a command that is no
-//!   configuration leaves it, or keeps the entity in it (an update, a check);
+//!   configuration leaves it, or keeps the entity in it (an update, a check, or a use: a record
+//!   of one state only that an actor issues);
+//! - a state only bindings move on, entered by an entry and leading into a waiting state, waits
+//!   on another block and joins the port: the entry is the intent, the binding's command a step;
 //! - the waiting states of one entity are one port: its intent is the command that enters them
 //!   from outside, its reports the commands that leave them or report into them, its protocol
 //!   the regular expression of every path from the intent to a state that waits no more. A port
@@ -559,6 +562,17 @@ pub fn derive_with(
     // names a row of this entity by its identity and guards on that row's state (a turn of a
     // session, a step of a run). It reports into the waiting states of the named entity.
     let mut records: Vec<(String, String)> = Vec::new();
+    // Uses: the records whose row has one state only and that an actor of the blocks may issue
+    // (each use of an agent revision, by the runtime). Such a record is the world's report into the
+    // named row, so it makes a state wait; a record no actor issues (a part of an architecture, a
+    // measurement) is set up or derived, and a row that goes on (a post, a firing) is its own port.
+    let issued: BTreeSet<String> = ir["actors"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .flat_map(|(_, a)| strings(&a["may"]))
+        .collect();
+    let mut uses: Vec<(String, String)> = Vec::new();
     for (cname, c) in commands {
         for o in c["outcomes"].as_array().into_iter().flatten() {
             if !o["error"].is_null() {
@@ -592,6 +606,11 @@ pub fn derive_with(
                                 && guards_state_of(c, named)
                             {
                                 records.push((named.clone(), cname.clone()));
+                                if strings(&entities[&entity]["lifecycle"]["states"]).len() == 1
+                                    && issued.contains(cname)
+                                {
+                                    uses.push((named.clone(), cname.clone()));
+                                }
                             }
                         }
                     }
@@ -699,6 +718,10 @@ pub fn derive_with(
                 .iter()
                 .any(|x| x.entity == *ename && x.to == s && x.from.as_deref() != Some(s))
         };
+        // A use (a usage of a revision) reports into a state as much as an update of the entity
+        // does, so it makes the state wait as well.
+        let recorded =
+            |s: &str| !term.contains(s) && uses.iter().any(|(n, c)| n == ename && !is_config(c));
         let waiting: BTreeSet<String> = states
             .iter()
             .filter(|s| {
@@ -706,19 +729,44 @@ pub fn derive_with(
                 entered(s)
                     && out.iter().all(|x| !is_internal(&x.command))
                     && (out.iter().any(|x| !is_config(&x.command))
-                        || reports_into(s).iter().any(|c| !is_config(c)))
+                        || reports_into(s).iter().any(|c| !is_config(c))
+                        || recorded(s))
             })
             .cloned()
             .collect();
         if waiting.is_empty() {
             continue;
         }
+        // A state only bindings move on, that a command of the world entered and that leads into
+        // a waiting state, waits on another block (a tool call on the authority's decision): it
+        // belongs to the port, so the world's command is its intent and the bindings' command a
+        // step of its protocol.
+        let passing: BTreeSet<String> = states
+            .iter()
+            .filter(|s| {
+                let out = exits(s);
+                !waiting.contains(*s)
+                    && !term.contains(*s)
+                    && !out.is_empty()
+                    && out.iter().all(|x| is_internal(&x.command))
+                    && out.iter().any(|x| waiting.contains(&x.to))
+                    && edges.iter().any(|x| {
+                        x.entity == *ename
+                            && x.to == **s
+                            && x.from.as_deref() != Some(s.as_str())
+                            && !is_internal(&x.command)
+                            && !is_config(&x.command)
+                    })
+            })
+            .cloned()
+            .collect();
+        let in_port = |s: &str| waiting.contains(s) || passing.contains(s);
         let mut auto = Automaton::default();
         let mut intents: Vec<&Edge> = Vec::new();
         let mut report_set: BTreeSet<String> = BTreeSet::new();
         for x in edges.iter().filter(|x| x.entity == *ename) {
-            let into_waiting = waiting.contains(&x.to);
-            let from_waiting = x.from.as_ref().is_some_and(|f| waiting.contains(f));
+            let into_waiting = in_port(&x.to);
+            let from_waiting = x.from.as_deref().is_some_and(in_port);
             if into_waiting && !from_waiting && x.from.as_deref() != Some(x.to.as_str()) {
                 intents.push(x);
                 auto.edge(
@@ -744,7 +792,7 @@ pub fn derive_with(
                     continue;
                 }
                 report_set.insert(x.command.clone());
-                let to = if waiting.contains(&x.to) {
+                let to = if in_port(&x.to) {
                     Node::State(x.to.clone())
                 } else {
                     Node::End
@@ -777,6 +825,22 @@ pub fn derive_with(
             }
             if accepting {
                 auto.edge(Node::State(s.clone()), Node::End, Protocol::Empty);
+            }
+        }
+        // A passing state takes no report and never rests: only the bindings' commands leave it.
+        for s in &passing {
+            for x in exits(s) {
+                report_set.insert(x.command.clone());
+                let to = if in_port(&x.to) {
+                    Node::State(x.to.clone())
+                } else {
+                    Node::End
+                };
+                auto.edge(
+                    Node::State(s.clone()),
+                    to,
+                    Protocol::name(short(&x.command)),
+                );
             }
         }
         intents

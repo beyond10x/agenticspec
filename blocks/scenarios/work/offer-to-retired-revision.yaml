@@ -1,0 +1,124 @@
+# A retired agent revision is refused wherever it would be used (agent.yaml summary), an offer of a
+# task included; so is a revision nobody published. Neither offer is recorded; an offer to a
+# published revision is.
+type: ess-scenario/7
+domain: agentic.work
+scenario: offer-to-retired-revision
+summary: An assignment offered to a retired or unknown agent revision is refused and not recorded; one offered to a published revision is.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c301
+      name: release-notes
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-11-29T09:00:00Z
+    outcome: published
+
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000003a1
+      process_id: 00000000-0000-4000-8000-00000000c301
+      at: 2026-11-29T09:00:01Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+
+  - at: 2026-11-29T09:00:02Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e3a1, kind: Agent, name: coder, at: 2026-11-29T09:00:02Z}
+    outcome: registered
+  - at: 2026-11-29T09:00:03Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e3a2, principal_id: 00000000-0000-4000-8000-00000000e3a1, name: coder, at: 2026-11-29T09:00:03Z}
+    outcome: defined
+  - at: 2026-11-29T09:00:04Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e301
+      agent_id: 00000000-0000-4000-8000-00000000e3a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e3a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T09:00:04Z
+    outcome: published
+  - at: 2026-11-29T09:00:05Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e302
+      agent_id: 00000000-0000-4000-8000-00000000e3a2
+      number: 2
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e3a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T09:00:05Z
+    outcome: published
+  - at: 2026-11-29T09:00:06Z
+    command: agentic.agent.RetireRevision
+    input: {agent_revision_id: 00000000-0000-4000-8000-00000000e301, at: 2026-11-29T09:00:06Z}
+    outcome: retired
+
+  - at: 2026-11-29T09:00:07Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d301
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e301
+      on_behalf_of: 00000000-0000-4000-8000-0000000003a1
+      at: 2026-11-29T09:00:07Z
+    outcome: revision-retired
+    error:
+      name: agentic.work.RevisionRetired
+    no_events: [agentic.work.AssignmentOffered]
+
+  - at: 2026-11-29T09:00:08Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d302
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e309
+      on_behalf_of: 00000000-0000-4000-8000-0000000003a1
+      at: 2026-11-29T09:00:08Z
+    outcome: no-such-revision
+    error:
+      name: agentic.work.UnknownRevision
+    no_events: [agentic.work.AssignmentOffered]
+
+  - at: 2026-11-29T09:00:09Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d303
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e302
+      on_behalf_of: 00000000-0000-4000-8000-0000000003a1
+      at: 2026-11-29T09:00:09Z
+    outcome: offered
+
+assert:
+  - view: agentic.work.Assignments
+    counts:
+      at_least: 1
+      at_most: 1
+  - view: agentic.work.Assignments
+    contains:
+      assignment_id: 00000000-0000-4000-8000-00000000d303
+      agent_revision_id: 00000000-0000-4000-8000-00000000e302
+      state: Offered
