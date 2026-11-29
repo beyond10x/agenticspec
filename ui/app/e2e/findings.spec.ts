@@ -127,15 +127,17 @@ test('UXF-009 one name per figure, words for raw names, a singular for one', asy
   expect(notes).not.toMatch(/\b1 secret exposures\b|\b1 busts\b/);
 });
 
-// UXF-010 is open: not in R-02's change set (ux/rounds/R-02/triage.md).
-test.fixme('UXF-010 back to the list keeps the search and the slice', async ({ page }) => {
+test('UXF-010 back to the list keeps the search and the slice', async ({ page }) => {
   await at(page, '/?q=planner&slice=24h', 'light');
   await page.getByRole('row').filter({ hasText: 'Fix the planner' }).click();
   await settle(page);
-  await page.getByRole('link', { name: '← Sessions' }).click();
+  const back = page.getByRole('link', { name: '← Sessions' });
+  await expect(back).toHaveAttribute('href', '/?q=planner&slice=24h');
+  await back.click();
   await settle(page);
   await expect(page.getByRole('searchbox', { name: 'Search sessions' })).toHaveValue('planner');
   await expect(page.getByRole('group', { name: 'Time slice' }).getByRole('button', { name: '24 h' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('tbody tr')).toHaveCount(1);
 });
 
 test('UXF-011 the event log fits a phone and cuts no cell', async ({ page }) => {
@@ -154,4 +156,131 @@ test('UXF-011 the event log fits a phone and cuts no cell', async ({ page }) => 
     tds.filter((td) => td.scrollWidth > td.clientWidth + 1 && !td.getAttribute('title')).map((td) => td.textContent?.trim()),
   );
   expect(cut).toEqual([]);
+});
+
+test('UXF-012 a check says what it counted and an unsure verdict in words', async ({ page }) => {
+  await at(page, SESSION, 'light');
+  const status = (await page.locator('[data-ux-region="checks"] .status').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
+  expect(status).toEqual(['Found · 1 match', 'Not certain · 1 possible match', 'Passed']);
+});
+
+// UXF-013 is open: design decision R-03-D1 (ux/rounds/R-04/decision.md). Its B is built behind ?layout=b.
+test('UXF-013 B of R-03-D1: with ?layout=b and a found check, the Agents and Checks row stands above the timeline', async ({ page }) => {
+  const top = (region: string) => page.locator(`[data-ux-region="${region}"]`).evaluate((el) => el.getBoundingClientRect().top);
+  await at(page, SESSION, 'light');
+  expect(await top('timeline'), 'A: the timeline first').toBeLessThan(await top('checks'));
+  await at(page, `${SESSION}?layout=b`, 'light');
+  expect(await top('checks'), 'B: the checks first').toBeLessThan(await top('timeline'));
+  await page.getByRole('link', { name: '← Sessions' }).click();
+  await settle(page);
+  await page.getByRole('row').filter({ hasText: 'Fix the planner' }).click();
+  await settle(page);
+  await expect(page.locator('[data-ux-region="checks"] .hint')).toHaveText('nothing found');
+  expect(await top('timeline'), 'B with nothing found: the order of A').toBeLessThan(await top('checks'));
+});
+
+test('UXF-014 the arrow keys read the marks of a focused lane', async ({ page }) => {
+  await at(page, SESSION, 'light');
+  const lane = page.getByRole('button', { name: 'Show only Main agent' });
+  const tip = page.locator('[data-ux-region="timeline"] .tip');
+  await lane.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tip).toBeVisible();
+  const first = await tip.locator('.tip-title').textContent();
+  expect(first).toMatch(/\d{2}:\d{2}:\d{2}/);
+  await page.keyboard.press('ArrowRight');
+  await expect(tip.locator('.tip-title')).not.toHaveText(first ?? '');
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await expect(lane).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('UXF-015 a trend line names its period and scale and leaves the label one line', async ({ page }) => {
+  for (const vp of [DESK, { width: 1280, height: 720 }]) {
+    await page.setViewportSize(vp);
+    await open(page, '/?slice=24h', 'light');
+    await settle(page);
+    const tiles = page.locator('[data-ux-region="tiles"] .tile');
+    const lines = await tiles.locator('.label').evaluateAll((els) =>
+      els.filter((e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 2).map((e) => e.textContent),
+    );
+    expect(lines, `labels on two lines at ${vp.width}x${vp.height}`).toEqual([]);
+    const tops = await tiles.locator('.value').evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))]);
+    expect(tops.length, 'the values of a row stand on one line').toBeLessThanOrEqual(Math.ceil((await tiles.count()) / 6));
+    const names = await tiles.getByRole('img').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
+    expect(names.length).toBeGreaterThan(0);
+    for (const n of names) expect(n).toMatch(/ per 2 h over the last 24 h, on a scale from 0 to \S+/);
+  }
+});
+
+test('UXF-017 the agent table says wall time, the word the tiles use beside working time', async ({ page }) => {
+  await at(page, SESSION, 'light');
+  const heads = await page.locator('[data-ux-region="agents"] th').allTextContents();
+  expect(heads).not.toContain('Active');
+  expect(heads).toContain('Wall time');
+  await expect(page.locator('[data-ux-region="tiles"]')).toContainText('of wall time');
+});
+
+test('UXF-016 on a phone the search box stays where it is while the page loads and the user types', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    // Every element that moves, outside the list whose rows are the answer.
+    const w = window as unknown as { __moved: string[] };
+    w.__moved = [];
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as unknown as { sources: { node?: Node; previousRect: DOMRect; currentRect: DOMRect }[] }[]) {
+        for (const src of e.sources) {
+          const el = src.node instanceof Element ? src.node : src.node?.parentElement;
+          if (!el || el.closest('[data-ux-region="sessions"]') || src.previousRect.y === src.currentRect.y) continue;
+          w.__moved.push(`${el.tagName.toLowerCase()}.${el.className} ${Math.round(src.previousRect.y)} to ${Math.round(src.currentRect.y)}`);
+        }
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await open(page, '/', 'light');
+  await settle(page);
+  const box = page.getByRole('searchbox', { name: 'Search sessions' });
+  const top = () => box.evaluate((el) => el.getBoundingClientRect().top);
+  const before = await top();
+  await box.fill('planner');
+  await page.waitForTimeout(TYPING_PAUSE_MS);
+  await settle(page);
+  await expect(page.locator('h1 + .sub')).toContainText('1 session matching');
+  expect(await top()).toBe(before);
+  // The list getting shorter is the answer; the rest of the page holds still, at load and while typing.
+  expect(await page.evaluate(() => (window as unknown as { __moved: string[] }).__moved)).toEqual([]);
+});
+
+for (const [path, vp] of [
+  ['/embed/session/ses-demo-0001', { width: 1440, height: 900 }],
+  ['/embed/session/ses-demo-0001', { width: 1280, height: 720 }],
+  ['/embed/session/ses-demo-0001', { width: 1920, height: 1080 }],
+  ['/session/ses-demo-0002', { width: 1280, height: 720 }],
+  ['/session/ses-demo-0002', { width: 390, height: 844 }],
+] as const) {
+  test(`UXF-018 and UXF-020 every time label of the axis stays inside the chart, ${path} at ${vp.width}x${vp.height}`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await open(page, path, 'light');
+    await settle(page);
+    const out = await page.locator('[data-ux-region="timeline"] svg[role="group"]').evaluate((svg) => {
+      const b = svg.getBoundingClientRect();
+      return Array.from(svg.querySelectorAll('text.tick'))
+        .filter((t) => {
+          const r = t.getBoundingClientRect();
+          return r.right > b.right + 0.5 || r.left < b.left - 0.5;
+        })
+        .map((t) => t.textContent);
+    });
+    expect(out).toEqual([]);
+  });
+}
+
+test('UXF-023 at 1024x768 the Agents table keeps an agent and its model on one line each', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await open(page, SESSION, 'light');
+  await settle(page);
+  const wrapped = await page.locator('[data-ux-region="agents"] tbody td:first-child > div').evaluateAll((els) =>
+    els.filter((e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 2).map((e) => e.textContent),
+  );
+  expect(wrapped).toEqual([]);
 });

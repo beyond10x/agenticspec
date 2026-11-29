@@ -6,16 +6,18 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'e2e',
   timeout: 60_000,
-  // A round (ux/round.sh, UX_ROUND set) measures 50 runs; the fast loop has 120 s.
+  // A round (ux/round.sh, UX_ROUND set) measures 80 runs (about 4 min); the fast loop has 120 s.
   globalTimeout: process.env.UX_ROUND ? 540_000 : 120_000,
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
   reporter: [['list'], ['../views/hosts/e2e/slowest.ts']],
   outputDir: '../../target/ux/test-results',
-  use: { browserName: 'chromium', headless: true },
+  // One time zone on every host, so the fixtures' clock reads the same on a build node and locally.
+  use: { browserName: 'chromium', headless: true, timezoneId: 'UTC' },
   projects: [
-    { name: 'gates', testMatch: /(gates|keyboard|findings)\.spec\.ts/ },
+    // The findings rule reads only files: it runs with the gates, so a red gate does not hide it.
+    { name: 'gates', testMatch: /(gates|keyboard|findings|records)\.spec\.ts/ },
     { name: 'ratchet', testMatch: /ratchet\.spec\.ts/, dependencies: ['gates'] },
     { name: 'measure', testMatch: /measure\.spec\.ts/ },
     { name: 'report', testMatch: /report\.spec\.ts/, dependencies: ['measure'] },

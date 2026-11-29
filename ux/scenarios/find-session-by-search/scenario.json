@@ -6,6 +6,6 @@
   },
   "start": "/",
   "input": { "search": "planner" },
-  "truth": { "rows": ["Fix the planner"] },
+  "truth": { "rows": ["Fix the planner"], "heading": "1 session matching", "tiles": { "Sessions": "1", "Cost per session": "$0.38" } },
   "expectations": ["the matching row is the only row", "the search box and the time slice stay in view"]
 }

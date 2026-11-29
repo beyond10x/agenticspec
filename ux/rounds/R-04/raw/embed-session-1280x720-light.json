@@ -1,0 +1,47 @@
+{
+  "scenario": "embed-session",
+  "variant": "A",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "theme": "light",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "embed-session-1280x720-light-00.jpg",
+      "full": "embed-session-1280x720-light-00-full.jpg",
+      "problems": [
+        "svg text runs past its svg: text.tick \"10:20:20\" (1224..1268 of 36..1244)"
+      ]
+    },
+    {
+      "label": "completion",
+      "shot": "embed-session-1280x720-light-01.jpg",
+      "full": "embed-session-1280x720-light-01-full.jpg",
+      "problems": [
+        "svg text runs past its svg: text.tick \"10:20:20\" (1224..1268 of 36..1244)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 0,
+    "screen_only.looks": 1,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 0,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 1,
+    "reading_load.max": 190,
+    "reading_load.median": 190,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the target: 1"
+  ]
+}

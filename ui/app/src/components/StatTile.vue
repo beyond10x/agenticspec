@@ -2,8 +2,10 @@
 import { computed } from 'vue';
 import Sparkline from './Sparkline.vue';
 
-// A figure: label, value, an optional change against a named period, an optional trend.
+// A figure: label, value, an optional change against a named period, an optional trend beside the
+// value (named by `trendLabel`), so the label keeps the tile's whole width.
 const props = defineProps<{
+  trendLabel?: string;
   label: string;
   value: string;
   note?: string;
@@ -30,11 +32,11 @@ const hasTrend = computed(() => (props.trend ?? []).filter((v) => v !== null).le
 
 <template>
   <div class="tile card">
-    <div class="top">
-      <div class="label">{{ label }}</div>
-      <Sparkline v-if="hasTrend" class="spark" :values="trend!" :width="56" :height="18" />
+    <div class="label">{{ label }}</div>
+    <div class="figure">
+      <div class="value">{{ value }}</div>
+      <Sparkline v-if="hasTrend" class="spark" :values="trend!" :width="56" :height="18" :label="trendLabel" />
     </div>
-    <div class="value">{{ value }}</div>
     <div class="meta">
       <div v-if="delta" class="line">
         <span class="delta" :class="delta.tone">{{ delta.arrow }} {{ delta.text }}</span>
@@ -57,15 +59,15 @@ const hasTrend = computed(() => (props.trend ?? []).filter((v) => v !== null).le
   color: var(--ink-2);
   min-width: 0;
 }
-.top {
+.figure {
+  margin-top: 6px;
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 8px;
-  min-height: 18px;
+  gap: 4px 8px;
 }
 .value {
-  margin-top: 6px;
   font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;

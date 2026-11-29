@@ -385,6 +385,82 @@
         "value": 0,
         "tolerance": 0.01
       }
+    },
+    "back-to-list@1440x900": {
+      "screen_only.actions": {
+        "value": 4,
+        "tolerance": 0
+      },
+      "screen_only.looks": {
+        "value": 4,
+        "tolerance": 0
+      },
+      "screen_only.steers": {
+        "value": 0,
+        "tolerance": 0
+      },
+      "screen_only.time_to_act_steps.max": {
+        "value": 1,
+        "tolerance": 0.05
+      },
+      "glance_cost.median": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "glance_cost.p95": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "reading_load.max": {
+        "value": 164,
+        "tolerance": 8.2
+      },
+      "reading_load.median": {
+        "value": 124,
+        "tolerance": 6.2
+      },
+      "layout_shift.score": {
+        "value": 0.0051,
+        "tolerance": 0.01
+      }
+    },
+    "back-to-list@1280x720": {
+      "screen_only.actions": {
+        "value": 4,
+        "tolerance": 0
+      },
+      "screen_only.looks": {
+        "value": 4,
+        "tolerance": 0
+      },
+      "screen_only.steers": {
+        "value": 0,
+        "tolerance": 0
+      },
+      "screen_only.time_to_act_steps.max": {
+        "value": 1,
+        "tolerance": 0.05
+      },
+      "glance_cost.median": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "glance_cost.p95": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "reading_load.max": {
+        "value": 142,
+        "tolerance": 7.1
+      },
+      "reading_load.median": {
+        "value": 123.5,
+        "tolerance": 6.18
+      },
+      "layout_shift.score": {
+        "value": 0.0081,
+        "tolerance": 0.01
+      }
     }
   }
 }

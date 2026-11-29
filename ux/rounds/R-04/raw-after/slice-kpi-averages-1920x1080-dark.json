@@ -1,0 +1,48 @@
+{
+  "scenario": "slice-kpi-averages",
+  "variant": "A",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "theme": "dark",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "slice-kpi-averages-1920x1080-dark-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the 24 h slice",
+      "shot": "slice-kpi-averages-1920x1080-dark-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "shot": "slice-kpi-averages-1920x1080-dark-02.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 1,
+    "screen_only.looks": 2,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 1,
+    "reading_load.max": 142,
+    "reading_load.median": 142,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the 24 h slice: 1",
+    "act the 24 h slice",
+    "look the target: 1"
+  ]
+}
