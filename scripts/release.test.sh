@@ -225,4 +225,30 @@ sed 's/node-version: "22"/node-version: "20"/' "$root/.github/workflows/release.
   || fail "workflows: another Node version in release.yml is not seen"
 n=$((n + 1))
 
+# The x86_64 macOS and Windows builds turn loop alignment off, in the local config and in the
+# release workflow, whose RUSTFLAGS replaces the config's.
+for t in x86_64-apple-darwin x86_64-pc-windows-msvc; do
+  awk -v t="[target.$t]" '$0 == t {s = 1; next} /^\[/ {s = 0} s && /llvm-args=-align-loops=1/ {f = 1} END {exit !f}' \
+    "$root/.cargo/config.toml" || fail "align-loops: .cargo/config.toml does not set it for $t"
+  grep -E "case \"\\\$TARGET\" in .*$t.*llvm-args=-align-loops=1" "$root/.github/workflows/release.yml" > /dev/null \
+    || fail "align-loops: release.yml does not set it for $t"
+  n=$((n + 1))
+done
+
+# release-scan.sh with a stub scanner that refuses a file holding the word MARKED.
+scan=$here/release-scan.sh
+stub=$work/stub-gates
+printf '#!/bin/sh\nshift; shift; shift\nfor f in "$@"; do if grep -q MARKED "$f"; then echo "stub: $f breaks 1 rule"; exit 1; fi; done\n' > "$stub"
+chmod +x "$stub"
+mkdir -p "$work/scan/clean/a-1" "$work/scan/marked/b-1" "$work/scan/none"
+printf 'plain\n' > "$work/scan/clean/a-1/agenticspec"
+printf 'x MARKED y\n' > "$work/scan/marked/b-1/agenticspec"
+(cd "$work/scan/clean" && tar -czf a-1.tar.gz a-1 && rm -r a-1)
+(cd "$work/scan/marked" && tar -czf b-1.tar.gz b-1 && rm -r b-1)
+expect 0 "release-scan: a clean archive" env B10X_GATES="$stub" sh "$scan" "$work/scan/clean"
+grep -q 'a-1.tar.gz: 1 file(s) clean' "$work/out" || fail "release-scan: the clean archive is not named"
+expect 1 "release-scan: an archive whose member breaks a rule" env B10X_GATES="$stub" sh "$scan" "$work/scan/marked"
+grep -q 'b-1.tar.gz: stub: b-1/agenticspec breaks' "$work/out" || fail "release-scan: the refused member is not named"
+expect 1 "release-scan: no archive" env B10X_GATES="$stub" sh "$scan" "$work/scan/none"
+
 echo "release.test: $n cases passed"
