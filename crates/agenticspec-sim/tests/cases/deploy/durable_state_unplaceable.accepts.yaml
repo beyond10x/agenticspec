@@ -1,0 +1,8 @@
+format: agenticspec-cloudspec-accepts/1
+cloudspec_commit: null
+unit_kinds: [core, service, agent]
+shapes: [service, job, scheduled]
+roles: [core-runtime, start-jobs, agent-runtime, model-route, operator-ui, control-plane-ui, ui]
+interface_ports: true
+env_forms: [served_names]
+ui_upstream_keys: [unit, port, path]

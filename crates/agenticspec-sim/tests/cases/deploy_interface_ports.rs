@@ -6,7 +6,7 @@
 //! protocol}}`; `deploy check` refuses a unit whose Interface ports are not those
 //! (`unit_ports_mismatch`).
 
-use super::common::{repo_root, scratch};
+use super::common::{accepts_hosting_core_runtime, repo_root, scratch};
 use agenticspec_sim::cli::{self, BundleOptions};
 use agenticspec_sim::deploy::bundle;
 use agenticspec_sim::doc::{load_yaml, parse_yaml};
@@ -23,7 +23,8 @@ const INTERFACE: [&str; 5] = [
 ];
 
 /// A binding of the workstation that refines the base of its refusing bindings (every
-/// destination declared, its tree mounted) with `extra`.
+/// destination declared, its tree mounted) with `extra`. The core runs a pinned image of the
+/// target's local store: cloudspec runs no core runtime by role.
 fn binding(dir: &Path, extra: &str) -> PathBuf {
     let base =
         repo_root().join("crates/agenticspec-sim/tests/cases/deploy/egress/workstation.yaml");
@@ -31,7 +32,7 @@ fn binding(dir: &Path, extra: &str) -> PathBuf {
     std::fs::write(
         &file,
         format!(
-            "format: agenticspec-binding/1\nbinding: interface\narchitecture: workstation\nrefines: {}\n{extra}",
+            "format: agenticspec-binding/1\nbinding: interface\narchitecture: workstation\nrefines: {}\ntarget: {{images: local}}\nruntimes:\n  core: {{image: agenticspec-core, tag: dev}}\n{extra}",
             base.display()
         ),
     )
@@ -206,7 +207,10 @@ fn an_export_served_by_a_part_of_another_unit_puts_its_ports_there() {
             agents.join("coder.yaml").display()
         ),
     );
-    let v = bundle_of(&workstation(), &file);
+    // The gateway and the build pool are service units the binding gives no image: their role
+    // `core-runtime` is not cloudspec's (`deploy_kinds`).
+    let v = bundle_under(&workstation(), &file, &accepts_hosting_core_runtime())
+        .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
     assert_eq!(
         interface_of(&v, "gateway"),
         vec![
@@ -228,7 +232,10 @@ fn an_export_served_by_a_part_of_another_unit_puts_its_ports_there() {
     for u in ["operator", "worker", "builds"] {
         assert_eq!(interface_of(&v, u), Vec::<Value>::new(), "unit {u}");
     }
-    check_tampered(&dir, &v, |_| {}).unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+    let file = dir.join("bundle.yaml");
+    std::fs::write(&file, bundle::write(&v)).unwrap();
+    cli::deploy_check(&file, Some(&accepts_hosting_core_runtime()))
+        .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
 }
 
 #[test]

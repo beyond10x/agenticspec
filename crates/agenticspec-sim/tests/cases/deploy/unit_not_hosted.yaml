@@ -2,7 +2,7 @@ format: agenticspec-binding/1
 binding: unit-not-hosted
 architecture: scheduled-loops
 refines: egress/scheduled-loops.yaml
-summary: The nightly sweep as a scheduled unit, on a target whose accepted list (unit_not_hosted.accepts.yaml) has no scheduled units.
+summary: The nightly sweep as a scheduled unit, an agent unit of shape scheduled, on a target whose accepted list (unit_not_hosted.accepts.yaml) has no shape scheduled.
 parts:
   gateway: {state: service}
   builds: {state: service}

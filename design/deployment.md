@@ -127,7 +127,7 @@ the units, their part instances and the links that cross units; a refusal lists 
 | `scheduled_with_inputs` | a `scheduled` unit holds a part with an input other than its trigger, or neither a clock nor a cron rule wakes it |
 | `schedule_not_cron` | a `scheduled` unit without a cron rule of the binding whose clock's `every` no cron rule states exactly (K18); in a written bundle, also a unit whose `schedule` is not that rule |
 | `core_count` | not exactly one `core` |
-| `unit_not_hosted` | a unit kind or a role the copy of cloudspec's accepted list (K16) does not hold |
+| `unit_not_hosted` | a unit kind, an agent unit's shape or a role the copy of cloudspec's accepted list (K16) does not hold; a unit is checked by the kind and shape the bundle writes it with (`job` and `scheduled` are agent units of that shape) |
 | `image_unpinned` | with `target.images: local`, a runtime, a part's `image` or a listed unit's `image` with neither `tag` nor `digest` (with `registry`, the default, one without its repository digest is refused as a binding of the wrong form) |
 | `unit_image_conflict` | parts of one core or service unit name different images (`parts.<p>.image`) and the unit names none (`packing.units[].image`); K19 |
 | `unit_image_missing` | a core or service unit holds a runtime part (block `runtime`) and has no image of its own, of its parts or, for the core unit only, `runtimes.core`; names the unit and its runtime parts; K19 |
@@ -395,7 +395,7 @@ semantics, `on_message` and `on_event` triggers, spawned sub-agents, principal p
   file: its translator story (`translate-in-agenticspec`) takes copies of these fixtures as its
   sample inputs, with no lock on an agenticspec commit, and tests that each translates with full
   coverage, every loss named.
-- agenticspec holds a copy of cloudspec's accepted unit kinds and roles, `bundles/cloudspec-accepts.yaml`,
+- agenticspec holds a copy of cloudspec's accepted unit kinds, shapes and roles, `bundles/cloudspec-accepts.yaml`,
   with the cloudspec commit it came from. `deploy bundle`, admission (`unit_not_hosted`) and a test
   fail when a bundle would carry a kind or role not in it.
 - A change of the bundle's meaning raises the format to `/2`; cloudspec registers a translator per
