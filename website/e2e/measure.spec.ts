@@ -1,14 +1,16 @@
 // The Measure step of a round (not part of task check:site): every docs task at every gating and
 // measured viewport in both themes, played by the screen-only user, with the layout contract and
 // axe-core at every moment and a screenshot 0.75 s after it; then every page of the sitemap in
-// both themes: axe-core at every viewport (S-02, T2), the layout contract at every viewport, console errors. Writes
-// target/site-ux/measure/; e2e/report.spec.ts turns it into the round's report.
+// both themes: every axe-core rule once per page and theme, the rules that depend on the width at
+// every other viewport (S-02, T2; S-04, T1), the layout contract at every viewport, console errors.
+// Each record keeps when its test started and ended, so the report can bound the round's time.
+// Writes target/site-ux/measure/; e2e/report.spec.ts turns it into the round's report.
 
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {test} from '@playwright/test';
 import {Bot, settle, shiftObserver, where} from './bot';
 import {frameProblems, watchFrames} from './frames';
-import {axeLines, axeOnce, contract, overflow, type AxeHit} from './layout';
+import {axeLines, axeOnce, contract, LAYOUT_RULES, overflow, type AxeHit} from './layout';
 import {target, truth} from './scenarios';
 import {adapter, card, OUT, open, ROOT} from './site';
 
@@ -28,6 +30,8 @@ export interface Run {
   metrics: Record<string, number | null>;
   completion: {seen: number; wrong: string | null; error: string | null};
   log: string[];
+  /** When the test started and ended, in ms since the epoch. */
+  ms: {start: number; end: number};
 }
 
 export interface PageRun {
@@ -38,6 +42,7 @@ export interface PageRun {
   layout: Record<string, string[]>;
   errors: string[];
   frames: string[];
+  ms: {start: number; end: number};
 }
 
 const DIR = `${OUT}measure/`;
@@ -51,6 +56,7 @@ for (const name of adapter.scenarios) {
     for (const theme of adapter.themes) {
       const id = `${name}-${vp.width}x${vp.height}-${theme}`;
       test(id, async ({page}) => {
+        const start = Date.now();
         const c = card(name);
         mkdirSync(`${DIR}shots`, {recursive: true});
         await page.setViewportSize({width: vp.width, height: vp.height});
@@ -86,6 +92,7 @@ for (const name of adapter.scenarios) {
           metrics: {...(await bot.metrics())},
           completion,
           log: bot.log,
+          ms: {start, end: Date.now()},
         };
         writeFileSync(`${DIR}${id}.json`, `${JSON.stringify(run, null, 2)}\n`);
       });
@@ -102,6 +109,7 @@ function allPaths(): string[] {
 for (const path of allPaths()) {
   for (const theme of adapter.themes) {
     test(`sweep ${path} ${theme}`, async ({page}) => {
+      const start = Date.now();
       mkdirSync(`${DIR}pages`, {recursive: true});
       const errors: string[] = [];
       page.on('console', (m) => {
@@ -113,17 +121,22 @@ for (const path of allPaths()) {
       await open(page, path, theme);
       await settle(page);
       const frameIssues = await frameProblems(page, statuses);
-      // axe-core at every viewport in both themes (a box that scrolls on a phone only fails there),
-      // the layout contract at every viewport in the metric theme.
+      // Every axe-core rule at the first gating viewport in both themes. In the metric theme, at
+      // every other viewport, the rules that depend on the width (a box that scrolls on a phone
+      // only fails there) and the layout contract. Colours do not change with the width, and the
+      // task runs scan their pages with every rule at every viewport and theme (S-04, T1).
       const axe: Record<string, AxeHit[]> = {};
       const layout: Record<string, string[]> = {};
-      for (const vp of viewports) {
-        await page.setViewportSize({width: vp.width, height: vp.height});
-        await settle(page);
-        axe[`${vp.width}x${vp.height}`] = await axeOnce(page, theme);
+      for (const [i, vp] of viewports.entries()) {
+        if (i > 0 && theme !== adapter.metric_viewport_theme) break;
+        if (i > 0) {
+          await page.setViewportSize({width: vp.width, height: vp.height});
+          await settle(page);
+        }
+        axe[`${vp.width}x${vp.height}`] = await axeOnce(page, theme, '', i === 0 ? undefined : LAYOUT_RULES);
         if (theme === adapter.metric_viewport_theme) layout[`${vp.width}x${vp.height}`] = await overflow(page);
       }
-      const run: PageRun = {path, theme, axe, layout, errors, frames: frameIssues};
+      const run: PageRun = {path, theme, axe, layout, errors, frames: frameIssues, ms: {start, end: Date.now()}};
       writeFileSync(`${DIR}pages/${path.replace(/[^A-Za-z0-9_-]+/g, '_')}-${theme}.json`, `${JSON.stringify(run, null, 2)}\n`);
     });
   }

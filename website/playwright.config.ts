@@ -22,9 +22,10 @@ if (port === 8471 || port === 8472) throw new Error(`port ${port} serves the hum
 const origin = `http://127.0.0.1:${port}`;
 
 // The bound of the whole run: 120 s for the gate (projects gates and ratchet); 14 min for a round,
-// the projects measure and report, which play every task at five viewports and sweep every page
-// (about 7 min at 2 workers in S-01), whether SITE_UX_ROUND is set or the project is named alone
-// (S-02, T9). Each test is still killed at 60 s.
+// the projects measure and report, which play every task at five viewports and sweep every page,
+// whether SITE_UX_ROUND is set or the project is named alone (S-02, T9). Each test is still killed
+// at 60 s. The round is not given more: e2e/report.spec.ts fails it when the measure step takes
+// more than 600 s (S-03 took 13.0 min, S-04 before its cheaper sweep 12.2 min; S-03, T1).
 const projectArgs = process.argv.flatMap((a, i, all) => (a.startsWith('--project=') ? [a.slice(10)] : a === '--project' ? [all[i + 1] ?? ''] : []));
 const round = !!process.env.SITE_UX_ROUND || projectArgs.some((p) => p === 'measure' || p === 'report');
 

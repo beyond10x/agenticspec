@@ -53,7 +53,6 @@ test('SUF-003 the layer map shows the harness card in its first screen at 1440x9
 });
 
 test('SUF-004 a filter chip of the KPI catalogue names its label and its count apart', async ({page}) => {
-  test.fail(true, 'SUF-004 open');
   await at(page, '/docs/kpis-catalogue');
   const names = await page.locator('.as-kpis__chips').getByRole('button').evaluateAll((bs) => bs.map((b) => (b as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
   const fused = (await page.locator('.as-kpis__chips').ariaSnapshot()).split('\n').filter((l) => /button "[^"]*[a-z]\d+"/.test(l));
@@ -84,7 +83,6 @@ test('SUF-006 the KPI catalogue table does not scroll sideways at 1024x768', asy
 });
 
 test('SUF-007 no table or lifecycle of the harness page scrolls sideways at 1024x768', async ({page}) => {
-  test.fail(true, 'SUF-007 open');
   await at(page, '/docs/blocks/4-agent/harness', {width: 1024, height: 768});
   expect((await overflow(page)).filter((p) => p.startsWith('scrolls sideways'))).toEqual([]);
 });
@@ -199,9 +197,41 @@ test('SUF-015 a linked type name in a table of the harness or trigger page never
   expect(await brokenOnBlockPages(page, 'table td a > code'), 'linked type names broken inside the name').toEqual([]);
 });
 
-test('SUF-015 no one-word code in a table of the harness or trigger page breaks over two lines at the gating viewports', async ({page}) => {
-  test.fail(true, 'SUF-015 open: command, error and builtin names in columns without a linked type still break');
-  expect(await brokenOnBlockPages(page, 'table code'), 'names broken inside a word').toEqual([]);
+/**
+ * The parts of the article's table code that run over more than one line: a part is the text
+ * between two spaces or break points (`<wbr>`), so a name may break between its words
+ * (`Compaction` `Did` `Not` `Shrink`) and never inside one.
+ */
+async function brokenParts(page: Page): Promise<string[]> {
+  return page.locator('main article').evaluate((a) => {
+    const out: string[] = [];
+    for (const c of Array.from(a.querySelectorAll('table code'))) {
+      if ((c as HTMLElement).offsetParent === null) continue;
+      const walker = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const text = n.textContent ?? '';
+        for (const m of text.matchAll(/\S+/g)) {
+          const r = document.createRange();
+          r.setStart(n, m.index ?? 0);
+          r.setEnd(n, (m.index ?? 0) + m[0].length);
+          const lines = new Set(Array.from(r.getClientRects()).filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+          if (lines.size > 1) out.push(`${(c.textContent ?? '').trim()} ("${m[0]}")`);
+        }
+      }
+    }
+    return out;
+  });
+}
+
+test('SUF-015 no code in a table of the harness or trigger page breaks inside a word at the gating viewports', async ({page}) => {
+  const broken: string[] = [];
+  for (const vp of adapter.gating_viewports) {
+    for (const path of ['/docs/blocks/4-agent/harness', '/docs/blocks/7-collaboration/trigger']) {
+      await at(page, path, vp);
+      broken.push(...[...new Set(await brokenParts(page))].map((c) => `${vp.width}x${vp.height} ${path}: ${c}`));
+    }
+  }
+  expect(broken, 'code broken inside a word').toEqual([]);
 });
 
 test('SUF-016 the Building blocks page states one number of blocks and layers', async ({page}) => {
@@ -218,6 +248,58 @@ test('SUF-017 the ToolCall lifecycle names its end states in visible text', asyn
   const words = await fig.evaluate((f) => Array.from(f.querySelectorAll(':scope > :not(div), :scope > div > :not(svg)')).map((e) => (e as HTMLElement).innerText).join(' '));
   expect(words).toMatch(/Ends in/);
   for (const s of ['Completed', 'CouldNotRead', 'Denied', 'Failed']) expect(words, `end state ${s} in words`).toContain(s);
+});
+
+test('SUF-019 the ladder page does not scroll sideways as a page at the measured viewports', async ({page}) => {
+  test.fail(true, 'SUF-019 open');
+  const wide: string[] = [];
+  for (const vp of adapter.measured_viewports) {
+    await at(page, '/docs/ladder', vp);
+    wide.push(...(await overflow(page)).filter((p) => p.startsWith('page scrolls') || p.startsWith('runs past')).slice(0, 2).map((p) => `${vp.width}x${vp.height} ${p}`));
+  }
+  expect(wide).toEqual([]);
+});
+
+/** The boxes of `path` that scroll sideways at each gating viewport. */
+async function boxesAtGating(page: Page, path: string): Promise<string[]> {
+  const out: string[] = [];
+  for (const vp of adapter.gating_viewports) {
+    await at(page, path, vp);
+    out.push(...(await overflow(page)).filter((p) => p.startsWith('scrolls sideways')).map((p) => `${vp.width}x${vp.height} ${path}: ${p}`));
+  }
+  return out;
+}
+
+test('SUF-020 the rule table of the scenarios page does not scroll sideways at the gating viewports', async ({page}) => {
+  expect(await boxesAtGating(page, '/docs/scenarios')).toEqual([]);
+});
+
+test('SUF-020 no box of the deployment and catalog pages scrolls sideways at the gating viewports', async ({page}) => {
+  test.fail(true, 'SUF-020 open: the deployment lifecycle and the catalog table');
+  expect([...(await boxesAtGating(page, '/docs/blocks/9-composition/deployment')), ...(await boxesAtGating(page, '/docs/catalog'))]).toEqual([]);
+});
+
+test('SUF-023 every status chip of the KPI catalogue reads the words of the status cells', async ({page}) => {
+  await at(page, '/docs/kpis-catalogue');
+  const cells = new Set(await page.locator('.as-kpis tbody tr').evaluateAll((trs) => trs.map((tr) => (tr.lastElementChild as HTMLElement).innerText.trim())));
+  const chips = await page.locator('.as-kpis__group[aria-label="Status"] .as-chip').evaluateAll((bs) =>
+    bs.map((b) => Array.from(b.childNodes).filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join('').trim()),
+  );
+  expect(chips.length).toBeGreaterThan(0);
+  expect(chips.filter((c) => !cells.has(c)), 'chip words that no status cell reads').toEqual([]);
+});
+
+test('SUF-024 every count of every layer map card is inside its card at 1440x900', async ({page}) => {
+  await at(page, '/docs/blocks');
+  const out = await page.locator('.as-map .as-card').evaluateAll((cards) =>
+    cards.flatMap((c) => {
+      const r = c.getBoundingClientRect();
+      return Array.from(c.querySelectorAll('.as-card__meta > span'))
+        .filter((s) => { const b = s.getBoundingClientRect(); return b.right > r.right - 1 || b.bottom > r.bottom - 1; })
+        .map((s) => `${c.querySelector('.as-card__name')?.textContent}: ${(s as HTMLElement).innerText}`);
+    }),
+  );
+  expect(out, 'counts that run past the edge of their card').toEqual([]);
 });
 
 /** The row of a Types table whose anchor is `id`: its top against the navbar's bottom, and whether it is drawn apart from another row of its stripe. */
