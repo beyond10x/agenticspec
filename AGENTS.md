@@ -565,8 +565,11 @@ bot is `b10x-gates bot --repository beyond10x/agenticspec -- <git command>`:
    `sh scripts/release-check.sh <version>` passes and `slot task check` is green on it.
 2. A bot pull request to `main`, merged by the bot with a merge commit when its checks are green,
    among them the `Package` job of `Release` for every target.
-3. An annotated tag on that merge commit: `tag -a <version> -m "agenticspec <version>" <commit>`,
-   then `push origin refs/tags/<version>`.
+3. Tag only after main CI is green on the merge commit: every run of the `push` event on that
+   commit has ended with success (`gh run list --repo beyond10x/agenticspec --commit <commit>`).
+   Then an annotated tag on that merge commit: `tag -a <version> -m "agenticspec <version>"
+   <commit>`, then `push origin refs/tags/<version>`. A tag that is out is never moved or deleted;
+   a red run on main after it is reported to the owner.
 4. The tag starts `Release`. Wait for it in the background; read a red run with
    `gh run view <run> --repo beyond10x/agenticspec --log-failed`. A runner fault is re-run once
    (`b10x-gates gh --repository beyond10x/agenticspec -- run rerun <run>`); a fault of the tree
