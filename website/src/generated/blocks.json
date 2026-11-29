@@ -831,13 +831,13 @@
       "to": "principal"
     },
     {
-      "count": 10,
+      "count": 11,
       "d": "M557 904 L527 904",
       "from": "harness",
       "to": "agent"
     },
     {
-      "count": 7,
+      "count": 8,
       "d": "M647.8 950 C647.8 975 654.8 975 654.8 1000",
       "from": "harness",
       "to": "tool"

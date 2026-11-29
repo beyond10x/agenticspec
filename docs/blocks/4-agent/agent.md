@@ -26,7 +26,7 @@ The definition of an agent. An agent is a principal of kind Agent with a name. I
 
 ## Used by
 
-- [harness](harness.md) · layer 4 · 10 references
+- [harness](harness.md) · layer 4 · 11 references
 - [work](../5-work/work.md) · layer 5 · 7 references
 - [trigger](../7-collaboration/trigger.md) · layer 7 · 6 references
 
