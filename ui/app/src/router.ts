@@ -4,7 +4,7 @@
 import { ref } from 'vue';
 
 export type Route =
-  | { page: 'overview' }
+  | { page: 'overview'; query?: string }
   | { page: 'session'; sessionId: string }
   | { page: 'embed.session'; sessionId: string }
   | { page: 'embed.timeline'; sessionId: string }
@@ -24,7 +24,7 @@ export function parse(path: string): Route {
 export function href(route: Route): string {
   switch (route.page) {
     case 'overview':
-      return '/';
+      return route.query ? `/?${route.query}` : '/';
     case 'session':
       return `/session/${encodeURIComponent(route.sessionId)}`;
     case 'embed.session':
@@ -36,9 +36,25 @@ export function href(route: Route): string {
   }
 }
 
+/**
+ * Version B of design decision R-03-D1 (ux/rounds/R-04/decision.md), opened with ?layout=b and kept
+ * for the life of the page: on a session with a found check, the Agents and Checks row stands above
+ * the timeline. A is the default.
+ */
+export const layoutB = typeof location !== 'undefined' && new URLSearchParams(location.search).get('layout') === 'b';
+
 export const route = ref<Route>(typeof location === 'undefined' ? { page: 'overview' } : parse(location.pathname));
 
+// The list's search and slice, as the overview left them in its address when a session was opened.
+let listQuery = '';
+
+/** The way back to the list, with the search and the slice it had. */
+export function backToList(): Route {
+  return { page: 'overview', query: listQuery || undefined };
+}
+
 export function go(to: Route): void {
+  if (route.value.page === 'overview' && to.page === 'session') listQuery = location.search.replace(/^\?/, '');
   const url = href(to);
   if (location.pathname !== url) history.pushState(null, '', url);
   route.value = to;

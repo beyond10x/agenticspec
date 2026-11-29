@@ -174,14 +174,9 @@ const totals = computed(() => {
         <h1>Sessions</h1>
         <p class="secondary sub">
           <template v-if="!loading">
-            <template v-if="searching">
-              {{ plural(totals.count, 'session') }} matching in the last {{ slice(sliceId).label }} ·
-              {{ money(totals.cost) }} at API list price
-            </template>
-            <template v-else>
-              {{ plural(totals.count, 'session') }} in the last {{ slice(sliceId).label }} ·
-              {{ money(totals.cost) }} at API list price
-            </template>
+            <template v-if="searching">{{ plural(totals.count, 'session') }} matching in the last {{ slice(sliceId).label }}</template>
+            <template v-else>{{ plural(totals.count, 'session') }} in the last {{ slice(sliceId).label }}</template>
+            · {{ money(totals.cost) }}<span class="price"> at API list price</span>
           </template>
           <template v-else>Reading the store…</template>
         </p>
@@ -267,6 +262,11 @@ const totals = computed(() => {
   color: var(--bad-text);
 }
 @media (max-width: 720px) {
+  /* The heading keeps one line with and without a search, so the box under it stays put (UXF-016);
+     on a phone it drops the words of the price, which the session page still names. */
+  .sub .price {
+    display: none;
+  }
   .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;

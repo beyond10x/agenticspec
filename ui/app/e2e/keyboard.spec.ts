@@ -6,9 +6,9 @@ import { settle, TYPING_PAUSE_MS, where } from './bot.ts';
 import { open } from './harness.ts';
 import { adapter, card, SCENARIOS } from './scenarios.ts';
 
-async function tabTo(page: Page, l: Locator, what: string): Promise<void> {
+async function tabTo(page: Page, l: Locator, what: string, key = 'Tab'): Promise<void> {
   for (let i = 0; i < 120; i++) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(key);
     if (await l.first().evaluate((el) => el === document.activeElement)) return;
   }
   throw new Error(`Tab never reaches ${what}`);
@@ -43,6 +43,17 @@ const KEYS: Record<string, (page: Page, input: Record<string, string>) => Promis
     await page.keyboard.press('Enter');
   },
   async 'embed-session'() {},
+  async 'back-to-list'(page, input) {
+    await tabTo(page, page.getByRole('searchbox', { name: 'Search sessions' }), 'the search box');
+    await page.keyboard.type(input.search);
+    await page.waitForTimeout(TYPING_PAUSE_MS);
+    await settle(page);
+    await tabTo(page, page.getByRole('row').filter({ hasText: input.session }), 'the session row');
+    await page.keyboard.press('Enter');
+    await settle(page);
+    await tabTo(page, page.getByRole('link', { name: input.back }), 'the way back', 'Shift+Tab');
+    await page.keyboard.press('Enter');
+  },
 };
 
 const vp = adapter.gating_viewports[0];

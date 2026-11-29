@@ -30,7 +30,19 @@ export interface Adapter {
   always_visible: AlwaysVisible[];
   metric_viewport_theme: 'light' | 'dark';
   axe_tags: string[];
+  /** The open design decision (SKILL.md § 3.4): its B is built behind an address parameter and measured beside A. */
+  decision?: Decision | null;
 }
+
+export interface Decision {
+  id: string;
+  finding: string;
+  b: string;
+  param: string;
+  scenarios: string[];
+}
+
+export type Variant = 'A' | 'B';
 
 export const adapter: Adapter = JSON.parse(readFileSync(`${UX}adapter.json`, 'utf8'));
 
@@ -43,6 +55,20 @@ interface Card {
 
 export function card(name: string): Card {
   return JSON.parse(readFileSync(`${UX}scenarios/${name}/scenario.json`, 'utf8'));
+}
+
+/** The start address of a scenario in a version: B adds the decision's address parameter. */
+export function startOf(c: Card, variant: Variant): string {
+  if (variant === 'A' || !adapter.decision) return c.start;
+  return `${c.start}${c.start.includes('?') ? '&' : '?'}${adapter.decision.param}`;
+}
+
+/** The runs of a viewport set: every scenario on A, and the decision's scenarios on B. */
+export function variants(): { name: string; variant: Variant }[] {
+  return [
+    ...adapter.scenarios.map((name) => ({ name, variant: 'A' as const })),
+    ...(adapter.decision?.scenarios ?? []).map((name) => ({ name, variant: 'B' as const })),
+  ];
 }
 
 export interface Scenario {
@@ -61,13 +87,39 @@ const tileValue = (page: Page, label: string) =>
     .filter({ has: page.locator('.label', { hasText: new RegExp(`^${label}$`) }) })
     .locator('.value');
 
+const rowsAre = async (page: Page, rows: string[]) =>
+  JSON.stringify((await page.locator('tbody tr .title').allTextContents()).map((t) => t.trim())) === JSON.stringify(rows);
+
+/** The overview's heading and tiles show the card's truth.heading and truth.tiles, where the card names them. */
+async function figuresShow(page: Page, c: Card): Promise<boolean> {
+  if (c.truth.heading !== undefined && !((await page.locator('h1 + .sub').textContent()) ?? '').includes(c.truth.heading as string)) return false;
+  for (const [label, value] of Object.entries((c.truth.tiles ?? {}) as Record<string, string>)) {
+    if ((await tileValue(page, label).textContent())?.trim() !== value) return false;
+  }
+  return true;
+}
+
 export const SCENARIOS: Record<string, Scenario> = {
   'find-session-by-search': {
     act: (bot, c) => bot.type(bot.page.getByRole('searchbox', { name: 'Search sessions' }), c.input.search, 'the search box'),
     target: (page, c) => sessionRow(page, (c.truth.rows as string[])[0]),
     async truth(page, c) {
-      const titles = (await page.locator('tbody tr .title').allTextContents()).map((t) => t.trim());
-      return JSON.stringify(titles) === JSON.stringify(c.truth.rows);
+      return (await rowsAre(page, c.truth.rows as string[])) && (await figuresShow(page, c));
+    },
+  },
+
+  'back-to-list': {
+    async act(bot, c) {
+      await bot.type(bot.page.getByRole('searchbox', { name: 'Search sessions' }), c.input.search, 'the search box');
+      await bot.click(sessionRow(bot.page, c.input.session), `the row of ${c.input.session}`);
+      await bot.click(bot.page.getByRole('link', { name: c.input.back }), 'the way back to the list');
+    },
+    target: (page, c) => sessionRow(page, (c.truth.rows as string[])[0]),
+    async truth(page, c) {
+      if ((await page.getByRole('searchbox', { name: 'Search sessions' }).inputValue()) !== c.truth.search) return false;
+      const slice = page.getByRole('group', { name: 'Time slice' }).getByRole('button', { name: c.truth.slice as string });
+      if ((await slice.getAttribute('aria-pressed')) !== 'true') return false;
+      return rowsAre(page, c.truth.rows as string[]);
     },
   },
 
@@ -79,11 +131,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       const pressed = await page.getByRole('group', { name: 'Time slice' }).getByRole('button', { name: c.input.slice }).getAttribute('aria-pressed');
       if (pressed !== 'true') return false;
       // The figures of 24 h equal those of the default 72 h on the fixtures; the heading tells them apart.
-      if (!((await page.locator('h1 + .sub').textContent()) ?? '').includes(c.truth.heading as string)) return false;
-      for (const [label, value] of Object.entries(c.truth.tiles as Record<string, string>)) {
-        if ((await tileValue(page, label).textContent())?.trim() !== value) return false;
-      }
-      return true;
+      return figuresShow(page, c);
     },
   },
 

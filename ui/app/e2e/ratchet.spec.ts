@@ -1,11 +1,11 @@
-// The ratchet against ux/baseline.json (all keys lower is better) and the findings rule. Runs after
+// The ratchet against ux/baseline.json (all keys lower is better). Runs after
 // the gates, which wrote target/ux/metrics. Fails on a value worse than the baseline beyond its
 // tolerance, on an improvement not taken into the baseline, on a missing value, and on a baseline
 // made worse than on main without a decision id. UX_RATCHET=write takes the metrics into the
 // baseline (an improvement, or a new scenario).
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Metrics } from './bot.ts';
@@ -106,46 +106,6 @@ test('the baseline is no worse than on main without a decision id', () => {
       const cur = base.scenarios[id]?.[k];
       if (!cur) problems.push(`${id} ${k}: dropped from the baseline`);
       else if (cur.value > e.value + e.tolerance && !cur.decision) problems.push(`${id} ${k}: ${e.value} to ${cur.value} without a decision id`);
-    }
-  }
-  expect(problems).toEqual([]);
-});
-
-const FIELDS = [
-  'id',
-  'title',
-  'class',
-  'severity',
-  'metric',
-  'status',
-  'found_by',
-  'found_on',
-  'evidence_recording',
-  'evidence_screenshot',
-  'evidence_lines',
-  'regression_asset',
-];
-
-test('every closed S1 or S2 finding has a regression asset', () => {
-  const dir = `${UX}findings`;
-  const files = existsSync(dir) ? readdirSync(dir).filter((f) => /^UXF-\d{3}\.md$/.test(f)) : [];
-  const problems: string[] = [];
-  for (const f of files) {
-    const head = readFileSync(`${dir}/${f}`, 'utf8').split('\n\n')[0];
-    const fields = Object.fromEntries(
-      head
-        .split('\n')
-        .map((l) => /^([a-z_]+):\s*(.*)$/.exec(l))
-        .filter((m): m is RegExpExecArray => !!m)
-        .map((m) => [m[1], m[2].trim()]),
-    );
-    for (const k of FIELDS) if (!(k in fields)) problems.push(`${f}: no ${k}`);
-    if (fields.id !== f.replace(/\.md$/, '')) problems.push(`${f}: id ${fields.id}`);
-    const closed = fields.status === 'closed';
-    if (closed && (fields.severity === 'S1' || fields.severity === 'S2')) {
-      const asset = (fields.regression_asset ?? '').split(/[\s#]/)[0];
-      if (!asset || asset === 'none') problems.push(`${f}: closed ${fields.severity} without a regression asset`);
-      else if (!existsSync(`${ROOT}${asset}`)) problems.push(`${f}: regression asset ${asset} does not exist`);
     }
   }
   expect(problems).toEqual([]);

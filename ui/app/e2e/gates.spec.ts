@@ -1,18 +1,21 @@
 // Hard gates 1 to 5 of the ui-iteration-loop on every scenario, gating viewport and theme: the
 // screen-only user plays the scenario (L3) and the layout contract and axe-core run at every state
-// (L2). The light-theme runs write the scenario's metrics to target/ux/metrics for the ratchet.
+// (L2). The light-theme runs write the scenario's metrics to target/ux/metrics for the ratchet. The B
+// of an open design decision (ux/adapter.json `decision`) passes the same gates on its scenarios; its
+// metrics are written beside A's as <scenario>+B@<viewport>.json and the ratchet does not read them.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { Bot, settle, shiftObserver, where } from './bot.ts';
 import { open } from './harness.ts';
 import { axe, contract } from './layout.ts';
-import { adapter, card, OUT, SCENARIOS } from './scenarios.ts';
+import { adapter, card, OUT, SCENARIOS, startOf, variants } from './scenarios.ts';
 
-for (const name of adapter.scenarios) {
+for (const { name, variant } of variants()) {
+  const label = variant === 'B' ? `${name} on B` : name;
   for (const vp of adapter.gating_viewports) {
     for (const theme of adapter.themes) {
-      test(`${name} ${vp.width}x${vp.height} ${theme}`, async ({ page }) => {
+      test(`${label} ${vp.width}x${vp.height} ${theme}`, async ({ page }) => {
         const c = card(name);
         await page.setViewportSize(vp);
         await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -22,7 +25,7 @@ for (const name of adapter.scenarios) {
           for (const p of await contract(page)) problems.push(`${label}: ${p}`);
           for (const p of await axe(page)) problems.push(`${label}: ${p}`);
         };
-        await open(page, c.start, theme);
+        await open(page, startOf(c, variant), theme);
         const bot = new Bot(page, check);
         await settle(page);
         await check('start');
@@ -40,7 +43,7 @@ for (const name of adapter.scenarios) {
         if (theme === adapter.metric_viewport_theme) {
           mkdirSync(`${OUT}metrics`, { recursive: true });
           writeFileSync(
-            `${OUT}metrics/${name}@${vp.width}x${vp.height}.json`,
+            `${OUT}metrics/${name}${variant === 'B' ? '+B' : ''}@${vp.width}x${vp.height}.json`,
             `${JSON.stringify({ scenario: name, viewport: vp, metrics: await bot.metrics(), log: bot.log }, null, 2)}\n`,
           );
         }

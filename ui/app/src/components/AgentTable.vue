@@ -15,8 +15,8 @@ const maxCost = computed(() => Math.max(0.0001, ...props.lanes.map((l) => l.agen
       <tr>
         <th>Agent</th>
         <th class="r">Turns</th>
-        <th class="r hide-sm">Tool calls</th>
-        <th class="r hide-sm">Peak context</th>
+        <th class="r hide-sm hide-md">Tool calls</th>
+        <th class="r hide-sm hide-md">Peak context</th>
         <th class="r hide-sm" title="From the agent's first event to its last">Wall time</th>
         <th class="r">Cost</th>
       </tr>
@@ -37,8 +37,8 @@ const maxCost = computed(() => Math.max(0.0001, ...props.lanes.map((l) => l.agen
           <div class="muted small">{{ modelName(l.agent.model) }}</div>
         </td>
         <td class="r">{{ int(l.agent.turns) }}</td>
-        <td class="r hide-sm">{{ int(l.agent.tool_calls) }}</td>
-        <td class="r hide-sm">{{ compact(l.agent.context_max) }}</td>
+        <td class="r hide-sm hide-md">{{ int(l.agent.tool_calls) }}</td>
+        <td class="r hide-sm hide-md">{{ compact(l.agent.context_max) }}</td>
         <td class="r hide-sm">{{ duration((l.last - l.first) / 1000) }}</td>
         <td class="r cost">
           <span class="bar" aria-hidden="true"><span :style="{ width: `${(l.agent.cost_usd / maxCost) * 100}%` }" /></span>
@@ -50,6 +50,13 @@ const maxCost = computed(() => Math.max(0.0001, ...props.lanes.map((l) => l.agen
 </template>
 
 <style scoped>
+/* From 901 to 1100 px the table shares its row with the checks: two columns go, so an agent and its
+   model keep one line each (the tiles carry the tool calls and the peak context). */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .hide-md {
+    display: none;
+  }
+}
 .name {
   font-weight: 500;
 }

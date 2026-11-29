@@ -328,8 +328,10 @@ Beside the crates, `ui/` holds:
 
 ## UI changes (ui-iteration-loop)
 
-- `ux/adapter.json` is the adapter of the loop, and `ux/scenarios/*/scenario.json` holds the five
-  scenario cards and their truths.
+- `ux/adapter.json` is the adapter of the loop, and `ux/scenarios/*/scenario.json` holds the six
+  scenario cards and their truths. Its `decision` names the open design decision: its B is built
+  behind an address parameter (`?layout=b`), passes the same gates on the decision's scenarios and
+  is measured beside A in a round; the ratchet reads only A.
 - The fast loop runs in `task check:app` (`scripts/check-app.sh`): every scenario at the gating
   viewports 1440x900 and 1280x720 in both themes.
   - The screen-only user (`app/e2e/bot.ts`) plays each scenario.
@@ -341,13 +343,20 @@ Beside the crates, `ui/` holds:
     `UX_RATCHET=write npx playwright test --project=ratchet`. A worse one needs a decision id
     beside the value.
 - A round is measured by `task ux:round -- R-nn` into `ux/rounds/R-nn/` (report.md, round.json,
-  shots/, `ux/rounds/trend.md`), with the measured-only viewports too. Then:
+  raw/ with every run file, shots/, `ux/rounds/trend.md`), with the measured-only viewports too;
+  `task ux:round -- R-nn after` measures again after the change set into report-after.md,
+  round-after.json, raw-after/ and shots-after/ and writes the round's trend row. Every frame stays in
+  `target/ux/measure/R-nn[-after]/`, which no later round touches; a finding record cites only
+  files in the repository (the findings rule checks it). The pure parts of the round tools are in
+  `app/e2e/round-lib.ts`, tested by vitest (`app/e2e/round-lib.test.ts`). Then:
   - two fresh review agents write `review-heuristics.md` and `review-report.md`;
   - `triage.md` picks at most 5 changes;
   - each change is built test first, with its `ux/findings/UXF-nnn.md` and the test that is its
     regression asset.
 - Round screenshots come from the fixtures only, never from a real store.
-- A closed S1 or S2 finding without an existing regression asset fails the ratchet project.
+- A closed S1 or S2 finding without an existing regression asset fails the ratchet project, and so
+  does a record without `filed_in` (and `closed_in` once closed) or with evidence that is not in
+  the repository. The trend's open counts are recomputed from those two fields.
 - The docs site has its own adapter, `ux/site/adapter.json`, with scenario cards in
   `ux/site/scenarios/`, findings `ux/site/findings/SUF-nnn.md`, the baseline
   `ux/site/baseline.json` and rounds `ux/site/rounds/S-nn/` (`task ux:site-round -- S-nn`). Its

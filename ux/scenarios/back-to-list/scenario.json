@@ -1,0 +1,11 @@
+{
+  "name": "back-to-list",
+  "card": {
+    "persona": "An engineer who opened a match of a search in the last day and goes back to the list for another look.",
+    "task": "On the list of the last 24 h, search for the planner, open the session, go back to the list and find the same match there."
+  },
+  "start": "/?slice=24h",
+  "input": { "search": "planner", "session": "Fix the planner", "back": "← Sessions" },
+  "truth": { "search": "planner", "slice": "24 h", "rows": ["Fix the planner"] },
+  "expectations": ["the search box still holds the search", "the slice is still the one chosen", "the list shows the same match"]
+}

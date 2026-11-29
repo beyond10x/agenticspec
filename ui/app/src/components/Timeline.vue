@@ -33,6 +33,9 @@ onUnmounted(() => observer?.disconnect());
 const narrow = computed(() => width.value < 640);
 const labelW = computed(() => (narrow.value ? 104 : 176));
 const plotW = computed(() => Math.max(120, width.value - labelW.value - 8));
+// A time label is drawn right of its tick; at the plot's right end it ends at its tick instead, so it
+// stays inside the chart (11 px tabular digits, about 6.7 px a character).
+const tickEnds = (t: { x: number; label: string }) => t.x + 3 + t.label.length * 6.7 > plotW.value + 6;
 const laneH = 38;
 const costH = computed(() => (props.showCost ? 64 : 0));
 const axisH = 26;
@@ -287,7 +290,12 @@ function laneMeta(l: AgentLane): string {
         <g>
           <template v-for="(t, i) in sc.ticks" :key="`t${i}`">
             <line :x1="t.x" :x2="t.x" :y1="costH + axisH - 6" :y2="height - 4" class="grid" />
-            <text :x="t.x + 3" :y="costH + axisH - 9" class="tick">{{ t.label }}</text>
+            <text
+              :x="tickEnds(t) ? t.x - 3 : t.x + 3"
+              :y="costH + axisH - 9"
+              :text-anchor="tickEnds(t) ? 'end' : undefined"
+              class="tick"
+            >{{ t.label }}</text>
           </template>
         </g>
 

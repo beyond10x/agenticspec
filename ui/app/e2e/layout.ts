@@ -1,7 +1,8 @@
 // The layout contract (L2) and the accessibility gate, checked at every state of a scenario:
 // no horizontal page scroll and no element running past the viewport or scrolling sideways in
-// its box; no text cut off without its full value in a title; the always-visible elements of the
-// page 100 % in view and not covered; 0 serious or critical axe-core violations.
+// its box; no text of an svg running past the svg; no text cut off without its full value in a
+// title; the always-visible elements of the page 100 % in view and not covered; 0 serious or
+// critical axe-core violations.
 
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
@@ -14,7 +15,8 @@ export async function contract(page: Page): Promise<string[]> {
     const vw = document.documentElement.clientWidth;
     const name = (el: Element) => {
       const id = el.id ? `#${el.id}` : '';
-      const cls = typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/).join('.')}` : '';
+      const c = el.getAttribute('class') ?? '';
+      const cls = c.trim() ? `.${c.trim().split(/\s+/).join('.')}` : '';
       return `${el.tagName.toLowerCase()}${id}${cls}`;
     };
     if (document.documentElement.scrollWidth > vw + 1) out.push(`page scrolls sideways: ${document.documentElement.scrollWidth} > ${vw}`);
@@ -26,7 +28,17 @@ export async function contract(page: Page): Promise<string[]> {
       return false;
     };
     for (const el of Array.from(document.body.querySelectorAll('*'))) {
-      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
+      const svg = el.closest('svg');
+      if (svg && el.tagName.toLowerCase() !== 'svg') {
+        // Text drawn in an svg is held to the svg's box: past it, it is cut off or runs over the card.
+        if (el.tagName.toLowerCase() !== 'text') continue;
+        const t = el.getBoundingClientRect();
+        const b = svg.getBoundingClientRect();
+        if (t.width && (t.right > b.right + 1 || t.left < b.left - 1)) {
+          out.push(`svg text runs past its svg: ${name(el)} "${(el.textContent ?? '').trim().slice(0, 40)}" (${Math.round(t.left)}..${Math.round(t.right)} of ${Math.round(b.left)}..${Math.round(b.right)})`);
+        }
+        continue;
+      }
       const s = getComputedStyle(el);
       if (s.display === 'none' || s.visibility === 'hidden') continue;
       const r = el.getBoundingClientRect();
@@ -58,5 +70,5 @@ export async function axe(page: Page): Promise<string[]> {
   const r = await new AxeBuilder({ page }).withTags(adapter.axe_tags).analyze();
   return r.violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map((v) => `axe ${v.impact} ${v.id}: ${v.nodes.length} node(s), ${v.nodes[0]?.target.join(' ')}`);
+    .map((v) => `axe ${v.impact} ${v.id}: ${v.nodes.length} node(s), ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`);
 }

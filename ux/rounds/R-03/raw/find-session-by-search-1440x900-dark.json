@@ -1,0 +1,47 @@
+{
+  "scenario": "find-session-by-search",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "theme": "dark",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "find-session-by-search-1440x900-dark-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the search box",
+      "shot": "find-session-by-search-1440x900-dark-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "shot": "find-session-by-search-1440x900-dark-02.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 2,
+    "screen_only.looks": 2,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 1,
+    "reading_load.max": 142,
+    "reading_load.median": 124,
+    "layout_shift.score": 0.0047
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the search box: 1",
+    "act the search box",
+    "look the target: 1"
+  ]
+}

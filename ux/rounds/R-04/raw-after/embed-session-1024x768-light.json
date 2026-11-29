@@ -1,0 +1,41 @@
+{
+  "scenario": "embed-session",
+  "variant": "A",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "theme": "light",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "embed-session-1024x768-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "shot": "embed-session-1024x768-light-01.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 0,
+    "screen_only.looks": 1,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 0,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 1,
+    "reading_load.max": 139,
+    "reading_load.median": 139,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the target: 1"
+  ]
+}

@@ -6,9 +6,18 @@
     "slice-kpi-averages",
     "failing-check",
     "agent-lane",
-    "embed-session"
+    "embed-session",
+    "back-to-list"
   ],
   "anchor_scenarios": ["find-session-by-search", "failing-check"],
+  "decision": {
+    "id": "R-03-D1",
+    "finding": "UXF-013",
+    "b": "with a found check, the Agents and Checks row stands above the timeline on the session page",
+    "param": "layout=b",
+    "scenarios": ["failing-check", "agent-lane"],
+    "about": "The open design decision (ux/rounds/R-04/decision.md). Its B is built behind the address parameter param, gated and measured beside A on these scenarios, and never written into the baseline."
+  },
   "gating_viewports": [
     { "width": 1440, "height": 900 },
     { "width": 1280, "height": 720 }
