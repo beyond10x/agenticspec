@@ -152,6 +152,13 @@ function show(f: Figure): string {
 }
 
 const periodName = computed(() => `previous ${slice(sliceId.value).label}`);
+
+// What a tile's trend line covers: its period, the step of one point and its scale.
+function trendLabel(f: Figure): string {
+  const s = slice(sliceId.value);
+  const top = Math.max(0, ...f.trend.filter((v): v is number => v !== null));
+  return `${f.label} per ${duration(s.ms / s.buckets / 1000)} over the last ${s.label}, on a scale from 0 to ${show({ ...f, value: top })}`;
+}
 const totals = computed(() => {
   const t = tiles.value;
   const count = t.find((f) => f.id === 'sessions')?.value ?? 0;
@@ -208,6 +215,7 @@ const totals = computed(() => {
         :higher-is-better="f.higherIsBetter"
         :period="periodName"
         :trend="f.trend"
+        :trend-label="trendLabel(f)"
       />
     </div>
 

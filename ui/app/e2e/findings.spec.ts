@@ -127,7 +127,7 @@ test('UXF-009 one name per figure, words for raw names, a singular for one', asy
   expect(notes).not.toMatch(/\b1 secret exposures\b|\b1 busts\b/);
 });
 
-// UXF-010 is open: not in R-02's change set (ux/rounds/R-02/triage.md).
+// UXF-010 is open: not in the change sets of R-02 and R-03 (ux/rounds/R-03/triage.md).
 test.fixme('UXF-010 back to the list keeps the search and the slice', async ({ page }) => {
   await at(page, '/?q=planner&slice=24h', 'light');
   await page.getByRole('row').filter({ hasText: 'Fix the planner' }).click();
@@ -154,4 +154,52 @@ test('UXF-011 the event log fits a phone and cuts no cell', async ({ page }) => 
     tds.filter((td) => td.scrollWidth > td.clientWidth + 1 && !td.getAttribute('title')).map((td) => td.textContent?.trim()),
   );
   expect(cut).toEqual([]);
+});
+
+test('UXF-012 a check says what it counted and an unsure verdict in words', async ({ page }) => {
+  await at(page, SESSION, 'light');
+  const status = (await page.locator('[data-ux-region="checks"] .status').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
+  expect(status).toEqual(['Found · 1 match', 'Not certain · 1 possible match', 'Passed']);
+});
+
+test('UXF-014 the arrow keys read the marks of a focused lane', async ({ page }) => {
+  await at(page, SESSION, 'light');
+  const lane = page.getByRole('button', { name: 'Show only Main agent' });
+  const tip = page.locator('[data-ux-region="timeline"] .tip');
+  await lane.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tip).toBeVisible();
+  const first = await tip.locator('.tip-title').textContent();
+  expect(first).toMatch(/\d{2}:\d{2}:\d{2}/);
+  await page.keyboard.press('ArrowRight');
+  await expect(tip.locator('.tip-title')).not.toHaveText(first ?? '');
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await expect(lane).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('UXF-015 a trend line names its period and scale and leaves the label one line', async ({ page }) => {
+  for (const vp of [DESK, { width: 1280, height: 720 }]) {
+    await page.setViewportSize(vp);
+    await open(page, '/?slice=24h', 'light');
+    await settle(page);
+    const tiles = page.locator('[data-ux-region="tiles"] .tile');
+    const lines = await tiles.locator('.label').evaluateAll((els) =>
+      els.filter((e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 2).map((e) => e.textContent),
+    );
+    expect(lines, `labels on two lines at ${vp.width}x${vp.height}`).toEqual([]);
+    const tops = await tiles.locator('.value').evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))]);
+    expect(tops.length, 'the values of a row stand on one line').toBeLessThanOrEqual(Math.ceil((await tiles.count()) / 6));
+    const names = await tiles.getByRole('img').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
+    expect(names.length).toBeGreaterThan(0);
+    for (const n of names) expect(n).toMatch(/ per 2 h over the last 24 h, on a scale from 0 to \S+/);
+  }
+});
+
+test('UXF-017 the agent table says wall time, the word the tiles use beside working time', async ({ page }) => {
+  await at(page, SESSION, 'light');
+  const heads = await page.locator('[data-ux-region="agents"] th').allTextContents();
+  expect(heads).not.toContain('Active');
+  expect(heads).toContain('Wall time');
+  await expect(page.locator('[data-ux-region="tiles"]')).toContainText('of wall time');
 });

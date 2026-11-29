@@ -61,7 +61,7 @@ export const AUTHOR: Record<string, string> = {
 /** A check verdict as a status: colour, mark and words, never colour alone. */
 export function verdictStatus(v: Verdict, severity: string): { color: string; mark: string; text: string } {
   if (v === 'Ok') return { color: 'var(--good)', mark: '✓', text: 'Passed' };
-  if (v === 'Unk') return { color: 'var(--muted)', mark: '?', text: 'Unknown' };
+  if (v === 'Unk') return { color: 'var(--muted)', mark: '?', text: 'Not certain' };
   if (severity === 'high') return { color: 'var(--critical)', mark: '!', text: 'Found' };
   if (severity === 'low' || severity === 'medium') return { color: 'var(--serious)', mark: '!', text: 'Found' };
   return { color: 'var(--warning)', mark: '!', text: 'Found' };

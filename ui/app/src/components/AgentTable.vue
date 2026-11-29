@@ -17,7 +17,7 @@ const maxCost = computed(() => Math.max(0.0001, ...props.lanes.map((l) => l.agen
         <th class="r">Turns</th>
         <th class="r hide-sm">Tool calls</th>
         <th class="r hide-sm">Peak context</th>
-        <th class="r hide-sm">Active</th>
+        <th class="r hide-sm" title="From the agent's first event to its last">Wall time</th>
         <th class="r">Cost</th>
       </tr>
     </thead>

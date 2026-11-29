@@ -2,12 +2,23 @@
 import { computed } from 'vue';
 import type { SessionChecksRow } from '../generated/types.ts';
 import { verdictStatus } from '../legend.ts';
-import { int } from '../format.ts';
+import { int, plural } from '../format.ts';
 
 const props = defineProps<{ checks: SessionChecksRow[] }>();
 
 const order = { Gap: 0, Unk: 1, Ok: 2 } as const;
 const sorted = computed(() => props.checks.slice().sort((a, b) => order[a.verdict] - order[b.verdict] || a.check.localeCompare(b.check)));
+
+// The verdict in words and what the check counted: matches, the possible ones (those resting on a
+// fact that is not certain) said apart.
+function status(c: SessionChecksRow): string {
+  const verdict = verdictStatus(c.verdict, c.severity).text;
+  if (c.verdict === 'Ok') return verdict;
+  const definite = c.rows - c.possible;
+  if (definite <= 0) return `${verdict} · ${plural(c.possible, 'possible match', 'possible matches')}`;
+  const sure = plural(definite, 'match', 'matches');
+  return c.possible ? `${verdict} · ${sure}, ${int(c.possible)} possible` : `${verdict} · ${sure}`;
+}
 
 function title(check: string): string {
   const s = check.replace(/-/g, ' ');
@@ -24,10 +35,7 @@ function title(check: string): string {
       <div class="body">
         <div class="head">
           <span class="name">{{ title(c.check) }}</span>
-          <span class="status secondary">
-            {{ verdictStatus(c.verdict, c.severity).text }}<template v-if="c.verdict !== 'Ok'">
-              · {{ int(c.rows) }}<template v-if="c.possible"> ({{ int(c.possible) }} possible)</template></template>
-          </span>
+          <span class="status secondary">{{ status(c) }}</span>
         </div>
         <div class="about muted">{{ c.about }}</div>
       </div>

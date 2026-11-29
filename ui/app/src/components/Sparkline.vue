@@ -2,8 +2,9 @@
 import { computed } from 'vue';
 
 // A trend in the de-emphasis hue with the latest point in the accent. A bucket without data
-// breaks the line.
-const props = withDefaults(defineProps<{ values: (number | null)[]; width?: number; height?: number }>(), {
+// breaks the line. With a `label` (its period, step and scale) it is an image with that name and
+// tooltip; without one it is hidden from assistive technology.
+const props = withDefaults(defineProps<{ values: (number | null)[]; width?: number; height?: number; label?: string }>(), {
   width: 120,
   height: 28,
 });
@@ -45,7 +46,16 @@ const geometry = computed(() => {
 </script>
 
 <template>
-  <svg :width="width" :height="height" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true" class="spark">
+  <svg
+    :width="width"
+    :height="height"
+    :viewBox="`0 0 ${width} ${height}`"
+    :role="label ? 'img' : undefined"
+    :aria-label="label || undefined"
+    :aria-hidden="label ? undefined : 'true'"
+    class="spark"
+  >
+    <title v-if="label">{{ label }}</title>
     <template v-if="geometry">
       <path v-for="(d, i) in geometry.paths" :key="i" :d="d" />
       <circle :cx="geometry.last.x" :cy="geometry.last.y" r="3" />

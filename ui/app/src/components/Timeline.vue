@@ -157,7 +157,34 @@ const has = computed(() => ({
   compaction: sums.value.compactions > 0,
 }));
 
-const hover = ref<{ m: Mark; left: number; top: number } | null>(null);
+const hover = ref<{ m: Mark; left: number; top: number; key?: boolean } | null>(null);
+
+function tipAt(m: Mark, key = false) {
+  const left = Math.min(labelW.value + m.x + 12, width.value - 240);
+  hover.value = { m, left: Math.max(0, left), top: costH.value + axisH + m.lane * laneH + laneH, key };
+}
+
+// The keyboard reads the marks of a focused lane: the arrow keys step from mark to mark and show
+// the same details as the pointer, Escape or leaving the lane hides them.
+function notable(lane: number): Mark[] {
+  const g = lanesGeo.value[lane];
+  if (!g) return [];
+  const xs = [...g.tools, ...g.prompts, ...g.refusals, ...g.busts, ...g.compactions].map((m) => m.s);
+  const marked = g.all.filter((m) => xs.includes(m.s));
+  return (marked.length ? marked : g.all).map((m) => ({ x: m.x, lane, s: m.s }));
+}
+
+function step(lane: number, by: number) {
+  const list = notable(lane);
+  if (!list.length) return;
+  const at = hover.value?.key && hover.value.m.lane === lane ? list.findIndex((m) => m.s.start === hover.value!.m.s.start) : -1;
+  const next = at < 0 ? (by > 0 ? 0 : list.length - 1) : Math.min(list.length - 1, Math.max(0, at + by));
+  tipAt(list[next], true);
+}
+
+function hideKeyTip() {
+  if (hover.value?.key) hover.value = null;
+}
 
 function onMove(ev: MouseEvent) {
   const svg = ev.currentTarget as SVGSVGElement;
@@ -183,8 +210,7 @@ function onMove(ev: MouseEvent) {
     hover.value = null;
     return;
   }
-  const left = Math.min(labelW.value + best.x + 12, width.value - 240);
-  hover.value = { m: best, left: Math.max(0, left), top: costH.value + axisH + lane * laneH + laneH };
+  tipAt(best);
 }
 
 function describe(s: SessionTimelineRow): { title: string; lines: string[] } {
@@ -307,8 +333,18 @@ function laneMeta(l: AgentLane): string {
         </g>
       </g>
 
+      <!-- the mark the keyboard reads -->
+      <line
+        v-if="hover?.key"
+        :x1="labelW + hover.m.x"
+        :x2="labelW + hover.m.x"
+        :y1="costH + axisH + hover.m.lane * laneH + 2"
+        :y2="costH + axisH + hover.m.lane * laneH + laneH - 2"
+        class="key-cursor"
+      />
+
       <!-- lane labels -->
-      <g v-for="g in lanesGeo" :key="`l${g.lane.agent.agent_id}`">
+      <g v-for="(g, i) in lanesGeo" :key="`l${g.lane.agent.agent_id}`">
         <rect
           :x="0"
           :y="g.y0"
@@ -324,13 +360,18 @@ function laneMeta(l: AgentLane): string {
           @click="emit('select', selected === g.lane.agent.agent_id ? null : g.lane.agent.agent_id)"
           @keydown.enter="emit('select', selected === g.lane.agent.agent_id ? null : g.lane.agent.agent_id)"
           @keydown.space.prevent="emit('select', selected === g.lane.agent.agent_id ? null : g.lane.agent.agent_id)"
+          aria-keyshortcuts="ArrowLeft ArrowRight"
+          @keydown.right.prevent="step(i, 1)"
+          @keydown.left.prevent="step(i, -1)"
+          @keydown.esc="hideKeyTip"
+          @blur="hideKeyTip"
         />
         <text :x="8" :y="g.y0 + 16" class="lane-name">{{ g.lane.name }}</text>
         <text :x="8" :y="g.y0 + 30" class="lane-meta">{{ narrow ? money(g.lane.agent.cost_usd) : laneMeta(g.lane) }}</text>
       </g>
     </svg>
 
-    <div v-if="hover" class="tip card" :style="{ left: `${hover.left}px`, top: `${hover.top}px` }">
+    <div v-if="hover" class="tip card" :role="hover.key ? 'status' : undefined" :style="{ left: `${hover.left}px`, top: `${hover.top}px` }">
       <div class="tip-title">{{ describe(hover.m.s).title }}</div>
       <div v-for="(l, i) in describe(hover.m.s).lines" :key="i" class="tip-line">{{ l }}</div>
     </div>
@@ -480,6 +521,11 @@ svg {
   padding: 8px 10px;
   pointer-events: none;
   font-size: 12px;
+}
+.key-cursor {
+  stroke: var(--accent);
+  stroke-width: 2;
+  pointer-events: none;
 }
 .tip-title {
   font-weight: 600;
