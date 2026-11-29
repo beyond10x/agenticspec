@@ -1,0 +1,2130 @@
+{
+  "round": "R-07",
+  "phase": "after",
+  "date": "2026-11-29",
+  "commit": "de16166+dirty",
+  "summed": [
+    "find-session-by-search",
+    "slice-kpi-averages",
+    "failing-check",
+    "agent-lane",
+    "embed-session",
+    "back-to-list",
+    "refused-call",
+    "quiet-session"
+  ],
+  "rotating": [
+    "sub-agent-tools"
+  ],
+  "gating": {
+    "runs": 36,
+    "complete": 36,
+    "clean": 36,
+    "pass": 36
+  },
+  "measured": {
+    "runs": 54,
+    "complete": 54,
+    "clean": 54,
+    "pass": 54
+  },
+  "problems": {},
+  "metrics": {
+    "agent-lane@1440x900": {
+      "screen_only.actions": 2,
+      "screen_only.looks": 3,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 202,
+      "reading_load.median": 201,
+      "layout_shift.max_window": 0.0001
+    },
+    "agent-lane@1280x720": {
+      "screen_only.actions": 2,
+      "screen_only.looks": 3,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 141,
+      "layout_shift.max_window": 0.0002
+    },
+    "back-to-list@1440x900": {
+      "screen_only.actions": 4,
+      "screen_only.looks": 4,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 166,
+      "reading_load.median": 124,
+      "layout_shift.max_window": 0.005
+    },
+    "back-to-list@1280x720": {
+      "screen_only.actions": 4,
+      "screen_only.looks": 4,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 123,
+      "layout_shift.max_window": 0.008
+    },
+    "embed-session@1440x900": {
+      "screen_only.actions": 0,
+      "screen_only.looks": 1,
+      "screen_only.time_to_act_steps.max": 0,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 217,
+      "reading_load.median": 217,
+      "layout_shift.max_window": 0
+    },
+    "embed-session@1280x720": {
+      "screen_only.actions": 0,
+      "screen_only.looks": 1,
+      "screen_only.time_to_act_steps.max": 0,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 192,
+      "reading_load.median": 192,
+      "layout_shift.max_window": 0
+    },
+    "failing-check@1440x900": {
+      "screen_only.actions": 1,
+      "screen_only.looks": 2,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 201,
+      "reading_load.median": 171.5,
+      "layout_shift.max_window": 0.0001
+    },
+    "failing-check@1280x720": {
+      "screen_only.actions": 2,
+      "screen_only.looks": 3,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 2,
+      "reading_load.max": 158,
+      "reading_load.median": 142,
+      "layout_shift.max_window": 0.0002
+    },
+    "find-session-by-search@1440x900": {
+      "screen_only.actions": 2,
+      "screen_only.looks": 2,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 124,
+      "layout_shift.max_window": 0.005
+    },
+    "find-session-by-search@1280x720": {
+      "screen_only.actions": 2,
+      "screen_only.looks": 2,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 124,
+      "layout_shift.max_window": 0.008
+    },
+    "quiet-session@1440x900": {
+      "screen_only.actions": 1,
+      "screen_only.looks": 2,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 146,
+      "reading_load.median": 144,
+      "layout_shift.max_window": 0.0001
+    },
+    "quiet-session@1280x720": {
+      "screen_only.actions": 1,
+      "screen_only.looks": 2,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 137.5,
+      "layout_shift.max_window": 0.0002
+    },
+    "refused-call@1440x900": {
+      "screen_only.actions": 4,
+      "screen_only.looks": 5,
+      "screen_only.time_to_act_steps.max": 2,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 3,
+      "reading_load.max": 209,
+      "reading_load.median": 206,
+      "layout_shift.max_window": 0.0001
+    },
+    "refused-call@1280x720": {
+      "screen_only.actions": 4,
+      "screen_only.looks": 5,
+      "screen_only.time_to_act_steps.max": 2,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 3,
+      "reading_load.max": 174,
+      "reading_load.median": 164,
+      "layout_shift.max_window": 0.0002
+    },
+    "slice-kpi-averages@1440x900": {
+      "screen_only.actions": 1,
+      "screen_only.looks": 2,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 142,
+      "layout_shift.max_window": 0.0001
+    },
+    "slice-kpi-averages@1280x720": {
+      "screen_only.actions": 1,
+      "screen_only.looks": 2,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 142,
+      "layout_shift.max_window": 0.0002
+    },
+    "sub-agent-tools@1440x900": {
+      "screen_only.actions": 5,
+      "screen_only.looks": 6,
+      "screen_only.time_to_act_steps.max": 2,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 3,
+      "reading_load.max": 206,
+      "reading_load.median": 201.5,
+      "layout_shift.max_window": 0.0001
+    },
+    "sub-agent-tools@1280x720": {
+      "screen_only.actions": 5,
+      "screen_only.looks": 6,
+      "screen_only.time_to_act_steps.max": 2,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 3,
+      "reading_load.max": 162,
+      "reading_load.median": 151,
+      "layout_shift.max_window": 0.0002
+    }
+  },
+  "runs": [
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 2",
+        "scroll 51.65625",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 2",
+        "scroll 51.65625",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 2",
+        "scroll 39.90625",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 2",
+        "scroll 39.90625",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 3",
+        "scroll 390.46875",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 3",
+        "scroll 390.46875",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "quiet-session",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Read the logs: 1",
+        "act the row of Read the logs",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "quiet-session",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Read the logs: 1",
+        "act the row of Read the logs",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "quiet-session",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Read the logs: 1",
+        "act the row of Read the logs",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "quiet-session",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Read the logs: 1",
+        "act the row of Read the logs",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "quiet-session",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Read the logs: 1",
+        "act the row of Read the logs",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "quiet-session",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Read the logs: 1",
+        "act the row of Read the logs",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "quiet-session",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Read the logs: 1",
+        "act the row of Read the logs",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "quiet-session",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the row of Read the logs: 1",
+        "act the row of Read the logs",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "quiet-session",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [],
+      "log": [
+        "look the row of Read the logs: 1",
+        "act the row of Read the logs",
+        "look the target: 3",
+        "scroll 226",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "quiet-session",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [],
+      "log": [
+        "look the row of Read the logs: 1",
+        "act the row of Read the logs",
+        "look the target: 3",
+        "scroll 226",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 84.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 84.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 264.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 264.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 444.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 444.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 469.1875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 124.875",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 469.1875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 124.875",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 3,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 675",
+        "look the Decisions filter: 3",
+        "scroll 303.640625",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 176.625",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 3,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 675",
+        "look the Decisions filter: 3",
+        "scroll 303.640625",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 176.625",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "sub-agent-tools",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the Tool calls filter: 3",
+        "scroll 84.6875",
+        "look the Tool calls filter: 1",
+        "act the Tool calls filter",
+        "look the target: 3",
+        "scroll 91.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "sub-agent-tools",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the Tool calls filter: 3",
+        "scroll 84.6875",
+        "look the Tool calls filter: 1",
+        "act the Tool calls filter",
+        "look the target: 3",
+        "scroll 91.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "sub-agent-tools",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the Tool calls filter: 3",
+        "scroll 264.6875",
+        "look the Tool calls filter: 1",
+        "act the Tool calls filter",
+        "look the target: 3",
+        "scroll 91.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "sub-agent-tools",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the Tool calls filter: 3",
+        "scroll 264.6875",
+        "look the Tool calls filter: 1",
+        "act the Tool calls filter",
+        "look the target: 3",
+        "scroll 91.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "sub-agent-tools",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the Tool calls filter: 3",
+        "scroll 444.6875",
+        "look the Tool calls filter: 1",
+        "act the Tool calls filter",
+        "look the target: 3",
+        "scroll 91.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "sub-agent-tools",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the Tool calls filter: 3",
+        "scroll 444.6875",
+        "look the Tool calls filter: 1",
+        "act the Tool calls filter",
+        "look the target: 3",
+        "scroll 91.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "sub-agent-tools",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the Tool calls filter: 3",
+        "scroll 469.1875",
+        "look the Tool calls filter: 1",
+        "act the Tool calls filter",
+        "look the target: 3",
+        "scroll 91.875",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "sub-agent-tools",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the Tool calls filter: 3",
+        "scroll 469.1875",
+        "look the Tool calls filter: 1",
+        "act the Tool calls filter",
+        "look the target: 3",
+        "scroll 91.875",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "sub-agent-tools",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 3,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the Tool calls filter: 3",
+        "scroll 675",
+        "look the Tool calls filter: 3",
+        "scroll 303.640625",
+        "look the Tool calls filter: 1",
+        "act the Tool calls filter",
+        "look the target: 3",
+        "scroll 140.71875",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "sub-agent-tools",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 3,
+      "problems": [],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the Tool calls filter: 3",
+        "scroll 675",
+        "look the Tool calls filter: 3",
+        "scroll 303.640625",
+        "look the Tool calls filter: 1",
+        "act the Tool calls filter",
+        "look the target: 3",
+        "scroll 140.71875",
+        "look the target: 1"
+      ]
+    }
+  ]
+}

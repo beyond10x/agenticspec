@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { cell, measureDir, moved, openAt, measuredOnly, pickWorst, problemKey, problemNodes, recordProblems, scrolls, summed, TREND_HEAD, trendRow, worstShot, type RunSummary } from './round-lib.ts';
+import { cell, coverage, decisionRows, measureDir, moved, openAt, measuredOnly, splitChanged, pickWorst, problemKey, problemNodes, recordProblems, scrolls, summed, TREND_HEAD, trendRow, worstShot, type RunSummary } from './round-lib.ts';
 
 const ROUND_SH = fileURLToPath(new URL('../../../ux/round.sh', import.meta.url));
 
@@ -143,6 +143,41 @@ describe('T24 the worst moments show different defects', () => {
     const c = (group: string, defect: string, weight: number, gating = true) => ({ group, defect, weight, gating });
     const picked = pickWorst([c('a 1440', 'x', 11), c('a 1280', 'x', 11), c('a 1024', 'x', 11, false), c('b 1440', 'y', 2), c('c 1440', 'z', 1), c('d 1440', '', 0)], 6);
     expect(picked.map((p) => p.group)).toEqual(['a 1440', 'b 1440', 'c 1440']);
+  });
+});
+
+describe('T39 and T40 of R-07: what the report counts as changed and as checked', () => {
+  it('counts only the bundle\'s sources as the app, and the fixtures apart', () => {
+    expect(splitChanged(['ui/app/src/testing/fixtures.test.ts', 'ui/app/src/testing/fixtures.ts', 'ui/fixtures/sessions.json', 'ui/app/e2e/bot.ts', 'ui/app/src/components/EventLog.vue'])).toEqual({
+      app: ['ui/app/src/components/EventLog.vue'],
+      fixtures: ['ui/fixtures/sessions.json'],
+      tools: ['ui/app/src/testing/fixtures.test.ts', 'ui/app/src/testing/fixtures.ts', 'ui/app/e2e/bot.ts'],
+    });
+  });
+
+  it('counts a check in part apart from a full one and from none', () => {
+    expect(coverage(['truth: x', 'truth, in part: y', 'none: z', 'completion: w'])).toEqual({ full: 2, part: 1, none: 1 });
+  });
+});
+
+describe('the gate type-checks the e2e suite (R-06: a syntax error in e2e got past vue-tsc)', () => {
+  it('runs tsc on e2e/tsconfig.json, which takes every file of e2e/', () => {
+    const gate = readFileSync(fileURLToPath(new URL('../../../scripts/check-app.sh', import.meta.url)), 'utf8');
+    expect(gate.split('\n').filter((l) => !l.startsWith('#'))).toContain('npx tsc --noEmit -p e2e/tsconfig.json');
+    const config = JSON.parse(readFileSync(fileURLToPath(new URL('./tsconfig.json', import.meta.url)), 'utf8'));
+    expect(config.include).toContain('./**/*.ts');
+  });
+});
+
+describe('the decision table names the measured-only viewports (R-04 to R-06 report reviews)', () => {
+  const run = (viewport: string, gating: boolean, actions: number) => ({ scenario: 'agent-lane', viewport, gating, metrics: { 'screen_only.actions': actions, 'screen_only.looks': 3 } });
+  it('lists a key B changes at a measured-only viewport, marked, after the gating ones', () => {
+    const a = [run('1280x720', true, 2), run('1024x768', false, 2), run('390x844', false, 2)];
+    const b = [run('390x844', false, 3), run('1280x720', true, 3), run('1024x768', false, 2)];
+    expect(decisionRows(a, b, ['screen_only.actions', 'screen_only.looks'], () => 0)).toEqual([
+      '| agent-lane@1280x720 | gating | screen_only.actions | 2 | 3 | worse beyond tolerance |',
+      '| agent-lane@390x844 | measured only | screen_only.actions | 2 | 3 | worse beyond tolerance |',
+    ]);
   });
 });
 

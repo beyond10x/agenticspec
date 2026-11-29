@@ -1,0 +1,75 @@
+{
+  "scenario": "refused-call",
+  "variant": "A",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "theme": "dark",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "refused-call-390x844-dark-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the row of Port the store",
+      "shot": "refused-call-390x844-dark-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the Decisions filter",
+      "shot": "refused-call-390x844-dark-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the Decisions filter",
+      "shot": "refused-call-390x844-dark-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the Decisions filter",
+      "shot": "refused-call-390x844-dark-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "shot": "refused-call-390x844-dark-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "shot": "refused-call-390x844-dark-06.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 5,
+    "screen_only.looks": 6,
+    "screen_only.time_to_act_steps.max": 3,
+    "glance_cost.median": 2,
+    "glance_cost.p95": 3,
+    "reading_load.max": 123,
+    "reading_load.median": 113,
+    "layout_shift.max_window": 0.0007
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the row of Port the store: 1",
+    "act the row of Port the store",
+    "look the Decisions filter: 3",
+    "scroll 675",
+    "look the Decisions filter: 3",
+    "scroll 303.640625",
+    "look the Decisions filter: 1",
+    "act the Decisions filter",
+    "look the target: 3",
+    "scroll 176.625",
+    "look the target: 1"
+  ]
+}

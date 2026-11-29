@@ -19,7 +19,7 @@ export interface Metrics {
   'glance_cost.p95': number;
   'reading_load.max': number;
   'reading_load.median': number;
-  'layout_shift.score': number;
+  'layout_shift.max_window': number;
 }
 
 /** Counts the layout shifts of the page; read with `layoutShift`. */
@@ -108,6 +108,8 @@ export class Bot {
   private toAct: number[] = [];
   private glances: number[] = [];
   private reading: number[] = [];
+  private windows: number[] = [];
+  private shiftSeen = 0;
   log: string[] = [];
 
   constructor(
@@ -139,6 +141,7 @@ export class Bot {
       const step = Math.round(box.vh * 0.8);
       const need = box.bottom > box.vh ? Math.min(step, box.bottom - box.vh + 24) : box.top < 0 ? -Math.min(step, -box.top + 72) : 0;
       if (need === 0) break;
+      await this.cut();
       await this.page.mouse.wheel(0, need);
       this.actions += 1;
       this.log.push(`scroll ${need}`);
@@ -154,6 +157,7 @@ export class Bot {
     this.sinceAct = 0;
     this.actions += cost;
     this.log.push(`act ${what}`);
+    await this.cut();
     await fn();
     await settle(this.page);
     await this.onState(`after ${what}`);
@@ -175,6 +179,19 @@ export class Bot {
     return this.page.evaluate(() => (window as unknown as { __shift: number }).__shift ?? 0);
   }
 
+  /**
+   * Closes the window of layout shifts that ran since the last cut and returns every window so far
+   * (T12 of R-02). A window is the page load up to the first action, then each action or scroll
+   * with what follows it, the compressed clock's stand-in for the session windows of CLS: a run's
+   * shift is its worst window, not a sum that grows with the number of actions.
+   */
+  async cut(): Promise<number[]> {
+    const total = await this.layoutShift();
+    this.windows.push(total - this.shiftSeen);
+    this.shiftSeen = total;
+    return this.windows;
+  }
+
   async metrics(): Promise<Metrics> {
     return {
       'screen_only.actions': this.actions,
@@ -185,7 +202,7 @@ export class Bot {
       'glance_cost.p95': p95(this.glances),
       'reading_load.max': Math.max(0, ...this.reading),
       'reading_load.median': median(this.reading),
-      'layout_shift.score': Math.round((await this.layoutShift()) * 10_000) / 10_000,
+      'layout_shift.max_window': Math.round(Math.max(0, ...(await this.cut())) * 10_000) / 10_000,
     };
   }
 }

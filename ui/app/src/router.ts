@@ -36,13 +36,6 @@ export function href(route: Route): string {
   }
 }
 
-/**
- * Version B of design decision R-03-D1 (ux/rounds/R-04/decision.md), opened with ?layout=b and kept
- * for the life of the page: on a session with a found check, the Agents and Checks row stands above
- * the timeline. A is the default.
- */
-export const layoutB = typeof location !== 'undefined' && new URLSearchParams(location.search).get('layout') === 'b';
-
 export const route = ref<Route>(typeof location === 'undefined' ? { page: 'overview' } : parse(location.pathname));
 
 // The list's search and slice, as the overview left them in its address when a session was opened.

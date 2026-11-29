@@ -10,5 +10,7 @@ One row per round (ux/round.sh), from the round's last measure. Pass: a run that
 | R-04 | 2026-11-29 | 6 | 24/24 | 36/36 | 0 | 21 | 29 | 1970 | 0/0/5 |
 | R-05 | 2026-11-29 | 6 | 24/24 | 36/36 | 0 | 21 | 29 | 1970 | 0/0/9 |
 | R-06 | 2026-11-29 | 7 | 28/28 | 42/42 | 0 | 29 | 39 | 2371 | 0/0/6 |
+| R-07 | 2026-11-29 | 8 | 32/32 | 48/48 | 0 | 31 | 43 | 2659 | 0/0/1 |
 
 - R-06: the summed set changed (6 to 7 scenarios); the sums and pass counts are not comparable with the row before.
+- R-07: the summed set changed (+ quiet-session, now a fixed card); the sums and pass counts are not comparable with the row before. On R-06's seven scenarios the round reads 28/28, 42/42, 0, 29, 39, 2371, as R-06. Before the change set: 28/32 and 42/48 (the ten quiet-session runs not right: its truth now reads the turn end, UXF-034).
