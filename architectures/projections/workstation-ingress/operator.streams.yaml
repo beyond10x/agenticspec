@@ -6,7 +6,7 @@ format: agenticspec-streams/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:d8e7a7a9b997e1de06156b986865e54f812b97b571aa86a7f635a32a6c142664
+  source_digest: sha256:22c67f4a2c2ceaebf5e9448796949b78c2b71402d02cabf16df462a6e96bdf7a
 ingress:
   architecture: workstation-ingress
   audience: admin
@@ -29,6 +29,10 @@ streams:
     - agentic.agent.AgentRevisionUsed
     - agentic.channel.ChannelClosed
     - agentic.channel.ChannelOpened
+    - agentic.channel.EventExpired
+    - agentic.channel.EventPublished
+    - agentic.channel.EventReceived
+    - agentic.channel.EventTaken
     - agentic.channel.HeartbeatRecorded
     - agentic.channel.MessageDelivered
     - agentic.channel.MessageLost
@@ -39,6 +43,7 @@ streams:
     - agentic.channel.SharedChannelOpened
     - agentic.channel.Subscribed
     - agentic.channel.SubscriptionEnded
+    - agentic.channel.SubscriptionResumed
     - agentic.gateway.CallCompleted
     - agentic.gateway.CallDecided
     - agentic.gateway.GatewayDrained

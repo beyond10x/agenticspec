@@ -381,6 +381,16 @@ errors:
       - name: state
         type: agentic.authority.Decision.State
 
+  - name: agentic.authority.ApprovalNamesOtherRecord
+    summary: >-
+      The approval names another store record than the one the decision was recorded for, so it
+      would delete a record nobody asked to delete; the decision still awaits approval.
+    fields:
+      - name: decision_id
+        type: agentic.shared.DecisionId
+      - name: record_id
+        type: Optional<agentic.shared.RecordId>
+
   - name: agentic.authority.DeleteNeedsApproval
     summary: >-
       A request to delete a store record is never allowed outright: it is recorded as
@@ -851,11 +861,10 @@ commands:
         type: Optional<agentic.shared.RecordId>
         summary: >-
           The store record the approved request asks to delete (the decision's record_id), which
-          the approval deletes through the binding delete-record-on-approval. UNMAPPED: nothing
-          checks that it is the record the decision names. The approver names it again, as for
-          tool_call_id: read from the stored decision, it left the binding without a scenario,
-          and a guard comparing it with the decision's record left every binding of the approval
-          without one (ESS 0.99.19, ESS-SYNTH-003: no candidate decision and input satisfy it).
+          the approval deletes through the binding delete-record-on-approval. The approver names
+          it again, as for tool_call_id (read from the stored decision, it left the binding
+          without a scenario); an approval naming another record than the decision's is refused
+          (names-other-record).
       - name: at
         type: Timestamp
     outcomes:
@@ -880,6 +889,16 @@ commands:
         payload:
           agentic.authority.DecisionNotAwaiting:
             decision_id: input.decision_id
+      - name: names-other-record
+        when_subject: {predicate: {all: [defined(record_id), record_id != input.record_id]}}
+        error: agentic.authority.ApprovalNamesOtherRecord
+        payload:
+          agentic.authority.ApprovalNamesOtherRecord:
+            decision_id: input.decision_id
+            record_id: input.record_id
+        summary: >-
+          A decision recorded for a store record is approved only by an approval naming that
+          record, so delete-record-on-approval deletes the record the request asked to delete.
       - name: unknown-delegation
         when_related: {via: input.delegation, exists: false}
         error: agentic.authority.UnknownDelegation

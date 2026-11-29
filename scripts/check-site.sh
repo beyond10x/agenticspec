@@ -5,9 +5,8 @@
 # docusaurus serve on a free port: the layout contract, axe-core, the keyboard, the screen-only
 # user, the page sweep (L2, L3) and the large-graph checks on the page of a 37-part fixture, then
 # the ratchet against ux/site/baseline.json and the findings rule. Playwright ends a test at
-# 60 s, with the forge runner's workers on as many CPUs (website/e2e/forge.json). On the forge the
-# run ends at 120 s of wall time; on a shared host the step is held to the CPU-time budget of
-# website/e2e/forge.json instead (scripts/cpu-budget.sh), which load does not raise.
+# 60 s and the run at 120 s, with the forge runner's workers on as many CPUs (website/e2e/forge.json),
+# for which the step holds as many slots of the pool.
 #
 # Builds and tests go through slot where the host has it (scripts/pool.sh); on the forge's runner
 # they run as they are. The browser is the one of ui/app's Playwright (the same version, checked
@@ -105,16 +104,17 @@ on=
 # A run starts with no axe-core results, as on the forge's fresh checkout; within the run each
 # result is kept for the later tests (e2e/layout.ts, axeOnce).
 rm -rf "../$scratch/axe"
-started=$(date +%s)
-if [ "${GITHUB_ACTIONS:-}" = true ]; then
-  # The runner has its CPUs to itself: Playwright's bound of 120 s of wall time holds the step.
-  pool --tokens "$cpus" $on npx playwright test --project=ratchet
-else
-  # A shared host: under load the same step takes longer on the same cores, so wall time measures
-  # the host, not the step (de16166 went red at 44 % CPU pressure, 35 passed in 120 s). Here the
-  # step's CPU time, which load does not raise, is held to the budget of e2e/forge.json, which
-  # stands for the runner's 120 s; the wall bound only catches a hang (SITE_UX_WALL_S).
-  budget=$(sed -n 's/^ *"cpu_budget_s": *\([0-9][0-9]*\).*/\1/p' e2e/forge.json)
-  pool --tokens "$cpus" $on env SITE_UX_WALL_S=480 sh ../scripts/cpu-budget.sh "$budget" npx playwright test --project=ratchet
-fi
-echo "check-site: gates and ratchet in $(($(date +%s) - started)) s of wall time on ${on:-all $have CPUs}"
+# The step is a job of its own in the pool holding one slot per worker (scripts/pool.sh, reserve),
+# also inside `slot task check`, so the pool does not start other jobs on the CPUs the workers use:
+# de16166 went red at 44 % CPU pressure (35 passed in 120 s) while a nested `slot --tokens` held
+# nothing. Its 120 s of wall time is Playwright's bound, here and on the forge; the time and the
+# load average are taken inside the job, on the host that ran it.
+reserve "$cpus" sh -c '
+  echo "check-site: load average $(cut -d" " -f1-3 /proc/loadavg) on $(nproc) CPUs at the start"
+  started=$(date +%s)
+  status=0
+  "$@" || status=$?
+  echo "check-site: gates and ratchet in $(($(date +%s) - started)) s of wall time, load average $(cut -d" " -f1-3 /proc/loadavg) at the end"
+  exit $status
+' check-site $on npx playwright test --project=ratchet
+echo "check-site: ran on ${on:-all $have CPUs}"

@@ -88,6 +88,9 @@ and marked open. With it out, SUF-006 is next by priority.
   time. Measured on a build node: this change set 327, 338 and 340 s of CPU (wall 126, 121 and
   132 s at load 5 to 38, all green); 712f434's specs 461, 455 and 452 s (red: over by 52 s).
   `times` alone counted 75 s of the 327: a browser's processes are not waited for by their parent.
+  Not kept: the CPU-time budget changes what the rule of a 120 s step means and waits for the
+  owner's word. At integration the step went back to 120 s of wall time and became a slot job of
+  its own holding one slot per worker (`reserve` in `scripts/pool.sh`); `cpu-budget.sh` is removed.
 
 ## Measured after the change set
 

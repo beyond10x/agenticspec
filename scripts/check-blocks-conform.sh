@@ -145,13 +145,27 @@ tail -n 1 "$work/run.txt"
 [ "$status" = 0 ] || echo "check-blocks-conform: exit $status; report $work/report.json, output $work/run.txt" >&2
 
 # Every binding of blocks/components.yaml is tested: the report holds a `<binding>/binding/...`
-# scenario for each.
+# scenario for each, or, for a binding $spec/known-synthesis-refusals.txt lists (the pinned ESS
+# release synthesizes none), the authored scenario named there passed.
 if [ "$status" = 0 ] && [ -f "$spec/components.yaml" ]; then
   bindings=$(sed -n 's/^  - id: *//p' "$spec/components.yaml")
+  refusals=$spec/known-synthesis-refusals.txt
   for b in $bindings; do
-    if ! grep -q "\"$b/binding/" "$work/report.json"; then
+    walked=
+    [ -f "$refusals" ] && walked=$(sed -n "s/^$b \([^ :]*\):.*/\1/p" "$refusals")
+    if grep -q "\"$b/binding/" "$work/report.json"; then
+      if [ -n "$walked" ]; then
+        echo "check-blocks-conform: binding $b has a synthesized scenario again: remove its line from $refusals" >&2
+        status=1
+      fi
+    elif [ -z "$walked" ]; then
       echo "check-blocks-conform: binding $b has no scenario in $work/report.json" >&2
       status=1
+    elif ! sed -n '/"passed": \[/,/\]/p' "$work/report.json" | grep -q "\"$walked\""; then
+      echo "check-blocks-conform: binding $b has no synthesized scenario ($refusals) and its authored scenario $walked did not pass" >&2
+      status=1
+    else
+      echo "check-blocks-conform: binding $b has no synthesized scenario (known ESS limit, $refusals); $walked walks it and passed"
     fi
   done
   [ "$status" = 0 ] && echo "check-blocks-conform: $(echo "$bindings" | wc -w | tr -d ' ') binding(s), each with a scenario"

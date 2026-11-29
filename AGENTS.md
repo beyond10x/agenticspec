@@ -120,7 +120,9 @@ change.
 - Cross-block causation is declared as ESS bindings in `blocks/components.yaml` (one component
   owns every block); `scripts/check-layers.sh` counts a binding as a dependency of the event's
   domain on the command's, and `scripts/check-blocks-conform.sh` fails when a binding has no
-  `<binding>/binding/...` scenario. A causation ESS cannot express gets a reproduction under
+  `<binding>/binding/...` scenario, unless `blocks/known-synthesis-refusals.txt` lists it with
+  the ESS limit and the authored scenario that walks it, and that scenario passed; a listed
+  binding with a synthesized scenario fails the run too. A causation ESS cannot express gets a reproduction under
   `design/ess-repro/<gap>/` (a header comment says what `ess specify validate` answers).
 - That component is `reached_by: network` and `accepts` each entry command an ingress may export:
   every command whose role in `blocks/ports.json` is intent or administration, or that the
@@ -385,13 +387,11 @@ Beside the crates, `ui/` holds:
   that cache first, as the forge starts without one, and each state is scanned by one worker. The
   gate runs one Playwright worker per CPU of the forge's runner (`website/e2e/forge.json`, 4) and,
   on a host with more, on that many threads of whole cores (`taskset`), so its 120 s holds at about
-  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. On
-  the forge the step ends at 120 s of wall time. On a shared host it is held instead to the CPU
-  time of every process of the step, `cpu_budget_s` of `website/e2e/forge.json` (400 s;
-  `scripts/cpu-budget.sh`, counted in a transient systemd scope), since load stretches the wall
-  time and not the CPU time; its wall bound there (`SITE_UX_WALL_S`, 480 s) only catches a hang.
-  The budget lies between the step at S-06 (about 330 s) and the specs of 712f434 (about 460 s),
-  which ran over 120 s on the forge; it is not raised for a slower step. A
+  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. The
+  step ends at 120 s of wall time, locally and on the forge. Locally its Playwright step is a slot
+  job of its own holding one slot per worker (`reserve` in `scripts/pool.sh`), also inside
+  `slot task check`, where a nested `slot --tokens` holds nothing more; it prints its wall time
+  and the load average of the host that ran it. The specs of 712f434 run over the 120 s. A
   gate test plays one card at one gating viewport in both themes. A round's page
   sweep runs every axe-core rule once per page and theme and only the rules that depend on the
   width (`LAYOUT_RULES` in `website/e2e/layout.ts`) at the other viewports; `report.spec.ts` fails
@@ -439,7 +439,6 @@ Beside the crates, `ui/` holds:
 | `ui/operator/built/`, `ui/operator/built.sources.sha256` | the committed build of the app (`index.html`, `app.js`, `app.css`, fixed names), which the binary embeds, and the digest of its sources (the app without `e2e/`, `ui/kit/src`, `ui/views/src`, the generated panels, `ui/package.json`, `ui/package-lock.json`) and of the built files. Never edited: `task operator:build` (`scripts/operator-app.sh --write`) rebuilds both after a change of those sources; `task check:operator` compares the digest without node, `task slow:operator` builds afresh and compares bytes |
 | `scripts/operator-app.sh`, `scripts/check-operator.sh` | the digest check, `--write` and `--slow` of the operator app; `task check:operator`: the digest, the app's types, `agenticspec ui build` of the workstation into `target/operator/workstation` and its browser test over one static server and fixture adapter |
 | `scripts/check-app.sh` | `task check:app`: types of the app and of `app/e2e` (`app/e2e/tsconfig.json`), vitest, the build, and the Playwright gates and ratchet of `ux/` |
-| `scripts/cpu-budget.sh`, `cpu-budget.test.sh` | `cpu-budget.sh BUDGET_S CMD...`: CMD fails when it fails or uses more CPU time than the budget, counted over every process in a transient systemd user scope where the host has one (else what `times` reports); the local site gate runs its Playwright step this way. The test (in `task check:scripts`) runs four cases |
 | `scripts/check-ui-kit.sh`, `scripts/check-studio.sh` | `task check:ui-kit` and `task check:studio` (`ui/kit`, `ui/studio`, `crates/agenticstudio/e2e`); `SCREENS=1` writes screenshots into `target/screens` |
 | `studio/studio.ui.yaml` | the studio app as an `ess-ui/1` document over the `studio` model (`studio/components.yaml` serves it); its `unmapped` entries name what the document cannot say yet |
 | `ux/` | the ui-iteration-loop: adapter, scenarios, `baseline.json`, `round.sh`, rounds and findings |

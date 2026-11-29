@@ -262,8 +262,48 @@ components:
       type: string
       x-ess-kind: enum
       x-ess-name: agentic.channel.Channel.State
+    agentic.channel.ChannelEvents.Response:
+      additionalProperties: false
+      description: The rows of `agentic.channel.ChannelEvents`.
+      properties:
+        rows:
+          description: Every row the projection holds, in the order it holds them.
+          items:
+            $ref: '#/components/schemas/agentic.channel.ChannelEvents.Row'
+          type: array
+      required:
+      - rows
+      type: object
+    agentic.channel.ChannelEvents.Row:
+      additionalProperties: false
+      properties:
+        emitted_at:
+          format: date-time
+          type: string
+        event_name:
+          $ref: '#/components/schemas/agentic.shared.Name'
+        event_post_id:
+          $ref: '#/components/schemas/agentic.shared.EventPostId'
+        sequence:
+          type: integer
+        state:
+          $ref: '#/components/schemas/agentic.channel.EventPost.State'
+        subject_key:
+          type: string
+        taken_by:
+          $ref: '#/components/schemas/agentic.shared.SubscriptionId'
+      required:
+      - event_post_id
+      - sequence
+      - event_name
+      - emitted_at
+      - state
+      title: Events of a channel row
+      type: object
+      x-ess-kind: view-row
+      x-ess-name: agentic.channel.ChannelEvents
     agentic.channel.ChannelKind:
-      description: Prompt is a human typing into a session; Operator a human's private channel to the agent that acts for it; AgentMessage a message between agents on one host; AgentToAgent the same over a network; Chat a chat adapter; Notification one-way news to a party; Control a page or panel outside any session where a human acts by a button (send, pick, run, retry), each act one Request message or post; Screen a page of a user interface that shows a party what the system holds, each page shown one post.
+      description: Prompt is a human typing into a session; Operator a human's private channel to the agent that acts for it; AgentMessage a message between agents on one host; AgentToAgent the same over a network; Chat a chat adapter; Notification one-way news to a party; Control a page or panel outside any session where a human acts by a button (send, pick, run, retry), each act one Request message or post; Screen a page of a user interface that shows a party what the system holds, each page shown one post; Event a named bus, a topic or a queue, on which the runtime publishes the events of the blocks and no party sends.
       enum:
       - Prompt
       - Operator
@@ -273,6 +313,7 @@ components:
       - Notification
       - Control
       - Screen
+      - Event
       title: ChannelKind
       type: string
       x-ess-kind: enum
@@ -397,6 +438,8 @@ components:
           $ref: '#/components/schemas/agentic.channel.PartyId'
         party_b_kind:
           $ref: '#/components/schemas/agentic.channel.PartyKind'
+        retention_seconds:
+          type: integer
         state:
           $ref: '#/components/schemas/agentic.channel.Channel.State'
       required:
@@ -469,6 +512,72 @@ components:
       - patch_summary >= 1
       x-ess-kind: struct
       x-ess-name: agentic.channel.EntryLimits
+    agentic.channel.EventPost.State:
+      enum:
+      - Expired
+      - Published
+      - Taken
+      title: State
+      type: string
+      x-ess-kind: enum
+      x-ess-name: agentic.channel.EventPost.State
+    agentic.channel.EventPosts.Response:
+      additionalProperties: false
+      description: The rows of `agentic.channel.EventPosts`.
+      properties:
+        rows:
+          description: Every row the projection holds, in the order it holds them.
+          items:
+            $ref: '#/components/schemas/agentic.channel.EventPosts.Row'
+          type: array
+      required:
+      - rows
+      type: object
+    agentic.channel.EventPosts.Row:
+      additionalProperties: false
+      properties:
+        architecture:
+          $ref: '#/components/schemas/agentic.shared.Name'
+        channel_id:
+          $ref: '#/components/schemas/agentic.shared.ChannelId'
+        emitted_at:
+          format: date-time
+          type: string
+        event_name:
+          $ref: '#/components/schemas/agentic.shared.Name'
+        event_post_id:
+          $ref: '#/components/schemas/agentic.shared.EventPostId'
+        instance:
+          type: integer
+        part_path:
+          $ref: '#/components/schemas/agentic.shared.Name'
+        payload_digest:
+          type: string
+        sequence:
+          type: integer
+        state:
+          $ref: '#/components/schemas/agentic.channel.EventPost.State'
+        subject_key:
+          type: string
+        taken_at:
+          format: date-time
+          type: string
+        taken_by:
+          $ref: '#/components/schemas/agentic.shared.SubscriptionId'
+      required:
+      - event_post_id
+      - channel_id
+      - sequence
+      - event_name
+      - architecture
+      - part_path
+      - emitted_at
+      - payload_digest
+      - state
+      title: Published events row
+      type: object
+      x-ess-kind: view-row
+      x-ess-name: agentic.channel.EventPosts
     agentic.channel.Message.State:
       enum:
       - Delivered
@@ -653,6 +762,8 @@ components:
       properties:
         channel_id:
           $ref: '#/components/schemas/agentic.shared.ChannelId'
+        cursor:
+          type: integer
         filter_act:
           $ref: '#/components/schemas/agentic.channel.Act'
         filter_entry:
@@ -2144,6 +2255,13 @@ components:
       type: string
       x-ess-kind: newtype
       x-ess-name: agentic.shared.EndpointId
+    agentic.shared.EventPostId:
+      format: uuid
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      title: EventPostId
+      type: string
+      x-ess-kind: newtype
+      x-ess-name: agentic.shared.EventPostId
     agentic.shared.GatewayId:
       format: uuid
       pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
@@ -2602,7 +2720,7 @@ info:
     authenticated: true
     ingress: operator
   x-ess-provenance:
-    contract_digest: slice-sha256/2:714ce40d31b33155e047a482b7193f345f0b8b26b6730c4df3045c57e58783bc
+    contract_digest: slice-sha256/2:8b0820b6e44aca7bbfad15896e01cf85c4a8cf64832da8611ab65caa62ef4213
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -2719,6 +2837,27 @@ paths:
       x-ess-consistency: read_your_writes
       x-ess-may-read:
       - agentic.agent.Viewer
+  /channel/views/channel-events:
+    get:
+      operationId: agentic.channel.ChannelEvents
+      parameters:
+      - description: Read by the view's filter as `param.channel_id`; it selects which rows the view holds.
+        in: query
+        name: channel_id
+        required: true
+        schema:
+          $ref: '#/components/schemas/agentic.shared.ChannelId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentic.channel.ChannelEvents.Response'
+          description: 'Every row of `agentic.channel.ChannelEvents`, a projection of `agentic.channel.EventPost`. Contains the instances where `channel_id == param.channel_id` holds. Read-your-writes: a caller that has just issued a command sees its effect here.'
+      summary: Events of a channel
+      tags:
+      - channel
+      x-ess-consistency: read_your_writes
   /channel/views/channel-messages:
     get:
       operationId: agentic.channel.ChannelMessages
@@ -2772,6 +2911,20 @@ paths:
                 $ref: '#/components/schemas/agentic.channel.Channels.Response'
           description: 'Every row of `agentic.channel.Channels`, a projection of `agentic.channel.Channel`. Contains every instance. Read-your-writes: a caller that has just issued a command sees its effect here.'
       summary: Channels
+      tags:
+      - channel
+      x-ess-consistency: read_your_writes
+  /channel/views/event-posts:
+    get:
+      operationId: agentic.channel.EventPosts
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentic.channel.EventPosts.Response'
+          description: 'Every row of `agentic.channel.EventPosts`, a projection of `agentic.channel.EventPost`. Contains every instance. Read-your-writes: a caller that has just issued a command sees its effect here.'
+      summary: Published events
       tags:
       - channel
       x-ess-consistency: read_your_writes
@@ -3366,7 +3519,7 @@ paths:
 tags:
 - description: 'The definition of an agent. An agent is a principal of kind Agent with a name. Its behaviour is fixed by an immutable revision: a role, instructions held as content, a model or route for each use, the tools it may call, the knowledge it is given and its budget limits. A change is a new revision, never an edit. A revision is published, may be retired, and a retired revision is refused wherever it would be used.'
   name: agent
-- description: 'How parties exchange messages. A direct channel joins exactly two parties, each a principal or a harness session, and carries messages from one to the other. A shared channel (a topic, a queue or a board) has the parties that subscribe to it, and carries posts. A channel says how it delivers: in order or not, and whether it may lose a message. Only a party sends, only while the channel is open, and every message and post says whether it requests an action or informs, how its sender is proven, and the delegation it is sent under when it is sent for another party. A subscription may relay a principal''s posts into a session and carries a heartbeat. The message sequences over a channel are protocols of their own; this block is the contract they run on.'
+- description: 'How parties exchange messages. A direct channel joins exactly two parties, each a principal or a harness session, and carries messages from one to the other. A shared channel (a topic, a queue or a board) has the parties that subscribe to it, and carries posts. A channel says how it delivers: in order or not, and whether it may lose a message. Only a party sends, only while the channel is open, and every message and post says whether it requests an action or informs, how its sender is proven, and the delegation it is sent under when it is sent for another party. A subscription may relay a principal''s posts into a session and carries a heartbeat. An event channel, a topic or a queue, is a named bus: the runtime publishes the events of the blocks on it by their identity in its log, no party sends, and each subscription keeps a cursor; a resume from a cursor older than the channel''s retention is refused, never skipped. The message sequences over a channel are protocols of their own; this block is the contract they run on.'
   name: channel
 - description: 'The one place model calls pass. A gateway holds upstreams, each an endpoint of `agentic.model` behind it. Every call by a caller principal on a route is decided once and recorded under its InferenceId: admitted, over-budget, rate-limited or no-upstream. An admitted call is completed with its usage and outcome; a refused call stays on record and cannot complete. A gateway that drains admits no new call.'
   name: gateway
