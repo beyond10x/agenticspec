@@ -305,9 +305,9 @@ fn number_or(v: &Value, default: f64) -> f64 {
 /// The settings the simulator reads from a part, per block. Every read of a part's setting in
 /// this module and its submodules goes through [`setting`], which asserts in a debug build that
 /// the part's block is listed here with the key; a test holds this list against the settings
-/// table (`blocks/settings.yaml`) and the sources against [`setting`]. Two reads go through
-/// `check` and are listed by hand: an agent's `role` (`check::is_reviewer`) and a channel's
-/// `distribution` (`check::distribution`).
+/// table (`blocks/settings.yaml`) and the sources against [`setting`]. Three reads go through
+/// `check` and are listed by hand: an agent's `role` (`check::is_reviewer`), a channel's
+/// `distribution` (`check::distribution`) and a channel's `kind` (`check::is_bus`).
 pub const PART_READS: &[(&str, &[&str])] = &[
     (
         "agent",
@@ -330,7 +330,7 @@ pub const PART_READS: &[(&str, &[&str])] = &[
     ("gateway", &["rate_limit_per_minute"]),
     ("pool", &["capacity", "job_limit"]),
     ("model", &["route"]),
-    ("channel", &["distribution"]),
+    ("channel", &["distribution", "kind", "delivery_delay"]),
     (
         "trigger",
         &[
@@ -1213,8 +1213,8 @@ impl<'a> Sim<'a> {
         }
         let m = self.m;
         for &tr in &m.on_event {
-            if m.triggers[tr].fires_on(kind, part) {
-                self.at(t, Ev::Fire(tr));
+            if let Some(delay) = m.triggers[tr].fires_on(kind, part) {
+                self.at(t + delay, Ev::Fire(tr));
             }
         }
     }

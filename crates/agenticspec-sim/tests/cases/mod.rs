@@ -1,5 +1,6 @@
 mod best;
 mod block_bounds;
+mod bus_events;
 mod check;
 mod check_block_parity;
 mod check_json;

@@ -457,7 +457,7 @@ A part `trigger`:
 | `schedule` | part |  |  | `trigger.firing` | The schedule part an on_schedule trigger fires on. |
 | `channel` | part |  |  | `trigger.firing` | The channel part an on_message trigger listens on. |
 | `event_name` | string |  |  | `trigger.firing` | The full name of the event an on_event trigger fires on. |
-| `source` | part |  |  | `trigger.firing` | The part whose events fire an on_event trigger. |
+| `source` | part |  |  | `trigger.firing` | The part whose events fire an on_event trigger, or an event bus: then the events of every part that emits onto it. |
 | `policy` | enum `ConcurrencyPolicy`: `skip`, `queue`, `parallel` |  | `skip` | `trigger.firing` | What a firing does while a run it started is still going. |
 | `max_parallel` | integer |  | `1` | `trigger.firing` | How many runs may go at once under the parallel policy. |
 | `takes` | enum: `all` |  |  |  | `all`: one run takes every waiting task, not one. |
