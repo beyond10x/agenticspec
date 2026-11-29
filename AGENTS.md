@@ -36,7 +36,7 @@ change.
 
 ## Specification first (ESS)
 
-- One ESS release is pinned: `ESS_VERSION` of `.github/workflows/pages.yml` and `release.yml`, `0.99.17`.
+- One ESS release is pinned: `ESS_VERSION` of `.github/workflows/pages.yml` and `release.yml`, `0.99.19`.
   Every `requires: ess` of an `ess-inputs.yaml` (the root one must have it) names that exact version,
   no range; `scripts/check-ess-pin.sh` (cases in `scripts/check-ess-pin.test.sh`, run by
   `task check:scripts`) fails on a range and on a pin that differs from CI, on a release a workflow
@@ -164,7 +164,7 @@ change.
   (`scripts/check-packs.sh`); the catalog of the docs groups its entries by field.
 - The root `ess-inputs.yaml` is the whole system: `packs/system.yaml` (the core domains and the
   pack domains), every core file, every pack file and the packs' authored scenarios. It pins the
-  release CI installs (`ess 0.99.17`), so an `ess` run at the root is that release. A new block of
+  release CI installs (`ess 0.99.19`), so an `ess` run at the root is that release. A new block of
   a pack goes into its `pack.yaml`, the root `ess-inputs.yaml` and `packs/system.yaml` in one
   change; `scripts/check-packs.sh` holds the three together.
 - `scripts/check-layers.sh --path .` refuses a core block that depends on a pack or a field, a
