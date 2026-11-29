@@ -2,14 +2,15 @@
 format: aep.planning-md/3
 id: story:system-suite-ci-cache
 kind: story
-status: active
+status: implemented
 title: The gate restores the synthesized suite of the whole system from the forge's cache
 relations:
 - decomposes: epic:building-blocks
-revision: 3
+revision: 5
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T21:15:48Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T21:15:49Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T22:41:42Z", actor: "human:operator", revision: 5, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 
@@ -40,3 +41,11 @@ On the forge, the second gate run over the same sources prints no
 
 - `.github/workflows/pages.yml`: the cache step.
 - `AGENTS.md`, `scripts/check-blocks-conform.sh`: the measured synthesis time.
+
+## Delivered
+
+PR #66, merge 658f9d7. The first run on `main` (run 46315498387) missed both caches, since a cache
+saved on a pull request's ref is not readable from `main`: it synthesized `blocks/` in 205 s and the
+whole system in 221 s (gate 20m09s) and saved both. The rerun of its gate job on the same commit
+restored both (`check-blocks-conform: suite … from the cache`), printed no `synthesized` line, and
+ran `check:fields` in 116 s, of which 109 s were the first `cargo build`; the gate took 13m35s.
