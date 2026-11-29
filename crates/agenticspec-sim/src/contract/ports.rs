@@ -469,9 +469,29 @@ fn guards_state_of(command: &Value, entity: &str) -> bool {
         .is_some_and(|os| os.iter().any(|o| walk(&o["condition"], entity)))
 }
 
+/// The waiting states a row may leave without any report, as `(entity, state)`: the wait of a
+/// port there ends or goes on, so the last report of its protocol is optional.
+///
+/// - `agentic.authority.Decision` `Recorded`: a decision recorded Allow or Deny is final; only an
+///   ApprovalRequired one waits for ApproveDecision or RejectDecision, and both refuse the others
+///   (`DecisionNotAwaiting`).
+///
+/// An entry of an entity the model has, whose state is no waiting state of the derivation, is
+/// refused, so the table cannot outlive the model (a test holds the committed ports to it).
+pub const ENDS_WITHOUT_REPORT: &[(&str, &str)] = &[("agentic.authority.Decision", "Recorded")];
+
 /// Derive the ports from a compiled system.
 pub fn derive(ir: &Value) -> Result<Derivation, Vec<String>> {
+    derive_with(ir, ENDS_WITHOUT_REPORT)
+}
+
+/// [`derive`] with another table of [`ENDS_WITHOUT_REPORT`].
+pub fn derive_with(
+    ir: &Value,
+    ends_without_report: &[(&str, &str)],
+) -> Result<Derivation, Vec<String>> {
     let mut refusals = Vec::new();
+    let mut ended: BTreeSet<(String, String)> = BTreeSet::new();
     if let Some(types) = ir["types"].as_object()
         && let Some(t) = types
             .iter()
@@ -711,7 +731,13 @@ pub fn derive(ir: &Value) -> Result<Derivation, Vec<String>> {
         for s in &waiting {
             let out = exits(s);
             let rests = term.contains(s);
-            let mut accepting = rests || out.iter().all(|x| is_config(&x.command));
+            let ends = ends_without_report
+                .iter()
+                .any(|(e, st)| *e == ename.as_str() && *st == s.as_str());
+            if ends {
+                ended.insert((ename.clone(), s.clone()));
+            }
+            let mut accepting = rests || ends || out.iter().all(|x| is_config(&x.command));
             for x in out {
                 if is_config(&x.command) {
                     accepting = true;
@@ -798,6 +824,15 @@ pub fn derive(ir: &Value) -> Result<Derivation, Vec<String>> {
             reports: report_set.into_iter().collect(),
             protocol,
         });
+    }
+    for (entity, state) in ends_without_report {
+        if entities.contains_key(*entity)
+            && !ended.contains(&((*entity).to_owned(), (*state).to_owned()))
+        {
+            refusals.push(format!(
+                "{entity} {state} is named as ending without a report, and no port of it waits there"
+            ));
+        }
     }
     for (bname, b) in bindings {
         if b["event"].is_null()
@@ -930,7 +965,8 @@ pub fn sources(blocks: &Path) -> Result<Vec<String>, String> {
 }
 
 /// The SHA-256 digest of the sources of the ports: the `ess --version` line, then one
-/// `<sha256> <path>` line per file of [`sources`], then the table of the Interface ports.
+/// `<sha256> <path>` line per file of [`sources`], then the table of the Interface ports and the
+/// table [`ENDS_WITHOUT_REPORT`].
 pub fn sources_digest(blocks: &Path, ess: &str) -> Result<String, String> {
     sources_digest_with(blocks, ess, INTERFACE)
 }
@@ -948,6 +984,9 @@ pub fn sources_digest_with(
         text.push_str(&format!("{} {file}\n", hex(&bytes)));
     }
     text.push_str(&interface_text(interface));
+    for (entity, state) in ENDS_WITHOUT_REPORT {
+        text.push_str(&format!("ends-without-report {entity} {state}\n"));
+    }
     Ok(hex(text.as_bytes()))
 }
 

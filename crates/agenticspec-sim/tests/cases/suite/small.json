@@ -36,8 +36,8 @@
     "agentic.question.Question/invariant/after/agentic.question.Answer/answered": {
       "steps": [{"step": "execute_command", "command": "agentic.question.Answer"}]
     },
-    "agentic.trigger.CreateSchedule/outcome/created": {
-      "steps": [{"step": "execute_command", "command": "agentic.trigger.CreateSchedule"}]
+    "agentic.trigger.EnableSchedule/outcome/enabled": {
+      "steps": [{"step": "execute_command", "command": "agentic.trigger.EnableSchedule"}]
     },
     "agentic.trigger.Schedule/transition/advance/by/agentic.trigger.AdvanceSchedule/advanced": {
       "steps": [{"step": "execute_command", "command": "agentic.trigger.AdvanceSchedule"}]

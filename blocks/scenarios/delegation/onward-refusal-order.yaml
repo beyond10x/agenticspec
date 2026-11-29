@@ -1,0 +1,44 @@
+# DelegateOnward checks the expiry before the delegator and the delegate: a link that expires at
+# or before it is granted is refused as an invalid expiry (`expiry-not-after-grant`,
+# InvalidExpiry), even when its delegator and delegate are one principal. A link with a good expiry
+# and one principal on both ends is refused as a cycle (`self-delegation`, DelegationCycle).
+# Synthesis reaches each refusal alone, so no run shows which one comes first when both answer.
+# Both refusals come from guards over the input, before any parent link is read, so the parent
+# names no link.
+type: ess-scenario/7
+domain: agentic.delegation
+scenario: onward-refusal-order
+summary: A link that is a self-delegation and expires before it is granted is refused for its expiry; with a good expiry, as a cycle.
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.delegation.DelegateOnward
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000008d1
+      parent_delegation_id: 00000000-0000-4000-8000-0000000008d0
+      delegator: 00000000-0000-4000-8000-0000000008a1
+      delegate: 00000000-0000-4000-8000-0000000008a1
+      action: Approve
+      expires_at: 2026-11-27T08:00:00Z
+      at: 2026-11-27T09:00:00Z
+    outcome: expiry-not-after-grant
+    error:
+      name: agentic.delegation.InvalidExpiry
+      fields: {delegation_id: 00000000-0000-4000-8000-0000000008d1}
+    no_events: [agentic.delegation.DelegationPassedOn]
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.delegation.DelegateOnward
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000008d2
+      parent_delegation_id: 00000000-0000-4000-8000-0000000008d0
+      delegator: 00000000-0000-4000-8000-0000000008a1
+      delegate: 00000000-0000-4000-8000-0000000008a1
+      action: Approve
+      expires_at: 2026-11-28T09:00:00Z
+      at: 2026-11-27T09:00:01Z
+    outcome: self-delegation
+    error:
+      name: agentic.delegation.DelegationCycle
+      fields: {delegate: 00000000-0000-4000-8000-0000000008a1}
+    no_events: [agentic.delegation.DelegationPassedOn]

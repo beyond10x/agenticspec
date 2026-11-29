@@ -1,0 +1,167 @@
+# The best variant of an experiment: its feasible variants, highest fitness first, ties by the
+# variant's identity ascending (BestVariant, `order_by: [fitness desc, variant_id asc]`). Synthesis
+# records one variant at most, so no order shows. This scenario plans an experiment over the
+# smallest committed architecture, records four variants and reads the view: a feasible variant of
+# low fitness, two feasible variants that tie on the top fitness, and an infeasible variant of a
+# higher fitness that the view leaves out. The first row is a top variant, the last the low one.
+type: ess-scenario/7
+domain: agentic.experiment
+scenario: best-variant-order
+summary: BestVariant lists the feasible variants by fitness, highest first, ties by variant identity.
+
+arrange:
+  - instance: solo
+    entity: agentic.architecture.Architecture
+  - instance: mode
+    entity: agentic.kpi.WorkMode
+  - instance: exp
+    entity: agentic.experiment.Experiment
+  - instance: low
+    entity: agentic.experiment.Variant
+  - instance: top-a
+    entity: agentic.experiment.Variant
+  - instance: top-b
+    entity: agentic.experiment.Variant
+  - instance: out
+    entity: agentic.experiment.Variant
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: solo}
+    outcome: created
+    capture: {instance: solo, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+  - at: 2026-11-28T09:00:01Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-000000000e01
+      architecture_id: {$instance: solo}
+      name: agent
+      kind: Agent
+      count: 1
+      settings: [{name: harness, value: coding}]
+    outcome: added
+  - at: 2026-11-28T09:00:02Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-000000000e02
+      architecture_id: {$instance: solo}
+      name: model
+      kind: Model
+      count: 1
+      settings: [{name: route, value: frontier}]
+    outcome: added
+  - at: 2026-11-28T09:00:03Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: solo}
+      from_part_id: 00000000-0000-4000-8000-000000000e01
+      to_part_id: 00000000-0000-4000-8000-000000000e02
+      carries: ModelCall
+    outcome: added
+  - at: 2026-11-28T09:00:04Z
+    command: agentic.architecture.CommitRevision
+    input:
+      architecture_id: {$instance: solo}
+    outcome: committed
+
+  - at: 2026-11-28T09:00:05Z
+    command: agentic.kpi.CreateWorkMode
+    input: {name: autonomous, kind: Autonomous}
+    outcome: created
+    capture: {instance: mode, event: agentic.kpi.WorkModeCreated, field: work_mode_id}
+
+  - at: 2026-11-28T09:00:06Z
+    command: agentic.experiment.PlanExperiment
+    input:
+      architecture_id: {$instance: solo}
+      work_mode_id: {$instance: mode}
+      profile_id: 00000000-0000-4000-8000-000000000e10
+      load: {tasks_per_hour: 6}
+      faults: []
+      mutations: []
+      mode: Exhaustive
+      weights: []
+      gates: []
+    outcome: planned
+    capture: {instance: exp, event: agentic.experiment.ExperimentPlanned, field: experiment_id}
+  - at: 2026-11-28T09:00:07Z
+    command: agentic.experiment.StartExperiment
+    input: {experiment_id: {$instance: exp}}
+    outcome: started
+
+  - at: 2026-11-28T09:00:08Z
+    command: agentic.experiment.RecordVariant
+    input:
+      experiment_id: {$instance: exp}
+      values: [{field: slots, value: "8"}]
+      measurements: []
+      fitness: 1
+      feasible: true
+    outcome: recorded
+    capture: {instance: low, event: agentic.experiment.VariantRecorded, field: variant_id}
+  - at: 2026-11-28T09:00:09Z
+    command: agentic.experiment.RecordVariant
+    input:
+      experiment_id: {$instance: exp}
+      values: [{field: slots, value: "16"}]
+      measurements: []
+      fitness: 3
+      feasible: true
+    outcome: recorded
+    capture: {instance: top-a, event: agentic.experiment.VariantRecorded, field: variant_id}
+  - at: 2026-11-28T09:00:10Z
+    command: agentic.experiment.RecordVariant
+    input:
+      experiment_id: {$instance: exp}
+      values: [{field: slots, value: "32"}]
+      measurements: []
+      fitness: 3
+      feasible: true
+    outcome: recorded
+    capture: {instance: top-b, event: agentic.experiment.VariantRecorded, field: variant_id}
+  - at: 2026-11-28T09:00:11Z
+    command: agentic.experiment.RecordVariant
+    input:
+      experiment_id: {$instance: exp}
+      values: [{field: slots, value: "64"}]
+      measurements: []
+      fitness: 9
+      feasible: false
+    outcome: recorded
+    capture: {instance: out, event: agentic.experiment.VariantRecorded, field: variant_id}
+
+assert:
+  - view: agentic.experiment.BestVariant
+    params:
+      experiment_id: {$instance: exp}
+    counts:
+      at_least: 3
+      at_most: 3
+  - view: agentic.experiment.BestVariant
+    params:
+      experiment_id: {$instance: exp}
+    ranked: true
+  - view: agentic.experiment.BestVariant
+    params:
+      experiment_id: {$instance: exp}
+    at:
+      row: first
+      fields: {variant_id: {$instance: top-a}, fitness: 3}
+  - view: agentic.experiment.BestVariant
+    params:
+      experiment_id: {$instance: exp}
+    at:
+      row: 1
+      fields: {variant_id: {$instance: top-b}, fitness: 3}
+  - view: agentic.experiment.BestVariant
+    params:
+      experiment_id: {$instance: exp}
+    at:
+      row: last
+      fields: {variant_id: {$instance: low}, fitness: 1}
+  - view: agentic.experiment.BestVariant
+    params:
+      experiment_id: {$instance: exp}
+    excludes:
+      variant_id: {$instance: out}
