@@ -1,0 +1,84 @@
+# The target reports a deployment running, degraded or failed only from the states the design
+# allows (Realizing or Degraded to Running, Running to Degraded, Realizing/Running/Degraded to
+# Failed). From any other state each report is refused with DeploymentStateConflict and nothing is
+# emitted: here a deployment that is only Bundled, and one that was stopped.
+type: ess-scenario/7
+domain: agentic.deployment
+scenario: report-from-wrong-state
+summary: A running, degraded or failed report from a state that does not allow it is refused with DeploymentStateConflict and changes nothing.
+
+arrange:
+  - instance: d1
+    entity: agentic.deployment.Deployment
+
+timeline:
+  - at: 2026-11-29T10:00:00Z
+    command: agentic.deployment.RequestDeployment
+    input:
+      architecture_id: 00000000-0000-4000-8000-000000000501
+      revision_id: 00000000-0000-4000-8000-000000000502
+      in_process: false
+      target: lab
+      scope: reports
+      contract_digest: sha256:c0
+      binding_digest: sha256:b0
+      packing_digest: sha256:p0
+      findings: []
+    outcome: requested
+    capture: {instance: d1, event: agentic.deployment.DeploymentRequested, field: deployment_id}
+
+  - at: 2026-11-29T10:00:01Z
+    command: agentic.deployment.RecordBundle
+    input: {deployment_id: {$instance: d1}, bundle_digest: sha256:d0}
+    outcome: bundled
+
+  - at: 2026-11-29T10:00:02Z
+    command: agentic.deployment.ReportDeploymentRunning
+    input: {deployment_id: {$instance: d1}}
+    outcome: wrong-state
+    error:
+      name: agentic.deployment.DeploymentStateConflict
+    no_events: [agentic.deployment.DeploymentRunning]
+
+  - at: 2026-11-29T10:00:03Z
+    command: agentic.deployment.ReportDeploymentDegraded
+    input: {deployment_id: {$instance: d1}, reason: early}
+    outcome: wrong-state
+    error:
+      name: agentic.deployment.DeploymentStateConflict
+    no_events: [agentic.deployment.DeploymentDegraded]
+
+  - at: 2026-11-29T10:00:04Z
+    command: agentic.deployment.ReportDeploymentFailed
+    input: {deployment_id: {$instance: d1}, reason: early}
+    outcome: wrong-state
+    error:
+      name: agentic.deployment.DeploymentStateConflict
+    no_events: [agentic.deployment.DeploymentFailed]
+
+  - at: 2026-11-29T10:00:05Z
+    command: agentic.deployment.StopDeployment
+    input: {deployment_id: {$instance: d1}}
+    outcome: stopped
+
+  - at: 2026-11-29T10:00:06Z
+    command: agentic.deployment.ReportDeploymentRunning
+    input: {deployment_id: {$instance: d1}}
+    outcome: wrong-state
+    error:
+      name: agentic.deployment.DeploymentStateConflict
+    no_events: [agentic.deployment.DeploymentRunning]
+
+  - at: 2026-11-29T10:00:07Z
+    command: agentic.deployment.ReportDeploymentFailed
+    input: {deployment_id: {$instance: d1}, reason: late}
+    outcome: wrong-state
+    error:
+      name: agentic.deployment.DeploymentStateConflict
+    no_events: [agentic.deployment.DeploymentFailed]
+
+assert:
+  - view: agentic.deployment.Deployments
+    contains:
+      deployment_id: {$instance: d1}
+      state: Stopped

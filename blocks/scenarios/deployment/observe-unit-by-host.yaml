@@ -1,0 +1,64 @@
+# The target's host reports how a unit runs (design/deployment.md K15, design/lifecycle.md):
+# agentic.runtime.Host issues ObserveUnit, as the deployment's Target does.
+type: ess-scenario/7
+domain: agentic.deployment
+scenario: observe-unit-by-host
+summary: The runtime's host observes a mapped unit of a deployment.
+
+arrange:
+  - instance: d1
+    entity: agentic.deployment.Deployment
+  - instance: core
+    entity: agentic.deployment.DeploymentUnit
+
+timeline:
+  - at: 2026-11-29T13:00:00Z
+    command: agentic.deployment.RequestDeployment
+    input:
+      architecture_id: 00000000-0000-4000-8000-000000000531
+      revision_id: 00000000-0000-4000-8000-000000000532
+      in_process: false
+      target: lab
+      scope: host
+      contract_digest: sha256:c0
+      binding_digest: sha256:b0
+      packing_digest: sha256:p0
+      findings: []
+    outcome: requested
+    capture: {instance: d1, event: agentic.deployment.DeploymentRequested, field: deployment_id}
+
+  - at: 2026-11-29T13:00:01Z
+    command: agentic.deployment.RecordBundle
+    input: {deployment_id: {$instance: d1}, bundle_digest: sha256:d0}
+    outcome: bundled
+
+  - at: 2026-11-29T13:00:02Z
+    command: agentic.deployment.RecordUnit
+    input: {deployment_id: {$instance: d1}, name: core, kind: Core, parts: [gateway], replicas: 2}
+    outcome: recorded
+    capture: {instance: core, event: agentic.deployment.UnitRecorded, field: unit_id}
+
+  - at: 2026-11-29T13:00:03Z
+    command: agentic.deployment.RecordTranslation
+    input: {deployment_id: {$instance: d1}, translation_digest: sha256:t0}
+    outcome: translated
+
+  - at: 2026-11-29T13:00:04Z
+    command: agentic.deployment.MapUnit
+    input: {unit_id: {$instance: core}, target_object: workload/core}
+    outcome: mapped
+
+  - at: 2026-11-29T13:00:05Z
+    command: agentic.deployment.ObserveUnit
+    actor: agentic.runtime.Host
+    input: {unit_id: {$instance: core}, ready: 2}
+    outcome: observed
+
+assert:
+  - view: agentic.deployment.Units
+    params:
+      deployment_id: {$instance: d1}
+    contains:
+      unit_id: {$instance: core}
+      ready: 2
+      state: Mapped
