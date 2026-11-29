@@ -735,6 +735,7 @@ widgets:
           - name
           - audience_part_id
           - audience_name
+          - {field: implied_audience, as: badge}
           - authenticated
           - interface
   agentic.architecture.Parts:

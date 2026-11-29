@@ -126,6 +126,9 @@
           "name": "audience_part_id"
         },
         {
+          "name": "implied_audience"
+        },
+        {
           "name": "authenticated"
         },
         {
@@ -3739,6 +3742,14 @@
           "Agent",
           "MetricsScrape",
           "Ui"
+        ]
+      }
+    },
+    "agentic.architecture.ImpliedAudience": {
+      "body": {
+        "variants": [
+          "Operator",
+          "Monitor"
         ]
       }
     },

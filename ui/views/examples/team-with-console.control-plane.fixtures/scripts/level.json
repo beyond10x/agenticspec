@@ -107,6 +107,7 @@
       "payload": {
         "architecture_id": "00000000-0000-4000-8000-463ec9280000",
         "audience_part_id": "00000000-0000-4000-8000-7784d89c0000",
+        "implied_audience": "Operator",
         "ingress_id": "00000000-0000-4000-8000-db6201a80000",
         "name": "name 1"
       }

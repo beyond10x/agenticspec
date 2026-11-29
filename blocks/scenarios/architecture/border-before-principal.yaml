@@ -1,0 +1,75 @@
+# In an architecture that has a principal part, a border part that no principal part links to
+# and no grant link reaches is refused (design/building-blocks.md, `not_reached_by_principal`).
+# SetBorder tests it only when it runs, so a part put on the border before the first principal
+# part is added is tested again by CommitRevision, which refuses the revision.
+type: ess-scenario/7
+domain: agentic.architecture
+scenario: border-before-principal
+summary: A part put on the border before a principal part exists is refused at commit once one exists and reaches it by no link.
+
+arrange:
+  - instance: late
+    entity: agentic.architecture.Architecture
+
+timeline:
+  - at: 2026-11-29T10:00:00Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: late}
+    outcome: created
+    capture: {instance: late, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+  - at: 2026-11-29T10:00:01Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-000000000e02
+      architecture_id: {$instance: late}
+      name: merger
+      kind: Agent
+      count: 1
+      settings: [{name: harness, value: coding}]
+    outcome: added
+  - at: 2026-11-29T10:00:02Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-000000000e04
+      architecture_id: {$instance: late}
+      name: model
+      kind: Model
+      count: 1
+      settings: [{name: route, value: small}]
+    outcome: added
+  - at: 2026-11-29T10:00:03Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: late}
+      from_part_id: 00000000-0000-4000-8000-000000000e02
+      to_part_id: 00000000-0000-4000-8000-000000000e04
+      carries: ModelCall
+    outcome: added
+
+  # no principal part yet: the architecture is one made to be nested, so any part may be bordered
+  - at: 2026-11-29T10:00:04Z
+    command: agentic.architecture.SetBorder
+    input:
+      architecture_id: {$instance: late}
+      part_id: 00000000-0000-4000-8000-000000000e02
+    outcome: bordered
+
+  # now it has a principal part, which reaches the merger by no link
+  - at: 2026-11-29T10:00:05Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-000000000e01
+      architecture_id: {$instance: late}
+      name: owner
+      kind: Principal
+      count: 1
+      settings: [{name: principal_kind, value: human}]
+    outcome: added
+
+  - at: 2026-11-29T10:00:06Z
+    command: agentic.architecture.CommitRevision
+    input: {architecture_id: {$instance: late}}
+    outcome: not-reached-by-principal
+    error:
+      name: agentic.architecture.NotReachedByPrincipal
+    no_events: [agentic.architecture.RevisionCommitted]
