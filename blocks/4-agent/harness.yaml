@@ -7,9 +7,10 @@ summary: >-
   session is one agent revision running in a harness for a principal. A sub-agent is a session
   whose parent is another session, so sessions form a tree with a depth that the harness bounds.
   Every model call of a session is a turn, with the inference it made and its usage. Every call of a
-  tool by a session is a tool call: requested, decided (allowed or denied, with who decided), and
-  then completed, failed, or recorded as could not read when its result could not be read; a call
-  of a withdrawn tool is refused, and a call that was not allowed cannot complete. A session opens
+  tool by a session is a tool call: requested, decided by the authority (allowed or denied, with who
+  decided), and then completed, failed, or recorded as could not read when its result could not be
+  read; a call of a withdrawn tool, or for a retired agent revision, is refused, and a
+  call that was not allowed cannot complete. A session opens
   in a permission mode a field of work or a binding registered; the core names no mode. A session
   that restarts an ended one names it, and the chain of restarts is its lineage.
 
@@ -347,12 +348,11 @@ actors:
       - agentic.harness.CompleteToolCall
       - agentic.harness.RecordUnreadableResult
 
-  - name: agentic.harness.CallDecider
-    naming:
-      display: Decider
-      summary: Whatever decides a call, a permission mode, a classifier, a hook, a rule, a delegate or a human.
-    may:
-      - agentic.harness.DecideToolCall
+  # No actor decides a tool call: DecideToolCall is issued only by the bindings of
+  # blocks/components.yaml from the authority's decision, approval or rejection of the call's
+  # request, so a call no grant covers is never allowed (design/building-blocks.md: "a tool call
+  # with no grant is refused"). Whatever decides (a permission mode, a classifier, a hook, a rule,
+  # a delegate or a human) decides through agentic.authority.Authority.
 
 errors:
   - name: agentic.harness.UnknownPermissionMode
@@ -1055,10 +1055,23 @@ commands:
     naming:
       wire: request-tool-call
       display: Request a tool call
+      summary: >-
+        Asks for one call of a tool for the agent revision the session runs. A revision that was
+        never published or is retired calls no tool. The call then waits for the authority's
+        decision, which needs a grant that covers the revision, the tool's category and the scope.
+    # UNMAPPED: that the session runs the revision named is not compared here; the calling harness
+    # names the revision of its own session.
+    # ESS limit: that the revision's tools list names the tool is not checked here. The guard
+    # `when_related: {via: input.agent_revision_id, predicate: {forall: {in: tools, as: t, that:
+    # t != input.tool_id}}}` validates, but beside the guards on the tool's row synthesis arranges
+    # the revision with a tools list that misses the arranged tool, so every synthesized scenario
+    # that needs a requested call fails (design/ess-repro/synth-list-names-other-row/). The
+    # authority's grant is the check meanwhile.
     input:
       - {name: tool_call_id, type: agentic.shared.ToolCallId}
       - {name: tool_id, type: agentic.shared.ToolId}
       - {name: harness_session_id, type: agentic.shared.HarnessSessionId}
+      - {name: agent_revision_id, type: agentic.shared.AgentRevisionId}
       - {name: input, type: agentic.shared.Content}
     outcomes:
       - name: unknown-tool
@@ -1068,6 +1081,12 @@ commands:
           agentic.harness.UnknownTool:
             tool_id: input.tool_id
         summary: The tool was never published; nothing is requested.
+      - name: unknown-revision
+        when_related: {via: input.agent_revision_id, exists: false}
+        error: agentic.harness.UnknownRevision
+        payload:
+          agentic.harness.UnknownRevision: {agent_revision_id: input.agent_revision_id}
+        summary: No agent revision of this identity was published; nothing is requested.
       - name: tool-withdrawn
         when_related: {via: input.tool_id, predicate: state == Withdrawn}
         error: agentic.harness.ToolIsWithdrawn
@@ -1075,6 +1094,12 @@ commands:
           agentic.harness.ToolIsWithdrawn:
             tool_id: input.tool_id
         summary: The tool is withdrawn; the call is refused and not recorded.
+      - name: revision-retired
+        when_related: {via: input.agent_revision_id, predicate: state == Retired}
+        error: agentic.harness.RevisionRetired
+        payload:
+          agentic.harness.RevisionRetired: {agent_revision_id: input.agent_revision_id}
+        summary: The revision is retired; it calls no tool.
       - name: requested
         creates: agentic.harness.ToolCall
         instance: tool_call_id

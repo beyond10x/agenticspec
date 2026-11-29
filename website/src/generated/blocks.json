@@ -777,7 +777,7 @@
       "to": "process"
     },
     {
-      "count": 4,
+      "count": 7,
       "d": "M436.3 808 C436.3 833 429.3 833 429.3 858",
       "from": "work",
       "to": "agent"
@@ -831,7 +831,7 @@
       "to": "principal"
     },
     {
-      "count": 9,
+      "count": 10,
       "d": "M557 904 L527 904",
       "from": "harness",
       "to": "agent"

@@ -52,6 +52,7 @@ components:
         - agentic.gateway.DetachUpstream
         - agentic.gateway.DrainGateway
         - agentic.gateway.StopGateway
+        - agentic.harness.RequestToolCall
         - agentic.harness.RetireHarness
         - agentic.knowledge.ReviseKnowledge
         - agentic.knowledge.WithdrawKnowledge

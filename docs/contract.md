@@ -24,7 +24,14 @@ protocol: the order those commands may come in.
   the deployer issues it from the architecture document, and no runtime implements it.
 - An entity **waits** in a state that commands enter, that no internal command leaves, and that
   some command other than configuration leaves or reports into. A terminal state that still has
-  a way out (a message delivered and maybe read) waits too, and the protocol may end in it.
+  a way out (a message delivered and maybe read) waits too, and the protocol may end in it. A
+  **use** reports into a state as an update does, so it makes the state wait: a command an actor
+  may issue that creates a row of one state only and guards on the entity's state (each use of
+  an agent revision, by the runtime's `agentic.runtime.Host`).
+- A state that only internal commands leave, that an entry entered and that leads into a waiting
+  state waits on another block (a tool call on the authority's decision) and belongs to the port:
+  the entry is the port's intent and the internal command a step of its protocol
+  (`RequestToolCall DecideToolCall …`).
 - A **port** is an entity with a waiting state. Its protocol is the language of its lifecycle from
   the commands that enter a waiting state to the end, over the commands' short names.
 - **Kinds.** A port is a **principal** port when a principal reports into it (a command the actor

@@ -15,6 +15,29 @@ arrange:
     entity: agentic.work.Run
 
 timeline:
+  - at: 2026-11-27T08:59:57Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e0a1, kind: Agent, name: coder, at: 2026-11-27T08:59:57Z}
+    outcome: registered
+  - at: 2026-11-27T08:59:58Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e0a2, principal_id: 00000000-0000-4000-8000-00000000e0a1, name: coder, at: 2026-11-27T08:59:58Z}
+    outcome: defined
+  - at: 2026-11-27T08:59:59Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      agent_id: 00000000-0000-4000-8000-00000000e0a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e0a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-27T08:59:59Z
+    outcome: published
+
   - at: 2026-11-27T09:00:00Z
     command: agentic.process.PublishProcess
     input:

@@ -1361,20 +1361,16 @@ pages:
       areas:
         grid: [[area_worker], [area_gateway], [area_model], [area_owner], [area_console_helper], [area_console_steward], [area_console_gateway], [area_console_model], [area_placements]]
         place:
-          area_worker: {sections: [ops_worker_agent_agent_revisions, ops_worker_agent_agents, ops_worker_harness_harnesses], frame: shared, title: worker, collapsed: true}
+          area_worker: {sections: [ops_worker_agent_agents, ops_worker_harness_harnesses], frame: shared, title: worker, collapsed: true}
           area_gateway: {sections: [ops_gateway_gateway_gateways, ops_gateway_gateway_upstreams], frame: shared, title: gateway}
           area_model: {sections: [ops_model_model_models, ops_model_model_routes], frame: shared, title: model, collapsed: true}
           area_owner: {sections: [ops_owner_principal_principals], frame: shared, title: owner, collapsed: true}
-          area_console_helper: {sections: [ops_console_helper_agent_agent_revisions, ops_console_helper_agent_agents, ops_console_helper_harness_harnesses], frame: shared, title: console.helper, collapsed: true}
-          area_console_steward: {sections: [ops_console_steward_agent_agent_revisions, ops_console_steward_agent_agents, ops_console_steward_harness_harnesses], frame: shared, title: console.steward, collapsed: true}
+          area_console_helper: {sections: [ops_console_helper_agent_agents, ops_console_helper_harness_harnesses], frame: shared, title: console.helper, collapsed: true}
+          area_console_steward: {sections: [ops_console_steward_agent_agents, ops_console_steward_harness_harnesses], frame: shared, title: console.steward, collapsed: true}
           area_console_gateway: {sections: [ops_console_gateway_gateway_gateways, ops_console_gateway_gateway_upstreams], frame: shared, title: console.gateway}
           area_console_model: {sections: [ops_console_model_model_models, ops_console_model_model_routes], frame: shared, title: console.model, collapsed: true}
           area_placements: {sections: [ops_architecture_placements], frame: shared, title: Placements, collapsed: true}
     sections:
-      - name: ops_worker_agent_agent_revisions
-        title: Agent revisions of worker
-        component: agentic.agent.AgentRevisions
-        args: {architecture: "'team-with-console'", part: "'worker'", channel: level}
       - name: ops_worker_agent_agents
         title: Agents of worker
         component: agentic.agent.Agents
@@ -1436,10 +1432,6 @@ pages:
         title: Principals of owner
         component: agentic.principal.Principals
         args: {architecture: "'team-with-console'", part: "'owner'", channel: level}
-      - name: ops_console_helper_agent_agent_revisions
-        title: Agent revisions of console.helper
-        component: agentic.agent.AgentRevisions
-        args: {architecture: "'team-with-console'", part: "'console.helper'", channel: level}
       - name: ops_console_helper_agent_agents
         title: Agents of console.helper
         component: agentic.agent.Agents
@@ -1448,10 +1440,6 @@ pages:
         title: Harnesses of console.helper
         component: agentic.harness.Harnesses
         args: {architecture: "'team-with-console'", part: "'console.helper'", channel: level}
-      - name: ops_console_steward_agent_agent_revisions
-        title: Agent revisions of console.steward
-        component: agentic.agent.AgentRevisions
-        args: {architecture: "'team-with-console'", part: "'console.steward'", channel: level}
       - name: ops_console_steward_agent_agents
         title: Agents of console.steward
         component: agentic.agent.Agents

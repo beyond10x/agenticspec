@@ -14,12 +14,6 @@
     },
     {
       "architecture": "team-with-console",
-      "label": "Agent revisions of worker",
-      "page": "control.operations",
-      "view": "agentic.agent.AgentRevisions"
-    },
-    {
-      "architecture": "team-with-console",
       "label": "Agents of worker",
       "page": "control.operations",
       "view": "agentic.agent.Agents"
@@ -62,12 +56,6 @@
     },
     {
       "architecture": "team-with-console",
-      "label": "Agent revisions of console.helper",
-      "page": "control.operations",
-      "view": "agentic.agent.AgentRevisions"
-    },
-    {
-      "architecture": "team-with-console",
       "label": "Agents of console.helper",
       "page": "control.operations",
       "view": "agentic.agent.Agents"
@@ -77,12 +65,6 @@
       "label": "Harnesses of console.helper",
       "page": "control.operations",
       "view": "agentic.harness.Harnesses"
-    },
-    {
-      "architecture": "team-with-console",
-      "label": "Agent revisions of console.steward",
-      "page": "control.operations",
-      "view": "agentic.agent.AgentRevisions"
     },
     {
       "architecture": "team-with-console",

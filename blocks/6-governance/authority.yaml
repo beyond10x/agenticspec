@@ -138,6 +138,7 @@ entities:
     invariants:
       - spent >= 0
       - limit >= 0
+      - spent <= limit
     lifecycle:
       initial: Open
       states: [Open, Exhausted]
@@ -581,9 +582,10 @@ commands:
         it. Without an active grant the command is refused: default deny. A Deny is recorded by
         DenyRequest, which needs no grant. An ApprovalRequired decision awaits approval until
         approved or rejected; under a grant whose effect is ApprovalRequired an Allow is refused.
-        UNMAPPED: that the grant's grantee, action class, scope and expiry
-        equal the request's is not compared here (a related row's fields cannot be compared to
-        input fields); the evaluator that names the grant checks it.
+        A grant covers the request only when its grantee, action class and scope equal the
+        request's and it has not expired at the request's instant; any other grant is refused as
+        no grant covering it. UNMAPPED: the grant's condition and exclusions are not evaluated
+        here; the evaluator that names the grant checks them.
     input:
       - name: grant_id
         type: agentic.shared.GrantId
@@ -629,6 +631,24 @@ commands:
           agentic.authority.NoGrantCovers:
             action_class: input.action_class
             scope: input.scope
+      - name: grant-does-not-cover
+        when_related:
+          via: input.grant_id
+          predicate:
+            any:
+              - grantee_kind != input.requester_kind
+              - grantee_id != input.requester_id
+              - action_class != input.action_class
+              - scope != input.scope
+              - expires_at <= input.at
+        error: agentic.authority.NoGrantCovers
+        payload:
+          agentic.authority.NoGrantCovers:
+            action_class: input.action_class
+            scope: input.scope
+        summary: >-
+          The grant is for another grantee, action class or scope, or expired at the request's
+          instant: it does not cover the request, which is refused as by no grant (default deny).
       - name: grant-forbids
         when_related: {via: input.grant_id, predicate: effect == Deny}
         error: agentic.authority.GrantForbids

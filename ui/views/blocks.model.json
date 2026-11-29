@@ -1745,6 +1745,9 @@
           "name": "harness_session_id"
         },
         {
+          "name": "agent_revision_id"
+        },
+        {
           "name": "input"
         }
       ],

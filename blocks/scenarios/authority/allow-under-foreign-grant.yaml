@@ -1,0 +1,47 @@
+# Default deny (authority.yaml summary; design/building-blocks.md "a tool call with no grant is
+# refused"): an Allow is recorded only under a grant that covers the requester. The grant below is
+# for another grantee, so DecideRequest refuses it (`grant-does-not-cover`), as it refuses a grant
+# whose action class, scope or expiry does not cover the request.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: allow-under-foreign-grant
+summary: An Allow under a grant issued to another grantee is refused with NoGrantCovers and no decision is recorded.
+
+arrange:
+  - instance: grant
+    entity: agentic.authority.Grant
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.authority.GrantAuthority
+    actor: agentic.authority.Steward
+    input:
+      grantee_kind: AgentRevision
+      grantee_id: 00000000-0000-4000-8000-00000000f101
+      action_class: Execute
+      scope: repo
+      expires_at: 2026-11-30T09:00:00Z
+      granted_by: 00000000-0000-4000-8000-00000000a101
+      effect: Allow
+      excludes: []
+      at: 2026-11-29T09:00:00Z
+    outcome: granted
+    capture: {instance: grant, event: agentic.authority.GrantIssued, field: grant_id}
+
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: AgentRevision
+      requester_id: 00000000-0000-4000-8000-00000000f102
+      action_class: Execute
+      scope: repo
+      verdict: Allow
+      decider: Rule
+      attribution: Known
+      at: 2026-11-29T09:00:01Z
+    outcome: grant-does-not-cover
+    error:
+      name: agentic.authority.NoGrantCovers
+    no_events: [agentic.authority.DecisionRecorded]
