@@ -6,7 +6,7 @@ format: agenticspec-streams/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:4149dab912e09a8a2ac5303d076efbd4b26f28e896e198959e1d8b75e0926893
+  source_digest: sha256:48029e374c67f07d08132d82d049a7c53b0088c76d89af94fec0acfce04a111a
 ingress:
   architecture: workstation-ingress
   audience: admin

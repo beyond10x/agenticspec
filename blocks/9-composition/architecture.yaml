@@ -42,7 +42,9 @@ types:
   # UNMAPPED: a store of agentic.store is no part kind, and Carries has no Event, so an
   # architecture cannot place a store or an event bus, though Carries has Record and Read.
   # Adding them changes the command line's check, the settings table, the contract's port table
-  # and every catalog digest. Open question for the owner.
+  # and every catalog digest. design/events-and-storage.md recommends both (open points P8 A,
+  # P9 A); story architecture-store-and-bus (a draft, after story event-channel) builds them
+  # with their check rules. Open question for the owner until that story is approved.
   # The command line's structural check reads this list and Carries from this file, so a block
   # or a carries value that is not declared here is refused there.
   - name: agentic.architecture.PartKind
@@ -268,8 +270,8 @@ types:
 
 entities:
   # UNMAPPED: the brief names the lifecycle "Draft -> Committed revisions, Retired". An outcome
-  # that records a revision creates the revision row, and ESS admits no second effect beside a
-  # creation (ESS-COMMAND-009, `unsupported_construct`: "creates its subject and declares
+  # that records a revision creates the revision row. ESS limit (0.99.17): no second effect beside
+  # a creation (ESS-COMMAND-009, `unsupported_construct`: "creates its subject and declares
   # `affects:`"), so the architecture cannot move to Committed in the commit itself. Taken: the
   # architecture is Draft (editable) until retired, and "committed" is "has a revision", read
   # through the Revisions view and, in agentic.experiment, through a row-set guard.
@@ -1196,9 +1198,9 @@ commands:
   # UNMAPPED: the design says "what a human reaches"; a principal part carries no principal kind
   # here (human, organization, service). Taken: any principal part's link counts.
   # UNMAPPED: whether the authority part a grant comes from is itself reached by a principal part
-  # is not tested: a test over rows holds one level of rows inside it (ESS-COMMAND-009), and a
-  # success outcome cannot answer before an error outcome (ESS-COMMAND-004). Taken: any link
-  # carrying Grant counts.
+  # is not tested. ESS limit (0.99.17): a test over rows holds one level of rows inside it
+  # (ESS-COMMAND-009), and a success outcome cannot answer before an error outcome
+  # (ESS-COMMAND-004). Taken: any link carrying Grant counts.
   - name: agentic.architecture.SetBorder
     naming:
       display: Put a part on the border
@@ -1302,9 +1304,9 @@ commands:
         error: agentic.architecture.AgentWithoutModel
         # UNMAPPED: the design says a refusal "names the part and the rule". An error payload read
         # from the first offending part (`{related: {entity: Part, where: <the same test>, order_by:
-        # [name, part_id], first: name}}`) validates, and the interpreted target answers it
-        # ESS-CF-TARGET ("the value source ... of an error is not interpreted yet"), so the error
-        # carries no part name here.
+        # [name, part_id], first: name}}`) validates. ESS limit (0.99.17): the interpreted target
+        # answers it ESS-CF-TARGET ("the value source ... of an error is not interpreted yet"), so
+        # the error carries no part name here.
       # The agent a question goes to answers it when it acts for a principal part, or when it
       # forwards it: a link of its own carries questions to a principal part. An architecture
       # with no principal part is made to be nested, and its questions leave it through its border.

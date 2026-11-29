@@ -510,9 +510,12 @@ commands:
       # Only the holder acts under a lease, and a lease past its expiry holds no more: the
       # refusals of RecordWrite, read through the lease the input names.
       # UNMAPPED: a proposal out of a workspace shared read-only is not refused. The guard
-      # (`sharing == SharedReadOnly` on the lease) is valid, but ESS 0.99.2 synthesis then arranges
-      # no lease Propose accepts, so the proposal's lifecycle and every pack command that names a
-      # proposal leave the conformance suites. Open question for the owner.
+      # (`sharing == SharedReadOnly` on the lease) is valid. ESS limit (0.99.17): synthesis then
+      # arranges no lease Propose accepts (the lease copies `sharing` from its workspace), so the
+      # proposal's lifecycle leaves the conformance suite (measured on blocks/: 1049 scenarios
+      # without the guard, 1023 with it). Reproduction:
+      # design/ess-repro/synth-copied-field-guard-on-related-row/. Whether the design refuses such
+      # a proposal at all is open for the owner.
       - name: not-the-holder
         when_related:
           via: input.lease_id

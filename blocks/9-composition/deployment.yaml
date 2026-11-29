@@ -641,8 +641,8 @@ commands:
   # the same identity is refused before anything else is read and starts nothing; its error names
   # the run the first request queued (M32).
   # UNMAPPED: a repeat returns the first result as a refusal that names the run, not as the first
-  # response replayed: `replays:` validates, and the interpreted target answers it ESS-CF-TARGET
-  # ("the retained result ... is not interpreted yet").
+  # response replayed: `replays:` validates. ESS limit (0.99.17): the interpreted target answers it
+  # ESS-CF-TARGET ("the retained result ... is not interpreted yet").
   - name: agentic.deployment.QueueRun
     naming:
       wire: queue-architecture-run

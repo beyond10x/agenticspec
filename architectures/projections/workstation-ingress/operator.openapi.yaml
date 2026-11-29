@@ -2602,7 +2602,7 @@ info:
     authenticated: true
     ingress: operator
   x-ess-provenance:
-    contract_digest: slice-sha256/2:9558e9d833c9f9e18759b165efc6c55a7848bdb6a644cec20c91293146886a28
+    contract_digest: slice-sha256/2:f8c573b859d0faffa43eb681e15ffcda8652f694aec5c82e6dfab3404a2a7970
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -3378,7 +3378,7 @@ tags:
   name: principal
 - description: A message that needs an answer. A question offers lettered options, names the option it takes by default and a deadline; past the deadline the default is taken. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject.
   name: question
-- description: 'What agents share and wait for: a pool of a fixed capacity (build slots, a rate limit, a cache, seats, a work queue) and the claims on it. A claim waits in the queue until the pool grants it, holds for at most its time limit, and ends released, expired or killed; its holder may withdraw it while it is queued. A claim over capacity waits; it is never refused for that. The queue publishes when each claim joined it (queued_at), the order the pool grants in.'
+- description: 'What agents share and wait for: a pool of a fixed capacity (build slots, a rate limit, a cache, seats, a work queue) and the claims on it. A claim waits in the queue until the pool grants it, holds for at most its time limit, and ends released, expired or killed; its holder may withdraw it while it is queued. A claim over capacity waits; it is never refused for that. The queue publishes when each claim joined it (queued_at), the order the pool grants in: a grant while an earlier claim of the pool still waits is refused.'
   name: resource
 - description: 'What a workload can reach: an isolation level, the paths it may write, the hosts and ports it may connect to, and the secrets it may read, by name only. Default deny: a reach no rule names is refused. A secret''s value is never part of the contract.'
   name: sandbox

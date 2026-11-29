@@ -1,0 +1,179 @@
+# A workload is placed in a sandbox; the sandbox is retired later; starting an instance of the
+# workload must then be refused. A guard that follows two references in `via:` is refused
+# (design/ess-repro/guard-through-two-relations/), but a test over the workload rows that holds a
+# test over the sandbox rows one level inside it states the rule, and the model is valid:
+#
+#   ess specify validate --path design/ess-repro/synth-nested-row-test-over-minted-rows
+#
+# answers `repro v1 — 2 file(s), valid`, and an authored scenario of the same rule in the blocks
+# passes on the interpreter. Synthesis (ess 0.99.17) arranges no sandbox row for the inner test:
+#
+#   ess verify conform synthesize --path design/ess-repro/synth-nested-row-test-over-minted-rows \
+#     --compact --out suite.json
+#
+# refuses `StartInstance/started`, `sandbox-retired` and `unknown-workload` as ESS-SYNTH-001 ("the
+# rows of `repro.placement.Sandbox` related to a candidate are not arranged: no creating command
+# writes `sandbox_id` from its input"; the sandbox's identity is minted), and with `started` every
+# scenario of an instance (`StopInstance/stopped`): 8 scenarios, 8 refusals. In the blocks that drops the lifecycle of agentic.runtime.Instance from
+# the conformance suite, so agentic.runtime.StartInstance stays unguarded against a retired
+# sandbox (`UNMAPPED` there).
+domain: repro.placement
+
+types:
+  - {name: repro.placement.SandboxId, kind: newtype, of: Uuid}
+  - {name: repro.placement.WorkloadId, kind: newtype, of: Uuid}
+  - {name: repro.placement.InstanceId, kind: newtype, of: Uuid}
+
+entities:
+  - name: repro.placement.Sandbox
+    identity: {name: sandbox_id, type: repro.placement.SandboxId}
+    fields:
+      - {name: label, type: String}
+    lifecycle:
+      initial: Active
+      states: [Active, Retired]
+      terminal: [Retired]
+      transitions:
+        - {name: retire, from: [Active], to: Retired}
+
+  - name: repro.placement.Workload
+    identity: {name: workload_id, type: repro.placement.WorkloadId}
+    fields:
+      - {name: sandbox_id, type: repro.placement.SandboxId}
+    relations:
+      - {name: sandbox, kind: references, target: repro.placement.Sandbox, cardinality: one, via: sandbox_id}
+    lifecycle:
+      initial: Defined
+      states: [Defined]
+      terminal: [Defined]
+
+  - name: repro.placement.Instance
+    identity: {name: instance_id, type: repro.placement.InstanceId}
+    fields:
+      - {name: workload_id, type: repro.placement.WorkloadId}
+    relations:
+      - {name: workload, kind: references, target: repro.placement.Workload, cardinality: one, via: workload_id}
+    lifecycle:
+      initial: Started
+      states: [Started, Stopped]
+      terminal: [Stopped]
+      transitions:
+        - {name: stop, from: [Started], to: Stopped}
+
+actors:
+  - name: repro.placement.Operator
+    may:
+      - repro.placement.DefineSandbox
+      - repro.placement.RetireSandbox
+      - repro.placement.DefineWorkload
+      - repro.placement.StartInstance
+      - repro.placement.StopInstance
+
+errors:
+  - name: repro.placement.SandboxNotActive
+  - name: repro.placement.UnknownWorkload
+  - name: repro.placement.UnknownSandbox
+  - name: repro.placement.UnknownInstance
+
+commands:
+  - name: repro.placement.DefineSandbox
+    input:
+      - {name: label, type: String}
+    outcomes:
+      - name: defined
+        creates: repro.placement.Sandbox
+        instance: sandbox_id
+        sets: {label: input.label}
+        emits: [repro.placement.SandboxDefined]
+        payload:
+          repro.placement.SandboxDefined: {sandbox_id: {generated: true}}
+
+  - name: repro.placement.RetireSandbox
+    input:
+      - {name: sandbox_id, type: repro.placement.SandboxId}
+    outcomes:
+      - name: unknown
+        unknown_instance: true
+        error: repro.placement.UnknownSandbox
+      - name: retired
+        moves: repro.placement.Sandbox.retire
+        instance: sandbox_id
+        emits: [repro.placement.SandboxRetired]
+        payload:
+          repro.placement.SandboxRetired: {sandbox_id: input.sandbox_id}
+
+  - name: repro.placement.DefineWorkload
+    input:
+      - {name: sandbox_id, type: repro.placement.SandboxId}
+    outcomes:
+      - name: unknown-sandbox
+        when_related: {via: input.sandbox_id, exists: false}
+        error: repro.placement.UnknownSandbox
+      - name: defined
+        creates: repro.placement.Workload
+        instance: workload_id
+        sets: {sandbox_id: input.sandbox_id}
+        emits: [repro.placement.WorkloadDefined]
+        payload:
+          repro.placement.WorkloadDefined: {workload_id: {generated: true}}
+
+  - name: repro.placement.StartInstance
+    input:
+      - {name: workload_id, type: repro.placement.WorkloadId}
+    outcomes:
+      - name: unknown-workload
+        when_related: {via: input.workload_id, exists: false}
+        error: repro.placement.UnknownWorkload
+      - name: sandbox-retired
+        when_related:
+          entity: repro.placement.Workload
+          where:
+            all:
+              - workload_id == input.workload_id
+              - exists:
+                  in: {entity: repro.placement.Sandbox}
+                  as: sandbox
+                  that:
+                    all:
+                      - sandbox.sandbox_id == sandbox_id
+                      - sandbox.state == Retired
+          exists: true
+        error: repro.placement.SandboxNotActive
+      - name: started
+        creates: repro.placement.Instance
+        instance: instance_id
+        sets: {workload_id: input.workload_id}
+        emits: [repro.placement.InstanceStarted]
+        payload:
+          repro.placement.InstanceStarted: {instance_id: {generated: true}}
+
+  - name: repro.placement.StopInstance
+    input:
+      - {name: instance_id, type: repro.placement.InstanceId}
+    outcomes:
+      - name: unknown
+        unknown_instance: true
+        error: repro.placement.UnknownInstance
+      - name: stopped
+        moves: repro.placement.Instance.stop
+        instance: instance_id
+        emits: [repro.placement.InstanceStopped]
+        payload:
+          repro.placement.InstanceStopped: {instance_id: input.instance_id}
+
+events:
+  - name: repro.placement.SandboxDefined
+    fields:
+      - {name: sandbox_id, type: repro.placement.SandboxId}
+  - name: repro.placement.SandboxRetired
+    fields:
+      - {name: sandbox_id, type: repro.placement.SandboxId}
+  - name: repro.placement.WorkloadDefined
+    fields:
+      - {name: workload_id, type: repro.placement.WorkloadId}
+  - name: repro.placement.InstanceStarted
+    fields:
+      - {name: instance_id, type: repro.placement.InstanceId}
+  - name: repro.placement.InstanceStopped
+    fields:
+      - {name: instance_id, type: repro.placement.InstanceId}

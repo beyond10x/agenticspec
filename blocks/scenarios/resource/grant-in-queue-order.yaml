@@ -1,0 +1,119 @@
+# The pool grants queued claims in the order they joined the queue (queued_at). With two claims
+# queued on a pool of two units, a grant of the second while the first still waits is refused as
+# NotFirstInQueue; once the first is granted, the second is granted too, and a third finds the
+# pool full. Synthesis reaches no grant of a claim (ESS-SYNTH-003), and no grant of an unknown
+# claim beside the queue-order test (ESS-SYNTH-001), so this scenario walks these by hand.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: grant-in-queue-order
+summary: A grant of a claim while an earlier claim of the same pool is still queued is refused.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+  - instance: first
+    entity: agentic.resource.Claim
+  - instance: second
+    entity: agentic.resource.Claim
+  - instance: third
+    entity: agentic.resource.Claim
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: route-a, kind: Seats, capacity: 2}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600}
+    outcome: queued
+    capture: {instance: first, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a2}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600}
+    outcome: queued
+    capture: {instance: second, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: 00000000-0000-4000-8000-0000000000ff
+      held_until: 2026-11-27T09:10:03Z
+    outcome: unknown-claim
+    error:
+      name: agentic.resource.UnknownClaim
+    no_events: [agentic.resource.ClaimGranted]
+
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: second}
+      held_until: 2026-11-27T09:10:03Z
+    outcome: out-of-order
+    error:
+      name: agentic.resource.NotFirstInQueue
+    no_events: [agentic.resource.ClaimGranted]
+
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: first}
+      held_until: 2026-11-27T09:10:04Z
+    outcome: granted
+
+  - at: 2026-11-27T09:00:06Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: second}
+      held_until: 2026-11-27T09:10:05Z
+    outcome: granted
+
+  - at: 2026-11-27T09:00:07Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a3}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600}
+    outcome: queued
+    capture: {instance: third, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-11-27T09:00:08Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: third}
+      held_until: 2026-11-27T09:10:08Z
+    outcome: pool-full
+    error:
+      name: agentic.resource.PoolFull
+    no_events: [agentic.resource.ClaimGranted]
+
+assert:
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: first}
+      state: Held
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: second}
+      state: Held
+  - view: agentic.resource.Pools
+    contains:
+      pool_id: {$instance: pool}
+      held: 2

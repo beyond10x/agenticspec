@@ -1,0 +1,6 @@
+format: ess-inputs/2
+requires: ess 0.99.17
+specification:
+  - system.yaml
+  - placement.yaml
+scenarios: []
