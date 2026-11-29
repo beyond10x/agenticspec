@@ -1,3 +1,15 @@
+# Fixed in ESS 0.99.20: synthesis arranges the copied field, and
+#
+#   ess verify conform synthesize --path design/ess-repro/synth-copied-field-guard-on-related-row \
+#     --compact --out suite.json
+#
+# writes 14 scenarios with `Propose/proposed`, `Propose/read-only` and `Propose/lease-not-live`
+# among them (2 refusals left, both of this model's own shape: no `wrong_state:` of `GrantLease`
+# and no view of a proposal), and all 14 pass on the interpreter. The files stay as the case that
+# proves it. agentic.workspace.Propose still lacks the guard: beside a grant that branches on the
+# workspace's sharing, synthesis arranges the lease wrong
+# (design/ess-repro/synth-copied-field-guard-beside-two-grants/).
+#
 # A lease copies its workspace's sharing when it is requested (`{related: {via:
 # input.workspace_id, field: sharing}}`), and a proposal under a lease of a read-only workspace is
 # refused (`read-only`, a guard on that copied field of the lease the input names). The model is
@@ -5,18 +17,10 @@
 #
 #   ess specify validate --path design/ess-repro/synth-copied-field-guard-on-related-row
 #
-# answers `demo v1 — 2 file(s), valid`. Synthesis (ess 0.99.2 to 0.99.17) arranges no lease that
-# `Propose` accepts:
-#
-#   ess verify conform synthesize --path design/ess-repro/synth-copied-field-guard-on-related-row \
-#     --compact --out suite.json
-#
-# refuses `Propose/proposed`, `Propose/read-only` and `Propose/lease-not-live` (ESS-SYNTH-003),
-# and with them every scenario of a proposal (`Merge/merged`, ESS-SYNTH-004): 9 scenarios, 7
-# refusals. Without the `read-only` outcome it writes 13 scenarios and `Propose/proposed` among
-# them; with the lease's `sharing` set from an input of `RequestLease` instead of copied, 14. Until
-# synthesis arranges such a row, the blocks leave `agentic.workspace.Propose` unguarded against a
-# read-only workspace (`UNMAPPED` there).
+# answers `demo v1 — 2 file(s), valid`. Before 0.99.20 (0.99.2 to 0.99.19) synthesis arranged no
+# lease that `Propose` accepts: it refused `Propose/proposed`, `Propose/read-only` and
+# `Propose/lease-not-live` (ESS-SYNTH-003), and with them every scenario of a proposal
+# (`Merge/merged`, ESS-SYNTH-004): 9 scenarios, 7 refusals.
 domain: demo.leases
 
 types:

@@ -1,0 +1,81 @@
+# A route resolves to the model its endpoint serves. Two models are declared and one endpoint
+# serves the first; a route on that endpoint naming the second model is refused as ModelNotServed
+# and defines nothing, and the route naming the first is defined.
+type: ess-scenario/7
+domain: agentic.model
+scenario: route-model-not-served
+summary: A route naming a model its endpoint does not serve is refused; the route naming the served model is defined.
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.model.RegisterProvider
+    actor: agentic.model.Operator
+    input: {provider_id: 00000000-0000-4000-8000-0000000000a1, name: provider-a}
+    outcome: registered
+
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.model.DeclareModel
+    actor: agentic.model.Operator
+    input:
+      model_id: 00000000-0000-4000-8000-0000000000c1
+      provider_id: 00000000-0000-4000-8000-0000000000a1
+      name: model-served
+      capabilities: [Text]
+      context_window: 200000
+      price: {input: {micro_usd: 3}, cache_read: {micro_usd: 1}, cache_write: {micro_usd: 4}, output: {micro_usd: 15}}
+    outcome: declared
+
+  - at: 2026-11-29T09:00:02Z
+    command: agentic.model.DeclareModel
+    actor: agentic.model.Operator
+    input:
+      model_id: 00000000-0000-4000-8000-0000000000c2
+      provider_id: 00000000-0000-4000-8000-0000000000a1
+      name: model-other
+      capabilities: [Text]
+      context_window: 200000
+      price: {input: {micro_usd: 3}, cache_read: {micro_usd: 1}, cache_write: {micro_usd: 4}, output: {micro_usd: 15}}
+    outcome: declared
+
+  - at: 2026-11-29T09:00:03Z
+    command: agentic.model.OpenEndpoint
+    actor: agentic.model.Operator
+    input:
+      endpoint_id: 00000000-0000-4000-8000-0000000000e1
+      model_id: 00000000-0000-4000-8000-0000000000c1
+      address: https://models.example/v1
+      wire: Messages
+      hosting: Vendor
+    outcome: opened
+
+  - at: 2026-11-29T09:00:04Z
+    command: agentic.model.DefineRoute
+    actor: agentic.model.Operator
+    input:
+      route_id: 00000000-0000-4000-8000-0000000000f2
+      name: route-other
+      endpoint_id: 00000000-0000-4000-8000-0000000000e1
+      model_id: 00000000-0000-4000-8000-0000000000c2
+    outcome: model-not-served
+    error:
+      name: agentic.model.ModelNotServed
+    no_events: [agentic.model.RouteDefined]
+
+  - at: 2026-11-29T09:00:05Z
+    command: agentic.model.DefineRoute
+    actor: agentic.model.Operator
+    input:
+      route_id: 00000000-0000-4000-8000-0000000000f1
+      name: route-served
+      endpoint_id: 00000000-0000-4000-8000-0000000000e1
+      model_id: 00000000-0000-4000-8000-0000000000c1
+    outcome: defined
+
+assert:
+  - view: agentic.model.Routes
+    excludes:
+      route_id: 00000000-0000-4000-8000-0000000000f2
+  - view: agentic.model.Routes
+    contains:
+      route_id: 00000000-0000-4000-8000-0000000000f1
+      model_id: 00000000-0000-4000-8000-0000000000c1

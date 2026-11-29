@@ -1,0 +1,185 @@
+# synth-copied-field-guard-on-related-row/ with one change: GrantLease answers in two branches,
+# `granted-exclusive` when the lease's stored workspace is Exclusive (read through the lease's
+# `workspace_id`) and `granted-shared` otherwise, as agentic.workspace.GrantLease does. The model
+# is valid:
+#
+#   ess specify validate --path design/ess-repro/synth-copied-field-guard-beside-two-grants
+#
+# answers `demo v1 — 2 file(s), valid`. ESS 0.99.22 synthesizes Propose/outcome/read-only, but
+# arranges its lease on a workspace created Exclusive and granted through `granted-exclusive`,
+# while the suite expects the lease's copied `sharing` to be SharedReadOnly:
+#
+#   ess verify conform synthesize --path design/ess-repro/synth-copied-field-guard-beside-two-grants \
+#     --compact --out suite.json
+#   ess verify conform run --target interpreted \
+#     --path design/ess-repro/synth-copied-field-guard-beside-two-grants --suite suite.json \
+#     --report-format 2 --report-out report.json
+#
+# answers `12 scenarios: 11 passed, 1 failed`: `failed demo.leases.Propose/outcome/read-only`
+# (ESS-CF-VIEW expected `demo.leases.Leases holds a row where lease_id = "...0005", sharing =
+# "SharedReadOnly", state = "Live"`, observed that lease with `sharing = "Exclusive"` on workspace
+# `...0003`; ESS-CF-OUTCOME expected `read-only`, observed `proposed`). With a single grant branch
+# (synth-copied-field-guard-on-related-row/) all 14 scenarios pass. Until synthesis arranges the
+# workspace at the value the copied field needs, agentic.workspace.Propose stays unguarded
+# against a read-only workspace (`UNMAPPED` there): in blocks/ the guard makes
+# Propose/outcome/read-only and Propose/outcome/not-the-holder fail the same way.
+domain: demo.leases
+
+types:
+  - {name: demo.leases.WorkspaceId, kind: newtype, of: Uuid}
+  - {name: demo.leases.LeaseId, kind: newtype, of: Uuid}
+  - {name: demo.leases.ProposalId, kind: newtype, of: Uuid}
+  - {name: demo.leases.Sharing, kind: enum, variants: [Exclusive, SharedReadOnly, SharedReadWrite]}
+
+entities:
+  - name: demo.leases.Workspace
+    identity: {name: workspace_id, type: demo.leases.WorkspaceId}
+    fields:
+      - {name: sharing, type: demo.leases.Sharing}
+    lifecycle:
+      initial: Ready
+      states: [Ready]
+      terminal: [Ready]
+
+  - name: demo.leases.Lease
+    identity: {name: lease_id, type: demo.leases.LeaseId}
+    fields:
+      - {name: workspace_id, type: demo.leases.WorkspaceId}
+      - {name: sharing, type: demo.leases.Sharing}
+    relations:
+      - {name: workspace, kind: references, target: demo.leases.Workspace, cardinality: one, via: workspace_id}
+    lifecycle:
+      initial: Requested
+      states: [Requested, Live]
+      terminal: [Live]
+      transitions:
+        - {name: grant, from: [Requested], to: Live}
+
+  - name: demo.leases.Proposal
+    identity: {name: proposal_id, type: demo.leases.ProposalId}
+    fields:
+      - {name: lease_id, type: demo.leases.LeaseId}
+    relations:
+      - {name: lease, kind: references, target: demo.leases.Lease, cardinality: one, via: lease_id}
+    lifecycle:
+      initial: Proposed
+      states: [Proposed]
+      terminal: [Proposed]
+
+actors:
+  - name: demo.leases.Agent
+    may:
+      - demo.leases.CreateWorkspace
+      - demo.leases.RequestLease
+      - demo.leases.GrantLease
+      - demo.leases.Propose
+
+events:
+  - name: demo.leases.WorkspaceCreated
+    fields:
+      - {name: workspace_id, type: demo.leases.WorkspaceId}
+  - name: demo.leases.LeaseRequested
+    fields:
+      - {name: lease_id, type: demo.leases.LeaseId}
+  - name: demo.leases.LeaseGranted
+    fields:
+      - {name: lease_id, type: demo.leases.LeaseId}
+  - name: demo.leases.ChangeProposed
+    fields:
+      - {name: proposal_id, type: demo.leases.ProposalId}
+
+errors:
+  - name: demo.leases.UnknownWorkspace
+  - name: demo.leases.UnknownLease
+  - name: demo.leases.LeaseNotLive
+  - name: demo.leases.ReadOnlyWorkspace
+  - name: demo.leases.StateConflict
+
+commands:
+  - name: demo.leases.CreateWorkspace
+    input:
+      - {name: sharing, type: demo.leases.Sharing}
+    outcomes:
+      - name: created
+        creates: demo.leases.Workspace
+        instance: workspace_id
+        sets:
+          sharing: input.sharing
+        emits: [demo.leases.WorkspaceCreated]
+        payload:
+          demo.leases.WorkspaceCreated: {workspace_id: {generated: true}}
+
+  - name: demo.leases.RequestLease
+    input:
+      - {name: workspace_id, type: demo.leases.WorkspaceId}
+    outcomes:
+      - name: unknown-workspace
+        when_related: {via: input.workspace_id, exists: false}
+        error: demo.leases.UnknownWorkspace
+      - name: requested
+        creates: demo.leases.Lease
+        instance: lease_id
+        sets:
+          workspace_id: input.workspace_id
+          sharing: {related: {via: input.workspace_id, field: sharing}}
+        emits: [demo.leases.LeaseRequested]
+        payload:
+          demo.leases.LeaseRequested: {lease_id: {generated: true}}
+
+  # The one difference from synth-copied-field-guard-on-related-row: the grant answers in two
+  # branches, the first read through the lease's stored workspace.
+  - name: demo.leases.GrantLease
+    input:
+      - {name: lease_id, type: demo.leases.LeaseId}
+    outcomes:
+      - name: unknown
+        unknown_instance: true
+        error: demo.leases.UnknownLease
+      - name: granted-exclusive
+        when_related: {via: workspace_id, predicate: sharing == Exclusive}
+        moves: demo.leases.Lease.grant
+        instance: lease_id
+        emits: [demo.leases.LeaseGranted]
+        payload:
+          demo.leases.LeaseGranted: {lease_id: input.lease_id}
+      - name: granted-shared
+        moves: demo.leases.Lease.grant
+        instance: lease_id
+        emits: [demo.leases.LeaseGranted]
+        payload:
+          demo.leases.LeaseGranted: {lease_id: input.lease_id}
+      - name: wrong-state
+        wrong_state: true
+        error: demo.leases.StateConflict
+
+  - name: demo.leases.Propose
+    input:
+      - {name: lease_id, type: demo.leases.LeaseId}
+    outcomes:
+      - name: no-lease
+        when_related: {via: input.lease_id, exists: false}
+        error: demo.leases.UnknownLease
+      - name: lease-not-live
+        when_related: {via: input.lease_id, predicate: state != Live}
+        error: demo.leases.LeaseNotLive
+      - name: read-only
+        when_related: {via: input.lease_id, predicate: sharing == SharedReadOnly}
+        error: demo.leases.ReadOnlyWorkspace
+      - name: proposed
+        creates: demo.leases.Proposal
+        instance: proposal_id
+        sets:
+          lease_id: input.lease_id
+        emits: [demo.leases.ChangeProposed]
+        payload:
+          demo.leases.ChangeProposed: {proposal_id: {generated: true}}
+
+views:
+  - name: demo.leases.Leases
+    source: demo.leases.Lease
+    consistency: read_your_writes
+    fields:
+      - {name: lease_id, type: demo.leases.LeaseId}
+      - {name: workspace_id, type: demo.leases.WorkspaceId}
+      - {name: sharing, type: demo.leases.Sharing}
+      - {name: state, type: demo.leases.Lease.State}

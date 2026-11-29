@@ -1,18 +1,19 @@
-# A sandbox lets a workload write under the directories it lists: a write to `/work/a.txt` is
-# allowed when `/work/` is listed. The guard tests each listed prefix against the input with
-# `starts_with`, the binder of the stored list as its operand:
+# Refused since ESS 0.99.20: a binder as the operand of a text operator is an error, so this model
+# no longer validates:
 #
 #   ess specify validate --path design/ess-repro/text-operator-binder-read-as-literal
 #
-# answers `valid` (ess 0.99.17), and
+# answers `error[ESS-COMMAND-002]: `input.path starts_with "p"` reads `p` as the text literal
+# "p", not the binder `p`` (paths.yaml:69). The files stay as the case that proves it.
 #
-#   ess specify inspect --path design/ess-repro/text-operator-binder-read-as-literal \
-#     repro.paths.CheckWrite --format json
-#
-# shows the operand as the text literal `"starts_with": "p"`: the binder is read as the text `p`,
-# so every write is denied, with no refusal. `starts_with`, `ends_with` and `contains` take a
-# text literal only; until they take a binder (or the binder is refused), the blocks match a
-# writable path and an egress host exactly (`UNMAPPED` in blocks/8-place/sandbox.yaml).
+# A sandbox lets a workload write under the directories it lists: a write to `/work/a.txt` is
+# allowed when `/work/` is listed. The guard tests each listed prefix against the input with
+# `starts_with`, the binder of the stored list as its operand. ESS 0.99.17 to 0.99.19 answered
+# `valid` and read the operand as the text literal `p` (`ess specify inspect ...
+# repro.paths.CheckWrite --format json` showed `"starts_with": "p"`), so every write was denied,
+# with no refusal. `starts_with`, `ends_with` and `contains` still take a text literal only;
+# until they take a binder, the blocks match a writable path and an egress host exactly
+# (`UNMAPPED` in blocks/8-place/sandbox.yaml).
 domain: repro.paths
 
 types:

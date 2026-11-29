@@ -1,7 +1,8 @@
 # A change leaves a workspace only as a proposal made by the holder of a live lease, and a
-# proposal ends merged, rejected or superseded. Synthesis arranges no lease RecordWrite accepts
-# (its guards read the lease's holder and sharing, ESS-SYNTH-003), so no write is recorded in
-# the synthesized suite; this scenario walks it by hand beside the proposal's lifecycle: a write
+# proposal ends merged, rejected or superseded. Up to ESS 0.99.19 synthesis arranged no lease
+# RecordWrite accepts (its guards read the lease's holder and sharing, ESS-SYNTH-003); since
+# 0.99.20 it synthesizes RecordWrite/outcome/written. This scenario walks a write by hand beside
+# the proposal's lifecycle: a write
 # and four proposals under one lease, a proposal by another party refused, one proposal merged,
 # one rejected, one superseded by another, each end refusing a second decision, a successor
 # nothing holds refused, and a proposal under the released lease refused.

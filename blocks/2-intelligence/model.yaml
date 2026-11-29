@@ -273,6 +273,12 @@ errors:
     fields:
       - {name: endpoint_id, type: agentic.shared.EndpointId}
 
+  - name: agentic.model.ModelNotServed
+    summary: The endpoint serves another model than the one named.
+    fields:
+      - {name: endpoint_id, type: agentic.shared.EndpointId}
+      - {name: model_id, type: agentic.shared.ModelId}
+
   - name: agentic.model.RouteIsRetired
     summary: The route is retired; an inference on it is refused.
     fields:
@@ -486,6 +492,14 @@ commands:
           agentic.model.ModelIsRetired:
             model_id: input.model_id
         summary: The model is retired, so a new route to it is refused.
+      - name: model-not-served
+        when_related: {via: input.endpoint_id, predicate: model_id != input.model_id}
+        error: agentic.model.ModelNotServed
+        payload:
+          agentic.model.ModelNotServed:
+            endpoint_id: input.endpoint_id
+            model_id: input.model_id
+        summary: The endpoint serves another model, so the route would not resolve to the model it names.
       - name: defined
         creates: agentic.model.Route
         instance: route_id
@@ -501,11 +515,6 @@ commands:
             endpoint_id: input.endpoint_id
             model_id: input.model_id
         summary: The route is Active and resolves to the endpoint and model.
-    # UNMAPPED: a route may name a model its endpoint does not serve, though a route resolves to
-    # "the model it serves". ESS limit (0.99.17): the guard `when_related: {via: input.endpoint_id,
-    # predicate: model_id != input.model_id}` validates, but synthesis then arranges no endpoint
-    # for `defined` and every command on a route loses its scenarios (ESS-SYNTH-003,
-    # design/ess-repro/synth-related-field-equals-input/).
 
   - name: agentic.model.RetireRoute
     naming:
