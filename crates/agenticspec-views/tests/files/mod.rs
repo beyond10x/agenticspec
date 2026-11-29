@@ -100,6 +100,38 @@ fn a_changed_input_changes_the_digest_even_when_the_document_does_not() {
     );
 }
 
+/// `ess --version` through a dispatcher of another release prints the dispatcher's line, then the
+/// line of the release the pin selects. The digest names the release that ran, so it is the same
+/// on every host, CI's included (no dispatcher there).
+#[test]
+fn the_ess_version_is_the_release_that_runs_not_the_dispatcher() {
+    assert_eq!(
+        agenticspec_views::release_line("ess 0.99.14\ness 0.99.17\n"),
+        "ess 0.99.17"
+    );
+    assert_eq!(
+        agenticspec_views::release_line("ess 0.99.17\n"),
+        "ess 0.99.17"
+    );
+}
+
+/// The committed digest of the block panels names the release the root `ess-inputs.yaml` pins.
+#[test]
+fn the_committed_digest_names_the_release_the_root_pins() {
+    let repo = crate::repo();
+    let inputs = std::fs::read_to_string(repo.join("ess-inputs.yaml")).expect("ess-inputs.yaml");
+    let pin = inputs
+        .lines()
+        .find_map(|l| l.strip_prefix("requires: "))
+        .expect("the root ess-inputs.yaml has a requires line");
+    let digest = std::fs::read_to_string(repo.join(DIGEST)).expect("the committed digest");
+    let line = digest
+        .lines()
+        .find(|l| l.contains("  ess --version: "))
+        .expect("a line for ess");
+    assert!(line.ends_with(&format!("  ess --version: {pin}")), "{line}");
+}
+
 #[test]
 fn a_system_that_does_not_compile_is_refused() {
     let root = root("broken");

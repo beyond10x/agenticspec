@@ -73,7 +73,18 @@ fn ess_version() -> Result<String, String> {
         .arg("--version")
         .output()
         .map_err(|e| format!("ess: {e}"))?;
-    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    Ok(release_line(&String::from_utf8_lossy(&out.stdout)))
+}
+
+/// The line of the release that runs, from the output of `ess --version`: its last line. A
+/// dispatcher of another release prints its own line first, then the release the pin selects.
+pub fn release_line(stdout: &str) -> String {
+    stdout
+        .lines()
+        .map(str::trim)
+        .rfind(|l| !l.is_empty())
+        .unwrap_or_default()
+        .to_string()
 }
 
 /// The files of `specification:` in `<blocks>/ess-inputs.yaml`, relative to `<blocks>`.
