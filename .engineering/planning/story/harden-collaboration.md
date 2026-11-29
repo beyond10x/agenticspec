@@ -6,7 +6,7 @@ status: implemented
 title: Triggers, questions, channels and delegations follow the design and their ports
 relations:
 - decomposes: epic:building-blocks
-revision: 4
+revision: 5
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T05:11:59Z", actor: "human:operator", revision: 2, decided_on: {"recorded":{"test_result":1}}}
 - {from: "proposed", to: "active", at: "2026-11-29T05:11:59Z", actor: "human:operator", revision: 3, decided_on: {"recorded":{"test_result":1}}}
@@ -15,7 +15,7 @@ transitions:
 ## Outcome
 
 Triggers, questions, channels and delegations follow the design, and their ports describe what a
-consumer can do. Hardening pass 2 (design review, guard analysis, mutation audit). Owner decisions in force: AddIngress accepts a Part or a reserved implied audience (Timo, 2026-11-29); a settings text that contradicts its block follows the block; a rule the design states and the block lacks becomes a named refusal. Each fix has a scenario that failed first.
+consumer can do. Hardening pass 2 (design review, guard analysis, mutation audit). Owner decisions in force: AddIngress accepts a Part or a reserved implied audience (owner, 2026-11-29); a settings text that contradicts its block follows the block; a rule the design states and the block lacks becomes a named refusal. Each fix has a scenario that failed first.
 
 ## Scope (findings to close)
 
@@ -45,3 +45,4 @@ authority.yaml (another story owns the decision's guards; this story only the po
 ## Delivered
 
 In batch 10 (integration/2026-11-29-d, PR #53, merge 7e9c076). 
+

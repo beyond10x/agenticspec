@@ -6,7 +6,7 @@ status: implemented
 title: The settings table follows the blocks; place, store, gateway and KPI gaps closed
 relations:
 - decomposes: epic:building-blocks
-revision: 4
+revision: 5
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T05:12:00Z", actor: "human:operator", revision: 2, decided_on: {"recorded":{"test_result":1}}}
 - {from: "proposed", to: "active", at: "2026-11-29T05:12:00Z", actor: "human:operator", revision: 3, decided_on: {"recorded":{"test_result":1}}}
@@ -15,7 +15,7 @@ transitions:
 ## Outcome
 
 The settings table says what the blocks do, and the place, store, gateway and KPI blocks close their
-small gaps. Hardening pass 2 (design review, guard analysis, mutation audit). Owner decisions in force: AddIngress accepts a Part or a reserved implied audience (Timo, 2026-11-29); a settings text that contradicts its block follows the block; a rule the design states and the block lacks becomes a named refusal. Each fix has a scenario that failed first.
+small gaps. Hardening pass 2 (design review, guard analysis, mutation audit). Owner decisions in force: AddIngress accepts a Part or a reserved implied audience (owner, 2026-11-29); a settings text that contradicts its block follows the block; a rule the design states and the block lacks becomes a named refusal. Each fix has a scenario that failed first.
 
 ## Scope (findings to close)
 
@@ -52,3 +52,4 @@ The other blocks (parallel stories).
 ## Delivered
 
 In batch 10 (integration/2026-11-29-d, PR #53, merge 7e9c076). Open (ESS limits): StartInstance through two relations (design/ess-repro/guard-through-two-relations); gateway no-upstream order (design/ess-repro/missing-row-before-state).
+
