@@ -1,0 +1,134 @@
+# An approval names a change and a review; the review must be of that change
+# (`review-of-other-change`) and of the head approved (`review-of-other-head`), both read through
+# the review the input names, the first before the second, as agentic.scm.change.ApproveHead
+# does. The model is valid:
+#
+#   ess specify validate --path design/ess-repro/synth-review-of-other-head
+#
+# answers `demo v1 — 2 file(s), valid`. ESS 0.99.22 synthesizes ApproveHead/review-of-other-head
+# with a review of another change, so the earlier guard answers:
+#
+#   ess verify conform synthesize --path design/ess-repro/synth-review-of-other-head \
+#     --compact --out suite.json
+#   ess verify conform run --target interpreted --path design/ess-repro/synth-review-of-other-head \
+#     --suite suite.json --report-format 2 --report-out report.json
+#
+# answers `9 scenarios: 8 passed, 1 failed`: `failed
+# demo.reviews.ApproveHead/outcome/review-of-other-head` (ESS-CF-OUTCOME expected
+# `review-of-other-head`, observed `review-of-other-change`). ESS 0.99.19 refused that outcome
+# (ESS-SYNTH-003) and its 6 scenarios passed. In the packs this is
+# packs/known-synthesis-defects.txt's entry for ApproveHead; the authored scenario
+# merge-needs-approval-of-head walks the outcome.
+domain: demo.reviews
+
+types:
+  - {name: demo.reviews.ChangeId, kind: newtype, of: Uuid}
+  - {name: demo.reviews.ReviewId, kind: newtype, of: Uuid}
+
+entities:
+  - name: demo.reviews.Change
+    identity: {name: change_id, type: demo.reviews.ChangeId}
+    fields:
+      - {name: head, type: String}
+      - {name: approved_head, type: Optional<String>}
+    lifecycle:
+      initial: Open
+      states: [Open]
+      terminal: [Open]
+
+  - name: demo.reviews.Review
+    identity: {name: review_id, type: demo.reviews.ReviewId}
+    fields:
+      - {name: change_id, type: demo.reviews.ChangeId}
+      - {name: head, type: String}
+    relations:
+      - {name: change, kind: references, target: demo.reviews.Change, cardinality: one, via: change_id}
+    lifecycle:
+      initial: Submitted
+      states: [Submitted]
+      terminal: [Submitted]
+
+actors:
+  - name: demo.reviews.Agent
+    may: [demo.reviews.OpenChange, demo.reviews.SubmitReview, demo.reviews.ApproveHead]
+
+events:
+  - name: demo.reviews.ChangeOpened
+    fields:
+      - {name: change_id, type: demo.reviews.ChangeId}
+  - name: demo.reviews.ReviewSubmitted
+    fields:
+      - {name: review_id, type: demo.reviews.ReviewId}
+  - name: demo.reviews.HeadApproved
+    fields:
+      - {name: change_id, type: demo.reviews.ChangeId}
+
+errors:
+  - name: demo.reviews.UnknownChange
+  - name: demo.reviews.UnknownReview
+  - name: demo.reviews.StaleHead
+  - name: demo.reviews.ReviewNotApproving
+
+commands:
+  - name: demo.reviews.OpenChange
+    input:
+      - {name: change_id, type: demo.reviews.ChangeId}
+      - {name: head, type: String}
+    outcomes:
+      - name: opened
+        creates: demo.reviews.Change
+        instance: change_id
+        sets: {head: input.head}
+        emits: [demo.reviews.ChangeOpened]
+        payload:
+          demo.reviews.ChangeOpened: {change_id: input.change_id}
+
+  - name: demo.reviews.SubmitReview
+    input:
+      - {name: review_id, type: demo.reviews.ReviewId}
+      - {name: change_id, type: demo.reviews.ChangeId}
+      - {name: head, type: String}
+    outcomes:
+      - name: unknown-change
+        when_related: {via: input.change_id, exists: false}
+        error: demo.reviews.UnknownChange
+      - name: stale-head
+        when_related: {via: input.change_id, predicate: head != input.head}
+        error: demo.reviews.StaleHead
+      - name: submitted
+        creates: demo.reviews.Review
+        instance: review_id
+        sets: {change_id: input.change_id, head: input.head}
+        emits: [demo.reviews.ReviewSubmitted]
+        payload:
+          demo.reviews.ReviewSubmitted: {review_id: input.review_id}
+
+  - name: demo.reviews.ApproveHead
+    input:
+      - {name: change_id, type: demo.reviews.ChangeId}
+      - {name: review_id, type: demo.reviews.ReviewId}
+      - {name: head, type: String}
+    outcomes:
+      - name: unknown-change
+        unknown_instance: true
+        error: demo.reviews.UnknownChange
+      - name: stale-head
+        when_subject:
+          predicate: head != input.head
+        error: demo.reviews.StaleHead
+      - name: unknown-review
+        when_related: {via: input.review_id, exists: false}
+        error: demo.reviews.UnknownReview
+      - name: review-of-other-change
+        when_related: {via: input.review_id, predicate: change_id != input.change_id}
+        error: demo.reviews.ReviewNotApproving
+      - name: review-of-other-head
+        when_related: {via: input.review_id, predicate: head != input.head}
+        error: demo.reviews.ReviewNotApproving
+      - name: approved
+        updates: demo.reviews.Change
+        instance: change_id
+        sets: {approved_head: input.head}
+        emits: [demo.reviews.HeadApproved]
+        payload:
+          demo.reviews.HeadApproved: {change_id: input.change_id}

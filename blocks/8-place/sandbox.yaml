@@ -47,9 +47,9 @@ entities:
     # UNMAPPED: the design lists "an identity" (the workload identity a sandbox lends) among a
     # sandbox's parts; no source says what it is or what checks it, so it is not modelled.
     # UNMAPPED: rules match exactly. Prefix paths and host patterns (a directory and everything
-    # under it, a domain and its subdomains) are not expressible. ESS limit (0.99.17):
-    # `starts_with` takes a text literal only; a stored list's binder in its place validates and is
-    # read as the text of its name. Reproduction: design/ess-repro/text-operator-binder-read-as-literal/.
+    # under it, a domain and its subdomains) are not expressible. ESS limit (0.99.22):
+    # `starts_with` takes a text literal only, and a stored list's binder in its place is refused
+    # (ESS-COMMAND-002). Reproduction: design/ess-repro/text-operator-binder-read-as-literal/.
     fields:
       - name: isolation
         type: agentic.shared.IsolationLevel

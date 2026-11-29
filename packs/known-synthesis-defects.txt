@@ -9,3 +9,4 @@
 # columns, queue items claimed by an unregistered principal).
 #
 # <scenario id> <authored scenario that walks the path>: <what synthesis got wrong>
+agentic.scm.change.ApproveHead/outcome/review-of-other-head agentic.scm.change/authored/merge-needs-approval-of-head: ESS 0.99.22 sends a review of another change request, so the interpreter answers review-of-other-change-request first (0.99.19 refused the outcome, ESS-SYNTH-003); design/ess-repro/synth-review-of-other-head/

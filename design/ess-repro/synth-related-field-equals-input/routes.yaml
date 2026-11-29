@@ -1,20 +1,22 @@
+# Fixed in ESS 0.99.20: synthesis arranges the endpoint on the model the input sends, and
+#
+#   ess verify conform synthesize --path design/ess-repro/synth-related-field-equals-input \
+#     --compact --out suite.json
+#
+# writes 10 scenarios with `DefineRoute/defined`, `DefineRoute/model-not-served` and
+# `RetireRoute/retired` among them (1 refusal left, of this model's own shape: no view of a
+# route). The files stay as the case that proves it; agentic.model.DefineRoute carries this guard.
+#
 # A route names an endpoint and the model that endpoint serves; a route naming another model is
 # refused (`model-not-served`: the endpoint's stored `model_id` differs from the input). The model
 # is valid:
 #
 #   ess specify validate --path design/ess-repro/synth-related-field-equals-input
 #
-# Synthesis (ess 0.99.17) arranges no endpoint whose `model_id` is the model the input names
-# beside that model's own row, so `defined` gets no scenario (ESS-SYNTH-003, "no candidate of the
-# 2 tried satisfies `repro.routes.Endpoint` stored related row selecting this branch"), and neither
-# does any command on a defined route:
-#
-#   ess verify conform synthesize --path design/ess-repro/synth-related-field-equals-input \
-#     --compact --out suite.json
-#
-# Without the `model-not-served` guard every outcome gets a scenario. agentic.model.DefineRoute
-# needs exactly this guard, so a route may name a model its endpoint does not serve (`UNMAPPED`
-# there).
+# Before 0.99.20 (0.99.17 to 0.99.19) synthesis arranged no endpoint whose `model_id` is the model
+# the input names, so `defined` got no scenario (ESS-SYNTH-003, "no candidate of the 1 tried
+# satisfies `repro.routes.Endpoint` stored related row selecting this branch"), and neither did
+# any command on a defined route: 6 scenarios, 5 refusals.
 domain: repro.routes
 
 types:

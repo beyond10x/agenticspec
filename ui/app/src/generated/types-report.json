@@ -8,7 +8,7 @@
     "contract_digest": "slice-sha256/2:358b6ba7665688e075c0708dce438918861985b5db25d924b0d83d53988e476f",
     "projection_digest": "014ea4a74492f0bf49df4c908c78590e0742d416803d6852414fd28f812c1b90"
   },
-  "generator_version": "0.99.19",
+  "generator_version": "0.99.22",
   "target": "typescript",
   "configuration": {
     "language": "typescript",

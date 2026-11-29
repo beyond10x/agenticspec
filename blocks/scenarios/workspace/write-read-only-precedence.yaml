@@ -1,6 +1,7 @@
-# RecordWrite answers in the order not-the-holder, read-only, past-expiry. Synthesis arranges no
-# lease of a read-only workspace that a write reaches (ESS-SYNTH-003), so this scenario walks the
-# three refusals on one read-only workspace: a write by a party that is not the holder is refused
+# RecordWrite answers in the order not-the-holder, read-only, past-expiry. Since ESS 0.99.20
+# synthesis reaches each outcome of RecordWrite on its own (up to 0.99.19 it arranged no lease of a
+# read-only workspace, ESS-SYNTH-003); the order of the three on one lease is walked here, on
+# one read-only workspace: a write by a party that is not the holder is refused
 # as NotTheHolder, the holder's write under a live lease as ReadOnlyWorkspace, and the holder's
 # write under a lease past its expiry as ReadOnlyWorkspace too, not LeasePastExpiry. The
 # interpreter's clock is the time of the run, so an expiry in January 2026 lies in the past of any
