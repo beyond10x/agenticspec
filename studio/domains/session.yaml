@@ -300,12 +300,13 @@ views:
 # The user and the agent carry `kind`, the caller a request is sent as, and a tool call records it
 # as its `caller`. `agenticstudio serve` reads it from the request's `X-Studio-Caller` header
 # (`User` when there is none; the agent channel sends `Agent`), never from the call's body
-# (`routes::call`, crates/agenticstudio/src/routes.rs). ESS 0.99.2 reads no actor's own name in a
-# guard or a write, so the attribute is how the sending actor reaches the record.
-# UNMAPPED: that the user's `kind` is always `User` and the agent's always `Agent`. ESS 0.99.2 has
-# no construct that fixes an attribute's value per actor, and the server takes the header as
-# sent: no credential authenticates the agent channel. Open question for the owner: authenticate
-# the agent channel (a token the server issues to agenticstudio-mcp), or accept the header.
+# (`routes::call`, crates/agenticstudio/src/routes.rs). ESS reads no actor's own name in a guard or
+# a write, so the attribute is how the sending actor reaches the record.
+# UNMAPPED: that the user's `kind` is always `User` and the agent's always `Agent`. ESS limit
+# (0.99.17): an actor attribute has a name and a type and takes no fixed value (`value:` is refused
+# as an unknown field), and the server takes the header as sent: no credential authenticates the
+# agent channel. Open question for the owner: authenticate the agent channel (a token the server
+# issues to agenticstudio-mcp), or accept the header for a local tool.
 actors:
   - name: studio.session.User
     naming:

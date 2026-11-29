@@ -517,7 +517,8 @@ views:
         The sessions with a record at or after `since`, newest `last_at` first, ranked after
         `offset` and at most `limit`, narrowed by `search`: text found in `names`. A page of the
         list is `offset` n and `limit` n + page size.
-    # UNMAPPED: ESS has no case-insensitive `contains`. `names` is lower case and the local
+    # UNMAPPED: ESS limit (0.99.17): `equals_ignore_case` and `in_ignore_case` exist, a
+    # case-insensitive `contains` does not. `names` is lower case and the local
     # server lowers `search` before it compares, so a search ignores case; the filter below
     # states the case-sensitive comparison of what it receives.
     params:
@@ -620,8 +621,10 @@ views:
         given, only the notable ones when `notable` is true, and before the place `before` in the
         session's order. Newest first, at most 500 rows: the next page is `before` set to the last
         row's `ord`.
-    # UNMAPPED: ESS views neither order nor page. The local server answers each page with one
-    # indexed query of its store, newest `ord` first, and stops at 500 rows.
+    # UNMAPPED: ESS limit (0.99.17): a view takes no row limit (no top-N or paging). The local
+    # server answers each page with one indexed query of its store, newest `ord` first, and stops
+    # at 500 rows. The order alone could be declared (`order_by: [ord desc]`); it is not, so the
+    # mutation audit of spec/ gets no order mutant without a scenario that ranks two rows.
     params:
       - {name: session_id, type: agenticspec.session.SessionId}
       - {name: agent, type: Optional<agenticspec.session.AgentId>}
@@ -726,8 +729,9 @@ views:
       summary: >-
         The slots of a session's agents with at least one event, oldest first. A slot is
         `slot_seconds` long, counted from the epoch.
-    # UNMAPPED: ESS views do not aggregate. The local server counts the events of each slot
-    # with one grouped query over its store's indexed events.
+    # UNMAPPED: ESS limit (0.99.17): an aggregate view groups by stored fields and has no time
+    # bucket, so a slot of `slot_seconds` taken from a parameter is not a group key. The local
+    # server counts the events of each slot with one grouped query over its store's indexed events.
     params:
       - {name: session_id, type: agenticspec.session.SessionId}
       - {name: slot_seconds, type: Integer}
@@ -767,8 +771,9 @@ views:
       summary: >-
         The overview's figures summed per time bucket of `bucket_seconds` from `since` on, oldest
         first; buckets without a session are absent.
-    # UNMAPPED: ESS views do not aggregate. The store keeps the sums per hour in a table it
-    # rewrites on each sync; the local server adds the hours of each bucket in one query.
+    # UNMAPPED: ESS limit (0.99.17): an aggregate view has no time bucket and no ratio of two
+    # aggregates (`waiting_share`, `cache_hit_share`). The store keeps the sums per hour in a table
+    # it rewrites on each sync; the local server adds the hours of each bucket in one query.
     params:
       - {name: since, type: Timestamp}
       - {name: bucket_seconds, type: Integer}

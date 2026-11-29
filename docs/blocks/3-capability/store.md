@@ -18,7 +18,7 @@ Data a part writes and another part reads. A store has one of five kinds (record
 
 ## Depends on
 
-- [principal](../1-principals/principal.md) · layer 1 · 19 references
+- [principal](../1-principals/principal.md) · layer 1 · 22 references
 - [shared](../0-foundation/shared.md) · layer 0 · 22 references
 
 ## Used by
@@ -49,6 +49,7 @@ Identified by `query_id` ([`QueryId`](../0-foundation/shared.md#type-queryid)).
 Relations:
 
 - `store` references **Store** (one, by `store_id`)
+- `reader` references **Principal** of [principal](../1-principals/principal.md) (one, by `read_by`)
 
 <Lifecycle entity={"Query"} initial={"Requested"} states={["Answered","Failed","Requested"]} terminal={["Answered","Failed"]} transitions={[{"from":["Requested"],"name":"answer","to":"Answered"},{"from":["Requested"],"name":"fail","to":"Failed"}]} />
 
@@ -71,6 +72,7 @@ Relations:
 
 - `store` references **Store** (one, by `store_id`)
 - `record` references **Record** (one, by `record_id`)
+- `reader` references **Principal** of [principal](../1-principals/principal.md) (one, by `read_by`)
 
 <Lifecycle entity={"Read"} initial={"Requested"} states={["Failed","Requested","Returned"]} terminal={["Failed","Returned"]} transitions={[{"from":["Requested"],"name":"return","to":"Returned"},{"from":["Requested"],"name":"fail","to":"Failed"}]} />
 
@@ -97,6 +99,8 @@ Relations:
 
 - `store` references **Store** (one, by `store_id`)
 - `predecessor` references **Record** (one, by `supersedes`)
+- `derived_from` references **Record** (many, by `derived_from`)
+- `recorder` references **Principal** of [principal](../1-principals/principal.md) (one, by `recorded_by`)
 
 Always holds: `revision >= 1`.
 

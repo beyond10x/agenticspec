@@ -501,9 +501,11 @@ commands:
             endpoint_id: input.endpoint_id
             model_id: input.model_id
         summary: The route is Active and resolves to the endpoint and model.
-    # UNMAPPED: nothing here says whether the endpoint's model must equal the route's model_id.
-    # ESS cannot compare a related row's field with an input field, so a route could name a model
-    # its endpoint does not serve. Open question for the owner: drop model_id from the route.
+    # UNMAPPED: a route may name a model its endpoint does not serve, though a route resolves to
+    # "the model it serves". ESS limit (0.99.17): the guard `when_related: {via: input.endpoint_id,
+    # predicate: model_id != input.model_id}` validates, but synthesis then arranges no endpoint
+    # for `defined` and every command on a route loses its scenarios (ESS-SYNTH-003,
+    # design/ess-repro/synth-related-field-equals-input/).
 
   - name: agentic.model.RetireRoute
     naming:
