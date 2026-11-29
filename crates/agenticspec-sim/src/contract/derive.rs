@@ -85,6 +85,7 @@ pub const PART_KINDS: &[&str] = &[
     "process",
     "delegation",
     "architecture",
+    "store",
 ];
 
 /// The ports a part of a block uses by being there. Blocks of an inner domain (principal, tool,
@@ -136,6 +137,9 @@ pub fn block_ports(doc: &Value, name: &str, part: &Value) -> Result<Vec<&'static
         // A nested architecture is flattened before its contract is derived: its own parts use
         // the ports.
         "architecture" => vec![],
+        // The store ports (put, get, query, expire) join this table with the contract's port
+        // rows for stores and buses; until then a store part uses none by being there.
+        "store" => vec![],
         // A block of a pack uses no port of the core blocks' catalogue.
         b if crate::check::pack_blocks().iter().any(|k| k == b) => vec![],
         other => {

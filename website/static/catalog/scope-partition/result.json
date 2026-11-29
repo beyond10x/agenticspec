@@ -131,6 +131,10 @@
         "kind": "Correctness",
         "value": 0.0
       },
+      "bus_reach_not_event": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
       "capacity_ratio": {
         "kind": "Quality",
         "value": 0.5
@@ -168,6 +172,10 @@
         "value": 0.0
       },
       "empty_architecture": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
+      "external_store_not_in_egress": {
         "kind": "Correctness",
         "value": 0.0
       },
@@ -331,6 +339,10 @@
         "kind": "Correctness",
         "value": 0.0
       },
+      "semantic_store_without_model": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
       "setting_invalid": {
         "kind": "Correctness",
         "value": 0.0
@@ -358,6 +370,10 @@
       "steps_failed": {
         "kind": "Quality",
         "value": 616.625
+      },
+      "store_reach_not_record_or_read": {
+        "kind": "Correctness",
+        "value": 0.0
       },
       "swarm_needs_agent": {
         "kind": "Correctness",
@@ -683,6 +699,10 @@
         "kind": "Correctness",
         "value": 0.0
       },
+      "bus_reach_not_event": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
       "capacity_ratio": {
         "kind": "Quality",
         "value": 3.0
@@ -720,6 +740,10 @@
         "value": 0.0
       },
       "empty_architecture": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
+      "external_store_not_in_egress": {
         "kind": "Correctness",
         "value": 0.0
       },
@@ -883,6 +907,10 @@
         "kind": "Correctness",
         "value": 0.0
       },
+      "semantic_store_without_model": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
       "setting_invalid": {
         "kind": "Correctness",
         "value": 0.0
@@ -910,6 +938,10 @@
       "steps_failed": {
         "kind": "Quality",
         "value": 1279.125
+      },
+      "store_reach_not_record_or_read": {
+        "kind": "Correctness",
+        "value": 0.0
       },
       "swarm_needs_agent": {
         "kind": "Correctness",
@@ -11697,6 +11729,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 1.0
@@ -11734,6 +11770,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -11897,6 +11937,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -11924,6 +11968,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 616.625
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -12065,6 +12113,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 0.5
@@ -12102,6 +12154,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -12265,6 +12321,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -12292,6 +12352,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 616.625
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -12433,6 +12497,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 0.25
@@ -12470,6 +12538,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -12633,6 +12705,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -12660,6 +12736,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 616.625
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -12801,6 +12881,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 1.0
@@ -12838,6 +12922,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -13001,6 +13089,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -13028,6 +13120,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 607.875
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -13169,6 +13265,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 0.5
@@ -13206,6 +13306,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -13369,6 +13473,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -13396,6 +13504,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 607.875
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -13537,6 +13649,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 0.25
@@ -13574,6 +13690,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -13737,6 +13857,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -13764,6 +13888,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 607.875
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -13905,6 +14033,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 2.0
@@ -13942,6 +14074,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -14105,6 +14241,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -14132,6 +14272,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1071.75
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -14273,6 +14417,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 1.0
@@ -14310,6 +14458,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -14473,6 +14625,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -14500,6 +14656,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1071.5
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -14641,6 +14801,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 0.5
@@ -14678,6 +14842,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -14841,6 +15009,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -14868,6 +15040,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1071.5
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -15009,6 +15185,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 2.0
@@ -15046,6 +15226,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -15209,6 +15393,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -15236,6 +15424,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1048.0
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -15377,6 +15569,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 1.0
@@ -15414,6 +15610,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -15577,6 +15777,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -15604,6 +15808,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1048.0
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -15745,6 +15953,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 0.5
@@ -15782,6 +15994,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -15945,6 +16161,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -15972,6 +16192,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1048.0
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -16113,6 +16337,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 3.0
@@ -16150,6 +16378,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -16313,6 +16545,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -16340,6 +16576,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1279.125
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -16481,6 +16721,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 1.5
@@ -16518,6 +16762,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -16681,6 +16929,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -16708,6 +16960,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1279.625
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -16849,6 +17105,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 0.75
@@ -16886,6 +17146,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -17049,6 +17313,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -17076,6 +17344,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1279.625
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -17217,6 +17489,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 3.0
@@ -17254,6 +17530,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -17417,6 +17697,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -17444,6 +17728,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1254.5
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -17585,6 +17873,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 1.5
@@ -17622,6 +17914,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -17785,6 +18081,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -17812,6 +18112,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1254.5
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -17953,6 +18257,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 0.75
@@ -17990,6 +18298,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -18153,6 +18465,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -18180,6 +18496,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1254.5
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -18321,6 +18641,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 4.0
@@ -18358,6 +18682,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -18521,6 +18849,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -18548,6 +18880,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1339.75
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -18689,6 +19025,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 2.0
@@ -18726,6 +19066,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -18889,6 +19233,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -18916,6 +19264,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1339.875
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -19057,6 +19409,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 1.0
@@ -19094,6 +19450,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -19257,6 +19617,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -19284,6 +19648,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1339.875
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -19425,6 +19793,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 4.0
@@ -19462,6 +19834,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -19625,6 +20001,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -19652,6 +20032,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1294.5
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -19793,6 +20177,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 2.0
@@ -19830,6 +20218,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -19993,6 +20385,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -20020,6 +20416,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1294.5
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",
@@ -20161,6 +20561,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "bus_reach_not_event": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "capacity_ratio": {
           "kind": "Quality",
           "value": 1.0
@@ -20198,6 +20602,10 @@
           "value": 0.0
         },
         "empty_architecture": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -20361,6 +20769,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "semantic_store_without_model": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "setting_invalid": {
           "kind": "Correctness",
           "value": 0.0
@@ -20388,6 +20800,10 @@
         "steps_failed": {
           "kind": "Quality",
           "value": 1294.5
+        },
+        "store_reach_not_record_or_read": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "swarm_needs_agent": {
           "kind": "Correctness",

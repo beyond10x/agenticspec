@@ -314,8 +314,12 @@ KPI, the count of its refusals:
 | `acts_for_not_principal` | an agent's `acts_for` names a part that is not a principal |
 | `not_reached_by_principal` | in an architecture that has a principal part, a `border` part that no principal part links to and no `grant` link reaches |
 | `gateway_without_model` | a gateway part has no `model_call` link to a model part |
+| `store_reach_not_record_or_read` | a link to a store part carries neither `record` nor `read` (design/events-and-storage.md E6) |
+| `bus_reach_not_event` | a link to, from or over a channel part of kind `event` does not carry `event` (E1) |
+| `semantic_store_without_model` | a store part of kind `semantic` with `vectors: made` has no `model_call` path to a model part (E4) |
+| `external_store_not_in_egress` | a part links to a store part of scope `external`, and the sandbox part `per` that part does not name the store in its `egress` (E6) |
 
-The last seven rules are refusals of the architecture block
+The seven rules from `empty_architecture` to `gateway_without_model` are refusals of the architecture block
 (`blocks/9-composition/architecture.yaml`) and carry the names of its errors.
 `question_without_answerer` is its `QuestionWithoutAnswerer` and its `TargetCannotAnswer`, and its
 `ActsForNeedsAgent` is `setting_unknown` (`blocks/settings.yaml` declares `acts_for` on agents

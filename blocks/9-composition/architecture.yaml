@@ -39,17 +39,16 @@ types:
   # `<part>.<border part>`.
   # UNMAPPED: whether the other resource kinds (queue, rate limit, cache) are parts of an
   # architecture or only of a run. No architecture places them. Taken: they are not parts.
-  # UNMAPPED: a store of agentic.store is no part kind, and Carries has no Event, so an
-  # architecture cannot place a store or an event bus, though Carries has Record and Read.
-  # Adding them changes the command line's check, the settings table, the contract's port table
-  # and every catalog digest. design/events-and-storage.md recommends both (open points P8 A,
-  # P9 A); story architecture-store-and-bus (a draft, after story event-channel) builds them
-  # with their check rules. Open question for the owner until that story is approved.
+  # Store: a store of agentic.store, data a part writes and another part reads. Its settings
+  # are its kind, its scope (`per: <part>` for one store in each copy of a part, the
+  # architecture by default, or `scope: external`) and its retention. A part reaches a store
+  # only over a link carrying Record (a write) or Read (a read). An event bus is a part of
+  # block Channel with the kind Event, reached over links carrying Event.
   # The command line's structural check reads this list and Carries from this file, so a block
   # or a carries value that is not declared here is refused there.
   - name: agentic.architecture.PartKind
     kind: enum
-    variants: [Principal, Agent, Harness, Model, Gateway, Tool, Knowledge, Channel, Workspace, Sandbox, Runtime, Pool, Trigger, Schedule, Authority, Work, Experiment, Kpi, Question, Process, Delegation, Architecture]
+    variants: [Principal, Agent, Harness, Model, Gateway, Tool, Knowledge, Channel, Workspace, Sandbox, Runtime, Pool, Trigger, Schedule, Authority, Work, Experiment, Kpi, Question, Process, Delegation, Architecture, Store]
 
   # What a link carries. The example writes `carries: question`, `order`, `claim`; a link with no
   # `carries:` (`worker -> gateway`) is a model call, and `owner -> operator over chat` a prompt.
@@ -60,10 +59,12 @@ types:
   # or to an agent. Checkout: a workspace is checked out for a run. Result: a run reports to an
   # experiment. Report: an experiment, evidence or a KPI reports to a person. Record: an agent or
   # a team records evidence. Read: a part reads work, a question or a record it is given access
-  # to. Run: an agent hands a run to a runtime part, which executes its steps.
+  # to. Run: an agent hands a run to a runtime part, which executes its steps. Event: a part
+  # emits events onto an event bus (a link to the bus), or the bus delivers them to a
+  # subscriber (a link from the bus); the direction tells the two apart.
   - name: agentic.architecture.Carries
     kind: enum
-    variants: [Prompt, Order, Question, Answer, ModelCall, ToolCall, Claim, Message, Trigger, Review, Handoff, Call, Context, Grant, Proposal, Spec, Checkout, Result, Report, Record, Read, Run]
+    variants: [Prompt, Order, Question, Answer, ModelCall, ToolCall, Claim, Message, Trigger, Review, Handoff, Call, Context, Grant, Proposal, Spec, Checkout, Result, Report, Record, Read, Run, Event]
 
   # How the copies of an agent part (a swarm) coordinate: Orchestrator, one copy or another part
   # hands out the work; Board, the copies read and write a typed board without an orchestrator

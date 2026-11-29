@@ -460,3 +460,20 @@ Called by: Writer.
 | `store_read_seconds`<br/>Median time from a get or query of a store to its answer.<br/><small>How: Seconds from ReadRequested to RecordReturned and from QueryRequested to QueryAnswered, median per store. Failed reads are counted apart.</small> | seconds | lower | – | planned<br/><small>source: design</small> |
 | `records_never_read`<br/>Share of records that ended without being read once.<br/><small>How: Records put that expired, were deleted or were superseded with no RecordReturned naming them, divided by records that ended. A store written and never read costs writes for nothing.</small> | share | lower | – | planned<br/><small>source: design</small> |
 
+
+## Settings
+
+The settings a part of this block carries in an architecture document. `agenticspec sim check` refuses any other setting (`setting_unknown`) and a value outside its type (`setting_invalid`), and a part that lacks a setting marked `required` in the default column; the contract copies a setting into the ports it narrows. The last rows of each table are the settings every part takes. What no setting here types (a file, a path, an audience, the use of a model) goes into the part's `notes`, a map with free keys and values that the check takes as written and nothing reads.
+
+A part `store`:
+
+| setting | type | unit | default | contract | what |
+|---|---|---|---|---|---|
+| `kind` | enum `StoreKind`: `record`, `artifact`, `key_value`, `semantic`, `graph` |  | required |  | What the store holds: records of one record type, artifacts, a value per key, items with a vector, or graph facts. |
+| `scope` | enum `StoreScope`: `part`, `architecture`, `external` |  | `architecture` |  | Who shares the store: one store in each copy of the part its `per` names (part), one store for every part that links to it (architecture), or a store outside the architecture that outlives it (external), which the sandbox of each part that reaches it names in its egress. |
+| `retention` | string |  | `forever` |  | How long a record is kept: a duration from its put (`30d`), `run` until the instance of the architecture ends, or `forever` until it is deleted. |
+| `vectors` | enum: `supplied`, `made` |  | `supplied` |  | On a semantic store: whether the writer supplies each item's vector or the store makes it with a model call, over its own model_call link to a gateway or a model. |
+| `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
+| `per` | part |  |  |  | One copy of the part for each copy of the named part. |
+| `notes` | notes |  |  |  | Free notes on the part, a map with keys and values of any kind: what no setting of its block types. The check takes any map; the simulator, the search and the contract never read it. |
+
