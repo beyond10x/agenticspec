@@ -1,15 +1,28 @@
 /**
  * The model behind the animation, as reference tables read from the same data file: the stages
  * with marker, trust need and unit of work, the barriers with the decision that crosses them, and
- * the rungs with the architecture each one is.
+ * the rungs with the architecture each one is. Each table sits in the scroll box of the site's Markdown
+ * tables, so a table wider than the column scrolls in its box and never moves the page sideways
+ * (SUF-019), and its cells wrap below 1200 px.
  */
-import type {ReactNode} from 'react';
+import {Fragment, type ReactNode} from 'react';
+import {ScrollableTable} from '@beyond10x/docs-system/components';
 import {ladder, sourceUrl, stageOf} from './data';
 import './ladder.css';
 
+/** A file name with a break point after each hyphen and dot, so it wraps between its words, never inside one. */
+function breakable(name: string): ReactNode {
+  return name.split(/(?<=[-.])/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
+}
+
 export function StageTable(): ReactNode {
   return (
-    <table className="ld-table">
+    <ScrollableTable className="ld-table" label="Stages of the ladder">
       <thead>
         <tr>
           <th>stage</th>
@@ -30,13 +43,13 @@ export function StageTable(): ReactNode {
           </tr>
         ))}
       </tbody>
-    </table>
+    </ScrollableTable>
   );
 }
 
 export function BarrierTable(): ReactNode {
   return (
-    <table className="ld-table">
+    <ScrollableTable className="ld-table" label="Barriers of the ladder">
       <thead>
         <tr>
           <th>barrier</th>
@@ -57,13 +70,13 @@ export function BarrierTable(): ReactNode {
           </tr>
         ))}
       </tbody>
-    </table>
+    </ScrollableTable>
   );
 }
 
 export function RungTable(): ReactNode {
   return (
-    <table className="ld-table">
+    <ScrollableTable className="ld-table" label="Rungs of the ladder">
       <thead>
         <tr>
           <th>rung</th>
@@ -87,7 +100,7 @@ export function RungTable(): ReactNode {
             </td>
             <td>
               <a href={sourceUrl(r.architecture)}>
-                <code>{r.architecture.split('/').pop()}</code>
+                <code>{breakable(r.architecture.split('/').pop() ?? '')}</code>
               </a>
             </td>
             <td className="ld-table__num">{r.agents_at_work}</td>
@@ -96,7 +109,7 @@ export function RungTable(): ReactNode {
           </tr>
         ))}
       </tbody>
-    </table>
+    </ScrollableTable>
   );
 }
 

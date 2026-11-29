@@ -251,7 +251,6 @@ test('SUF-017 the ToolCall lifecycle names its end states in visible text', asyn
 });
 
 test('SUF-019 the ladder page does not scroll sideways as a page at the measured viewports', async ({page}) => {
-  test.fail(true, 'SUF-019 open');
   const wide: string[] = [];
   for (const vp of adapter.measured_viewports) {
     await at(page, '/docs/ladder', vp);
@@ -274,9 +273,58 @@ test('SUF-020 the rule table of the scenarios page does not scroll sideways at t
   expect(await boxesAtGating(page, '/docs/scenarios')).toEqual([]);
 });
 
-test('SUF-020 no box of the deployment and catalog pages scrolls sideways at the gating viewports', async ({page}) => {
-  test.fail(true, 'SUF-020 open: the deployment lifecycle and the catalog table');
-  expect([...(await boxesAtGating(page, '/docs/blocks/9-composition/deployment')), ...(await boxesAtGating(page, '/docs/catalog'))]).toEqual([]);
+test('SUF-020 no box of the deployment page scrolls sideways at the gating viewports', async ({page}) => {
+  expect(await boxesAtGating(page, '/docs/blocks/9-composition/deployment')).toEqual([]);
+});
+
+test('SUF-020 every end state of the Deployment lifecycle is drawn inside its box at the gating viewports and at 1024x768', async ({page}) => {
+  const cut: string[] = [];
+  for (const vp of [...adapter.gating_viewports, {width: 1024, height: 768}]) {
+    await at(page, '/docs/blocks/9-composition/deployment', vp);
+    const fig = page.locator('figure.as-life').filter({has: page.getByRole('img', {name: /^Lifecycle of Deployment:/})});
+    const out = await fig.evaluate((f) => {
+      const frame = f.querySelector('.as-life__frame')!.getBoundingClientRect();
+      return Array.from(f.querySelectorAll('svg .as-life__node--terminal'))
+        .filter((g) => (g as SVGGElement).getBoundingClientRect().width > 0)
+        .filter((g) => { const r = g.getBoundingClientRect(); return r.left < frame.left - 0.5 || r.right > frame.right + 0.5; })
+        .map((g) => g.textContent ?? '');
+    });
+    cut.push(...out.map((s) => `${vp.width}x${vp.height}: ${s}`));
+  }
+  expect(cut, 'end states cut by the edge of the lifecycle box').toEqual([]);
+});
+
+test('SUF-020 the table of the architectures as a whole on the catalog page does not scroll sideways at the gating viewports', async ({page}) => {
+  test.fail(true, 'SUF-020 open: the catalog table');
+  expect(await boxesAtGating(page, '/docs/catalog')).toEqual([]);
+});
+
+test('SUF-022 with block authority and gate chosen, the KPI catalogue names both filters in words and the gate chip counts the rows left', async ({page}) => {
+  await at(page, '/docs/kpis-catalogue');
+  await page.getByRole('combobox', {name: 'Block'}).selectOption({label: '6 · authority'});
+  await page.locator('.as-kpis__chips').getByRole('button', {name: /^gate \d+ KPIs?$/}).click();
+  const line = page.locator('.as-kpis').getByText(/^Filters:/);
+  await expect(line, 'a line that names the filters').toBeVisible();
+  const words = await line.innerText();
+  for (const w of ['authority', 'gate']) expect(words, `the filter line names ${w}`).toContain(w);
+  await expect(page.locator('.as-kpis').getByRole('button', {name: 'Clear filters'}), 'a control that clears the filters').toBeVisible();
+  await expect(page.locator('.as-kpis__chips').getByRole('button', {name: 'gate 3 KPIs', exact: true}), 'the gate chip counts the 3 rows of authority').toBeVisible();
+});
+
+test('SUF-025 the result count of the KPI catalogue is at least 14 px in the body text colour at 1440x900', async ({page}) => {
+  await at(page, '/docs/kpis-catalogue');
+  expect(await under14(page, ['.as-kpis__count'])).toEqual([]);
+  const [count, body] = await page.evaluate(() => [getComputedStyle(document.querySelector('.as-kpis__count')!).color, getComputedStyle(document.querySelector('.as-kpis__what p')!).color]);
+  expect(count, 'the count has the colour of the body text of the table').toBe(body);
+});
+
+test('SUF-028 the sidebar names the deployment guide by its title, and the guide links the deployment block from its first screen', async ({page}) => {
+  await at(page, '/docs/ladder');
+  const entry = page.getByRole('navigation', {name: 'Docs sidebar'}).locator('a[href$="/docs/deployment"]');
+  expect((await entry.innerText()).trim()).toBe('Deploying an architecture');
+  await at(page, '/docs/deployment');
+  const link = page.locator('main article').locator('a[href*="/docs/blocks/9-composition/deployment"]').first();
+  expect(await where(link), 'a link to the deployment block in the first screen').toBe(1);
 });
 
 test('SUF-023 every status chip of the KPI catalogue reads the words of the status cells', async ({page}) => {

@@ -7,7 +7,6 @@
 
 export const EXPECTED_FAIL: Record<string, string> = {
   'page /docs/catalog': 'SUF-020 open: the table of the architectures as a whole scrolls sideways in its box',
-  'page /docs/blocks/9-composition/deployment': 'SUF-020 open: the lifecycle of a deployment scrolls sideways in its box',
 };
 
 export function expectedFail(title: string): string | undefined {

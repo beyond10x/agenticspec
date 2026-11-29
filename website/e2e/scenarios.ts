@@ -106,8 +106,25 @@ export async function truth(page: Page, c: Card): Promise<string | null> {
       return null;
     }
     case 'lifecycle': {
-      const got = (await target(page, c).locator('.as-life__node--terminal text').allTextContents()).map((s) => s.trim());
-      return same(got, want.terminal as string[]) ? null : `the end states drawn are ${got.join(', ') || 'none'}`;
+      // The end states drawn on the screen: in the diagram shown (a narrow box shows it top to bottom,
+      // SUF-020), and not cut by the edge of its box or of the viewport (S-05, T13).
+      const drawn = await target(page, c)
+        .first()
+        .evaluate((f) => {
+          const frame = f.querySelector('.as-life__frame')?.getBoundingClientRect();
+          const vw = document.documentElement.clientWidth;
+          return Array.from(f.querySelectorAll('svg .as-life__node--terminal'))
+            .filter((g) => g.getBoundingClientRect().width > 0)
+            .map((g) => {
+              const r = g.getBoundingClientRect();
+              const cut = !frame || r.left < frame.left - 0.5 || r.right > frame.right + 0.5 || r.left < -0.5 || r.right > vw + 0.5;
+              return {name: (g.textContent ?? '').trim(), cut};
+            });
+        });
+      const got = drawn.map((d) => d.name);
+      if (!same(got, want.terminal as string[])) return `the end states drawn are ${got.join(', ') || 'none'}`;
+      const cut = drawn.filter((d) => d.cut).map((d) => d.name);
+      return cut.length ? `end states cut by the edge of the box: ${cut.join(', ')}` : null;
     }
     case 'type-row': {
       const hash = new URL(page.url()).hash;

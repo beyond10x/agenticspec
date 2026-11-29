@@ -8,7 +8,7 @@ import {execFileSync} from 'node:child_process';
 import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {expect, test} from '@playwright/test';
 import type {Metrics} from './bot';
-import {adapter, OUT, ROOT, UX} from './site';
+import {adapter, OUT, ROOT, SUMMED, UX} from './site';
 
 const BASELINE = `${UX}baseline.json`;
 const ABOUT =
@@ -39,7 +39,9 @@ function tolerance(key: string, value: number): number {
 
 function measured(): Record<string, Metrics> {
   const out: Record<string, Metrics> = {};
-  for (const name of adapter.scenarios) {
+  // A rotating card is gated but not ratcheted: it would enter the baseline in one round and leave it
+  // in the next (S-05).
+  for (const name of SUMMED) {
     for (const vp of adapter.gating_viewports) {
       const id = `${name}@${vp.width}x${vp.height}`;
       const f = `${OUT}metrics/${id}.json`;
@@ -62,7 +64,7 @@ function onMain(): Baseline | null {
 
 test('the metrics hold the baseline', () => {
   const now = measured();
-  const want = adapter.scenarios.length * adapter.gating_viewports.length;
+  const want = SUMMED.length * adapter.gating_viewports.length;
   const base: Baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {about: '', tolerances: TOLERANCES, scenarios: {}};
   if (process.env.SITE_UX_RATCHET === 'write') {
     for (const [id, m] of Object.entries(now)) {

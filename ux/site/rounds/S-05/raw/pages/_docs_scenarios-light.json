@@ -1,0 +1,30 @@
+{
+  "path": "/docs/scenarios",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (402 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (365 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (567 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (412 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (378 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795937341780,
+    "end": 1795937343334
+  }
+}

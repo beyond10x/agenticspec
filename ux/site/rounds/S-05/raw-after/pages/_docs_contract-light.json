@@ -1,0 +1,30 @@
+{
+  "path": "/docs/contract",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (480 > 326)",
+      "scrolls sideways in its box: div.b10x-table-wrap (413 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (434 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (405 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (579 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940523953,
+    "end": 1795940529817
+  }
+}

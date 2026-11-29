@@ -1,0 +1,53 @@
+{
+  "path": "/docs/blocks/4-agent/harness",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (368 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (512 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (500 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (412 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (435 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (528 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (483 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (451 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (382 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (413 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (462 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (469 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (456 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (573 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (579 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940481854,
+    "end": 1795940483038
+  }
+}

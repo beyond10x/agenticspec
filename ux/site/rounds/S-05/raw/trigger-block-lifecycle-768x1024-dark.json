@@ -1,0 +1,92 @@
+{
+  "scenario": "trigger-block-lifecycle",
+  "viewport": {
+    "width": 768,
+    "height": 1024
+  },
+  "theme": "dark",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/",
+      "shot": "trigger-block-lifecycle-768x1024-dark-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after opening Toggle navigation bar",
+      "path": "/",
+      "shot": "trigger-block-lifecycle-768x1024-dark-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Building blocks in the navbar",
+      "path": "/docs/blocks",
+      "shot": "trigger-block-lifecycle-768x1024-dark-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^trigger\\b in the main",
+      "path": "/docs/blocks/7-collaboration/trigger",
+      "shot": "trigger-block-lifecycle-768x1024-dark-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "after opening On this page",
+      "path": "/docs/blocks/7-collaboration/trigger",
+      "shot": "trigger-block-lifecycle-768x1024-dark-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Firing in the toc",
+      "path": "/docs/blocks/7-collaboration/trigger",
+      "shot": "trigger-block-lifecycle-768x1024-dark-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/7-collaboration/trigger",
+      "shot": "trigger-block-lifecycle-768x1024-dark-06.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/7-collaboration/trigger",
+      "shot": "trigger-block-lifecycle-768x1024-dark-07.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 6,
+    "screen_only.looks": 5,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 429,
+    "reading_load.median": 143,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "open Toggle navigation bar",
+    "look the link Building blocks in the navbar: 1, 193 words",
+    "act the link Building blocks in the navbar",
+    "look the link ^trigger\\b in the main: 1, 429 words",
+    "act the link ^trigger\\b in the main",
+    "open On this page",
+    "look the link Firing in the toc: 1, 45 words",
+    "act the link Firing in the toc",
+    "look the target: 3, 129 words",
+    "scroll 405",
+    "look the target: 1, 143 words"
+  ],
+  "ms": {
+    "start": 1795937220763,
+    "end": 1795937229622
+  }
+}

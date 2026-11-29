@@ -1,0 +1,14 @@
+{
+  "path": "/docs/architectures/parallel-unaware",
+  "theme": "dark",
+  "axe": {
+    "1440x900": []
+  },
+  "layout": {},
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795937308391,
+    "end": 1795937308753
+  }
+}

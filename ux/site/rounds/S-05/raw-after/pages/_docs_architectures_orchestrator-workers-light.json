@@ -1,0 +1,31 @@
+{
+  "path": "/docs/architectures/orchestrator-workers",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (529 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (598 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (607 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (667 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (630 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940432910,
+    "end": 1795940442807
+  }
+}

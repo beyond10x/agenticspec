@@ -377,6 +377,16 @@ Beside the crates, `ui/` holds:
   the round, after writing its report, when the measure step took more than `MEASURE_BOUND_S`
   (600 s) of wall time, 4 min under Playwright's 14-min bound. A name in a table cell gets break
   points between its words from the rehype plugin `website/src/rehype/codeBreaks.ts`.
+  - The adapter's `rotating` names the round's rotating card: gated and measured like the rest,
+    left out of the trend's counts, distinct problems and sums and out of the ratchet (`SUMMED` in
+    `website/e2e/site.ts`); the trend gives it a column of its own.
+  - The report copies every run file into the round's `raw/`, since a measure step run on the build
+    node returns only what is under `ux/`; `task ux:site-round -- S-nn after` measures again after
+    the change set into report-after.md, round-after.json, raw-after/ and shots-after/ and writes
+    the round's trend row.
+  - A lifecycle (`website/src/components/blocks/Lifecycle.tsx`) wider than its column is drawn top
+    to bottom, chosen by a container query of its figure; the lifecycle check of a card reads the
+    end states drawn on the screen.
 - `website/e2e/graph.spec.ts` checks the rendered page of a large architecture on the 37-part fixture
   `crates/agenticspec-render/tests/fixtures/large-37.yaml`, which `scripts/check-site.sh` renders
   into `target/site-ux/large-37.html` with `agenticspec sim render`. The fixture is not under

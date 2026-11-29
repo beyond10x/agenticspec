@@ -1,6 +1,6 @@
 // Gate 5, second half: every docs task can be done with the keyboard alone (Tab, Enter, typing,
-// Page Down; the skip link before a control of the content) at the first gating viewport, and ends
-// with its target in view and showing its truth. Each test prints its key presses.
+// Page Down and the arrow keys; the skip link before a control of the content) at the first gating
+// viewport, and ends with its target in view and showing its truth. Each test prints its key presses.
 
 import {expect, test, type Locator, type Page} from '@playwright/test';
 import {nameOf, region, settle, where} from './bot';
@@ -76,8 +76,15 @@ for (const name of adapter.scenarios) {
     let presses = 0;
     for (const s of c.steps) presses += await keys(page, s);
     const t = target(page, c);
-    for (let i = 0; i < 12 && (await where(t)) !== 1; i++) {
-      await page.keyboard.press('PageDown');
+    // Page Down while the target is below the screen; then the arrow keys, as a reader does, since a
+    // page step can pass over a target taller than the rest of the screen (S-05).
+    for (let i = 0; i < 30 && (await where(t)) !== 1; i++) {
+      const at = await t.first().evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const bar = document.querySelector('.navbar')?.getBoundingClientRect().bottom ?? 0;
+        return r.top > window.innerHeight ? 'below' : r.top < bar ? 'above' : 'partly';
+      });
+      await page.keyboard.press(at === 'below' ? 'PageDown' : at === 'above' ? 'ArrowUp' : 'ArrowDown');
       presses += 1;
       await settle(page);
     }

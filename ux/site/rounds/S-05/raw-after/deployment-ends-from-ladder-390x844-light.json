@@ -1,0 +1,393 @@
+{
+  "scenario": "deployment-ends-from-ladder",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "theme": "light",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-390x844-light-00.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (486 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (362 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (622 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-390x844-light-01.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (486 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (362 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (622 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-390x844-light-02.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (486 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (362 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (622 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-390x844-light-03.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (486 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (362 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (622 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-390x844-light-04.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (486 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (362 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (622 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-390x844-light-05.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (486 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (362 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (622 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-390x844-light-06.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (486 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (362 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (622 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-390x844-light-07.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (486 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (362 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (622 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-390x844-light-08.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (486 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (362 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (622 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-390x844-light-09.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (486 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (362 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (622 > 358)"
+      ]
+    },
+    {
+      "label": "after the link building blocks in the main",
+      "path": "/docs/blocks",
+      "shot": "deployment-ends-from-ladder-390x844-light-10.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-map__frame (780 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^deployment\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "deployment-ends-from-ladder-390x844-light-11.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-map__frame (780 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^deployment\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "deployment-ends-from-ladder-390x844-light-12.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-map__frame (780 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^deployment\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "deployment-ends-from-ladder-390x844-light-13.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-map__frame (780 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^deployment\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "deployment-ends-from-ladder-390x844-light-14.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-map__frame (780 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "after the link ^deployment\\b in the main",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-390x844-light-15.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (506 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (521 > 358)",
+        "scrolls sideways in its box: div.as-life__frame (415 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (387 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (458 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (515 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (505 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (530 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (385 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (394 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (543 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (477 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (538 > 358)"
+      ]
+    },
+    {
+      "label": "after opening On this page",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-390x844-light-16.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (506 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (521 > 358)",
+        "scrolls sideways in its box: div.as-life__frame (415 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (387 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (458 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (515 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (505 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (530 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (385 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (394 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (543 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (477 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (538 > 358)"
+      ]
+    },
+    {
+      "label": "after the link Deployment in the toc",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-390x844-light-17.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (506 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (521 > 358)",
+        "scrolls sideways in its box: div.as-life__frame (415 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (387 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (458 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (515 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (505 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (530 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (385 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (394 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (543 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (477 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (538 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-390x844-light-18.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (506 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (521 > 358)",
+        "scrolls sideways in its box: div.as-life__frame (415 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (387 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (458 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (515 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (505 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (530 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (385 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (394 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (543 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (477 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (538 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-390x844-light-19.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (506 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (521 > 358)",
+        "scrolls sideways in its box: div.as-life__frame (415 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (387 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (458 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (515 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (505 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (530 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (385 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (394 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (543 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (477 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (538 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-390x844-light-20.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (506 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (521 > 358)",
+        "scrolls sideways in its box: div.as-life__frame (415 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (387 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (458 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (515 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (505 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (530 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (385 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (394 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (543 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (477 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (538 > 358)"
+      ]
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-390x844-light-21.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (506 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (521 > 358)",
+        "scrolls sideways in its box: div.as-life__frame (415 > 356)",
+        "scrolls sideways in its box: div.b10x-table-wrap (387 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (458 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (515 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (505 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (530 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (385 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (394 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (543 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (477 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (538 > 358)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 20,
+    "screen_only.looks": 20,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 10,
+    "glance_cost.median": 3,
+    "glance_cost.p95": 3,
+    "reading_load.max": 269,
+    "reading_load.median": 120,
+    "layout_shift.score": 0.0106
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link building blocks in the main: 3, 107 words",
+    "scroll 616",
+    "look the link building blocks in the main: 3, 109 words",
+    "scroll 616",
+    "look the link building blocks in the main: 3, 117 words",
+    "scroll 616",
+    "look the link building blocks in the main: 3, 191 words",
+    "scroll 616",
+    "look the link building blocks in the main: 3, 166 words",
+    "scroll 616",
+    "look the link building blocks in the main: 3, 125 words",
+    "scroll 616",
+    "look the link building blocks in the main: 3, 123 words",
+    "scroll 616",
+    "look the link building blocks in the main: 3, 140 words",
+    "scroll 616",
+    "look the link building blocks in the main: 3, 95 words",
+    "scroll 565",
+    "look the link building blocks in the main: 1, 142 words",
+    "act the link building blocks in the main",
+    "look the link ^deployment\\b in the main: 3, 134 words",
+    "scroll 616",
+    "look the link ^deployment\\b in the main: 3, 269 words",
+    "scroll 616",
+    "look the link ^deployment\\b in the main: 3, 168 words",
+    "scroll 616",
+    "look the link ^deployment\\b in the main: 3, 132 words",
+    "scroll 282",
+    "look the link ^deployment\\b in the main: 1, 89 words",
+    "act the link ^deployment\\b in the main",
+    "open On this page",
+    "look the link Deployment in the toc: 1, 35 words",
+    "act the link Deployment in the toc",
+    "look the target: 3, 42 words",
+    "scroll 616",
+    "look the target: 3, 46 words",
+    "scroll 616",
+    "look the target: 2, 74 words",
+    "scroll 256",
+    "look the target: 1, 68 words"
+  ],
+  "ms": {
+    "start": 1795940410063,
+    "end": 1795940440541
+  }
+}

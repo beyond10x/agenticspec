@@ -1,0 +1,118 @@
+{
+  "scenario": "deployment-ends-from-ladder",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "theme": "light",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1440x900-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1440x900-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1440x900-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1440x900-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1440x900-light-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link building blocks in the main",
+      "path": "/docs/blocks",
+      "shot": "deployment-ends-from-ladder-1440x900-light-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^deployment\\b in the main",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1440x900-light-06.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-life__frame (1066 > 821)"
+      ]
+    },
+    {
+      "label": "after the link Deployment in the toc",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1440x900-light-07.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-life__frame (1066 > 821)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1440x900-light-08.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-life__frame (1066 > 821)"
+      ]
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1440x900-light-09.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-life__frame (1066 > 821)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 8,
+    "screen_only.looks": 9,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 5,
+    "glance_cost.median": 3,
+    "glance_cost.p95": 3,
+    "reading_load.max": 391,
+    "reading_load.median": 359,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link building blocks in the main: 3, 181 words",
+    "scroll 661",
+    "look the link building blocks in the main: 3, 286 words",
+    "scroll 661",
+    "look the link building blocks in the main: 3, 375 words",
+    "scroll 661",
+    "look the link building blocks in the main: 3, 365 words",
+    "scroll 290",
+    "look the link building blocks in the main: 1, 387 words",
+    "act the link building blocks in the main",
+    "look the link ^deployment\\b in the main: 1, 391 words",
+    "act the link ^deployment\\b in the main",
+    "look the link Deployment in the toc: 1, 359 words",
+    "act the link Deployment in the toc",
+    "look the target: 3, 196 words",
+    "scroll 507",
+    "look the target: 1, 215 words"
+  ],
+  "ms": {
+    "start": 1795937264259,
+    "end": 1795937275801
+  }
+}

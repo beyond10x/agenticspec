@@ -1,0 +1,33 @@
+{
+  "path": "/docs/blocks/2-intelligence/gateway",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (387 > 358)",
+      "scrolls sideways in its box: div.as-life__frame (373 > 356)",
+      "scrolls sideways in its box: div.b10x-table-wrap (382 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (380 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (408 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (451 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (492 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (593 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795937318388,
+    "end": 1795937319578
+  }
+}
