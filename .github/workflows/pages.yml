@@ -131,6 +131,11 @@ jobs:
         with:
           toolchain: ${{ steps.rustc.outputs.channel }}
           components: rustfmt, clippy
+      - name: Restore the compiled dependencies of this lockfile and rustc
+        if: steps.class.outputs.task == 'check'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Show the rustc the gate builds with
         if: steps.class.outputs.task == 'check'
         env:
