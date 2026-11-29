@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:trigger-reactions
 kind: story
-status: draft
+status: implemented
 title: 'Trigger reactions: Wake or Command, a typed condition, one firing per subject'
 summary: Trigger gets reaction kind Wake or Command with intake as a field mapping and the condition as a guard predicate over the event's fields (G15).
 relations:
@@ -19,7 +19,11 @@ scope:
   path: docs/blocks/7-collaboration/trigger.md
 - confidence: inferred
   path: website/src/generated
-revision: 5
+revision: 9
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T20:37:01Z", actor: "human:operator", revision: 7, decided_on: {"recorded":{"test_result":1}}}
+- {from: "proposed", to: "active", at: "2026-11-29T20:37:01Z", actor: "human:operator", revision: 8, decided_on: {"recorded":{"test_result":1}}}
+- {from: "active", to: "implemented", at: "2026-11-29T20:37:01Z", actor: "human:operator", revision: 9, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 
@@ -59,3 +63,7 @@ form the blocks already use (`all`, `any`, comparisons, `defined`). A second fir
 
 Firing reactions in the simulator (`story:sim-store-and-bus`); a query language beyond the guard
 form (P3).
+
+## Delivered
+
+In batch 14 (integration/2026-11-29-h, PR #62, merge d519333). ReactionKind Wake or Command; the condition is typed (all/any comparisons over event fields), and so is intake (command input from an event field); ReactionTargetMissing; scenarios command-reaction and reaction-target-missing. Consumer gap G15 closed. Dropped from scope: a scenario for a condition that does not hold. The scheduler evaluates the condition before FireTrigger, so no firing exists to observe; the FireTrigger comment states the rule.

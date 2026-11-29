@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-29T20:37:01Z",
+  "actor": "human:operator",
+  "artifact": "story:architecture-store-and-bus",
+  "kind": "story",
+  "revision": 4,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot --timeout 30m task check on integration/2026-11-29-h at f208c4f; CI of PR 62 passed; merged as d519333",
+    "reference": "https://github.com/beyond10x/agenticspec/pull/62"
+  }
+}
