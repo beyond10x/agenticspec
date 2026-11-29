@@ -1,0 +1,36 @@
+{
+  "path": "/docs/blocks/4-agent/agent",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (362 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (380 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (369 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (360 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (417 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (419 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (441 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (422 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (468 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (484 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (540 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795937320592,
+    "end": 1795937321935
+  }
+}

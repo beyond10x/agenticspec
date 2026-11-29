@@ -1,0 +1,27 @@
+{
+  "path": "/docs/studio",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (482 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (426 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940562007,
+    "end": 1795940565940
+  }
+}

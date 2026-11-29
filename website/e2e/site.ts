@@ -29,6 +29,8 @@ export interface Adapter {
   base_path: string;
   scenarios: string[];
   anchor_scenarios: string[];
+  /** The rotating cards of the round (SKILL.md § 3.1): gated and measured, left out of the trend's counts and sums and out of the ratchet (S-05). */
+  rotating?: string[];
   gating_viewports: Viewport[];
   measured_viewports: Viewport[];
   themes: Theme[];
@@ -39,6 +41,9 @@ export interface Adapter {
 }
 
 export const adapter: Adapter = JSON.parse(readFileSync(`${UX}adapter.json`, 'utf8'));
+
+/** The scenarios the trend counts and sums and the ratchet holds: every scenario of the adapter but its rotating cards (S-05). */
+export const SUMMED: string[] = adapter.scenarios.filter((s) => !(adapter.rotating ?? []).includes(s));
 
 export type Step =
   | {click: 'link' | 'button'; name: string; in: 'navbar' | 'sidebar' | 'toc' | 'main'}

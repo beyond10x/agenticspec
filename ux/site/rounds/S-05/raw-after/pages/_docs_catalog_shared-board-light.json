@@ -1,0 +1,29 @@
+{
+  "path": "/docs/catalog/shared-board",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (562 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (463 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (625 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (667 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940517061,
+    "end": 1795940526021
+  }
+}

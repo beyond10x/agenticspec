@@ -1,0 +1,209 @@
+{
+  "scenario": "deployment-ends-from-ladder",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "theme": "dark",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-00.jpg",
+      "problems": [
+        "page scrolls sideways: 1099 > 1024",
+        "runs past the viewport: table.ld-table (316..1099 of 1024)",
+        "runs past the viewport: thead (316..1099 of 1024)",
+        "runs past the viewport: tr (316..1099 of 1024)",
+        "runs past the viewport: th (1004..1099 of 1024)",
+        "runs past the viewport: tbody (316..1099 of 1024)",
+        "runs past the viewport: td.ld-table__num (1004..1099 of 1024)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-01.jpg",
+      "problems": [
+        "page scrolls sideways: 1099 > 1024",
+        "runs past the viewport: table.ld-table (316..1099 of 1024)",
+        "runs past the viewport: thead (316..1099 of 1024)",
+        "runs past the viewport: tr (316..1099 of 1024)",
+        "runs past the viewport: th (1004..1099 of 1024)",
+        "runs past the viewport: tbody (316..1099 of 1024)",
+        "runs past the viewport: td.ld-table__num (1004..1099 of 1024)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-02.jpg",
+      "problems": [
+        "page scrolls sideways: 1099 > 1024",
+        "runs past the viewport: table.ld-table (316..1099 of 1024)",
+        "runs past the viewport: thead (316..1099 of 1024)",
+        "runs past the viewport: tr (316..1099 of 1024)",
+        "runs past the viewport: th (1004..1099 of 1024)",
+        "runs past the viewport: tbody (316..1099 of 1024)",
+        "runs past the viewport: td.ld-table__num (1004..1099 of 1024)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-03.jpg",
+      "problems": [
+        "page scrolls sideways: 1099 > 1024",
+        "runs past the viewport: table.ld-table (316..1099 of 1024)",
+        "runs past the viewport: thead (316..1099 of 1024)",
+        "runs past the viewport: tr (316..1099 of 1024)",
+        "runs past the viewport: th (1004..1099 of 1024)",
+        "runs past the viewport: tbody (316..1099 of 1024)",
+        "runs past the viewport: td.ld-table__num (1004..1099 of 1024)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-04.jpg",
+      "problems": [
+        "page scrolls sideways: 1099 > 1024",
+        "runs past the viewport: table.ld-table (316..1099 of 1024)",
+        "runs past the viewport: thead (316..1099 of 1024)",
+        "runs past the viewport: tr (316..1099 of 1024)",
+        "runs past the viewport: th (1004..1099 of 1024)",
+        "runs past the viewport: tbody (316..1099 of 1024)",
+        "runs past the viewport: td.ld-table__num (1004..1099 of 1024)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-05.jpg",
+      "problems": [
+        "page scrolls sideways: 1099 > 1024",
+        "runs past the viewport: table.ld-table (316..1099 of 1024)",
+        "runs past the viewport: thead (316..1099 of 1024)",
+        "runs past the viewport: tr (316..1099 of 1024)",
+        "runs past the viewport: th (1004..1099 of 1024)",
+        "runs past the viewport: tbody (316..1099 of 1024)",
+        "runs past the viewport: td.ld-table__num (1004..1099 of 1024)"
+      ]
+    },
+    {
+      "label": "scroll toward the link building blocks in the main",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-06.jpg",
+      "problems": [
+        "page scrolls sideways: 1099 > 1024",
+        "runs past the viewport: table.ld-table (316..1099 of 1024)",
+        "runs past the viewport: thead (316..1099 of 1024)",
+        "runs past the viewport: tr (316..1099 of 1024)",
+        "runs past the viewport: th (1004..1099 of 1024)",
+        "runs past the viewport: tbody (316..1099 of 1024)",
+        "runs past the viewport: td.ld-table__num (1004..1099 of 1024)"
+      ]
+    },
+    {
+      "label": "after the link building blocks in the main",
+      "path": "/docs/blocks",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-07.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^deployment\\b in the main",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-08.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-life__frame (1066 > 690)"
+      ]
+    },
+    {
+      "label": "after opening On this page",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-09.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-life__frame (1066 > 690)"
+      ]
+    },
+    {
+      "label": "after the link Deployment in the toc",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-10.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-life__frame (1066 > 690)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-11.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-life__frame (1066 > 690)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-12.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-life__frame (1066 > 690)"
+      ]
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-13.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-life__frame (1066 > 690)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 12,
+    "screen_only.looks": 12,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 7,
+    "glance_cost.median": 3,
+    "glance_cost.p95": 3,
+    "reading_load.max": 378,
+    "reading_load.median": 192.5,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link building blocks in the main: 3, 164 words",
+    "scroll 556",
+    "look the link building blocks in the main: 3, 167 words",
+    "scroll 556",
+    "look the link building blocks in the main: 3, 229 words",
+    "scroll 556",
+    "look the link building blocks in the main: 3, 283 words",
+    "scroll 556",
+    "look the link building blocks in the main: 3, 218 words",
+    "scroll 556",
+    "look the link building blocks in the main: 3, 274 words",
+    "scroll 405",
+    "look the link building blocks in the main: 1, 283 words",
+    "act the link building blocks in the main",
+    "look the link ^deployment\\b in the main: 1, 378 words",
+    "act the link ^deployment\\b in the main",
+    "open On this page",
+    "look the link Deployment in the toc: 1, 81 words",
+    "act the link Deployment in the toc",
+    "look the target: 3, 131 words",
+    "scroll 556",
+    "look the target: 2, 145 words",
+    "scroll 150",
+    "look the target: 1, 144 words"
+  ],
+  "ms": {
+    "start": 1795937278235,
+    "end": 1795937293951
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "path": "/docs/blocks/1-principals/delegation",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (484 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (391 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (376 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (485 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (386 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (414 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (386 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (468 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (504 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (581 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795937316929,
+    "end": 1795937318092
+  }
+}

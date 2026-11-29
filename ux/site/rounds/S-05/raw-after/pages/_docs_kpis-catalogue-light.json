@@ -1,0 +1,30 @@
+{
+  "path": "/docs/kpis-catalogue",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [
+      "scrolls sideways in its box: div.as-kpis__scroll (939 > 690)"
+    ],
+    "768x1024": [
+      "scrolls sideways in its box: div.as-kpis__scroll (939 > 734)"
+    ],
+    "390x844": [
+      "scrolls sideways in its box: div.as-kpis__scroll (939 > 356)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940539007,
+    "end": 1795940540304
+  }
+}
