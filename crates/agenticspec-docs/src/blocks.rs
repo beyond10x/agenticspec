@@ -567,10 +567,14 @@ fn setting_rows<'a>(s: &mut String, settings: impl Iterator<Item = &'a Setting>)
             }
             _ => format!("{}{}", x.ty.name(), x.ty.range()),
         };
-        let default = x.default.as_ref().map_or_else(String::new, |d| match d {
-            Value::String(t) => code(t),
-            other => code(&other.to_string()),
-        });
+        let default = if x.required {
+            "required".to_string()
+        } else {
+            x.default.as_ref().map_or_else(String::new, |d| match d {
+                Value::String(t) => code(t),
+                other => code(&other.to_string()),
+            })
+        };
         let narrows = match &x.narrows {
             Narrows::None => String::new(),
             Narrows::All => "every port".to_string(),
@@ -605,7 +609,8 @@ fn settings_section(s: &mut String, b: &Block) {
     s.push_str(
         "\n## Settings\n\nThe settings a part of this block carries in an architecture document. \
          `agenticspec sim check` refuses any other setting (`setting_unknown`) and a value outside \
-         its type (`setting_invalid`); the contract copies a setting into the ports it narrows. \
+         its type (`setting_invalid`), and a part that lacks a setting marked `required` in the \
+         default column; the contract copies a setting into the ports it narrows. \
          The last rows of each table are the settings every part takes. What no setting here \
          types (a file, a path, an audience, the use of a model) goes into the part's `notes`, \
          a map with free keys and values that the check takes as written and nothing reads.\n\n",

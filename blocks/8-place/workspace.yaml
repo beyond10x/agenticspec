@@ -251,6 +251,9 @@ errors:
   - name: agentic.workspace.SupersededByItself
     summary: A proposal is replaced by another proposal, never by itself.
 
+  - name: agentic.workspace.SuccessorNotProposed
+    summary: A proposal is replaced by a proposal that is still Proposed, not by one already merged, rejected or superseded.
+
   - name: agentic.workspace.ProposalStateConflict
     summary: The proposal is no longer Proposed.
     fields:
@@ -621,6 +624,11 @@ commands:
         error: agentic.workspace.UnknownProposal
         payload:
           agentic.workspace.UnknownProposal: {proposal_id: input.superseded_by}
+      - name: successor-not-proposed
+        when_related:
+          via: input.superseded_by
+          predicate: state != Proposed
+        error: agentic.workspace.SuccessorNotProposed
       - name: superseded
         moves: agentic.workspace.Proposal.supersede
         instance: proposal_id

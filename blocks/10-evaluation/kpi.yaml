@@ -44,7 +44,7 @@ types:
   # This list belongs in agentic.shared beside the identifiers (reported).
   - name: agentic.kpi.Block
     kind: enum
-    variants: [Principal, Delegation, Model, Gateway, Tool, Knowledge, Agent, Harness, Work, Process, Authority, Channel, Question, Workspace, Sandbox, Runtime, Resource, Architecture, Run]
+    variants: [Principal, Delegation, Model, Gateway, Tool, Knowledge, Store, Agent, Harness, Work, Process, Authority, Channel, Question, Trigger, Workspace, Sandbox, Runtime, Resource, Architecture, Deployment, Run]
 
   - name: agentic.kpi.KpiKind
     kind: enum

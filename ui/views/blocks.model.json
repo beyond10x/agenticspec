@@ -4386,6 +4386,7 @@
           "Gateway",
           "Tool",
           "Knowledge",
+          "Store",
           "Agent",
           "Harness",
           "Work",
@@ -4393,11 +4394,13 @@
           "Authority",
           "Channel",
           "Question",
+          "Trigger",
           "Workspace",
           "Sandbox",
           "Runtime",
           "Resource",
           "Architecture",
+          "Deployment",
           "Run"
         ]
       }

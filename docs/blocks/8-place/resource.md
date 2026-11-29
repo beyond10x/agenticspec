@@ -246,16 +246,15 @@ Called by: Claimant.
 
 ## Settings
 
-The settings a part of this block carries in an architecture document. `agenticspec sim check` refuses any other setting (`setting_unknown`) and a value outside its type (`setting_invalid`); the contract copies a setting into the ports it narrows. The last rows of each table are the settings every part takes. What no setting here types (a file, a path, an audience, the use of a model) goes into the part's `notes`, a map with free keys and values that the check takes as written and nothing reads.
+The settings a part of this block carries in an architecture document. `agenticspec sim check` refuses any other setting (`setting_unknown`) and a value outside its type (`setting_invalid`), and a part that lacks a setting marked `required` in the default column; the contract copies a setting into the ports it narrows. The last rows of each table are the settings every part takes. What no setting here types (a file, a path, an audience, the use of a model) goes into the part's `notes`, a map with free keys and values that the check takes as written and nothing reads.
 
 A part `pool`:
 
 | setting | type | unit | default | contract | what |
 |---|---|---|---|---|---|
 | `kind` | enum `PoolKind`: `build_slots`, `rate_limit`, `cache`, `seats`, `queue` |  |  | `resource.claim` | What the pool hands out. |
-| `capacity` | integer of at least 1 | slots |  | `resource.claim` | How many claims the pool holds at once; without it, no limit. |
-| `job_limit` | duration of at least 1s |  |  | `resource.claim` | How long one claim may hold a slot; without it, no limit. |
-| `order` | enum: `fifo`, `lifo`, `priority` |  | `fifo` |  | The order the pool grants waiting claims in: first come first served (fifo), newest first (lifo), or by the claim's priority. |
+| `capacity` | integer of at least 1 | slots | required | `resource.claim` | How many claims the pool holds at once; a claim over it waits in the queue, in the order it joined. |
+| `job_limit` | duration of at least 1s |  | required | `resource.claim` | How long one claim may hold a slot, the time limit of every claim on the pool; a claim held longer ends expired. |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |
 | `notes` | notes |  |  |  | Free notes on the part, a map with keys and values of any kind: what no setting of its block types. The check takes any map; the simulator, the search and the contract never read it. |

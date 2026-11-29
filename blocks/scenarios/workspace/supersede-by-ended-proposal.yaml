@@ -1,0 +1,172 @@
+# A proposal is replaced by a proposal that is still Proposed. A successor that is already merged,
+# rejected or superseded is refused (SuccessorNotProposed) and the proposal stays Proposed. Synthesis
+# arranges no ended successor, so this scenario walks the three ends by hand beside the accepted
+# case.
+type: ess-scenario/7
+domain: agentic.workspace
+scenario: supersede-by-ended-proposal
+summary: A proposal is superseded only by a proposal that is still Proposed; one already merged, rejected or superseded is refused.
+
+arrange:
+  - instance: ws
+    entity: agentic.workspace.Workspace
+  - instance: lease
+    entity: agentic.workspace.Lease
+  - instance: target
+    entity: agentic.workspace.Proposal
+  - instance: merged
+    entity: agentic.workspace.Proposal
+  - instance: rejected
+    entity: agentic.workspace.Proposal
+  - instance: replaced
+    entity: agentic.workspace.Proposal
+  - instance: open
+    entity: agentic.workspace.Proposal
+
+timeline:
+  - at: 2026-01-15T09:00:00Z
+    command: agentic.workspace.CreateWorkspace
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input: {kind: Worktree, sharing: SharedReadWrite, base_revision: rev-1}
+    outcome: created
+    capture: {instance: ws, event: agentic.workspace.WorkspaceCreated, field: workspace_id}
+
+  - at: 2026-01-15T09:00:01Z
+    command: agentic.workspace.RequestLease
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input: {workspace_id: {$instance: ws}, expires_at: 2999-12-31T00:00:00Z}
+    outcome: requested
+    capture: {instance: lease, event: agentic.workspace.LeaseRequested, field: lease_id}
+
+  - at: 2026-01-15T09:00:02Z
+    command: agentic.workspace.GrantLease
+    actor: agentic.workspace.Keeper
+    input: {lease_id: {$instance: lease}}
+    outcome: granted-shared
+
+  - at: 2026-01-15T09:00:03Z
+    command: agentic.workspace.Propose
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input:
+      lease_id: {$instance: lease}
+      holder: 00000000-0000-4000-8000-0000000000b1
+      base_revision: rev-1
+      change: {digest: sha256-change-1, length: 10, class: patch}
+    outcome: proposed
+    capture: {instance: target, event: agentic.workspace.ChangeProposed, field: proposal_id}
+
+  - at: 2026-01-15T09:00:04Z
+    command: agentic.workspace.Propose
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input:
+      lease_id: {$instance: lease}
+      holder: 00000000-0000-4000-8000-0000000000b1
+      base_revision: rev-1
+      change: {digest: sha256-change-2, length: 10, class: patch}
+    outcome: proposed
+    capture: {instance: merged, event: agentic.workspace.ChangeProposed, field: proposal_id}
+
+  - at: 2026-01-15T09:00:05Z
+    command: agentic.workspace.Propose
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input:
+      lease_id: {$instance: lease}
+      holder: 00000000-0000-4000-8000-0000000000b1
+      base_revision: rev-1
+      change: {digest: sha256-change-3, length: 10, class: patch}
+    outcome: proposed
+    capture: {instance: rejected, event: agentic.workspace.ChangeProposed, field: proposal_id}
+
+  - at: 2026-01-15T09:00:06Z
+    command: agentic.workspace.Propose
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input:
+      lease_id: {$instance: lease}
+      holder: 00000000-0000-4000-8000-0000000000b1
+      base_revision: rev-1
+      change: {digest: sha256-change-4, length: 10, class: patch}
+    outcome: proposed
+    capture: {instance: replaced, event: agentic.workspace.ChangeProposed, field: proposal_id}
+
+  - at: 2026-01-15T09:00:07Z
+    command: agentic.workspace.Propose
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input:
+      lease_id: {$instance: lease}
+      holder: 00000000-0000-4000-8000-0000000000b1
+      base_revision: rev-1
+      change: {digest: sha256-change-5, length: 10, class: patch}
+    outcome: proposed
+    capture: {instance: open, event: agentic.workspace.ChangeProposed, field: proposal_id}
+
+  - at: 2026-01-15T09:00:08Z
+    command: agentic.workspace.MergeProposal
+    actor: agentic.workspace.Keeper
+    input: {proposal_id: {$instance: merged}, merged_revision: rev-2}
+    outcome: merged
+
+  - at: 2026-01-15T09:00:09Z
+    command: agentic.workspace.RejectProposal
+    actor: agentic.workspace.Keeper
+    input: {proposal_id: {$instance: rejected}}
+    outcome: rejected
+
+  - at: 2026-01-15T09:00:10Z
+    command: agentic.workspace.SupersedeProposal
+    actor: agentic.workspace.Keeper
+    input: {proposal_id: {$instance: replaced}, superseded_by: {$instance: open}}
+    outcome: superseded
+
+  - at: 2026-01-15T09:00:11Z
+    command: agentic.workspace.SupersedeProposal
+    actor: agentic.workspace.Keeper
+    input: {proposal_id: {$instance: target}, superseded_by: {$instance: merged}}
+    outcome: successor-not-proposed
+    error:
+      name: agentic.workspace.SuccessorNotProposed
+    no_events: [agentic.workspace.ProposalSuperseded]
+
+  - at: 2026-01-15T09:00:12Z
+    command: agentic.workspace.SupersedeProposal
+    actor: agentic.workspace.Keeper
+    input: {proposal_id: {$instance: target}, superseded_by: {$instance: rejected}}
+    outcome: successor-not-proposed
+    error:
+      name: agentic.workspace.SuccessorNotProposed
+    no_events: [agentic.workspace.ProposalSuperseded]
+
+  - at: 2026-01-15T09:00:13Z
+    command: agentic.workspace.SupersedeProposal
+    actor: agentic.workspace.Keeper
+    input: {proposal_id: {$instance: target}, superseded_by: {$instance: replaced}}
+    outcome: successor-not-proposed
+    error:
+      name: agentic.workspace.SuccessorNotProposed
+    no_events: [agentic.workspace.ProposalSuperseded]
+
+  - at: 2026-01-15T09:00:14Z
+    command: agentic.workspace.SupersedeProposal
+    actor: agentic.workspace.Keeper
+    input: {proposal_id: {$instance: target}, superseded_by: {$instance: open}}
+    outcome: superseded
+    events:
+      - event: agentic.workspace.ProposalSuperseded
+        payload: {proposal_id: {$instance: target}, superseded_by: {$instance: open}}
+
+assert:
+  - view: agentic.workspace.Proposals
+    contains:
+      proposal_id: {$instance: target}
+      superseded_by: {$instance: open}
+      state: Superseded
+  - view: agentic.workspace.Proposals
+    contains:
+      proposal_id: {$instance: open}
+      state: Proposed

@@ -1,0 +1,45 @@
+# CreateStore answers a retention of less than one second first, then a Duration retention without
+# its seconds (InvalidRetention), then a record store without its record type (RecordTypeMissing).
+# A request that is wrong in the last two ways at once is refused as InvalidRetention. Synthesis
+# sends each refusal alone, so the order between the last two is walked here.
+type: ess-scenario/7
+domain: agentic.store
+scenario: create-store-refusal-order
+summary: A store that lacks both its retention seconds and its record type is refused as an invalid retention; each lack alone is refused by its own error.
+
+arrange:
+  - instance: store
+    entity: agentic.store.Store
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.store.CreateStore
+    actor: agentic.store.StoreOwner
+    input: {name: evidence, kind: Record, scope: Architecture, retention: Duration}
+    outcome: seconds-missing
+    error:
+      name: agentic.store.InvalidRetention
+    no_events: [agentic.store.StoreCreated]
+
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.store.CreateStore
+    actor: agentic.store.StoreOwner
+    input: {name: evidence, kind: Record, scope: Architecture, retention: Forever}
+    outcome: record-type-missing
+    error:
+      name: agentic.store.RecordTypeMissing
+    no_events: [agentic.store.StoreCreated]
+
+  - at: 2026-11-29T09:00:02Z
+    command: agentic.store.CreateStore
+    actor: agentic.store.StoreOwner
+    input: {name: evidence, kind: Record, scope: Architecture, retention: Duration, retention_seconds: 60, record_type: test-report}
+    outcome: created
+    capture: {instance: store, event: agentic.store.StoreCreated, field: store_id}
+
+assert:
+  - view: agentic.store.Stores
+    contains:
+      store_id: {$instance: store}
+      kind: Record
+      retention: Duration

@@ -637,13 +637,6 @@ fn the_r97_settings_are_accepted_on_their_blocks() {
     let cases: &[(&str, Value, &str, Value)] = &[
         ("chat", json!({"block": "channel"}), "kind", json!("screen")),
         ("builds", json!({"block": "pool"}), "kind", json!("queue")),
-        ("builds", json!({"block": "pool"}), "order", json!("fifo")),
-        (
-            "builds",
-            json!({"block": "pool"}),
-            "order",
-            json!("priority"),
-        ),
         (
             "model",
             json!({"block": "model"}),
@@ -703,19 +696,19 @@ fn the_r97_settings_are_accepted_on_their_blocks() {
         ),
         (
             "ask",
-            json!({"block": "question"}),
+            json!({"block": "question", "default_after": "15m"}),
             "default",
             json!("approve"),
         ),
         (
             "ask",
-            json!({"block": "question"}),
+            json!({"block": "question", "default": "approve"}),
             "default_after",
             json!("15m"),
         ),
         (
             "ask",
-            json!({"block": "question"}),
+            json!({"block": "question", "default": "approve"}),
             "default_after",
             json!(900),
         ),
@@ -751,13 +744,6 @@ fn the_r97_settings_refuse_a_value_outside_their_type() {
             "kind",
             json!("line"),
             "queue",
-        ),
-        (
-            "builds",
-            json!({"block": "pool"}),
-            "order",
-            json!("random"),
-            "one of fifo, lifo, priority",
         ),
         (
             "model",
@@ -803,14 +789,14 @@ fn the_r97_settings_refuse_a_value_outside_their_type() {
         ),
         (
             "ask",
-            json!({"block": "question"}),
+            json!({"block": "question", "default_after": "15m"}),
             "default",
             json!(1),
             "a text",
         ),
         (
             "ask",
-            json!({"block": "question"}),
+            json!({"block": "question", "default": "approve"}),
             "default_after",
             json!("later"),
             "a duration of at least 0s",
@@ -841,7 +827,7 @@ fn the_r97_settings_refuse_a_value_outside_their_type() {
             .to_string();
         assert!(line.contains(expected), "{name}.{setting} = {v}: {line}");
     }
-    // A spend cap is no setting of a model part, nor a pool order one of a channel.
+    // A spend cap is no setting of a model part, nor an order one of a channel.
     let mut a = yaml(ARCH);
     a["parts"]["model"]["per_day_usd"] = json!(5);
     a["parts"]["chat"]["order"] = json!("fifo");

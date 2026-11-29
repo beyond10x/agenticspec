@@ -108,6 +108,25 @@ fn a_key_of_another_type_is_refused_by_the_table() {
     }
 }
 
+#[test]
+fn a_required_setting_is_a_boolean_and_has_no_default() {
+    for fine in [
+        "{name: a, type: integer, required: true}",
+        "{name: a, type: integer, required: false, default: 1}",
+    ] {
+        settings::parse(&table_with(fine)).unwrap_or_else(|e| panic!("{fine}: {e}"));
+    }
+    for entry in [
+        "{name: a, type: integer, required: yes}",
+        "{name: a, type: integer, required: true, default: 1}",
+    ] {
+        match settings::parse(&table_with(entry)) {
+            Err(e) => assert!(e.contains("required"), "{entry}: {e}"),
+            Ok(_) => panic!("{entry} is accepted"),
+        }
+    }
+}
+
 /// The committed table holds every rule above.
 #[test]
 fn the_committed_table_parses() {

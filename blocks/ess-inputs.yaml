@@ -73,9 +73,12 @@ scenarios:
   - scenarios/workspace/supersede-by-itself.yaml
   - scenarios/workspace/write-past-lease-expiry.yaml
   - scenarios/workspace/proposal-merged-rejected-superseded.yaml
+  - scenarios/workspace/supersede-by-ended-proposal.yaml
+  - scenarios/workspace/write-read-only-precedence.yaml
   - scenarios/authority/tool-call-decided-by-authority.yaml
   - scenarios/authority/allow-under-approval-grant.yaml
   - scenarios/store/record-revised-by-compare-and-set.yaml
   - scenarios/store/artifact-immutable.yaml
   - scenarios/store/expire-and-delete.yaml
+  - scenarios/store/create-store-refusal-order.yaml
   - scenarios/store/artifact-put-once.yaml
