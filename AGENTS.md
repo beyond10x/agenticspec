@@ -564,7 +564,14 @@ bot is `b10x-gates bot --repository beyond10x/agenticspec -- <git command>`:
    `CHANGELOG.md` the line `## [<version>] - <YYYY-MM-DD>` directly below `## [Unreleased]`.
    `sh scripts/release-check.sh <version>` passes and `slot task check` is green on it.
 2. A bot pull request to `main`, merged by the bot with a merge commit when its checks are green,
-   among them the `Package` job of `Release` for every target.
+   among them the `Package` job of `Release` for every target. Before its green line, download
+   the archives of that run (`gh run download <run> --repo beyond10x/agenticspec -n
+   agenticspec-<version>-release -D target/release-scan-in`) and run
+   `sh scripts/release-scan.sh target/release-scan-in`: every file of every archive passes the
+   private-rule scan that `release create` applies. A compiled binary can break a rule with
+   machine-code bytes alone (0.5.0: `jae` followed by loop-alignment padding); the x86_64 macOS
+   and Windows builds turn loop alignment off for that reason (`.cargo/config.toml` and the
+   `RUSTFLAGS` of `release.yml`). A refused archive is fixed in the build before the tag.
 3. Tag only after main CI is green on the merge commit: every run of the `push` event on that
    commit has ended with success (`gh run list --repo beyond10x/agenticspec --commit <commit>`).
    Then an annotated tag on that merge commit: `tag -a <version> -m "agenticspec <version>"
