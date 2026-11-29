@@ -1,0 +1,33 @@
+# A reaction names what it does. A Wake trigger without the agent revision it wakes is refused
+# (ReactionTargetMissing), and so is a Command trigger without the command it issues; neither is
+# created.
+type: ess-scenario/7
+domain: agentic.trigger
+scenario: reaction-target-missing
+summary: A Wake trigger without an agent revision and a Command trigger without a command are refused.
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Wake
+      policy: Skip
+      max_parallel: 1
+    outcome: reaction-target-missing
+    error:
+      name: agentic.trigger.ReactionTargetMissing
+    no_events: [agentic.trigger.TriggerCreated]
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Command
+      policy: Skip
+      max_parallel: 1
+    outcome: reaction-target-missing
+    error:
+      name: agentic.trigger.ReactionTargetMissing
+    no_events: [agentic.trigger.TriggerCreated]

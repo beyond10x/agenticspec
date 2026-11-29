@@ -806,6 +806,8 @@ An `on_event` trigger fires on that event at any part, or only at the part its `
     s.push('\n');
     s.push_str(NESTING);
     s.push('\n');
+    s.push_str(STORES);
+    s.push('\n');
     s.push_str(REQUIREMENTS);
     s.push_str(VIEW_KEY_DOC);
     s
@@ -853,6 +855,42 @@ A requirement is decided when its KPI can be read, its stage:
 | `requirement_invalid` | `requirements:` that is not a list of maps; an entry without `kpi`, without exactly one number of `at_least`, `at_most`, `equals`, with a `part` the document does not have or on a KPI of the architecture as a whole, with a `window` that is no duration, or with another key |
 
 The search of an experiment treats requirements as constraints before weights: a feasible variant that misses fewer requirements ranks above one that misses more, whatever their fitness, and `fit` stops after the round in which a variant first meets every requirement it can decide. The result carries each requirement's state under `requirements` (of the variant shown) and under `baseline` and `best`, and each variant's `requirements_missed`. A target is never searched, also under `optimize: all`. A bundle carries the requirements with their state ([the bundle](../deployment.md#the-bundle)).
+"#;
+
+/// The section of the index on store parts and event buses.
+const STORES: &str = r#"## Stores and buses
+
+A part of block `store` holds data a part writes and another part reads:
+
+```yaml
+parts:
+  evidence: { block: store, kind: record, retention: 30d }
+  memory:   { block: store, kind: semantic, vectors: made, per: worker }
+  shared:   { block: store, kind: key_value, scope: external }
+  events:   { block: channel, kind: event, distribution: topic }
+links:
+  - { from: worker,   to: evidence, carries: record }
+  - { from: reviewer, to: evidence, carries: read }
+  - { from: memory,   to: gateway,  carries: model_call }
+  - { from: worker,   to: events,   carries: event }
+  - { from: events,   to: reviewer, carries: event }
+```
+
+- `kind` (required): `record`, `artifact`, `key_value`, `semantic` or `graph`.
+- `scope`: `architecture` (the default), one store shared by every part that links to it; `part`, one store in each copy of the part its `per` names (an agent's memory); or `external`, a store outside the architecture that outlives it.
+- `retention`: a duration from a record's put (`30d`), `run` until the instance of the architecture ends, or `forever` (the default).
+- `vectors` (a semantic store only): `supplied` (the default), the writer gives each item's vector, or `made`, the store makes it with a model call.
+
+A link `carries: record` to a store is a write, `carries: read` a read. A part of block `channel` with `kind: event` is a named event bus: a link `carries: event` to it emits, a link from it delivers to a subscriber. `agenticspec sim check` refuses:
+
+| rule | refused |
+|---|---|
+| `store_reach_not_record_or_read` | a link to a store that carries neither `record` nor `read`; it names the part and the store |
+| `bus_reach_not_event` | a link to, from or over an event bus that does not carry `event`; it names the part and the bus |
+| `semantic_store_without_model` | a semantic store with `vectors: made` that reaches no model part over `model_call` links |
+| `external_store_not_in_egress` | an external store that a part links to, when the `egress` of that part's sandbox (the sandbox part `per` it) does not name the store; it names the sandbox and the store |
+
+The simulator does not model store parts or event buses yet: a write, a read and a delivery cost no time and no money in a run.
 "#;
 
 /// The section of the index on nested architectures.

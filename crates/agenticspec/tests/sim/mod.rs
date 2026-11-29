@@ -106,6 +106,38 @@ fn check_json_prints_the_document_and_exits_1_when_refused() {
 }
 
 #[test]
+fn check_takes_store_parts_and_refuses_a_store_reached_wrongly_by_name() {
+    let dir = repo().join("crates/agenticspec-sim/tests/cases/store_and_bus");
+    let accepted = result(&sim(&[
+        "check".as_ref(),
+        dir.join("accepted.yaml").as_os_str(),
+    ]));
+    assert_eq!(accepted["architecture"], "store-accepted");
+    for (file, names) in [
+        (
+            "read-without-link.yaml",
+            &["store_reach_not_record_or_read", "`reviewer`", "`evidence`"][..],
+        ),
+        (
+            "semantic-without-model.yaml",
+            &["semantic_store_without_model", "`memory`"][..],
+        ),
+        (
+            "external-outside-egress.yaml",
+            &["external_store_not_in_egress", "`box`", "`shared`"][..],
+        ),
+    ] {
+        let out = sim(&["check".as_ref(), dir.join(file).as_os_str()]);
+        assert_eq!(out.status.code(), Some(1), "{file}");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(stderr.starts_with("architecture_refused: "), "{stderr}");
+        for name in names {
+            assert!(stderr.contains(name), "{file}: {name}: {stderr}");
+        }
+    }
+}
+
+#[test]
 fn run_writes_the_result_with_the_threads_given() {
     let dir = scratch("run");
     let exp = dir.join("exp.yaml");

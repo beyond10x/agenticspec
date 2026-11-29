@@ -71,6 +71,14 @@ blocks:
     settings:
       - {name: kind, type: string, summary: "What the knowledge is."}
 
+  - kind: store
+    domain: agentic.store
+    settings:
+      - {name: kind, type: enum, enum: agentic.store.StoreKind, required: true, summary: "What the store holds: records of one record type, artifacts, a value per key, items with a vector, or graph facts."}
+      - {name: scope, type: enum, enum: agentic.store.StoreScope, default: architecture, summary: "Who shares the store: one store in each copy of the part its `per` names (part), one store for every part that links to it (architecture), or a store outside the architecture that outlives it (external), which the sandbox of each part that reaches it names in its egress."}
+      - {name: retention, type: string, default: forever, summary: "How long a record is kept: a duration from its put (`30d`), `run` until the instance of the architecture ends, or `forever` until it is deleted."}
+      - {name: vectors, type: enum, values: [supplied, made], default: supplied, summary: "On a semantic store: whether the writer supplies each item's vector or the store makes it with a model call, over its own model_call link to a gateway or a model."}
+
   - kind: channel
     domain: agentic.channel
     settings:

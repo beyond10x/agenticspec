@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- An architecture document can place stores and event buses. `agentic.architecture.PartKind` has the variant `Store` and `agentic.architecture.Carries` the variant `Event`. A part of block `store` takes the settings `kind` (required: `record`, `artifact`, `key_value`, `semantic`, `graph`), `scope` (`architecture` by default, `part` beside a `per`, or `external`), `retention` (a duration, `run` or `forever`, the default) and, on a semantic store, `vectors` (`supplied` by default, or `made`); a `channel` part of kind `event` is a named bus. `agenticspec sim check` has four new rules, each a gate KPI: a link to a store that carries neither `record` nor `read` (`store_reach_not_record_or_read`, naming the part and the store), a link to, from or over an event bus that does not carry `event` (`bus_reach_not_event`), a semantic store with `vectors: made` and no `model_call` path to a model (`semantic_store_without_model`), and an external store a part links to that the `egress` of the part's sandbox does not name (`external_store_not_in_egress`, naming the sandbox and the store). `sim check --json` counts the four rules, and so does every catalog result. The contract gives a store part no port yet. Docs: "Stores and buses" on the architectures overview.
+
+### Changed
+
+- **Breaking:** `agenticspec sim check` refuses a link to, from or over a channel part of kind `event` that does not carry `event` (`bus_reach_not_event`); such a document was accepted before. No document under `architectures/` has one.
+- **Breaking:** a trigger reacts with a wake or a command. `agentic.trigger.CreateTrigger` takes the required input `reaction` (`agentic.trigger.ReactionKind`: `Wake`, today's behaviour, or `Command`) and the optional `command`, the qualified name of a command of the blocks as text (such as `agentic.store.PutRecord`); `agent_revision_id` is optional. A Wake trigger without an agent revision and a Command trigger without a command are refused as `reaction-target-missing`, `ReactionTargetMissing`. A `CreateTrigger` without `reaction` is refused, so a caller adds `reaction: Wake` to keep what it did. `condition` is typed: an `agentic.trigger.Condition`, the guard form over the event's fields only (`all` and `any`, each a list of `Comparison`: an event field, an `op` from `Equal`, `NotEqual`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Defined`, `NotDefined`, and a literal `value`), no longer text. `intake` is a list of `IntakeField` (`input`: the command's input, `field`: the event's field), no longer text. A firing names its trigger's command: `Firing`, `TriggerFired` and the view `Firings` carry `command`. `Trigger`, `TriggerCreated` and the view `Triggers` carry `reaction` and `command`, and their `agent_revision_id` is optional. Authored scenarios `blocks/scenarios/trigger/command-reaction.yaml` (an OnEvent trigger on `agentic.work.DeliverableAccepted` that issues `agentic.store.PutRecord`, with no agent revision) and `reaction-target-missing.yaml`.
+
 ## [0.5.0] - 2026-11-29
 
 ### Added

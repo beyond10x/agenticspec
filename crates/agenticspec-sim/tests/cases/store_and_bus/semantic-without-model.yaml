@@ -1,0 +1,16 @@
+format: agenticspec-architecture/1
+architecture: semantic-without-model
+summary: A semantic store that makes the vectors of its items, with no link to a gateway or a model.
+parts:
+  owner:    { block: principal, kind: human }
+  worker:   { block: agent, harness: coding, acts_for: owner }
+  gateway:  { block: gateway }
+  model:    { block: model, route: frontier }
+  memory:   { block: store, kind: semantic, vectors: made, per: worker }
+links:
+  - { from: owner,    to: worker,   carries: prompt }
+  - { from: worker,   to: gateway,  carries: model_call }
+  - { from: gateway,  to: model,    carries: model_call }
+  - { from: worker,   to: memory,   carries: record }
+  - { from: worker,   to: memory,   carries: read }
+border: [worker]

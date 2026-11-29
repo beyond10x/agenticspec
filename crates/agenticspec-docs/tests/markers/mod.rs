@@ -25,13 +25,13 @@ fn no_block_page_shows_an_unmapped_marker_or_a_consumer_gap_id() {
 #[test]
 fn an_unmapped_rule_reads_not_specified_yet_in_its_cell() {
     let g = generated_with_fixture();
-    let page = &g.files["docs/blocks/7-collaboration/trigger.md"];
+    let page = &g.files["docs/blocks/6-governance/authority.md"];
     let row = page
         .lines()
-        .find(|l| l.starts_with("| `intake` |"))
-        .expect("the intake row of the trigger page");
+        .find(|l| l.starts_with("| `condition` |"))
+        .expect("the condition row of the authority page");
     assert!(
-        row.contains("**Not specified yet:** a mapping in text; its form is not stated."),
+        row.contains("**Not specified yet:** its grammar and who evaluates it are not stated;"),
         "{row}"
     );
 }

@@ -3471,6 +3471,90 @@
       "unit": "count"
     },
     {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
+      "how": "Count of links whose to is a store part and whose carries is neither record (a write) nor read. Must be 0.",
+      "id": "store_reach_not_record_or_read",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.LinkAdded",
+        "agentic.architecture.PartAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Links to a store part that carry neither record nor read.",
+      "unit": "count"
+    },
+    {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
+      "how": "Count of links whose from, to or over is a channel part of kind event and whose carries is not event. Must be 0.",
+      "id": "bus_reach_not_event",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.LinkAdded",
+        "agentic.architecture.PartAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Links to, from or over an event channel that do not carry event.",
+      "unit": "count"
+    },
+    {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
+      "how": "Count of store parts of kind semantic with vectors made and no path of model_call links to a model part. Must be 0.",
+      "id": "semantic_store_without_model",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.LinkAdded",
+        "agentic.architecture.PartAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Semantic stores that make their vectors and reach no model part over model_call links.",
+      "unit": "count"
+    },
+    {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
+      "how": "Count of pairs of a sandbox part and an external store part (scope external) that a part the sandbox is per links to, where the sandbox's egress does not name the store. Must be 0.",
+      "id": "external_store_not_in_egress",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.LinkAdded",
+        "agentic.architecture.PartAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "External stores a part reaches that the egress of its sandbox does not name.",
+      "unit": "count"
+    },
+    {
       "block": "work",
       "direction": "lower",
       "family": "work",

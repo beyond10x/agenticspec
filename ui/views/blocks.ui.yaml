@@ -1889,6 +1889,7 @@ widgets:
           - {field: ended_at, as: timestamp}
           - failure
           - subject_key
+          - command
           - {field: state, as: badge}
   agentic.trigger.RecentFirings:
     summary: "Rows of the view agentic.trigger.RecentFirings over Firing, keyed by firing_id."
@@ -1981,14 +1982,16 @@ widgets:
           - subscription_id
           - schedule_id
           - event_name
+          - {field: reaction, as: badge}
           - agent_revision_id
+          - command
           - task_template
           - {field: policy, as: badge}
           - {field: max_parallel, as: number}
           - {field: running, as: number}
-          - condition
+          - {field: condition, as: json}
           - process_id
-          - intake
+          - {field: intake, as: json}
           - {field: start_mode, as: badge}
           - {field: subject_policy, as: badge}
           - {field: state, as: badge}

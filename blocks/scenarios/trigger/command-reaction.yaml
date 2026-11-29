@@ -1,0 +1,68 @@
+# A trigger that reacts with a command wakes no agent. An OnEvent trigger on
+# agentic.work.DeliverableAccepted with reaction Command names the command it issues
+# (agentic.store.PutRecord), the mapping of the event's fields to the command's input (intake) and
+# a condition over the event's fields, and no agent revision. It is created, enabled and fired; the
+# firing names the command, in its event and in its row.
+type: ess-scenario/7
+domain: agentic.trigger
+scenario: command-reaction
+summary: An OnEvent trigger with a Command reaction and no agent revision is created, and its firing names the command.
+
+arrange:
+  - instance: trig
+    entity: agentic.trigger.Trigger
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Command
+      command: agentic.store.PutRecord
+      intake:
+        - {input: key, field: deliverable_id}
+        - {input: recorded_by, field: accepted_by}
+      condition:
+        all:
+          - {field: deliverable_id, op: Defined}
+          - {field: accepted_by, op: Equal, value: 00000000-0000-4000-8000-0000000009a1}
+        any: []
+      policy: Parallel
+      max_parallel: 4
+    outcome: created
+    events:
+      - event: agentic.trigger.TriggerCreated
+        payload: {kind: OnEvent, reaction: Command, command: agentic.store.PutRecord}
+    capture: {instance: trig, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: trig}}
+    outcome: enabled
+
+  # a deliverable was accepted and the condition held: the trigger fires, and the firing names the
+  # command the dispatcher issues
+  - at: 2026-11-29T10:00:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000009c1, trigger_id: {$instance: trig}, subject_key: deliverable-1}
+    outcome: fired
+    events:
+      - event: agentic.trigger.TriggerFired
+        payload:
+          firing_id: 00000000-0000-4000-8000-0000000009c1
+          trigger_id: {$instance: trig}
+          command: agentic.store.PutRecord
+
+assert:
+  - view: agentic.trigger.Triggers
+    contains:
+      trigger_id: {$instance: trig}
+      reaction: Command
+      command: agentic.store.PutRecord
+      state: Enabled
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-0000000009c1
+      trigger_id: {$instance: trig}
+      command: agentic.store.PutRecord
+      state: Fired

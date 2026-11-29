@@ -31,7 +31,7 @@ A marked place carries `vary`: the value as built and the values a search may tr
 
 ## KPIs that moved
 
-0 of 89 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
+0 of 93 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
 
 ## Graph
 
@@ -161,6 +161,7 @@ Every KPI of the architecture as built and of its best variant:
 | `backlog_wait_p90_seconds` | quality | 640.1 | 640.1 |
 | `border_parts` | quality | 1 | 1 |
 | `border_without_part` | correctness | 0 | 0 |
+| `bus_reach_not_event` | correctness | 0 | 0 |
 | `capacity_ratio` | quality | 0.750 | 0.750 |
 | `claim_conflicts` | quality | 0 | 0 |
 | `coordination_calls` | quality | 0 | 0 |
@@ -171,6 +172,7 @@ Every KPI of the architecture as built and of its best variant:
 | `egress_targets` | quality | 1 | 1 |
 | `egress_without_part` | correctness | 0 | 0 |
 | `empty_architecture` | correctness | 0 | 0 |
+| `external_store_not_in_egress` | correctness | 0 | 0 |
 | `false_completions_shipped` | correctness | 103.5 | 103.5 |
 | `firing_failure_share` | correctness | 0 | 0 |
 | `firing_skip_share` | quality | 0 | 0 |
@@ -211,6 +213,7 @@ Every KPI of the architecture as built and of its best variant:
 | `reviews_rejected` | quality | 0 | 0 |
 | `rework_turns` | quality | 7176.5 | 7176.5 |
 | `self_reference` | correctness | 0 | 0 |
+| `semantic_store_without_model` | correctness | 0 | 0 |
 | `setting_invalid` | correctness | 0 | 0 |
 | `setting_unknown` | correctness | 0 | 0 |
 | `shared_workspaces` | quality | 0 | 0 |
@@ -218,6 +221,7 @@ Every KPI of the architecture as built and of its best variant:
 | `slot_wait_share` | quality | 0 | 0 |
 | `steps` | quality | 2270.5 | 2270.5 |
 | `steps_failed` | quality | 1374 | 1374 |
+| `store_reach_not_record_or_read` | correctness | 0 | 0 |
 | `swarm_needs_agent` | correctness | 0 | 0 |
 | `task_completion` | completeness | 0.950 | 0.950 |
 | `tasks_arrived` | quality | 205 | 205 |
