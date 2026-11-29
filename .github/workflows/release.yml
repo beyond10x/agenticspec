@@ -219,6 +219,7 @@ jobs:
           fi
           flags="--remap-path-prefix=$home=/home --remap-path-prefix=$cargo_home=/cargo --remap-path-prefix=$workspace=/build"
           case "$TARGET" in *-windows-*) flags="$flags -C target-feature=+crt-static" ;; esac
+          case "$TARGET" in x86_64-apple-darwin | x86_64-pc-windows-msvc) flags="$flags -C llvm-args=-align-loops=1" ;; esac
           export RUSTFLAGS="$flags"
           if [ "$RUNNER_OS" != Windows ]; then
             export CFLAGS="-ffile-prefix-map=$cargo_home=/cargo -ffile-prefix-map=$workspace=/build -ffile-prefix-map=$home=/home"
