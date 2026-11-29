@@ -1,0 +1,91 @@
+{
+  "scenario": "trigger-block-lifecycle",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "theme": "light",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/",
+      "shot": "trigger-block-lifecycle-1440x900-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Building blocks in the navbar",
+      "path": "/docs/blocks",
+      "shot": "trigger-block-lifecycle-1440x900-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link ^trigger\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "trigger-block-lifecycle-1440x900-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^trigger\\b in the main",
+      "path": "/docs/blocks/7-collaboration/trigger",
+      "shot": "trigger-block-lifecycle-1440x900-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Firing in the toc",
+      "path": "/docs/blocks/7-collaboration/trigger",
+      "shot": "trigger-block-lifecycle-1440x900-light-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/7-collaboration/trigger",
+      "shot": "trigger-block-lifecycle-1440x900-light-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/7-collaboration/trigger",
+      "shot": "trigger-block-lifecycle-1440x900-light-06.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 5,
+    "screen_only.looks": 6,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 2,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 467,
+    "reading_load.median": 220,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link Building blocks in the navbar: 1, 107 words",
+    "act the link Building blocks in the navbar",
+    "look the link ^trigger\\b in the main: 3, 393 words",
+    "scroll 232",
+    "look the link ^trigger\\b in the main: 1, 467 words",
+    "act the link ^trigger\\b in the main",
+    "look the link Firing in the toc: 1, 224 words",
+    "act the link Firing in the toc",
+    "look the target: 3, 194 words",
+    "scroll 402",
+    "look the target: 1, 216 words"
+  ],
+  "ms": {
+    "start": 1795953736841,
+    "end": 1795953746344
+  },
+  "axe_scans": {
+    "run": 1,
+    "shared": 0,
+    "cached": 6
+  }
+}

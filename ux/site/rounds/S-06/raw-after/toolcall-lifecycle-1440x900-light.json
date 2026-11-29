@@ -1,0 +1,99 @@
+{
+  "scenario": "toolcall-lifecycle",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "theme": "light",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/",
+      "shot": "toolcall-lifecycle-1440x900-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Building blocks in the navbar",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-1440x900-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link ^harness\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-1440x900-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link ^harness\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-1440x900-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^harness\\b in the main",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "toolcall-lifecycle-1440x900-light-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ToolCall in the toc",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "toolcall-lifecycle-1440x900-light-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "toolcall-lifecycle-1440x900-light-06.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "toolcall-lifecycle-1440x900-light-07.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 6,
+    "screen_only.looks": 7,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 3,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 443,
+    "reading_load.median": 331,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link Building blocks in the navbar: 1, 107 words",
+    "act the link Building blocks in the navbar",
+    "look the link ^harness\\b in the main: 3, 393 words",
+    "scroll 661",
+    "look the link ^harness\\b in the main: 2, 443 words",
+    "scroll 43",
+    "look the link ^harness\\b in the main: 1, 443 words",
+    "act the link ^harness\\b in the main",
+    "look the link ToolCall in the toc: 1, 331 words",
+    "act the link ToolCall in the toc",
+    "look the target: 3, 238 words",
+    "scroll 320",
+    "look the target: 1, 206 words"
+  ],
+  "ms": {
+    "start": 1795953703618,
+    "end": 1795953716523
+  },
+  "axe_scans": {
+    "run": 1,
+    "shared": 0,
+    "cached": 7
+  }
+}

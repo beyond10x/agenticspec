@@ -1,0 +1,98 @@
+{
+  "scenario": "deployment-ends-from-ladder",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "theme": "dark",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link building blocks in the main",
+      "path": "/docs/blocks",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^deployment\\b in the main",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "after opening On this page",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Deployment in the toc",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-06.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-1024x768-dark-07.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 6,
+    "screen_only.looks": 6,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 380,
+    "reading_load.median": 137,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link building blocks in the main: 1, 174 words",
+    "act the link building blocks in the main",
+    "look the link ^deployment\\b in the main: 1, 380 words",
+    "act the link ^deployment\\b in the main",
+    "open On this page",
+    "look the link Deployment in the toc: 1, 83 words",
+    "act the link Deployment in the toc",
+    "look the target: 3, 133 words",
+    "scroll 556",
+    "look the target: 2, 141 words",
+    "scroll 520",
+    "look the target: 1, 118 words"
+  ],
+  "ms": {
+    "start": 1795953827143,
+    "end": 1795953839463
+  },
+  "axe_scans": {
+    "run": 3,
+    "shared": 5,
+    "cached": 0
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "path": "/docs/catalog/workstation",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (473 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (560 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (463 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (607 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (667 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795951180683,
+    "end": 1795951206129
+  }
+}

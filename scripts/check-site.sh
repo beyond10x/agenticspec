@@ -5,7 +5,9 @@
 # docusaurus serve on a free port: the layout contract, axe-core, the keyboard, the screen-only
 # user, the page sweep (L2, L3) and the large-graph checks on the page of a 37-part fixture, then
 # the ratchet against ux/site/baseline.json and the findings rule. Playwright ends a test at
-# 60 s and the run at 120 s, with the forge runner's workers on as many CPUs (website/e2e/forge.json).
+# 60 s, with the forge runner's workers on as many CPUs (website/e2e/forge.json). On the forge the
+# run ends at 120 s of wall time; on a shared host the step is held to the CPU-time budget of
+# website/e2e/forge.json instead (scripts/cpu-budget.sh), which load does not raise.
 #
 # Builds and tests go through slot where the host has it (scripts/pool.sh); on the forge's runner
 # they run as they are. The browser is the one of ui/app's Playwright (the same version, checked
@@ -70,9 +72,9 @@ npx playwright install --only-shell chromium >/dev/null
 # The forge's runner has e2e/forge.json's CPUs, two threads of each core, and runs one Playwright
 # worker per CPU (playwright.config.ts). A host with more CPUs runs the tests on as many threads of
 # whole cores, the server and the browsers included, so its run takes about the forge's time and
-# meets the same 120 s. 712f434 passed in 109 s on four separate cores of a build node and ran over
-# 120 s on the forge and on two cores (four threads) of that node. On the forge the count is
-# checked, so the number stays the runner's.
+# meets the same 120 s when the host is idle. 712f434 passed in 109 s on four separate cores of a
+# build node and ran over 120 s on the forge and on two cores (four threads) of that node. On the
+# forge the count is checked, so the number stays the runner's.
 cpus=$(sed -n 's/^ *"cpus": *\([0-9][0-9]*\).*/\1/p' e2e/forge.json)
 have=$(nproc)
 if [ "${GITHUB_ACTIONS:-}" = true ] && [ "$have" != "$cpus" ]; then
@@ -104,5 +106,15 @@ on=
 # result is kept for the later tests (e2e/layout.ts, axeOnce).
 rm -rf "../$scratch/axe"
 started=$(date +%s)
-pool --tokens "$cpus" $on npx playwright test --project=ratchet
-echo "check-site: gates and ratchet in $(($(date +%s) - started)) s on ${on:-all $have CPUs}"
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+  # The runner has its CPUs to itself: Playwright's bound of 120 s of wall time holds the step.
+  pool --tokens "$cpus" $on npx playwright test --project=ratchet
+else
+  # A shared host: under load the same step takes longer on the same cores, so wall time measures
+  # the host, not the step (de16166 went red at 44 % CPU pressure, 35 passed in 120 s). Here the
+  # step's CPU time, which load does not raise, is held to the budget of e2e/forge.json, which
+  # stands for the runner's 120 s; the wall bound only catches a hang (SITE_UX_WALL_S).
+  budget=$(sed -n 's/^ *"cpu_budget_s": *\([0-9][0-9]*\).*/\1/p' e2e/forge.json)
+  pool --tokens "$cpus" $on env SITE_UX_WALL_S=480 sh ../scripts/cpu-budget.sh "$budget" npx playwright test --project=ratchet
+fi
+echo "check-site: gates and ratchet in $(($(date +%s) - started)) s of wall time on ${on:-all $have CPUs}"

@@ -1,0 +1,36 @@
+{
+  "path": "/docs/blocks/2-intelligence/model",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (417 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (360 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (493 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (466 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (471 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795953906978,
+    "end": 1795953908333
+  },
+  "axe_scans": {
+    "run": 0,
+    "shared": 3,
+    "cached": 2
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "path": "/docs/studio",
+  "theme": "dark",
+  "axe": {
+    "1440x900": []
+  },
+  "layout": {},
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795954004765,
+    "end": 1795954006231
+  },
+  "axe_scans": {
+    "run": 1,
+    "shared": 0,
+    "cached": 0
+  }
+}

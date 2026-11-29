@@ -1,0 +1,50 @@
+{
+  "path": "/docs/blocks/9-composition/deployment",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (506 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (521 > 358)",
+      "scrolls sideways in its box: div.as-life__frame (415 > 356)",
+      "scrolls sideways in its box: div.b10x-table-wrap (387 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (458 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (515 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (505 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (530 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (385 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (394 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (543 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (458 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (505 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (477 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (543 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (538 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795951151586,
+    "end": 1795951153454
+  }
+}

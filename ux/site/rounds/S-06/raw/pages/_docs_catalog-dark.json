@@ -1,0 +1,14 @@
+{
+  "path": "/docs/catalog",
+  "theme": "dark",
+  "axe": {
+    "1440x900": []
+  },
+  "layout": {},
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795951154992,
+    "end": 1795951156003
+  }
+}

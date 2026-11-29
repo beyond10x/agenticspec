@@ -1,0 +1,19 @@
+{
+  "path": "/docs/blocks/7-collaboration/trigger",
+  "theme": "dark",
+  "axe": {
+    "1440x900": []
+  },
+  "layout": {},
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795953921519,
+    "end": 1795953921950
+  },
+  "axe_scans": {
+    "run": 0,
+    "shared": 0,
+    "cached": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "path": "/docs/blocks/2-intelligence/model",
+  "theme": "dark",
+  "axe": {
+    "1440x900": []
+  },
+  "layout": {},
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795953907590,
+    "end": 1795953908043
+  },
+  "axe_scans": {
+    "run": 0,
+    "shared": 0,
+    "cached": 1
+  }
+}

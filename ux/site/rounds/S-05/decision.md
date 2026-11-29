@@ -18,6 +18,6 @@ Trade-off: none known; B is not built.
 Decision id: none (B makes no key worse; nothing measured).
 Recommendation: A, from step 1 (a tie at every step recommends A).
 Default if unanswered by the next round: A, because B is not built or measured; it is built behind a flag in the round that takes it.
-Answer: open, 2026-11-29
+Answer: A, 2026-11-29, the owner (recorded in S-06: the frame is accepted by the contract through the adapter's scroll_boxes; SUF-009 closed by decision)
 
 Why this and not another: by the formula SUF-009 (0.16) ranks second after SUF-020 and its fix is a layout choice with two reasonable versions (a list by layer, or the map in two columns as SUF-003's B). SUF-026 (0.12, a field table as one block per row below 997 px) is the other design choice of this round and waits, at most one decision per round. SUF-003 keeps its default A.

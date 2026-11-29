@@ -10,7 +10,7 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {test} from '@playwright/test';
 import {Bot, settle, shiftObserver, where} from './bot';
 import {frameProblems, watchFrames} from './frames';
-import {axeLines, axeOnce, contract, LAYOUT_RULES, overflow, type AxeHit} from './layout';
+import {axeLines, axeOnce, axeScans, contract, LAYOUT_RULES, overflow, type AxeHit} from './layout';
 import {target, truth} from './scenarios';
 import {adapter, card, OUT, open, ROOT} from './site';
 
@@ -32,7 +32,14 @@ export interface Run {
   log: string[];
   /** When the test started and ended, in ms since the epoch. */
   ms: {start: number; end: number};
+  /** The axe-core results of the test: scanned, read from a scan of this run, read from the cache of an earlier run (S-05, T12). */
+  axe_scans?: Scans;
 }
+
+export type Scans = {run: number; shared: number; cached: number};
+
+/** The axe-core counts of this worker since `from`. */
+const scansSince = (from: Scans): Scans => ({run: axeScans.run - from.run, shared: axeScans.shared - from.shared, cached: axeScans.cached - from.cached});
 
 export interface PageRun {
   path: string;
@@ -43,6 +50,7 @@ export interface PageRun {
   errors: string[];
   frames: string[];
   ms: {start: number; end: number};
+  axe_scans?: Scans;
 }
 
 const DIR = `${OUT}measure/`;
@@ -57,6 +65,7 @@ for (const name of adapter.scenarios) {
       const id = `${name}-${vp.width}x${vp.height}-${theme}`;
       test(id, async ({page}) => {
         const start = Date.now();
+        const scans0 = {...axeScans};
         const c = card(name);
         mkdirSync(`${DIR}shots`, {recursive: true});
         await page.setViewportSize({width: vp.width, height: vp.height});
@@ -93,6 +102,7 @@ for (const name of adapter.scenarios) {
           completion,
           log: bot.log,
           ms: {start, end: Date.now()},
+          axe_scans: scansSince(scans0),
         };
         writeFileSync(`${DIR}${id}.json`, `${JSON.stringify(run, null, 2)}\n`);
       });
@@ -110,6 +120,7 @@ for (const path of allPaths()) {
   for (const theme of adapter.themes) {
     test(`sweep ${path} ${theme}`, async ({page}) => {
       const start = Date.now();
+      const scans0 = {...axeScans};
       mkdirSync(`${DIR}pages`, {recursive: true});
       const errors: string[] = [];
       page.on('console', (m) => {
@@ -136,7 +147,7 @@ for (const path of allPaths()) {
         axe[`${vp.width}x${vp.height}`] = await axeOnce(page, theme, '', i === 0 ? undefined : LAYOUT_RULES);
         if (theme === adapter.metric_viewport_theme) layout[`${vp.width}x${vp.height}`] = await overflow(page);
       }
-      const run: PageRun = {path, theme, axe, layout, errors, frames: frameIssues, ms: {start, end: Date.now()}};
+      const run: PageRun = {path, theme, axe, layout, errors, frames: frameIssues, ms: {start, end: Date.now()}, axe_scans: scansSince(scans0)};
       writeFileSync(`${DIR}pages/${path.replace(/[^A-Za-z0-9_-]+/g, '_')}-${theme}.json`, `${JSON.stringify(run, null, 2)}\n`);
     });
   }

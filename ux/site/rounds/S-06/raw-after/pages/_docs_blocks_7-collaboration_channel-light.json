@@ -1,0 +1,51 @@
+{
+  "path": "/docs/blocks/7-collaboration/channel",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (376 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (416 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (385 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (378 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (430 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (408 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (427 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (399 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (445 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (377 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (369 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (471 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (410 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (423 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (396 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (398 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (413 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (401 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (558 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (594 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (496 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795953917849,
+    "end": 1795953923611
+  },
+  "axe_scans": {
+    "run": 5,
+    "shared": 0,
+    "cached": 0
+  }
+}
