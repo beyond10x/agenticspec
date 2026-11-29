@@ -3,88 +3,107 @@
   "product": {
     "name": "agenticspec",
     "mark": "S",
-    "eyebrow": "Coding-agent sessions · local",
+    "eyebrow": "Agentic architectures · local",
     "promise": [
-      "See how your agent sessions",
-      "actually went."
+      "Architect, simulate, optimize,",
+      "evaluate and deploy agentic systems."
     ],
-    "lede": "agenticspec reads the transcripts of your Claude Code sessions and turns them into numbers you can compare: cost, cache use, time spent waiting on you, refused tool calls, secrets that reached the agent. It runs on your machine and sends nothing anywhere.",
-    "description": "Numbers about your coding-agent sessions, computed on your machine: cost, cache use, waiting time, refused calls, secrets. With a dashboard, a query language and pattern mining.",
+    "lede": "agenticspec is a model of agentic systems: the agents, models, tools, channels, sandboxes, runtimes and people they are made of, and how they connect. Architect a system from building blocks, simulate it, optimize it by its KPIs, evaluate real agent sessions, and write the bundle that deploys it. weft is the runtime that runs a deployed architecture.",
+    "description": "A model of agentic systems: architect them from building blocks, simulate and optimize them by KPIs, evaluate real agent sessions, and write the deployment bundle weft runs.",
     "actions": [
       {
-        "label": "Get started",
-        "href": "/docs/getting-started",
+        "label": "Overview",
+        "href": "/docs/",
         "kind": "primary"
       },
       {
-        "label": "KPIs",
-        "href": "/docs/kpis"
+        "label": "Getting started",
+        "href": "/docs/getting-started"
       },
       {
-        "label": "Queries",
-        "href": "/docs/queries"
+        "label": "Building blocks",
+        "href": "/docs/blocks"
       },
       {
-        "label": "Privacy",
-        "href": "/docs/privacy"
+        "label": "Catalog",
+        "href": "/docs/catalog"
+      },
+      {
+        "label": "Deploying",
+        "href": "/docs/deployment"
       }
     ],
-    "meta": "Claude Code transcripts · runs locally · Apache-2.0"
+    "meta": "Building blocks · simulator · Claude Code transcripts · runs locally · Apache-2.0"
   },
   "sections": [
     {
       "kind": "flow",
       "eyebrow": "How it works",
-      "title": "From a transcript to a number.",
-      "lede": "Everything below runs on your machine. The store holds no prompt text and no tool output.",
+      "title": "From building blocks to a running system.",
+      "lede": "One specification of building blocks carries an architecture through five stages. Everything runs on your machine.",
       "steps": [
         {
-          "label": "read",
-          "title": "Read the transcripts",
-          "description": "Each record becomes a typed step: a prompt, a tool call, a permission decision, a model turn, with who acted."
+          "label": "architect",
+          "title": "Compose blocks",
+          "description": "An architecture document composes building blocks into parts and links. sim check refuses one that breaks the specification."
         },
         {
-          "label": "redact",
-          "title": "Replace secrets",
-          "description": "Secrets and personal data become aliases such as gitlab_token#1. Only the kind and the count are kept."
+          "label": "simulate",
+          "title": "Run it in the simulator",
+          "description": "The simulator runs the architecture under a behaviour profile and measures its KPIs. Scenarios check the events it records."
         },
         {
-          "label": "store",
-          "title": "One SQLite file",
-          "description": "agenticspec sync adds new and changed sessions to a local store. Later runs take seconds."
+          "label": "optimize",
+          "title": "Search the variants",
+          "description": "An experiment searches the values marked with vary and ranks the variants by requirements and weighted KPIs."
         },
         {
-          "label": "measure",
-          "title": "KPIs, queries, patterns",
-          "description": "The dashboard, the KPI report, queries and pattern mining all read the store."
+          "label": "evaluate",
+          "title": "Measure real sessions",
+          "description": "Transcripts are lifted into typed records, redacted and stored in SQLite. KPIs, queries, patterns and the dashboard read them."
+        },
+        {
+          "label": "deploy",
+          "title": "Write the bundle",
+          "description": "deploy bundle admits the architecture with a binding and writes one deployment bundle. weft runs the deployed architecture."
         }
       ]
     },
     {
       "kind": "features",
-      "eyebrow": "What you get",
-      "title": "Four ways to look at your sessions.",
+      "eyebrow": "Where to read on",
+      "title": "One page per stage.",
       "lede": "Each item links to its page.",
       "items": [
         {
-          "title": "Dashboard",
-          "description": "agenticspec serve: averages over a time window, the recent sessions with search, and each session in detail, updated live.",
+          "title": "Building blocks",
+          "description": "What an agentic system is made of: each block a contract of commands, events and views, by layer.",
+          "href": "/docs/blocks"
+        },
+        {
+          "title": "Architectures",
+          "description": "Concrete setups composed of blocks, each checked and drawn as a graph, with its requirements.",
+          "href": "/docs/architectures"
+        },
+        {
+          "title": "Scenarios",
+          "description": "Test an architecture with given inputs and scripted outside parts, and compare the simulator with real sessions.",
+          "href": "/docs/scenarios"
+        },
+        {
+          "title": "Catalog",
+          "description": "Architectures optimized by an experiment, with the full result of the search and the files to run it.",
+          "href": "/docs/catalog"
+        },
+        {
+          "title": "Dashboard and KPIs",
+          "description": "Cost, cache use, waiting time, refused calls and secrets of your agent sessions, live or as one file.",
           "href": "/docs/dashboard"
         },
         {
-          "title": "KPIs",
-          "description": "Cost at API list price, cache hits and busts, concurrency, time working and time waiting on you, permission decisions.",
-          "href": "/docs/kpis"
-        },
-        {
-          "title": "Queries",
-          "description": "Find sessions where something happened: a refused call asked for again, a long wait, a sub-agent result nobody read.",
-          "href": "/docs/queries"
-        },
-        {
-          "title": "Patterns",
-          "description": "Find runs of tool calls that repeat across sessions and export them as draft procedures.",
-          "href": "/docs/patterns"
+          "title": "Deploying",
+          "description": "The binding, packing and admission, and the deployment bundle a target translates and runs.",
+          "href": "/docs/deployment"
         }
       ]
     }

@@ -34,7 +34,7 @@ const pages: Record<string, Page> = {
     slug: '/',
     title: 'What agenticspec is',
     sidebar_label: 'Overview',
-    lede: 'Numbers about your coding-agent sessions, computed on your machine from their transcripts.',
+    lede: 'Architect, simulate, optimize, evaluate and deploy agentic architectures, from one specification of building blocks.',
   },
   'docs/getting-started.md': {
     slug: '/getting-started',
@@ -97,7 +97,7 @@ const pages: Record<string, Page> = {
 
 const config: Config = {
   title: 'agenticspec',
-  tagline: 'Agent sessions as typed records you can measure and query.',
+  tagline: 'Architect, simulate, optimize, evaluate and deploy agentic architectures.',
 
   future: {v4: true},
   url: 'https://beyond10x.github.io',
