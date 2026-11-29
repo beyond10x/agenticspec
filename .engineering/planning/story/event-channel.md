@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:event-channel
 kind: story
-status: draft
+status: implemented
 title: 'Event channels: channel kind Event, Publisher, event identity, CursorExpired'
 summary: 'A channel of kind Event is a named bus: the runtime posts events with their identity as actor Publisher, subscriptions belong to the reacting principal, an expired cursor is refused by name.'
 relations:
@@ -18,7 +18,11 @@ scope:
   path: docs/blocks/7-collaboration/channel.md
 - confidence: inferred
   path: website/src/generated
-revision: 3
+revision: 7
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T15:38:38Z", actor: "human:operator", revision: 5, decided_on: {"recorded":{"test_result":1}}}
+- {from: "proposed", to: "active", at: "2026-11-29T15:38:38Z", actor: "human:operator", revision: 6, decided_on: {"recorded":{"test_result":1}}}
+- {from: "active", to: "implemented", at: "2026-11-29T15:38:38Z", actor: "human:operator", revision: 7, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 
@@ -59,3 +63,7 @@ subscription resuming from a cursor older than the channel's retention is refuse
 Reactions (`story:trigger-reactions`); the `Carries` value and part settings
 (`story:architecture-store-and-bus`); the delivery obligations as conformance
 (`story:bus-delivery-conformance`).
+
+## Delivered
+
+In batch 13 (integration/2026-11-29-g, PR #58, merge bcff948673b805957f2ef502748cfe97a7a0e25f). ChannelKind Event, EventPost with the event identity, actor Publisher, topic fan-out, queue taken once, CursorExpired; port channel.event-post (42 ports).

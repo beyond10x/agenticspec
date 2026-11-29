@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-29T15:38:38Z",
+  "actor": "human:operator",
+  "artifact": "story:event-channel",
+  "kind": "story",
+  "revision": 4,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot --timeout 30m task check on integration/2026-11-29-g at 13764757fb216d909492fbfc69f579435a050c7c; CI of PR 58 passed; merged as bcff948673b805957f2ef502748cfe97a7a0e25f",
+    "reference": "https://github.com/beyond10x/agenticspec/pull/58"
+  }
+}
