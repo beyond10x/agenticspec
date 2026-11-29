@@ -42,6 +42,7 @@ timeline:
     input:
       kind: OnEvent
       event_name: agentic.work.TaskSubmitted
+      reaction: Wake
       agent_revision_id: 00000000-0000-4000-8000-0000000008a3
       policy: Parallel
       max_parallel: 2

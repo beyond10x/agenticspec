@@ -5,10 +5,11 @@
 domain: agentic.trigger
 
 summary: >-
-  What wakes an agent. A trigger names what it waits for (a post its subscription receives, a
-  schedule's tick, or a named event of another block), the agent revision it wakes, and how many
-  runs it lets overlap. Each time it fires it records a firing, which starts a run or a harness
-  session, is skipped by the trigger's policy, or fails. A disabled trigger does not fire.
+  What wakes an agent or issues a command. A trigger names what it waits for (a post its
+  subscription receives, a schedule's tick, or a named event of another block), what it does
+  (wake an agent revision or issue a command), and how many runs it lets overlap. Each time it
+  fires it records a firing, which starts a run or a harness session, is skipped by the trigger's
+  policy, or fails. A disabled trigger does not fire.
 
 naming:
   wire: trigger
@@ -57,6 +58,50 @@ types:
         Auto starts the run when the trigger fires; Offer waits in Fired until a principal accepts
         the firing (a question), and the dispatcher then records the start.
 
+  # What a firing does. Wake comes first: synthesis builds its inputs with the first variant, and
+  # the trigger scenarios before reactions all wake an agent revision.
+  - name: agentic.trigger.ReactionKind
+    kind: enum
+    variants: [Wake, Command]
+    naming:
+      summary: >-
+        Wake starts a run of the trigger's agent revision; Command issues the trigger's command, a
+        named command of the blocks, with its input taken from the event's fields by the intake.
+
+  # How one comparison of a condition tests one field of the event, as a guard of the blocks does:
+  # `==`, `!=`, `<`, `<=`, `>`, `>=`, `defined(...)` and `not defined(...)`.
+  - name: agentic.trigger.ComparisonOp
+    kind: enum
+    variants: [Equal, NotEqual, Less, LessOrEqual, Greater, GreaterOrEqual, Defined, NotDefined]
+
+  # One comparison of a field of the event with a literal, such as `kind == Artifact`. The field is
+  # named as in the event, a member of a struct field as `field.member`. The value is the literal in
+  # the field's wire form; Defined and NotDefined take none. Less to GreaterOrEqual order integers,
+  # decimals, durations and timestamps.
+  - name: agentic.trigger.Comparison
+    kind: struct
+    fields:
+      - {name: field, type: String}
+      - {name: op, type: agentic.trigger.ComparisonOp}
+      - {name: value, type: Optional<String>}
+
+  # The condition of a trigger, in the form of a guard of the blocks: `all: [c1, c2, any: [c3,
+  # c4]]`. It holds when every comparison of `all` holds and, when `any` names comparisons, at
+  # least one of them holds. It reads the event's fields only, no other state.
+  - name: agentic.trigger.Condition
+    kind: struct
+    fields:
+      - {name: all, type: List<agentic.trigger.Comparison>}
+      - {name: any, type: List<agentic.trigger.Comparison>}
+
+  # One input of a Command reaction's command, taken from one field of the event: `input` names the
+  # command's input, `field` the event's field (a member of a struct field as `field.member`).
+  - name: agentic.trigger.IntakeField
+    kind: struct
+    fields:
+      - {name: input, type: String}
+      - {name: field, type: String}
+
 entities:
   # UNMAPPED: the brief says a schedule's "restriction checks" must pass before it can be enabled
   # (2610.36254); what the checks are is in no code, contract or artifact here. Taken: a checker
@@ -103,7 +148,7 @@ entities:
   # (ESS-SYNTH-004), and FireTrigger lost every scenario.
   - name: agentic.trigger.Trigger
     naming:
-      summary: What wakes one agent revision, and how many of its runs may overlap.
+      summary: What wakes one agent revision or issues a command, and how many of its runs may overlap.
     identity:
       name: trigger_id
       type: agentic.shared.TriggerId
@@ -119,8 +164,17 @@ entities:
       - name: event_name
         type: Optional<String>
         summary: The fully qualified name of the event an OnEvent trigger waits for, such as agentic.work.RunEnded.
+      - name: reaction
+        type: agentic.trigger.ReactionKind
+        summary: What a firing does.
       - name: agent_revision_id
-        type: agentic.shared.AgentRevisionId
+        type: Optional<agentic.shared.AgentRevisionId>
+        summary: The agent revision a Wake trigger wakes; a Wake trigger names one.
+      - name: command
+        type: Optional<String>
+        summary: >-
+          The fully qualified name of the command a Command trigger issues, such as
+          agentic.store.PutRecord; a Command trigger names one.
       - name: task_template
         type: Optional<String>
       - name: policy
@@ -132,19 +186,18 @@ entities:
         type: Integer
         summary: Its firings started and not yet ended.
       - name: condition
-        type: Optional<String>
+        type: Optional<agentic.trigger.Condition>
         summary: >-
-          A condition over the subject of the event an OnEvent trigger waits for, such as an entity
-          of one kind entering one state with a field over a bound. UNMAPPED: its grammar is not
-          stated; the scheduler evaluates it (consumer gap G15).
+          A predicate over the fields of the event an OnEvent trigger waits for; the trigger fires
+          for an event only when it holds. The scheduler evaluates it on the event alone.
       - name: process_id
         type: Optional<agentic.shared.ProcessId>
         summary: The process the task it starts follows.
       - name: intake
-        type: Optional<String>
+        type: Optional<List<agentic.trigger.IntakeField>>
         summary: >-
-          How the task's intake is taken from the event's subject. UNMAPPED: a mapping in text; its
-          form is not stated (consumer gap G15).
+          The input of a Command trigger's command, each named input taken from one field of the
+          event.
       - name: start_mode
         type: Optional<agentic.trigger.StartMode>
         summary: Absent means Auto.
@@ -204,6 +257,9 @@ entities:
           The subject a firing is for. A firing with an earlier one's key is another firing of that
           subject, not a duplicate: unless the subject policy is Another, it does not start while
           that one runs. A repeated event is told by the firing's identity.
+      - name: command
+        type: Optional<String>
+        summary: Its trigger's command.
     relations:
       - {name: post, kind: references, target: agentic.channel.Post, cardinality: one, via: post_id}
       - {name: run, kind: references, target: agentic.work.Run, cardinality: one, via: run_id}
@@ -277,6 +333,8 @@ errors:
     summary: A trigger lets at least one run start, and only a Parallel trigger more than one; nothing was created.
   - name: agentic.trigger.TriggerSourceMissing
     summary: An OnMessage trigger names a subscription, an OnSchedule trigger a schedule and an OnEvent trigger an event; nothing was created.
+  - name: agentic.trigger.ReactionTargetMissing
+    summary: A Wake trigger names the agent revision it wakes and a Command trigger the command it issues; nothing was created.
   - name: agentic.trigger.UnknownSubscription
     summary: No subscription has this identity; nothing changed.
   - name: agentic.trigger.UnknownAgentRevision
@@ -457,7 +515,10 @@ commands:
         error: agentic.trigger.ScheduleNotEnabled
 
   # A trigger is created disabled, with no run started. It names what it waits for, and that
-  # thing exists; Skip and Queue let one run start, Parallel up to max_parallel.
+  # thing exists; Skip and Queue let one run start, Parallel up to max_parallel. It names what its
+  # reaction acts on: a Wake trigger the agent revision it wakes, which exists, and a Command
+  # trigger the command it issues. The command is text, as the event name is: no guard here reads
+  # the commands of the blocks by name.
   - name: agentic.trigger.CreateTrigger
     naming:
       display: Create a trigger
@@ -466,13 +527,15 @@ commands:
       - {name: subscription_id, type: Optional<agentic.shared.SubscriptionId>}
       - {name: schedule_id, type: Optional<agentic.shared.ScheduleId>}
       - {name: event_name, type: Optional<String>}
-      - {name: agent_revision_id, type: agentic.shared.AgentRevisionId}
+      - {name: reaction, type: agentic.trigger.ReactionKind}
+      - {name: agent_revision_id, type: Optional<agentic.shared.AgentRevisionId>}
+      - {name: command, type: Optional<String>}
       - {name: task_template, type: Optional<String>}
       - {name: policy, type: agentic.trigger.ConcurrencyPolicy}
       - {name: max_parallel, type: Integer}
-      - {name: condition, type: Optional<String>}
+      - {name: condition, type: Optional<agentic.trigger.Condition>}
       - {name: process_id, type: Optional<agentic.shared.ProcessId>}
-      - {name: intake, type: Optional<String>}
+      - {name: intake, type: Optional<List<agentic.trigger.IntakeField>>}
       - {name: start_mode, type: Optional<agentic.trigger.StartMode>}
       - {name: subject_policy, type: Optional<agentic.trigger.SubjectPolicy>}
     outcomes:
@@ -489,6 +552,12 @@ commands:
             - all: [kind == OnSchedule, not defined(schedule_id)]
             - all: [kind == OnEvent, not defined(event_name)]
         error: agentic.trigger.TriggerSourceMissing
+      - name: reaction-target-missing
+        when:
+          any:
+            - all: [reaction == Wake, not defined(agent_revision_id)]
+            - all: [reaction == Command, not defined(command)]
+        error: agentic.trigger.ReactionTargetMissing
       - name: unknown-subscription
         when_related: {via: input.subscription_id, exists: false}
         error: agentic.trigger.UnknownSubscription
@@ -506,7 +575,9 @@ commands:
           subscription_id: input.subscription_id
           schedule_id: input.schedule_id
           event_name: input.event_name
+          reaction: input.reaction
           agent_revision_id: input.agent_revision_id
+          command: input.command
           task_template: input.task_template
           policy: input.policy
           max_parallel: input.max_parallel
@@ -521,7 +592,9 @@ commands:
           agentic.trigger.TriggerCreated:
             trigger_id: {generated: true}
             kind: input.kind
+            reaction: input.reaction
             agent_revision_id: input.agent_revision_id
+            command: input.command
             policy: input.policy
             max_parallel: input.max_parallel
 
@@ -589,7 +662,9 @@ commands:
   # policy answers: Skip records the firing Skipped, Queue records it Fired to start when a run
   # ends. The subject policy answers when the firing starts (RecordStart): FireTrigger reads no
   # other firing, because a guard over the trigger's firings here left synthesis with a wrong
-  # witness for cause-missing.
+  # witness for cause-missing. The firing names the trigger's command, so the dispatcher of a
+  # Command reaction reads what to issue from the firing. The scheduler fires an OnEvent trigger
+  # with a condition only for an event the condition holds for.
   - name: agentic.trigger.FireTrigger
     naming:
       display: Fire a trigger
@@ -645,6 +720,7 @@ commands:
           post_id: input.post_id
           tick: input.tick
           subject_key: input.subject_key
+          command: {related: {via: input.trigger_id, field: command}}
         emits: [agentic.trigger.TriggerFired, agentic.trigger.FiringSkipped]
         payload:
           agentic.trigger.TriggerFired:
@@ -652,6 +728,7 @@ commands:
             trigger_id: input.trigger_id
             post_id: input.post_id
             tick: input.tick
+            command: {related: {via: input.trigger_id, field: command}}
           agentic.trigger.FiringSkipped:
             firing_id: input.firing_id
             trigger_id: input.trigger_id
@@ -667,6 +744,7 @@ commands:
           post_id: input.post_id
           tick: input.tick
           subject_key: input.subject_key
+          command: {related: {via: input.trigger_id, field: command}}
         emits: [agentic.trigger.TriggerFired, agentic.trigger.FiringQueued]
         payload:
           agentic.trigger.TriggerFired:
@@ -674,6 +752,7 @@ commands:
             trigger_id: input.trigger_id
             post_id: input.post_id
             tick: input.tick
+            command: {related: {via: input.trigger_id, field: command}}
           agentic.trigger.FiringQueued:
             firing_id: input.firing_id
             trigger_id: input.trigger_id
@@ -686,6 +765,7 @@ commands:
           post_id: input.post_id
           tick: input.tick
           subject_key: input.subject_key
+          command: {related: {via: input.trigger_id, field: command}}
         emits: [agentic.trigger.TriggerFired]
         payload:
           agentic.trigger.TriggerFired:
@@ -693,6 +773,7 @@ commands:
             trigger_id: input.trigger_id
             post_id: input.post_id
             tick: input.tick
+            command: {related: {via: input.trigger_id, field: command}}
 
   # A run or a harness session started for a firing that waits (Fired, of this trigger). The
   # trigger counts it, so the subject is the trigger and the firing moves beside it.
@@ -924,7 +1005,9 @@ events:
     fields:
       - {name: trigger_id, type: agentic.shared.TriggerId}
       - {name: kind, type: agentic.trigger.TriggerKind}
-      - {name: agent_revision_id, type: agentic.shared.AgentRevisionId}
+      - {name: reaction, type: agentic.trigger.ReactionKind}
+      - {name: agent_revision_id, type: Optional<agentic.shared.AgentRevisionId>}
+      - {name: command, type: Optional<String>}
       - {name: policy, type: agentic.trigger.ConcurrencyPolicy}
       - {name: max_parallel, type: Integer}
   - name: agentic.trigger.TriggerEnabled
@@ -939,6 +1022,7 @@ events:
       - {name: trigger_id, type: agentic.shared.TriggerId}
       - {name: post_id, type: Optional<agentic.shared.PostId>}
       - {name: tick, type: Optional<Timestamp>}
+      - {name: command, type: Optional<String>}
   - name: agentic.trigger.FiringQueued
     fields:
       - {name: firing_id, type: agentic.shared.FiringId}
@@ -976,14 +1060,16 @@ views:
       - {name: subscription_id, type: Optional<agentic.shared.SubscriptionId>}
       - {name: schedule_id, type: Optional<agentic.shared.ScheduleId>}
       - {name: event_name, type: Optional<String>}
-      - {name: agent_revision_id, type: agentic.shared.AgentRevisionId}
+      - {name: reaction, type: agentic.trigger.ReactionKind}
+      - {name: agent_revision_id, type: Optional<agentic.shared.AgentRevisionId>}
+      - {name: command, type: Optional<String>}
       - {name: task_template, type: Optional<String>}
       - {name: policy, type: agentic.trigger.ConcurrencyPolicy}
       - {name: max_parallel, type: Integer}
       - {name: running, type: Integer}
-      - {name: condition, type: Optional<String>}
+      - {name: condition, type: Optional<agentic.trigger.Condition>}
       - {name: process_id, type: Optional<agentic.shared.ProcessId>}
-      - {name: intake, type: Optional<String>}
+      - {name: intake, type: Optional<List<agentic.trigger.IntakeField>>}
       - {name: start_mode, type: Optional<agentic.trigger.StartMode>}
       - {name: subject_policy, type: Optional<agentic.trigger.SubjectPolicy>}
       - {name: state, type: agentic.trigger.Trigger.State}
@@ -1028,6 +1114,7 @@ views:
       - {name: ended_at, type: Optional<Timestamp>}
       - {name: failure, type: Optional<String>}
       - {name: subject_key, type: Optional<String>}
+      - {name: command, type: Optional<String>}
       - {name: state, type: agentic.trigger.Firing.State}
 
   # The firings of one trigger with the time each fired; a reader orders them by fired_at.

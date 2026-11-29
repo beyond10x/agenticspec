@@ -1198,9 +1198,11 @@
       "event": "agentic.trigger.TriggerCreated",
       "payload": {
         "agent_revision_id": "00000000-0000-4000-8000-125c3a0c0000",
+        "command": "command 1",
         "kind": "OnEvent",
         "max_parallel": 1,
         "policy": "Skip",
+        "reaction": "Wake",
         "trigger_id": "00000000-0000-4000-8000-85d720f50000"
       }
     },
@@ -1222,6 +1224,7 @@
       "at": "123s",
       "event": "agentic.trigger.TriggerFired",
       "payload": {
+        "command": "command 1",
         "firing_id": "00000000-0000-4000-8000-c34510b90000",
         "post_id": "00000000-0000-4000-8000-936344e80000",
         "tick": "2026-11-20T09:03:00Z",

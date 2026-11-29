@@ -175,7 +175,7 @@ export type AgenticToolToolProvidersRow = { kind?: Value; name?: Value; state?: 
 export type AgenticToolToolsRow = { category?: Value; input_contract?: Value; leaves_sandbox?: Value; name?: Value; output_contract?: Value; state?: Value; tool_id?: Value; tool_provider_id?: Value };
 
 /** The rows of `agentic.trigger.Firings`, by the fields the document reads. */
-export type AgenticTriggerFiringsRow = { ended_at?: Value; failure?: Value; fired_at?: Value; firing_id?: Value; harness_session_id?: Value; post_id?: Value; run_id?: Value; started_at?: Value; state?: Value; subject_key?: Value; tick?: Value; trigger_id?: Value };
+export type AgenticTriggerFiringsRow = { command?: Value; ended_at?: Value; failure?: Value; fired_at?: Value; firing_id?: Value; harness_session_id?: Value; post_id?: Value; run_id?: Value; started_at?: Value; state?: Value; subject_key?: Value; tick?: Value; trigger_id?: Value };
 
 /** The rows of `agentic.trigger.RecentFirings`, by the fields the document reads. */
 export type AgenticTriggerRecentFiringsRow = { fired_at?: Value; firing_id?: Value; harness_session_id?: Value; post_id?: Value; run_id?: Value; state?: Value; tick?: Value };
@@ -184,7 +184,7 @@ export type AgenticTriggerRecentFiringsRow = { fired_at?: Value; firing_id?: Val
 export type AgenticTriggerSchedulesRow = { checks_passed_at?: Value; expression?: Value; next_fire_at?: Value; schedule_id?: Value; state?: Value; timezone?: Value };
 
 /** The rows of `agentic.trigger.Triggers`, by the fields the document reads. */
-export type AgenticTriggerTriggersRow = { agent_revision_id?: Value; condition?: Value; event_name?: Value; intake?: Value; kind?: Value; max_parallel?: Value; policy?: Value; process_id?: Value; running?: Value; schedule_id?: Value; start_mode?: Value; state?: Value; subject_policy?: Value; subscription_id?: Value; task_template?: Value; trigger_id?: Value };
+export type AgenticTriggerTriggersRow = { agent_revision_id?: Value; command?: Value; condition?: Value; event_name?: Value; intake?: Value; kind?: Value; max_parallel?: Value; policy?: Value; process_id?: Value; reaction?: Value; running?: Value; schedule_id?: Value; start_mode?: Value; state?: Value; subject_policy?: Value; subscription_id?: Value; task_template?: Value; trigger_id?: Value };
 
 /** The rows of `agentic.trigger.TriggersOfRevision`, by the fields the document reads. */
 export type AgenticTriggerTriggersOfRevisionRow = { kind?: Value; max_parallel?: Value; policy?: Value; running?: Value; state?: Value; trigger_id?: Value };

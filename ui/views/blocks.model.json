@@ -2985,7 +2985,13 @@
           "name": "event_name"
         },
         {
+          "name": "reaction"
+        },
+        {
           "name": "agent_revision_id"
+        },
+        {
+          "name": "command"
         },
         {
           "name": "task_template"
@@ -4977,6 +4983,20 @@
         ]
       }
     },
+    "agentic.trigger.ComparisonOp": {
+      "body": {
+        "variants": [
+          "Equal",
+          "NotEqual",
+          "Less",
+          "LessOrEqual",
+          "Greater",
+          "GreaterOrEqual",
+          "Defined",
+          "NotDefined"
+        ]
+      }
+    },
     "agentic.trigger.ConcurrencyPolicy": {
       "body": {
         "variants": [
@@ -4995,6 +5015,14 @@
           "Replaced",
           "Skipped",
           "Started"
+        ]
+      }
+    },
+    "agentic.trigger.ReactionKind": {
+      "body": {
+        "variants": [
+          "Wake",
+          "Command"
         ]
       }
     },
