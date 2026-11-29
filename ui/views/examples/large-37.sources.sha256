@@ -2,4 +2,4 @@
 4c222426c8a8a50d3c2fdf69b6bdfb37b7d1b8b3dc7f1595604124298f54ebff  ui/views/blocks.ui.yaml
 b8578f270920c6938f6249e0573a0506ef6b92fb18ffa96edafffa4c8382867a  ui/views/blocks.sources.sha256
 2cbe59d2e78f856a5fea81c369d249b9f2674f7b72b2cb2a5fff23400397706c  blocks/ports.json
-46f423ae29b2f64eaff1932cb02437537c77ae182d8e9cf27c8c496cd9c64af8  agenticspec ui derive 0.4.1
+11ebf4605a59c268fe0e7b593794d30526551e9d58ccbc0c494ecfcd79706bd9  agenticspec ui derive 0.5.0
