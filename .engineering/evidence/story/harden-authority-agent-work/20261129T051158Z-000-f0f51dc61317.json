@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-29T05:11:58Z",
+  "actor": "human:operator",
+  "artifact": "story:harden-authority-agent-work",
+  "kind": "story",
+  "revision": 1,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot --timeout 30m task check on integration/2026-11-29-d at 109c69a; CI of PR 53 passed; merged as 7e9c076",
+    "reference": "https://github.com/beyond10x/agenticspec/pull/53"
+  }
+}
