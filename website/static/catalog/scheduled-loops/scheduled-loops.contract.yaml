@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: scheduled-loops
-ports_digest: 547fe5ec07acdb4c71ebad5502b1137abbdcc5f9e399a98d471496fe25103662
+ports_digest: ec2c1e8f819840689514dfd0876524141433ffac44ce5c40c8b457632f6d421d
 ports:
   - port: resource.claim
     part: builds
@@ -9,7 +9,7 @@ ports:
     settings: {capacity: 8, job_limit: 10m, kind: build_slots}
   - port: trigger.schedule
     part: clock
-    protocol: "CreateSchedule AdvanceSchedule*"
+    protocol: "EnableSchedule AdvanceSchedule*"
     instances: 1
     settings: {every: 1h}
   - port: gateway.call
@@ -24,7 +24,7 @@ ports:
     settings: {route: frontier}
   - port: trigger.schedule
     part: nightly
-    protocol: "CreateSchedule AdvanceSchedule*"
+    protocol: "EnableSchedule AdvanceSchedule*"
     instances: 1
     settings: {every: 24h, next_fire_at: 2h}
   - port: question.question
@@ -139,7 +139,6 @@ ingress:
       - {kind: command, name: agentic.question.Answer}
       - {kind: command, name: agentic.trigger.DisableSchedule}
       - {kind: command, name: agentic.trigger.DisableTrigger}
-      - {kind: command, name: agentic.trigger.EnableSchedule}
       - {kind: command, name: agentic.trigger.EnableTrigger}
       - {kind: command, name: agentic.trigger.PassScheduleChecks}
       - {kind: view, name: agentic.agent.AgentRevisions}

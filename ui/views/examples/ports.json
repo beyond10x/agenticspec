@@ -19,6 +19,7 @@
       "agentic.kpi.RetireKpi",
       "agentic.model.RetireModel",
       "agentic.model.RetireRoute",
+      "agentic.principal.RegisterPrincipal",
       "agentic.principal.RetirePrincipal",
       "agentic.process.WithdrawProcess",
       "agentic.runtime.DefineWorkload",
@@ -119,9 +120,6 @@
       "agentic.gateway.RestoreUpstream",
       "agentic.gateway.SaturateUpstream"
     ],
-    "agentic.harness.CallDecider": [
-      "agentic.harness.DecideToolCall"
-    ],
     "agentic.harness.CallingHarness": [
       "agentic.harness.CompleteToolCall",
       "agentic.harness.RecordUnreadableResult",
@@ -171,6 +169,7 @@
       "agentic.resource.KillClaim"
     ],
     "agentic.runtime.Host": [
+      "agentic.agent.UseRevision",
       "agentic.deployment.ObserveUnit",
       "agentic.runtime.ReportExited",
       "agentic.runtime.ReportFailed",
@@ -283,10 +282,10 @@
     "agentic.agent": {
       "commands": {
         "agentic.agent.DefineAgent": "configuration",
-        "agentic.agent.PublishRevision": "configuration",
+        "agentic.agent.PublishRevision": "intent",
         "agentic.agent.RetireAgent": "administration",
         "agentic.agent.RetireRevision": "administration",
-        "agentic.agent.UseRevision": "configuration"
+        "agentic.agent.UseRevision": "report"
       },
       "events": [
         "agentic.agent.AgentDefined",
@@ -568,7 +567,7 @@
         "agentic.harness.RecordUnreadableResult": "report",
         "agentic.harness.RegisterHarness": "configuration",
         "agentic.harness.RegisterPermissionMode": "intent",
-        "agentic.harness.RequestToolCall": "configuration",
+        "agentic.harness.RequestToolCall": "intent",
         "agentic.harness.RetireHarness": "administration",
         "agentic.harness.RetirePermissionMode": "report",
         "agentic.harness.SpawnSubAgent": "intent"
@@ -838,11 +837,11 @@
     "agentic.trigger": {
       "commands": {
         "agentic.trigger.AdvanceSchedule": "report",
-        "agentic.trigger.CreateSchedule": "intent",
+        "agentic.trigger.CreateSchedule": "configuration",
         "agentic.trigger.CreateTrigger": "configuration",
         "agentic.trigger.DisableSchedule": "administration",
         "agentic.trigger.DisableTrigger": "administration",
-        "agentic.trigger.EnableSchedule": "administration",
+        "agentic.trigger.EnableSchedule": "intent",
         "agentic.trigger.EnableTrigger": "administration",
         "agentic.trigger.FireTrigger": "intent",
         "agentic.trigger.PassScheduleChecks": "administration",
@@ -954,6 +953,17 @@
   "format": "agenticspec-ports/1",
   "ports": [
     {
+      "block": "agent",
+      "intent_event": "agentic.agent.AgentRevisionPublished",
+      "kind": "Outbound",
+      "name": "agent.revision",
+      "protocol": "PublishRevision UseRevision*",
+      "reports": [
+        "agentic.agent.UseRevision"
+      ],
+      "waiting_state": "agentic.agent.AgentRevision.Published"
+    },
+    {
       "block": "architecture",
       "kind": "Interface",
       "name": "architecture.actions",
@@ -1038,7 +1048,7 @@
       "intent_event": "agentic.authority.DecisionRecorded",
       "kind": "Principal",
       "name": "authority.decision",
-      "protocol": "(DecideRequest | DenyRequest) (ApproveDecision | RejectDecision)",
+      "protocol": "(DecideRequest | DenyRequest) (ApproveDecision | RejectDecision)?",
       "reports": [
         "agentic.authority.ApproveDecision",
         "agentic.authority.RejectDecision"
@@ -1215,15 +1225,16 @@
     },
     {
       "block": "harness",
-      "intent_event": "agentic.harness.ToolCallDecided",
+      "intent_event": "agentic.harness.ToolCallRequested",
       "kind": "Outbound",
       "name": "harness.tool-call",
-      "protocol": "DecideToolCall (CompleteToolCall | RecordUnreadableResult)",
+      "protocol": "RequestToolCall (DecideToolCall | DecideToolCall (CompleteToolCall | RecordUnreadableResult))",
       "reports": [
         "agentic.harness.CompleteToolCall",
+        "agentic.harness.DecideToolCall",
         "agentic.harness.RecordUnreadableResult"
       ],
-      "waiting_state": "agentic.harness.ToolCall.Allowed"
+      "waiting_state": "agentic.harness.ToolCall.Requested"
     },
     {
       "block": "model",
@@ -1369,14 +1380,14 @@
     },
     {
       "block": "trigger",
-      "intent_event": "agentic.trigger.ScheduleCreated",
+      "intent_event": "agentic.trigger.ScheduleEnabled",
       "kind": "Outbound",
       "name": "trigger.schedule",
-      "protocol": "CreateSchedule AdvanceSchedule*",
+      "protocol": "EnableSchedule AdvanceSchedule*",
       "reports": [
         "agentic.trigger.AdvanceSchedule"
       ],
-      "waiting_state": "agentic.trigger.Schedule.Unchecked"
+      "waiting_state": "agentic.trigger.Schedule.Enabled"
     },
     {
       "block": "work",
@@ -1456,5 +1467,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "547fe5ec07acdb4c71ebad5502b1137abbdcc5f9e399a98d471496fe25103662"
+  "sources_sha256": "ec2c1e8f819840689514dfd0876524141433ffac44ce5c40c8b457632f6d421d"
 }

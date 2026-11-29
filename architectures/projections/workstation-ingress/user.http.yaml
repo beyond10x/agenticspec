@@ -5,7 +5,7 @@ type: ess-http/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:51ba9012950cce71a28e1b2389ed61149fd36045396805e3692369bb079e3b6c
+  source_digest: sha256:4149dab912e09a8a2ac5303d076efbd4b26f28e896e198959e1d8b75e0926893
 routes:
   - {command: agentic.channel.SendMessage, method: post}
   - {command: agentic.question.Answer, method: post}

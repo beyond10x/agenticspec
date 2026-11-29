@@ -107,7 +107,7 @@ architecture:
   sha256: sha256:2af94059ae00c1db726e3b40ce42186064d1120bda2b4e26694d29dc14ba76f4
 nested: {}
 contract:
-  digest: sha256:f2f21120b25658c622735635705cfe0e6c7d02f7e127cfa11c15fd79663b1947
+  digest: sha256:db93eff0e5ab44d825e449076b8a2c431a51b59ebad21ccc263750a4bb481be7
   document:
     architecture: scheduled-loops
     border: []
@@ -158,8 +158,6 @@ contract:
         name: agentic.trigger.DisableSchedule
       - kind: command
         name: agentic.trigger.DisableTrigger
-      - kind: command
-        name: agentic.trigger.EnableSchedule
       - kind: command
         name: agentic.trigger.EnableTrigger
       - kind: command
@@ -390,7 +388,7 @@ contract:
     - instances: 1
       part: clock
       port: trigger.schedule
-      protocol: CreateSchedule AdvanceSchedule*
+      protocol: EnableSchedule AdvanceSchedule*
       settings:
         every: 1h
     - instances: 1
@@ -408,7 +406,7 @@ contract:
     - instances: 1
       part: nightly
       port: trigger.schedule
-      protocol: CreateSchedule AdvanceSchedule*
+      protocol: EnableSchedule AdvanceSchedule*
       settings:
         every: 24h
         next_fire_at: 2h
@@ -478,7 +476,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: b15d64e933666f8197d47725974b75177f483b718749bb8a0d47a781dde929e1
+    ports_digest: ec2c1e8f819840689514dfd0876524141433ffac44ce5c40c8b457632f6d421d
 binding:
   digest: sha256:228f9313158bb7eb7f944867c2444452ec096a2d12f02e84bc2f9eaf60ce8bec
   document:
@@ -737,4 +735,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:cac2678a36d7422a0e067277b984a1121793d9b042e352056d6c521f69f1acd8
+digest: sha256:5644790155e1e68359e7158cc01a6df4f21ae94c831ddbc84097c9d8a7d986a4

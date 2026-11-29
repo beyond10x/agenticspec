@@ -586,6 +586,9 @@ fn a_state_named_as_ending_without_a_report_that_does_not_wait_is_refused() {
             .iter()
             .any(|r| r.contains("small.job.Job") && r.contains("Done") && r.contains("waits")),
         "{refusals:?}"
+    );
+}
+
 /// The small system with a job the world requests: `Request` creates it Pending, and only the
 /// binding's `Start` moves it on, into the wait for `Finish`.
 fn small_with_pending_job() -> Value {
