@@ -356,9 +356,9 @@
         "decision": "S-02 change set 2 (SUF-002): the search result tables fill the first screens of the architecture page; the S-01 value counted no word of the frame, an iframe the word count does not read; decision D4, 2026-11-27: taken, the owner asked for the search result to lead the page"
       },
       "reading_load.median": {
-        "value": 249,
-        "tolerance": 12.45,
-        "decision": "S-02 change set 2 (SUF-002): the search result tables fill the first screens of the architecture page; the S-01 value counted no word of the frame, an iframe the word count does not read; decision D4, 2026-11-27: taken, the owner asked for the search result to lead the page"
+        "value": 282,
+        "tolerance": 14.1,
+        "decision": "S-02 change set 2 (SUF-002): the search result tables fill the first screens of the architecture page; the S-01 value counted no word of the frame, an iframe the word count does not read; decision D4, 2026-11-27: taken, the owner asked for the search result to lead the page; docs positioning, 2026-11-29: the owner asked the start page (/docs) to present the five stages architect, simulate, optimize, evaluate and deploy, so its first screen holds more words (249 to 282)"
       },
       "layout_shift.score": {
         "value": 0,

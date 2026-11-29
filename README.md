@@ -1,14 +1,38 @@
 # agenticspec
 
-agenticspec lifts the transcripts of an agent harness into one specified IR of actors, commands,
-decisions and events, redacts it, stores it in a local SQLite file, and evaluates KPIs, queries and
-mined patterns over that store. It reads Claude Code transcripts today. An LLM gateway can append
-the same records from the wire through the `agenticspec-records` library.
+agenticspec is a model of agentic systems: the agents, models, tools, channels, sandboxes, runtimes
+and people they are made of, and how they connect. With it you architect a system from building
+blocks, simulate it, optimize it by its KPIs, evaluate real agent sessions, and deploy it. weft is
+the runtime that runs a deployed architecture.
 
-Documentation: <https://beyond10x.github.io/agenticspec/>, from the pages in `docs/`:
-[getting started](docs/getting-started.md), [dashboard](docs/dashboard.md), [KPIs](docs/kpis.md),
-[queries](docs/queries.md), [patterns and procedures](docs/patterns.md), [privacy](docs/privacy.md),
-[records library](docs/library.md). Design notes for contributors are in `design/`.
+- **Architect.** The [building blocks](https://beyond10x.github.io/agenticspec/docs/blocks)
+  (`blocks/`) specify what an agentic system is made of, each a contract of commands, events and
+  views. An [architecture](https://beyond10x.github.io/agenticspec/docs/architectures) document
+  composes blocks into one setup, and `agenticspec sim check` refuses one that breaks the
+  specification. [Packs](https://beyond10x.github.io/agenticspec/docs/packs) and
+  [fields](https://beyond10x.github.io/agenticspec/docs/fields) add the blocks, KPIs and behaviour
+  profile of one kind of work; [agenticstudio](docs/studio.md) edits an architecture as a draft.
+- **Simulate.** The simulator runs an architecture under a field's behaviour profile and measures
+  its KPIs (`agenticspec sim score`). A [scenario](docs/scenarios.md) checks the events an
+  architecture records for given inputs. Every KPI is in the
+  [KPI catalogue](https://beyond10x.github.io/agenticspec/docs/kpis-catalogue).
+- **Optimize.** An experiment (`agenticspec sim run`) searches the values an architecture marks
+  with `vary`, ranks the variants by the requirements they meet and then by a weighted sum of KPIs,
+  and writes the best one.
+  The [catalog](https://beyond10x.github.io/agenticspec/docs/catalog) holds the optimized
+  architectures and compares all of them by KPI. A search changes values only, not parts or links.
+- **Evaluate.** `agenticspec sync` lifts Claude Code transcripts into one typed record, redacts it
+  and stores it in a local SQLite file; [KPIs](docs/kpis.md), [queries](docs/queries.md),
+  [patterns and procedures](docs/patterns.md) and the [dashboard](docs/dashboard.md) read that
+  store. An LLM gateway can append the same records through the [records library](docs/library.md).
+- **Deploy.** The [contract](docs/contract.md) lists the ports a runtime implements for an
+  architecture. `agenticspec deploy bundle` admits the architecture with a binding for one target
+  and writes one deployment bundle ([deploying an architecture](docs/deployment.md)). A translator
+  turns the bundle into its target's architecture, and weft runs it.
+
+Documentation: <https://beyond10x.github.io/agenticspec/>, from the pages in `docs/`; start with
+[getting started](docs/getting-started.md). [Privacy](docs/privacy.md) says what stays on your
+machine. Design notes for contributors are in `design/`.
 
 Field names and formats may still change between 0.x releases.
 

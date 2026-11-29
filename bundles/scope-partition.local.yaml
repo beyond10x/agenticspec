@@ -1,5 +1,5 @@
 format: agenticspec-deployment/1
-generator: agenticspec 0.4.1
+generator: agenticspec 0.5.0
 architecture:
   document:
     architecture: scope-partition
@@ -570,4 +570,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:22c590647b9fbe0f78a3272d7fcd1250df433b5c7fc7d654bc41d07f88f9c969
+digest: sha256:d3b705016293d1c660bc4ea0c314245fdcc30a43eabb5b7c737e5dfa974ce9ff
