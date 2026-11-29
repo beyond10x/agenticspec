@@ -8,7 +8,7 @@
   "start": "/docs/kpis-catalogue",
   "steps": [
     { "select": "Block", "option": "6 · authority" },
-    { "click": "button", "name": "^gate\\s*\\d+$", "in": "main" }
+    { "click": "button", "name": "^gate \\d+ KPIs?$", "in": "main" }
   ],
   "target": { "kind": "kpi-rows" },
   "truth": {

@@ -48,6 +48,28 @@ tree_ two-versions 0.99.2 'requires: ess 0.99.2' 'requires: ess 0.99.2'
 printf 'env:\n  ESS_VERSION: "0.99.14"\n' > "$tmp/two-versions/.github/workflows/b.yml"
 case_ two-versions 1
 
+# A workflow that names a release literally (a cache key) names the one ESS_VERSION.
+tree_ literal-same 0.99.17 'requires: ess 0.99.17' 'requires: ess 0.99.17'
+printf '    key: blocks-conform-ess-0.99.17-x\n' >> "$tmp/literal-same/.github/workflows/a.yml"
+case_ literal-same 0
+
+tree_ literal-differs 0.99.17 'requires: ess 0.99.17' 'requires: ess 0.99.17'
+printf '    key: blocks-conform-ess-0.99.2-x\n' >> "$tmp/literal-differs/.github/workflows/a.yml"
+case_ literal-differs 1
+
+# AGENTS.md names the pinned release on its "One ESS release is pinned" line.
+tree_ agents-same 0.99.17 'requires: ess 0.99.17' 'requires: ess 0.99.17'
+printf -- '- One ESS release is pinned: `ESS_VERSION` of the workflows, `0.99.17`.\n' > "$tmp/agents-same/AGENTS.md"
+case_ agents-same 0
+
+tree_ agents-differs 0.99.17 'requires: ess 0.99.17' 'requires: ess 0.99.17'
+printf -- '- One ESS release is pinned: `ESS_VERSION` of the workflows, `0.99.2`.\n' > "$tmp/agents-differs/AGENTS.md"
+case_ agents-differs 1
+
+tree_ agents-no-line 0.99.17 'requires: ess 0.99.17' 'requires: ess 0.99.17'
+printf -- '# Rules\n' > "$tmp/agents-no-line/AGENTS.md"
+case_ agents-no-line 1
+
 # The repository itself.
 if ! sh "$here/check-ess-pin.sh" > "$tmp/repo.out" 2>&1; then
   echo "check-ess-pin: the repository does not hold:" >&2

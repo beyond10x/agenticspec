@@ -36,11 +36,13 @@ change.
 
 ## Specification first (ESS)
 
-- One ESS release is pinned: `ESS_VERSION` of `.github/workflows/pages.yml` and `release.yml`, `0.99.2`.
+- One ESS release is pinned: `ESS_VERSION` of `.github/workflows/pages.yml` and `release.yml`, `0.99.17`.
   Every `requires: ess` of an `ess-inputs.yaml` (the root one must have it) names that exact version,
   no range; `scripts/check-ess-pin.sh` (cases in `scripts/check-ess-pin.test.sh`, run by
-  `task check:scripts`) fails on a range and on a pin that differs from CI. Moving the pin changes
-  the workflows and every `requires: ess` in one change.
+  `task check:scripts`) fails on a range and on a pin that differs from CI, on a release a workflow
+  names literally (`ess-<version>` in a cache key) and on this line naming another release. Moving
+  the pin changes the workflows (version, SHA-256, cache key), every `requires: ess` and this line
+  in one change.
 - Every noun is declared in `spec/` before code uses it; `task check:spec` passes first.
 - `spec/domains/session.yaml` is the session IR. `spec/domains/cli.yaml` and the `ess-cli/2`
   binding `spec/cli.yaml` are the command line, including the typed KPI report.
@@ -161,8 +163,8 @@ change.
 - Every experiment under `experiments/` names its `field:` and runs a profile that field lists
   (`scripts/check-packs.sh`); the catalog of the docs groups its entries by field.
 - The root `ess-inputs.yaml` is the whole system: `packs/system.yaml` (the core domains and the
-  pack domains), every core file, every pack file and the packs' authored scenarios. It pins
-  `ess 0.99.2`, the release CI installs, so an `ess` run at the root is that release. A new block of
+  pack domains), every core file, every pack file and the packs' authored scenarios. It pins the
+  release CI installs (`ess 0.99.17`), so an `ess` run at the root is that release. A new block of
   a pack goes into its `pack.yaml`, the root `ess-inputs.yaml` and `packs/system.yaml` in one
   change; `scripts/check-packs.sh` holds the three together.
 - `scripts/check-layers.sh --path .` refuses a core block that depends on a pack or a field, a
@@ -175,9 +177,9 @@ change.
   (`scripts/check-blocks-conform.sh --path .`, cached in `target/system-conform/`; synthesis about
   70-100 s on a change of its sources, a run on the cached suite seconds) and runs
   `agenticspec sim check` on every architecture a field lists. `packs/known-synthesis-defects.txt`
-  lists the synthesized scenarios ESS 0.99.2's interpreter fails because synthesis arranged them
-  wrong; each names the authored scenario that walks its path. The run passes only when exactly
-  those fail. `task slow:fields` synthesizes afresh and compares bytes.
+  lists the synthesized scenarios the pinned ESS release's interpreter fails because synthesis
+  arranged them wrong; each names the authored scenario that walks its path. The run passes only
+  when exactly those fail. `task slow:fields` synthesizes afresh and compares bytes.
 - A refusal synthesis cannot reach gets an authored scenario in `packs/<pack>/scenarios/`.
 - KPIs of a pack are in `packs/<pack>/kpis.yaml` (same format as `kpis/catalogue.yaml`, `block`
   is the domain without `agentic.`, at least 2 per block). KPIs of a field are in
@@ -333,15 +335,17 @@ Beside the crates, `ui/` holds:
 
 ## UI changes (ui-iteration-loop)
 
-- `ux/adapter.json` is the adapter of the loop, and `ux/scenarios/*/scenario.json` holds the six
-  scenario cards and their truths. Its `decision` names the open design decision: its B is built
+- `ux/adapter.json` is the adapter of the loop, and `ux/scenarios/*/scenario.json` holds the
+  scenario cards and their truths. Its `rotating` names the round's rotating card: gated and measured
+  like the rest and left out of the trend's sums, which name how many scenarios they cover. Its
+  `decision` names the open design decision: its B is built
   behind an address parameter (`?layout=b`), passes the same gates on the decision's scenarios and
   is measured beside A in a round; the ratchet reads only A.
 - The fast loop runs in `task check:app` (`scripts/check-app.sh`): every scenario at the gating
   viewports 1440x900 and 1280x720 in both themes.
   - The screen-only user (`app/e2e/bot.ts`) plays each scenario.
   - The layout contract and axe-core run at every state (`app/e2e/layout.ts`).
-  - Every scenario is done once more by keyboard alone.
+  - Every scenario is done once more by keyboard alone, and the decision's scenarios on B too.
   - One test per finding is in `app/e2e/findings.spec.ts`.
   - The ratchet compares with `ux/baseline.json` (`app/e2e/ratchet.spec.ts`). An improved metric
     is taken into the baseline in the same change with
@@ -367,7 +371,12 @@ Beside the crates, `ui/` holds:
   `ux/site/baseline.json` and rounds `ux/site/rounds/S-nn/` (`task ux:site-round -- S-nn`). Its
   fast loop is `task check:site` (`scripts/check-site.sh`, specs in `website/e2e/`) on the built
   site, run as `slot task check:site`; only `task docs:generate` runs with `slot --here`. axe-core
-  results are cached under `target/site-ux/axe/` by a digest of the built HTML.
+  results are cached under `target/site-ux/axe/` by a digest of the built HTML. A round's page
+  sweep runs every axe-core rule once per page and theme and only the rules that depend on the
+  width (`LAYOUT_RULES` in `website/e2e/layout.ts`) at the other viewports; `report.spec.ts` fails
+  the round, after writing its report, when the measure step took more than `MEASURE_BOUND_S`
+  (600 s) of wall time, 4 min under Playwright's 14-min bound. A name in a table cell gets break
+  points between its words from the rehype plugin `website/src/rehype/codeBreaks.ts`.
 - `website/e2e/graph.spec.ts` checks the rendered page of a large architecture on the 37-part fixture
   `crates/agenticspec-render/tests/fixtures/large-37.yaml`, which `scripts/check-site.sh` renders
   into `target/site-ux/large-37.html` with `agenticspec sim render`. The fixture is not under

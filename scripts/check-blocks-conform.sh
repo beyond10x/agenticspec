@@ -18,10 +18,10 @@
 # `--scenarios <path>` reads the `scenarios:` list of <path>/ess-inputs.yaml, so authored
 # scenarios in any directory below it are compiled into the suite.
 #
-# With `--path .`, packs/known-synthesis-defects.txt lists synthesized scenarios ESS 0.99.2's
-# interpreter fails because synthesis arranged them wrong, each with the authored scenario that
-# walks its path. The run passes when the failed scenarios are exactly those; one more failure, or
-# a listed scenario that passes, fails it.
+# With `--path .`, packs/known-synthesis-defects.txt lists synthesized scenarios the pinned ESS
+# release's interpreter fails because synthesis arranged them wrong, each with the authored
+# scenario that walks its path. The run passes when the failed scenarios are exactly those; one
+# more failure, or a listed scenario that passes, fails it.
 #
 #   check-blocks-conform.sh [--path DIR]           run the cached suite; synthesize it first when
 #                                                  there is none

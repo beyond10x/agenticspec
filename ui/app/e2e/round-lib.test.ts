@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { cell, measureDir, moved, openAt, problemKey, problemNodes, scrolls, worstShot, type RunSummary } from './round-lib.ts';
+import { cell, measureDir, moved, openAt, problemKey, problemNodes, scrolls, summed, TREND_HEAD, trendRow, worstShot, type RunSummary } from './round-lib.ts';
 
 const ROUND_SH = fileURLToPath(new URL('../../../ux/round.sh', import.meta.url));
 
@@ -101,5 +101,22 @@ describe('T16 the report says what moved since the last round', () => {
     expect(moved({ runs: [], metrics: {} }, { runs: [run({ id: 'back-to-list 1440x900 light' })], metrics: {} })).toEqual([
       'run back-to-list 1440x900 light: new',
     ]);
+  });
+});
+
+describe('T21 and T4 the trend sums one set of scenarios and says what a pass is', () => {
+  it('leaves the rotating cards out of the sums', () => {
+    expect(summed(['a', 'b', 'c'], ['c'])).toEqual(['a', 'b']);
+    expect(summed(['a', 'b'])).toEqual(['a', 'b']);
+  });
+  it('writes the count of summed scenarios into the row', () => {
+    expect(trendRow({ round: 'R-05', date: '2026-11-29', scenarios: 6, gating: [28, 28], measured: [41, 42], problems: 1, actions: 21, looks: 29, reading: 1970 })).toBe(
+      '| R-05 | 2026-11-29 | 6 | 28/28 | 41/42 | 1 | 21 | 29 | 1970 | x |',
+    );
+  });
+  it('trend.md has the head the report writes: a pass is complete and clean, the sums name their scenarios', () => {
+    const trend = readFileSync(fileURLToPath(new URL('../../../ux/rounds/trend.md', import.meta.url)), 'utf8');
+    expect(trend.startsWith(TREND_HEAD)).toBe(true);
+    for (const row of trend.split('\n').filter((l) => l.startsWith('| R-'))) expect(row.split('|').length).toBe(TREND_HEAD.split('\n').at(-3)!.split('|').length);
   });
 });

@@ -8,8 +8,20 @@
   order: 2;
 }
 
-@media (min-width: 997px) {
+@media (min-width: 1200px) {
   .docItemCol {
     max-width: 75% !important;
+  }
+}
+
+/* From 997 to 1199 px the contents column would leave the article 511 px at 1024 px, too narrow
+   for the reference tables and lifecycles (ux/site/findings/SUF-007): the article takes the whole
+   row and the contents are the collapsible "On this page" above it, as below 997 px. */
+@media (min-width: 997px) and (max-width: 1199.98px) {
+  .tocCol {
+    display: none;
+  }
+  .docItemContainer :global(.theme-doc-toc-mobile) {
+    display: block;
   }
 }

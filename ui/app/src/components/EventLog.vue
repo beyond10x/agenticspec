@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue';
 import type { EventAppended, EventKind, SessionEventsRow } from '../generated/types.ts';
 import type { AgentLane } from '../session.ts';
 import { query } from '../client.ts';
@@ -71,7 +71,16 @@ async function load(next = false) {
   }
 }
 
-watch(() => [props.sessionId, props.selected, mode.value], () => void load(), { immediate: true });
+let pending: Promise<void> = Promise.resolve();
+watch(() => [props.sessionId, props.selected, mode.value], () => (pending = load()), { immediate: true });
+
+/** Shows the events of one kind (or the key events) and resolves once they are read. */
+async function show(m: Mode): Promise<void> {
+  mode.value = m;
+  await nextTick();
+  await pending;
+}
+defineExpose({ show });
 onUnmounted(() => controller?.abort());
 
 function matches(e: EventAppended): boolean {
@@ -202,6 +211,7 @@ function amount(e: SessionEventsRow): string {
             <td class="kind">
               <i v-if="e.kind === 'tool_call'" class="dot" :style="{ background: toolColor(e.detail) }" />
               <span>{{ e.kind === 'tool_call' ? toolLabel(e.detail) : KIND_LABELS[e.kind] }}</span>
+              <span class="agent-sm">{{ names.get(e.agent) ?? e.agent }}</span>
             </td>
             <td class="what" :title="what(e)" :class="{ bad: (e.kind === 'decision' && e.ok === false) || (e.kind === 'tool_result' && e.ok === false) }">{{ what(e) }}</td>
             <td class="r hide-sm muted">{{ amount(e) }}</td>
@@ -250,6 +260,10 @@ function amount(e: SessionEventsRow): string {
 .kind {
   white-space: nowrap;
 }
+/* On a phone the Agent column is dropped; the agent stands under the event instead (UXF-025). */
+.agent-sm {
+  display: none;
+}
 .kind .dot {
   margin-right: 7px;
 }
@@ -271,6 +285,11 @@ function amount(e: SessionEventsRow): string {
 @media (max-width: 720px) {
   .filters {
     padding: 0 14px 12px;
+  }
+  .agent-sm {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-2);
   }
   .day {
     display: none;

@@ -32,6 +32,8 @@ export interface Adapter {
   axe_tags: string[];
   /** The open design decision (SKILL.md § 3.4): its B is built behind an address parameter and measured beside A. */
   decision?: Decision | null;
+  /** The rotating cards of the round (SKILL.md § 3.1): measured and gated, left out of the trend's sums. */
+  rotating?: string[];
 }
 
 export interface Decision {
@@ -155,6 +157,22 @@ export const SCENARIOS: Record<string, Scenario> = {
       if ((await lane.getAttribute('aria-pressed')) !== 'true') return false;
       const text = (await page.locator('[data-ux-region="timeline"]').textContent()) ?? '';
       return text.includes(c.truth.agent as string) && text.includes(c.truth.cost as string);
+    },
+  },
+
+  'refused-call': {
+    async act(bot, c) {
+      await bot.click(sessionRow(bot.page, c.input.session), `the row of ${c.input.session}`);
+      const events = bot.page.locator('[data-ux-region="events"]');
+      await bot.click(events.getByRole('radio', { name: new RegExp(`^${c.input.filter}\\b`) }), `the ${c.input.filter} filter`);
+    },
+    target: (page, c) => page.locator('[data-ux-region="events"] tbody tr').filter({ hasText: c.truth.row as string }),
+    async truth(page, c) {
+      // What the row shows on the screen: a hidden cell does not count.
+      const row = page.locator('[data-ux-region="events"] tbody tr').filter({ hasText: c.truth.row as string });
+      if ((await row.count()) !== 1) return false;
+      const text = await row.innerText();
+      return text.includes(c.truth.agent as string) && text.includes(c.truth.by as string);
     },
   },
 

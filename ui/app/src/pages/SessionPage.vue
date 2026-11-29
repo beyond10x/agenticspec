@@ -37,6 +37,17 @@ watch(row, async (r, before) => {
 });
 const kpis = computed(() => row.value?.kpis);
 
+// The note "n refused" of the Tool calls tile leads to the refused calls: the event log shows its
+// decisions and comes into view, and the keyboard goes on from its filter (UXF-026).
+const log = ref<InstanceType<typeof EventLog> | null>(null);
+const eventsCard = ref<HTMLElement | null>(null);
+async function showRefused() {
+  await log.value?.show('decision');
+  await nextTick();
+  eventsCard.value?.scrollIntoView({ block: 'start' });
+  eventsCard.value?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus({ preventScroll: true });
+}
+
 const models = computed(() => {
   const k = kpis.value;
   if (!k) return [];
@@ -118,6 +129,8 @@ const blocks = computed(() => (layoutB && gaps.value > 0 && !props.embed ? ['row
         <StatTile label="Cache hit share" :value="percent(row.cache_hit_share)" :note="`${int(row.busts)} ${row.busts === 1 ? 'bust' : 'busts'}`" />
         <StatTile
           label="Tool calls"
+          :note-action="!!row.refused_tool_calls && part === 'all'"
+          @note="showRefused"
           :value="int(row.tool_calls)"
           :note="row.refused_tool_calls ? `${int(row.refused_tool_calls)} refused` : 'none refused'"
         />
@@ -165,10 +178,11 @@ const blocks = computed(() => (layoutB && gaps.value > 0 && !props.embed ? ['row
         </div>
       </div>
 
-      <div v-if="part !== 'timeline'" class="card section-gap" data-ux-region="events">
+      <div v-if="part !== 'timeline'" ref="eventsCard" class="card section-gap events" data-ux-region="events">
         <div class="card-head"><h2>Events</h2></div>
         <div class="log">
           <EventLog
+            ref="log"
             :session-id="sessionId"
             :lanes="s.lanes.value"
             :selected="selected"
@@ -239,7 +253,8 @@ h1.small {
 }
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  /* Six tiles in one row, or three in two: never five and one alone (UXF-031). */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
 }
 .grid-2 {
@@ -251,11 +266,19 @@ h1.small {
 .flush {
   margin-top: 6px;
 }
+.events {
+  scroll-margin-top: 72px;
+}
 .log {
   margin-top: 12px;
 }
 .embed .head {
   margin-bottom: 14px;
+}
+@media (max-width: 960px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 @media (max-width: 900px) {
   .grid-2 {
@@ -263,19 +286,34 @@ h1.small {
   }
 }
 @media (max-width: 720px) {
+  /* On a phone the cost stands beside the title, and the meta line under both, so the first lanes
+     of the timeline are in view when the session opens. */
   .head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'title hero' 'meta meta';
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+  .titles {
+    display: contents;
   }
   h1 {
+    grid-area: title;
     white-space: normal;
   }
+  .meta {
+    grid-area: meta;
+    margin-top: 0;
+  }
   .hero {
-    text-align: left;
+    grid-area: hero;
   }
   .hero-value {
     font-size: 32px;
+  }
+  .hero-note {
+    display: none;
   }
   .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -1,0 +1,67 @@
+{
+  "scenario": "agent-lane",
+  "variant": "A",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "theme": "dark",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "agent-lane-1280x720-dark-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the row of Port the store",
+      "shot": "agent-lane-1280x720-dark-01.jpg",
+      "full": "agent-lane-1280x720-dark-01-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ]
+    },
+    {
+      "label": "after the lane of Sub-agent 1",
+      "shot": "agent-lane-1280x720-dark-02.jpg",
+      "full": "agent-lane-1280x720-dark-02-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ]
+    },
+    {
+      "label": "completion",
+      "shot": "agent-lane-1280x720-dark-03.jpg",
+      "full": "agent-lane-1280x720-dark-03-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 2,
+    "screen_only.looks": 3,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 1,
+    "reading_load.max": 142,
+    "reading_load.median": 141,
+    "layout_shift.score": 0.0002
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the row of Port the store: 1",
+    "act the row of Port the store",
+    "look the lane of Sub-agent 1: 1",
+    "act the lane of Sub-agent 1",
+    "look the target: 1"
+  ]
+}

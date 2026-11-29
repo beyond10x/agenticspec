@@ -1,0 +1,89 @@
+{
+  "scenario": "refused-call",
+  "variant": "A",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "theme": "light",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "refused-call-1280x720-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the row of Port the store",
+      "shot": "refused-call-1280x720-light-01.jpg",
+      "full": "refused-call-1280x720-light-01-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ]
+    },
+    {
+      "label": "scroll toward the Decisions filter",
+      "shot": "refused-call-1280x720-light-02.jpg",
+      "full": "refused-call-1280x720-light-02-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ]
+    },
+    {
+      "label": "after the Decisions filter",
+      "shot": "refused-call-1280x720-light-03.jpg",
+      "full": "refused-call-1280x720-light-03-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -43..-28 of -41..149)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -44..-27 of -41..149)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "shot": "refused-call-1280x720-light-04.jpg",
+      "full": "refused-call-1280x720-light-04-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -43..-28 of -41..149)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -44..-27 of -41..149)"
+      ]
+    },
+    {
+      "label": "completion",
+      "shot": "refused-call-1280x720-light-05.jpg",
+      "full": "refused-call-1280x720-light-05-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -135..-120 of -133..57)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -136..-119 of -133..57)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 4,
+    "screen_only.looks": 5,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 2,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 169,
+    "reading_load.median": 159,
+    "layout_shift.score": 0.0002
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the row of Port the store: 1",
+    "act the row of Port the store",
+    "look the Decisions filter: 3",
+    "scroll 444.6875",
+    "look the Decisions filter: 1",
+    "act the Decisions filter",
+    "look the target: 3",
+    "scroll 92.375",
+    "look the target: 1"
+  ]
+}

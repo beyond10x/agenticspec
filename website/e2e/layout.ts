@@ -84,9 +84,17 @@ export interface AxeHit {
   first: string;
 }
 
-/** Serious and critical axe-core violations of the page under the adapter's tags. */
-export async function axeHits(page: Page): Promise<AxeHit[]> {
-  const r = await new AxeBuilder({page}).withTags(adapter.axe_tags).analyze();
+/**
+ * The axe-core rules whose result depends on the width of the viewport: a box scrolls sideways, a
+ * control shrinks. The page sweep runs every rule once per page and theme and only these at the
+ * other viewports (S-04, T1): a full scan costs about 2.5 s, these about 0.5 s.
+ */
+export const LAYOUT_RULES = ['scrollable-region-focusable', 'target-size'];
+
+/** Serious and critical axe-core violations of the page under the adapter's tags, or of `rules` only. */
+export async function axeHits(page: Page, rules?: string[]): Promise<AxeHit[]> {
+  const b = new AxeBuilder({page});
+  const r = await (rules ? b.withRules(rules) : b.withTags(adapter.axe_tags)).analyze();
   return r.violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
     .map((v) => ({id: v.id, impact: v.impact ?? '', nodes: v.nodes.length, first: v.nodes[0]?.target.join(' ') ?? ''}));
@@ -120,13 +128,16 @@ function digest(): string {
  * viewport and a theme is kept on disk under target/site-ux/axe/<digest of the build>/ and read by every later
  * test and run. A scan costs up to 5 s, and the same page is opened by many runs.
  */
-export async function axeOnce(page: Page, theme: string, state = ''): Promise<AxeHit[]> {
+export async function axeOnce(page: Page, theme: string, state = '', rules?: string[]): Promise<AxeHit[]> {
   const key = `${sitePath(page)}${state ? `#${state}` : ''}`.replace(/[^A-Za-z0-9_-]+/g, '_');
   const vp = page.viewportSize();
-  const dir = `${OUT}axe/${digest()}/${vp?.width}x${vp?.height}-${theme}/`;
+  const dir = `${OUT}axe/${digest()}/${vp?.width}x${vp?.height}-${theme}${rules ? `-${rules.join('+')}` : ''}/`;
   const f = `${dir}${key}.json`;
   if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8'));
-  const hits = await axeHits(page);
+  // A full scan of the same state answers a scan of some rules too.
+  const full = `${OUT}axe/${digest()}/${vp?.width}x${vp?.height}-${theme}/${key}.json`;
+  if (rules && existsSync(full)) return (JSON.parse(readFileSync(full, 'utf8')) as AxeHit[]).filter((h) => rules.includes(h.id));
+  const hits = await axeHits(page, rules);
   mkdirSync(dir, {recursive: true});
   const tmp = `${f}.${process.pid}`;
   writeFileSync(tmp, JSON.stringify(hits));

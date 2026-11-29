@@ -8,7 +8,7 @@
 #   ess specify validate --path design/ess-repro/missing-row-before-state
 #
 # answers `conflicting_declaration`: "`no-upstream` answers at step 4 of the precedence order
-# before `gateway-not-serving`, declared above it, wherever both hold" (ess 0.99.2). With the
+# before `gateway-not-serving`, declared above it, wherever both hold" (ess 0.99.2 to 0.99.17). With the
 # refusal declared second the file validates, and a draining gateway records NoUpstream for a call
 # on a missing upstream. Dropping the missing-row branch is refused as `non_exhaustive_branches`;
 # reading the missing upstream through a row set (`entity`, `where`, `exists: false`) leaves it

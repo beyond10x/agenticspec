@@ -5,7 +5,7 @@
 #
 #   ess specify validate --path design/ess-repro/guard-through-two-relations
 #
-# answers `invalid type: sequence, expected a string` (ess 0.99.2 and 0.99.14); with the guard's
+# answers `invalid type: sequence, expected a string` (ess 0.99.2, 0.99.14 and 0.99.17); with the guard's
 # `via` as `input.workload_id` alone the file validates, and the guard can then read only the
 # workload's own fields. A row-set guard (`entity`, `where`) has no way to name the sandbox the
 # workload references either. Until a guard can follow two references, the blocks leave
