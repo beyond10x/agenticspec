@@ -5,10 +5,8 @@ summary: >-
   seats, a work queue) and the claims on it. A claim waits in the queue until the pool grants it,
   holds for at most its time limit, and ends released, expired or killed; its holder may withdraw
   it while it is queued. A claim over capacity waits; it is never refused for that. The queue
-  publishes when each claim joined it (queued_at), the order the pool grants in.
-
-# UNMAPPED: a grant out of queue order is not refused; it needs a row-set guard over the queued
-# claims of the pool. The scheduler keeps the order (consumer gap G10).
+  publishes when each claim joined it (queued_at), the order the pool grants in: a grant while an
+  earlier claim of the pool still waits is refused.
 
 naming:
   wire: resource
@@ -63,8 +61,9 @@ entities:
       - name: time_limit_seconds
         type: Integer
       # UNMAPPED: the pool sets `held_until` when it grants the claim; that it equals the grant
-      # instant plus `time_limit_seconds` is not checked (no value expression adds a stored
-      # Integer to `now` here).
+      # instant plus `time_limit_seconds` is not checked. ESS limit (0.99.17): the claim is the
+      # grant's `affects:` row, whose `sets:` take no `{expr: …}` (ESS-COMMAND-009), and a guard
+      # compares a fact with one constant offset only, not `now` plus a stored Integer.
       - name: queued_at
         type: Timestamp
         summary: When the claim joined the queue; the pool grants queued claims in this order.
@@ -151,6 +150,9 @@ errors:
 
   - name: agentic.resource.ClaimNotQueued
     summary: The claim is not waiting in the queue.
+
+  - name: agentic.resource.NotFirstInQueue
+    summary: A claim of the same pool that joined the queue earlier is still waiting; the pool grants in queue order.
 
   - name: agentic.resource.ClaimNotHeld
     summary: The claim does not hold a unit.
@@ -280,10 +282,16 @@ commands:
         error: agentic.resource.UnknownPool
         payload:
           agentic.resource.UnknownPool: {pool_id: input.pool_id}
-      - name: pool-full
-        when_subject:
-          predicate: held >= capacity
-        error: agentic.resource.PoolFull
+      # Never answers: unknown-pool answers first. ESS 0.99.17 requires it all the same
+      # (ESS-COMMAND-005): pool-full reads the pool through `input.pool_id`, because a command
+      # that tests a row set (out-of-order) takes no `when_subject` guard (ESS-COMMAND-009).
+      - name: missing-pool
+        when_related:
+          via: input.pool_id
+          exists: false
+        error: agentic.resource.UnknownPool
+        payload:
+          agentic.resource.UnknownPool: {pool_id: input.pool_id}
       - name: unknown-claim
         when_related:
           via: input.claim_id
@@ -291,6 +299,11 @@ commands:
         error: agentic.resource.UnknownClaim
         payload:
           agentic.resource.UnknownClaim: {claim_id: input.claim_id}
+      - name: pool-full
+        when_related:
+          via: input.pool_id
+          predicate: held >= capacity
+        error: agentic.resource.PoolFull
       - name: other-pool
         when_related:
           via: input.claim_id
@@ -301,6 +314,23 @@ commands:
           via: input.claim_id
           predicate: state != Queued
         error: agentic.resource.ClaimNotQueued
+      # Queue order: no claim of the same pool that joined the queue earlier is still queued.
+      - name: out-of-order
+        when_related:
+          entity: agentic.resource.Claim
+          where:
+            all:
+              - claim_id == input.claim_id
+              - exists:
+                  in: {entity: agentic.resource.Claim}
+                  as: earlier
+                  that:
+                    all:
+                      - earlier.pool_id == pool_id
+                      - earlier.state == Queued
+                      - earlier.queued_at < queued_at
+          exists: true
+        error: agentic.resource.NotFirstInQueue
       - name: granted
         updates: agentic.resource.Pool
         instance: pool_id

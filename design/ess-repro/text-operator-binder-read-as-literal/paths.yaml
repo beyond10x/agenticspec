@@ -1,0 +1,76 @@
+# A sandbox lets a workload write under the directories it lists: a write to `/work/a.txt` is
+# allowed when `/work/` is listed. The guard tests each listed prefix against the input with
+# `starts_with`, the binder of the stored list as its operand:
+#
+#   ess specify validate --path design/ess-repro/text-operator-binder-read-as-literal
+#
+# answers `valid` (ess 0.99.17), and
+#
+#   ess specify inspect --path design/ess-repro/text-operator-binder-read-as-literal \
+#     repro.paths.CheckWrite --format json
+#
+# shows the operand as the text literal `"starts_with": "p"`: the binder is read as the text `p`,
+# so every write is denied, with no refusal. `starts_with`, `ends_with` and `contains` take a
+# text literal only; until they take a binder (or the binder is refused), the blocks match a
+# writable path and an egress host exactly (`UNMAPPED` in blocks/8-place/sandbox.yaml).
+domain: repro.paths
+
+types:
+  - {name: repro.paths.SandboxId, kind: newtype, of: Uuid}
+
+entities:
+  - name: repro.paths.Sandbox
+    identity: {name: sandbox_id, type: repro.paths.SandboxId}
+    fields:
+      - {name: writable_prefixes, type: List<String>}
+    lifecycle:
+      initial: Active
+      states: [Active]
+      terminal: [Active]
+
+actors:
+  - name: repro.paths.Enforcer
+    may: [repro.paths.DefineSandbox, repro.paths.CheckWrite]
+
+events:
+  - name: repro.paths.SandboxDefined
+    fields:
+      - {name: sandbox_id, type: repro.paths.SandboxId}
+
+errors:
+  - name: repro.paths.UnknownSandbox
+  - name: repro.paths.WriteDenied
+
+commands:
+  - name: repro.paths.DefineSandbox
+    input:
+      - name: writable_prefixes
+        type: List<String>
+        example: ["/work/"]
+    outcomes:
+      - name: defined
+        creates: repro.paths.Sandbox
+        instance: sandbox_id
+        sets:
+          writable_prefixes: input.writable_prefixes
+        emits: [repro.paths.SandboxDefined]
+        payload:
+          repro.paths.SandboxDefined: {sandbox_id: {generated: true}}
+
+  - name: repro.paths.CheckWrite
+    input:
+      - {name: sandbox_id, type: repro.paths.SandboxId}
+      - {name: path, type: String}
+    outcomes:
+      - name: unknown
+        unknown_instance: true
+        error: repro.paths.UnknownSandbox
+      - name: denied
+        when_subject:
+          predicate:
+            not:
+              exists: {in: writable_prefixes, as: p, that: {input.path: {starts_with: p}}}
+        error: repro.paths.WriteDenied
+      - name: allowed
+        preserves: repro.paths.Sandbox
+        instance: sandbox_id
