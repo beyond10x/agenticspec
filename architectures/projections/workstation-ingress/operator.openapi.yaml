@@ -2602,7 +2602,7 @@ info:
     authenticated: true
     ingress: operator
   x-ess-provenance:
-    contract_digest: slice-sha256/2:2cae38195854c9acd313f0be077e51e15d778e60718c5fd7c63fd53d36227c65
+    contract_digest: slice-sha256/2:13bc068b5c74b9869406f2c07af7d0be49f7039fbd443a76833d082498caa446
     specification_version: v1
     system: agentic
   x-ess-reached-by: network

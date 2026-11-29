@@ -103,3 +103,5 @@ scenarios:
   - scenarios/store/expire-and-delete.yaml
   - scenarios/store/create-store-refusal-order.yaml
   - scenarios/store/artifact-put-once.yaml
+  - scenarios/store/delete-on-approval.yaml
+  - scenarios/store/delete-not-granted-to-writer.yaml

@@ -111,7 +111,12 @@ types:
 
   - name: agentic.shared.ToolCategory
     kind: enum
-    variants: [Read, Search, Edit, Execute, Network, Spawn, Message, Plan, Other]
+    variants: [Read, Search, Edit, Execute, Network, Spawn, Message, Plan, Delete, Other]
+    naming:
+      summary: >-
+        The category of a tool's calls, and the action class an authority grants and decides on.
+        Delete removes data that cannot be restored: a request of this class that names a store
+        record deletes it only once approved.
 
   - name: agentic.shared.Sharing
     kind: enum

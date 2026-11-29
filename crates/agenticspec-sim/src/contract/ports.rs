@@ -722,13 +722,18 @@ pub fn derive_with(
         // does, so it makes the state wait as well.
         let recorded =
             |s: &str| !term.contains(s) && uses.iter().any(|(n, c)| n == ename && !is_config(c));
+        // A state some binding may leave and the world may leave too (a present record, deleted
+        // by an approval or expired by the store's clock) waits on the world's commands; a state
+        // only bindings leave does not wait (see `passing` below).
         let waiting: BTreeSet<String> = states
             .iter()
             .filter(|s| {
                 let out = exits(s);
                 entered(s)
-                    && out.iter().all(|x| !is_internal(&x.command))
-                    && (out.iter().any(|x| !is_config(&x.command))
+                    && (out.is_empty() || out.iter().any(|x| !is_internal(&x.command)))
+                    && (out
+                        .iter()
+                        .any(|x| !is_config(&x.command) && !is_internal(&x.command))
                         || reports_into(s).iter().any(|c| !is_config(c))
                         || recorded(s))
             })
@@ -787,7 +792,9 @@ pub fn derive_with(
             }
             let mut accepting = rests || ends || out.iter().all(|x| is_config(&x.command));
             for x in out {
-                if is_config(&x.command) {
+                // A binding's command ends the conversation from outside the port: the state may
+                // be the last one the world sees.
+                if is_config(&x.command) || is_internal(&x.command) {
                     accepting = true;
                     continue;
                 }

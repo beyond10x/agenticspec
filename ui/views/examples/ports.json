@@ -208,7 +208,6 @@
       "agentic.store.ReturnRecord"
     ],
     "agentic.store.Writer": [
-      "agentic.store.DeleteRecord",
       "agentic.store.PutRecord",
       "agentic.store.ReviseRecord"
     ],
@@ -275,6 +274,7 @@
   "bindings": {
     "allow-tool-call-on-approval": "agentic.harness.DecideToolCall",
     "decide-tool-call-on-decision": "agentic.harness.DecideToolCall",
+    "delete-record-on-approval": "agentic.store.DeleteRecord",
     "deny-tool-call-on-rejection": "agentic.harness.DecideToolCall",
     "start-inference-on-admitted-call": "agentic.model.StartInference"
   },
@@ -780,7 +780,7 @@
         "agentic.store.AnswerQuery": "report",
         "agentic.store.ConfirmPut": "report",
         "agentic.store.CreateStore": "intent",
-        "agentic.store.DeleteRecord": "report",
+        "agentic.store.DeleteRecord": "internal",
         "agentic.store.ExpireRecord": "report",
         "agentic.store.FailGet": "report",
         "agentic.store.FailPut": "report",
@@ -1343,10 +1343,9 @@
       "intent_event": "agentic.store.PutRequested",
       "kind": "Outbound",
       "name": "store.record",
-      "protocol": "(PutRecord | ReviseRecord) (ConfirmPut (DeleteRecord | ExpireRecord) | FailPut)",
+      "protocol": "(PutRecord | ReviseRecord) (ConfirmPut ExpireRecord? | FailPut)",
       "reports": [
         "agentic.store.ConfirmPut",
-        "agentic.store.DeleteRecord",
         "agentic.store.ExpireRecord",
         "agentic.store.FailPut"
       ],
@@ -1467,5 +1466,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "bc548bbee9698d2e91250327d9adea227f2892c63c4fb895916f62c8b79868dc"
+  "sources_sha256": "d8ee55ef17f718479cded1c2996f4a52ffd1988e5ac286d2a732902a363fbf02"
 }

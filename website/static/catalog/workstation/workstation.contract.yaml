@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: workstation
-ports_digest: bc548bbee9698d2e91250327d9adea227f2892c63c4fb895916f62c8b79868dc
+ports_digest: d8ee55ef17f718479cded1c2996f4a52ffd1988e5ac286d2a732902a363fbf02
 ports:
   - port: sandbox.sandbox
     part: box

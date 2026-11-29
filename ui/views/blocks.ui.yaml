@@ -1446,6 +1446,7 @@ widgets:
           - approval_delegation
           - {field: resolved_at, as: timestamp}
           - grant_id
+          - record_id
           - {field: state, as: badge}
   agentic.authority.Grants:
     summary: "Rows of the view agentic.authority.Grants over Grant, keyed by grant_id."
@@ -1511,6 +1512,7 @@ widgets:
           - {field: decider, as: badge}
           - delegation
           - {field: decided_at, as: timestamp}
+          - record_id
   agentic.channel.ChannelMessages:
     summary: "Rows of the view agentic.channel.ChannelMessages over Message, keyed by message_id."
     params:
