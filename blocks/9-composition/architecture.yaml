@@ -25,8 +25,8 @@ types:
 
   # The blocks a part may instantiate. "The blocks" lists the block domains; a pool is the
   # resource block's pool (the example's `builds: {block: resource, kind: pool}`).
-  # Trigger and Schedule (agentic.trigger) are parts: what wakes an agent part is part of the
-  # setup, and a link carrying Trigger says which agent part it wakes.
+  # Trigger and Schedule (agentic.trigger) are parts: what wakes an agent, runtime or process
+  # part is part of the setup, and a link carrying Trigger says which part it wakes.
   # Knowledge is a part (an agent is given it). Authority (a grant, a budget, a policy), Work (a
   # spec, a body of evidence), Experiment (a comparison of runs) and Kpi (a measure the owner
   # reads) are parts too: the ladder's architectures place them, and links say who reads them.
@@ -51,8 +51,8 @@ types:
 
   # What a link carries. The example writes `carries: question`, `order`, `claim`; a link with no
   # `carries:` (`worker -> gateway`) is a model call, and `owner -> operator over chat` a prompt.
-  # Trigger: a trigger or schedule part wakes an agent or runtime part. Review: a task reported done goes to
-  # a reviewer agent. Handoff: one agent hands its result to the next. Call: an agent runs a tool.
+  # Trigger: a trigger or schedule part wakes an agent, runtime or process part. Review: a task
+  # reported done goes to a reviewer agent. Handoff: one agent hands its result to the next. Call: an agent runs a tool.
   # Context: knowledge or a contract is given to an agent. Grant: an authority part permits an
   # agent. Proposal: an agent proposes a change to its owner. Spec: a written task goes to work
   # or to an agent. Checkout: a workspace is checked out for a run. Result: a run reports to an
@@ -222,10 +222,18 @@ types:
       - {name: predicate, type: String}
 
   # The ingress: how an architecture exposes interfaces to the outside. Source: design/ingress.md
-  # (I1, I7, I8). An ingress names its audience (a principal part), one interface (what the
-  # audience may use) and one or more exports (over which protocol). Its interface is resolved
-  # by the contract derivation into operations, each a command, a view, a feed (an event) or a
-  # metric (a KPI of the catalogue).
+  # (I1, I7, I8). An ingress names its audience (a principal part, or an implied audience), one
+  # interface (what the audience may use) and one or more exports (over which protocol). Its
+  # interface is resolved by the contract derivation into operations, each a command, a view, a
+  # feed (an event) or a metric (a KPI of the catalogue).
+  # The implied audiences of the default control plane (docs/contract.md): `control.operator`
+  # (Operator, a human) and `control.monitor` (Monitor, a service). They are principal parts of
+  # the contract only, never parts of the architecture, under the reserved path `control`; no
+  # other audience under that path exists, so the type is closed.
+  - name: agentic.architecture.ImpliedAudience
+    kind: enum
+    variants: [Operator, Monitor]
+
   - name: agentic.architecture.OperationKind
     kind: enum
     variants: [Command, View, Feed, Metric]
@@ -245,13 +253,15 @@ types:
       - {name: kind, type: agentic.architecture.OperationKind}
       - {name: name, type: String}
 
-  # One ingress of a contract: the audience, whether callers authenticate, the protocols of its
-  # exports and the operations its interface resolves to. Derived, never authored.
+  # One ingress of a contract: the audience (a principal part or an implied audience, as on the
+  # Ingress), whether callers authenticate, the protocols of its exports and the operations its
+  # interface resolves to. Derived, never authored.
   - name: agentic.architecture.ContractIngress
     kind: struct
     fields:
       - {name: ingress_id, type: agentic.shared.IngressId}
-      - {name: audience_part_id, type: agentic.shared.PartId}
+      - {name: audience_part_id, type: Optional<agentic.shared.PartId>}
+      - {name: implied_audience, type: Optional<agentic.architecture.ImpliedAudience>}
       - {name: authenticated, type: Boolean}
       - {name: protocols, type: List<agentic.architecture.ExportProtocol>}
       - {name: operations, type: List<agentic.architecture.ContractOperation>}
@@ -446,10 +456,9 @@ entities:
   #
   # The part path is the part's name, copied from the part when the placement is recorded. A
   # nested architecture (story architecture-references, `team.lead`) is lowered to these commands
-  # flat, its parts named by their path, so `team.lead` is the name of one part here.
-  # UNMAPPED: a nested part as a part of its own (a part kind that is an architecture) does not
-  # exist in this block yet. Taken: the flat lowering above, until story
-  # architecture-references gives the block one.
+  # flat, its parts named by their path, so `team.lead` is the name of one part here. A part of
+  # kind Architecture is not placed itself: what runs is the parts of the document it refers to,
+  # each placed under its flattened path.
   #
   # The instance is the 1-based copy of a part that runs several (`count` above 1, or `per`
   # another part), absent for a placement on the part as a whole.
@@ -550,11 +559,12 @@ entities:
       terminal: [Recorded]
 
   # An ingress of an architecture (design/ingress.md I1, I3, I6): for whom it is reachable from
-  # outside. `audience_part_id` is a principal part of the same architecture; `interface` holds
-  # the interface's selection rules as written (`scope`, `commands`, `views`, `feeds`,
-  # `metrics`), as a patch rule keeps its text: the contract derivation reads them. Callers
-  # authenticate unless `authenticated` is false, which the document's check admits only for an
-  # interface without commands. Immutable once added, like a part.
+  # outside. Its audience is exactly one of `audience_part_id`, a principal part of the same
+  # architecture, and `implied_audience`, one of the implied audiences of the default control
+  # plane; `interface` holds the interface's selection rules as written (`scope`, `commands`,
+  # `views`, `feeds`, `metrics`), as a patch rule keeps its text: the contract derivation reads
+  # them. Callers authenticate unless `authenticated` is false, which the document's check admits
+  # only for an interface without commands. Immutable once added, like a part.
   - name: agentic.architecture.Ingress
     naming:
       summary: For whom an architecture is reachable from outside, what that audience may use, and whether callers authenticate.
@@ -564,7 +574,8 @@ entities:
     fields:
       - {name: architecture_id, type: agentic.shared.ArchitectureId}
       - {name: name, type: agentic.shared.Name}
-      - {name: audience_part_id, type: agentic.shared.PartId}
+      - {name: audience_part_id, type: Optional<agentic.shared.PartId>}
+      - {name: implied_audience, type: Optional<agentic.architecture.ImpliedAudience>}
       - {name: authenticated, type: Boolean}
       - {name: interface, type: String}
     relations:
@@ -623,14 +634,16 @@ actors:
         knowledge, processes, KPIs, sandboxes and architectures, drains and stops gateways,
         closes channels, revokes grants and delegations, enables and disables triggers and
         schedules, revises knowledge and places workloads. What the deployer issues is configuration; nothing outside the system waits
-        on it. UNMAPPED: the deployer also issues the commands that set these up
-        (RegisterPrincipal, DefineAgent, DefineKpi, OpenChannel, ...); listing them here made
-        the synthesis of the conformance suite about 30 s slower (a caller witness per command),
-        and the derivation of ports reads only the commands that move a state on.
+        on it. It registers the principals of the architecture document, so the principal block
+        has an actor for each of its commands. UNMAPPED: the deployer also issues the other
+        commands that set these up (DefineAgent, DefineKpi, OpenChannel, ...); listing them all
+        here made the synthesis of the conformance suite about 30 s slower (a caller witness per
+        command), and the derivation of ports reads only the commands that move a state on.
     attributes:
       - {name: party, type: agentic.channel.PartyId}
       - {name: party_kind, type: agentic.channel.PartyKind}
     may:
+      - agentic.principal.RegisterPrincipal
       - agentic.principal.RetirePrincipal
       - agentic.delegation.RevokeDelegation
       - agentic.model.RetireModel
@@ -697,7 +710,7 @@ errors:
   - name: agentic.architecture.TriggerSourceNotTrigger
     summary: A link carrying Trigger starts at a trigger or schedule part, and the part named is neither; nothing was added.
   - name: agentic.architecture.TriggerTargetNotAgent
-    summary: A link carrying Trigger wakes an agent part, and the part named is not one; nothing was added.
+    summary: A link carrying Trigger wakes an agent, runtime or process part, and the part named is none of them; nothing was added.
   - name: agentic.architecture.SelfReference
     summary: A link, a per or an acts-for names the part itself, and nothing changed.
   - name: agentic.architecture.NotAChannel
@@ -740,6 +753,10 @@ errors:
     summary: The architecture already has an ingress of this name, and nothing was added.
   - name: agentic.architecture.AudienceNotPrincipal
     summary: The audience of an ingress is a principal part, and the part named is not one; nothing was added.
+  - name: agentic.architecture.NoAudience
+    summary: An ingress names its audience, a principal part or an implied audience, and this one names neither; nothing was added.
+  - name: agentic.architecture.TwoAudiences
+    summary: An ingress names one audience, and this one names both a part and an implied audience; nothing was added.
   - name: agentic.architecture.NoSuchIngress
     summary: No ingress has this id, and nothing was added.
   - name: agentic.architecture.ExportExists
@@ -843,7 +860,8 @@ events:
       - {name: ingress_id, type: agentic.shared.IngressId}
       - {name: architecture_id, type: agentic.shared.ArchitectureId}
       - {name: name, type: agentic.shared.Name}
-      - {name: audience_part_id, type: agentic.shared.PartId}
+      - {name: audience_part_id, type: Optional<agentic.shared.PartId>}
+      - {name: implied_audience, type: Optional<agentic.architecture.ImpliedAudience>}
   - name: agentic.architecture.ExportAdded
     fields:
       - {name: export_id, type: agentic.shared.ExportId}
@@ -1077,6 +1095,7 @@ commands:
               - kind != Trigger
               - kind != Schedule
         error: agentic.architecture.TriggerSourceNotTrigger
+      # A trigger wakes a part that runs: an agent, a runtime or a process.
       - name: trigger-target-not-agent
         when_related:
           via: input.to_part_id
@@ -1084,6 +1103,8 @@ commands:
             all:
               - input.carries == Trigger
               - kind != Agent
+              - kind != Runtime
+              - kind != Process
         error: agentic.architecture.TriggerTargetNotAgent
       - name: target-cannot-answer
         when_related:
@@ -1136,24 +1157,23 @@ commands:
       - {name: coordination, type: agentic.architecture.Coordination}
       - {name: start_stagger, type: Optional<Duration>}
     outcomes:
+      # The part is the subject, as on SetActsFor: its own guards answer before the
+      # architecture's, and a missing part answers no-such-part alone.
       - name: no-such-part
         unknown_instance: true
         error: agentic.architecture.NoSuchPart
+      - name: foreign-part
+        when_subject: {predicate: architecture_id != input.architecture_id}
+        error: agentic.architecture.ForeignPart
+      - name: not-an-agent
+        when_subject: {predicate: kind != Agent}
+        error: agentic.architecture.SwarmNeedsAgent
       - name: no-such-architecture
         when_related: {via: input.architecture_id, exists: false}
         error: agentic.architecture.NoSuchArchitecture
-      - name: missing-part
-        when_related: {via: input.part_id, exists: false}
-        error: agentic.architecture.NoSuchPart
-      - name: foreign-part
-        when_related: {via: input.part_id, predicate: architecture_id != input.architecture_id}
-        error: agentic.architecture.ForeignPart
       - name: retired
         when_related: {via: input.architecture_id, predicate: state == Retired}
         error: agentic.architecture.RetiredArchitecture
-      - name: not-an-agent
-        when_related: {via: input.part_id, predicate: kind != Agent}
-        error: agentic.architecture.SwarmNeedsAgent
       - name: set
         updates: agentic.architecture.Part
         instance: part_id
@@ -1192,6 +1212,10 @@ commands:
       - name: no-such-architecture
         when_related: {via: input.architecture_id, exists: false}
         error: agentic.architecture.NoSuchArchitecture
+      # Never answers: no-such-part answers first. ESS 0.99.2 requires it all the same
+      # (ESS-COMMAND-005: foreign-part reads the row input.part_id names, and a missing row
+      # needs an outcome of its own), and a subject guard in its place is refused beside the
+      # row-set test of not-reached (ESS-COMMAND-009).
       - name: missing-part
         when_related: {via: input.part_id, exists: false}
         error: agentic.architecture.NoSuchPart
@@ -1238,7 +1262,8 @@ commands:
   # Freeze the current parts, links and border into a revision. Refused when nothing is declared,
   # when an agent part has no path to a model, when a question has no party that may answer (an
   # agent it goes to acts for no principal and forwards to none, in an architecture that has a
-  # principal part), and when a gateway part links to no model.
+  # principal part), when a gateway part links to no model, and when a border part is reached by
+  # no principal part in an architecture that has one.
   - name: agentic.architecture.CommitRevision
     naming:
       display: Commit an architecture revision
@@ -1337,6 +1362,34 @@ commands:
                         - link.to_kind == Model
           exists: true
         error: agentic.architecture.GatewayWithoutModel
+      # SetBorder tests its rule when it runs, so a part put on the border before the first
+      # principal part was added is tested here again: in an architecture that has a principal
+      # part, every border part is reached by a link from a principal part or a link carrying
+      # Grant.
+      - name: not-reached-by-principal
+        when_related:
+          entity: agentic.architecture.Part
+          where:
+            all:
+              - architecture_id == input.architecture_id
+              - on_border == true
+              - exists:
+                  in: {entity: agentic.architecture.Part}
+                  as: principal
+                  that:
+                    all:
+                      - principal.architecture_id == architecture_id
+                      - principal.kind == Principal
+              - not:
+                  exists:
+                    in: {entity: agentic.architecture.Link}
+                    as: link
+                    that:
+                      all:
+                        - link.to_part_id == part_id
+                        - any: [link.from_kind == Principal, link.carries == Grant]
+          exists: true
+        error: agentic.architecture.NotReachedByPrincipal
       - name: committed
         creates: agentic.architecture.ArchitectureRevision
         instance: revision_id
@@ -1700,9 +1753,11 @@ commands:
             digest: {generated: true}
 
   # Declare an ingress of an architecture: its name, its audience (a principal part of the same
-  # architecture), whether callers authenticate, and its interface's rules as written. The
-  # document's check (`agenticspec sim check`) holds the rules an ingress's interface and exports
-  # must keep together; this command keeps the rules of its own rows.
+  # architecture, or an implied audience of the default control plane, never both), whether
+  # callers authenticate, and its interface's rules as written. An audience that is neither names
+  # a part that does not exist, and is refused. The document's check (`agenticspec sim check`)
+  # holds the rules an ingress's interface and exports must keep together; this command keeps the
+  # rules of its own rows.
   - name: agentic.architecture.AddIngress
     naming:
       display: Add an ingress
@@ -1710,10 +1765,19 @@ commands:
       - {name: ingress_id, type: agentic.shared.IngressId}
       - {name: architecture_id, type: agentic.shared.ArchitectureId}
       - {name: name, type: agentic.shared.Name}
-      - {name: audience_part_id, type: agentic.shared.PartId}
+      - {name: audience_part_id, type: Optional<agentic.shared.PartId>}
+      - {name: implied_audience, type: Optional<agentic.architecture.ImpliedAudience>}
       - {name: authenticated, type: Boolean}
       - {name: interface, type: String}
     outcomes:
+      - name: no-audience
+        when:
+          all: [not defined(audience_part_id), not defined(implied_audience)]
+        error: agentic.architecture.NoAudience
+      - name: two-audiences
+        when:
+          all: [defined(audience_part_id), defined(implied_audience)]
+        error: agentic.architecture.TwoAudiences
       - name: no-such-architecture
         when_related: {via: input.architecture_id, exists: false}
         error: agentic.architecture.NoSuchArchitecture
@@ -1745,6 +1809,7 @@ commands:
           architecture_id: input.architecture_id
           name: input.name
           audience_part_id: input.audience_part_id
+          implied_audience: input.implied_audience
           authenticated: input.authenticated
           interface: input.interface
         emits: [agentic.architecture.IngressAdded]
@@ -1754,6 +1819,7 @@ commands:
             architecture_id: input.architecture_id
             name: input.name
             audience_part_id: input.audience_part_id
+            implied_audience: input.implied_audience
 
   # Export an ingress over one protocol; each protocol at most once per ingress.
   - name: agentic.architecture.AddExport
@@ -1941,9 +2007,10 @@ views:
       - {name: ingress_id, type: agentic.shared.IngressId}
       - {name: architecture_id, type: agentic.shared.ArchitectureId}
       - {name: name, type: agentic.shared.Name}
-      - {name: audience_part_id, type: agentic.shared.PartId}
+      - {name: audience_part_id, type: Optional<agentic.shared.PartId>}
       - name: audience_name
         type: Optional<agentic.shared.Name>
         field: {related: {via: audience_part_id, field: name}}
+      - {name: implied_audience, type: Optional<agentic.architecture.ImpliedAudience>}
       - {name: authenticated, type: Boolean}
       - {name: interface, type: String}

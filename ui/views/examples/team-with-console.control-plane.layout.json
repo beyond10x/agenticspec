@@ -1597,6 +1597,11 @@
                     "label": "Audience name"
                   },
                   {
+                    "as": "badge",
+                    "field": "implied_audience",
+                    "label": "Implied audience"
+                  },
+                  {
                     "as": "text",
                     "field": "authenticated",
                     "label": "Authenticated"

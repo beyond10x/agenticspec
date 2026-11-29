@@ -1,0 +1,73 @@
+# A trigger wakes a part that runs (design/building-blocks.md, `trigger_target_not_agent`): an
+# agent, a runtime or a process. A schedule part linked to a runtime part and to a process part
+# carrying Trigger adds both links; a link to a gateway part is still refused
+# (trigger-link-to-non-agent.yaml).
+type: ess-scenario/7
+domain: agentic.architecture
+scenario: trigger-to-runtime
+summary: A schedule part linked to a runtime part and to a process part carrying Trigger adds both links, as the design allows.
+
+arrange:
+  - instance: rt
+    entity: agentic.architecture.Architecture
+
+timeline:
+  - at: 2026-11-29T11:00:00Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: scheduled-runtime}
+    outcome: created
+    capture: {instance: rt, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+  - at: 2026-11-29T11:00:01Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-000000000f01
+      architecture_id: {$instance: rt}
+      name: nightly
+      kind: Schedule
+      count: 1
+      settings: [{name: expression, value: "0 2 * * *"}]
+    outcome: added
+  - at: 2026-11-29T11:00:02Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-000000000f02
+      architecture_id: {$instance: rt}
+      name: runner
+      kind: Runtime
+      count: 1
+      settings: [{name: kind, value: job}]
+    outcome: added
+  - at: 2026-11-29T11:00:03Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-000000000f03
+      architecture_id: {$instance: rt}
+      name: release
+      kind: Process
+      count: 1
+      settings: []
+    outcome: added
+  - at: 2026-11-29T11:00:04Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: rt}
+      from_part_id: 00000000-0000-4000-8000-000000000f01
+      to_part_id: 00000000-0000-4000-8000-000000000f02
+      carries: Trigger
+    outcome: added
+  - at: 2026-11-29T11:00:05Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: rt}
+      from_part_id: 00000000-0000-4000-8000-000000000f01
+      to_part_id: 00000000-0000-4000-8000-000000000f03
+      carries: Trigger
+    outcome: added
+
+assert:
+  - view: agentic.architecture.Reach
+    params:
+      architecture_id: {$instance: rt}
+    counts:
+      at_least: 2
+      at_most: 2

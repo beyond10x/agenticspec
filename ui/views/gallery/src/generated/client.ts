@@ -28,7 +28,7 @@ export type AgenticArchitectureArchitecturesRow = { architecture_id?: Value; nam
 export type AgenticArchitectureContractsRow = { border?: Value; contract_id?: Value; digest?: Value; ingress?: Value; invariants?: Value; ports?: Value; revision_id?: Value };
 
 /** The rows of `agentic.architecture.Ingresses`, by the fields the document reads. */
-export type AgenticArchitectureIngressesRow = { architecture_id?: Value; audience_name?: Value; audience_part_id?: Value; authenticated?: Value; ingress_id?: Value; interface?: Value; name?: Value };
+export type AgenticArchitectureIngressesRow = { architecture_id?: Value; audience_name?: Value; audience_part_id?: Value; authenticated?: Value; implied_audience?: Value; ingress_id?: Value; interface?: Value; name?: Value };
 
 /** The rows of `agentic.architecture.Parts`, by the fields the document reads. */
 export type AgenticArchitecturePartsRow = { acts_for_part_id?: Value; architecture_id?: Value; coordination?: Value; count?: Value; kind?: Value; name?: Value; on_border?: Value; part_id?: Value; per_part_id?: Value; settings?: Value; start_stagger?: Value };

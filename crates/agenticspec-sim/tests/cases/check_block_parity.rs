@@ -6,6 +6,9 @@
 
 use super::common::{ARCH, repo_root, yaml};
 use agenticspec_sim::check::{GATE_KPIS, check};
+use agenticspec_sim::contract::derive;
+use agenticspec_sim::contract::ingress::{self, Kpis};
+use agenticspec_sim::contract::ports::PortsFile;
 use serde_json::{Value, json};
 
 fn base() -> Value {
@@ -151,8 +154,87 @@ fn link<'a>(a: &'a mut Value, from: &str, to: &str, carries: &str) -> &'a mut Va
 }
 
 #[test]
+fn a_trigger_link_to_a_runtime_or_a_process_part_is_admitted() {
+    // AddLink trigger-target-not-agent refuses a trigger link to any part but an agent, a
+    // runtime and a process (blocks/scenarios/architecture/trigger-to-runtime.yaml).
+    let mut a = base();
+    a["parts"]["hourly"] = json!({"block": "schedule", "every": "1h"});
+    a["parts"]["runner"] = json!({"block": "runtime", "role": "notify"});
+    a["parts"]["release"] = json!({"block": "process", "steps": 2, "role": "notify"});
+    push_link(
+        &mut a,
+        json!({"from": "hourly", "to": "runner", "carries": "trigger"}),
+    );
+    push_link(
+        &mut a,
+        json!({"from": "hourly", "to": "release", "carries": "trigger"}),
+    );
+    assert_eq!(refused(&a), Vec::<(String, String)>::new());
+    push_link(
+        &mut a,
+        json!({"from": "hourly", "to": "gateway", "carries": "trigger"}),
+    );
+    only(&a, "trigger_target_not_agent", "gateway");
+}
+
+/// The rules of the ingress check that refuse one of `doc`'s ingresses, each with its subject.
+/// A principal port no ingress answers is a refusal of the part, not of an ingress, and is left
+/// out.
+fn ingress_refused(doc: &Value) -> Vec<(String, String)> {
+    let ports = PortsFile::load(&repo_root().join("blocks/ports.json")).unwrap();
+    let kpis = Kpis::load(&repo_root().join("kpis/catalogue.yaml")).unwrap();
+    let contract = derive::derive(doc, &ports).unwrap();
+    let (_, refusals) = ingress::resolve(doc, &contract, &ports, &kpis);
+    refusals
+        .iter()
+        .filter(|r| r.rule != "principal_port_without_ingress")
+        .map(|r| (r.rule.to_string(), r.subject.clone()))
+        .collect()
+}
+
+#[test]
+fn an_ingress_audience_is_a_principal_part_or_an_implied_audience() {
+    // AddIngress admits an audience part that is a principal, or an implied audience
+    // (blocks/scenarios/architecture/implied-audience-ingress.yaml); an audience that names no
+    // part is refused (no-such-audience, NoSuchPart), and the closed ImpliedAudience has no
+    // other name under `control`.
+    let mut a = document("architectures/workstation.yaml");
+    let ingress = |audience: &str| {
+        json!({
+            "audience": audience,
+            "authenticated": false,
+            "interface": {"scope": "all", "views": true},
+            "exports": [{"protocol": "http"}],
+        })
+    };
+    a["ingress"] = json!({
+        "user": ingress("owner"),
+        "operator": ingress("control.operator"),
+        "metrics": ingress("control.monitor"),
+    });
+    assert_eq!(ingress_refused(&a), Vec::<(String, String)>::new());
+    a["ingress"]["guest"] = ingress("stranger");
+    a["ingress"]["root"] = ingress("control.root");
+    let mut rules = ingress_refused(&a);
+    rules.sort();
+    assert_eq!(
+        rules,
+        vec![
+            (
+                "ingress_audience_not_principal".into(),
+                "ingress `guest`".into()
+            ),
+            ("ingress_reserved_audience".into(), "ingress `root`".into()),
+        ]
+    );
+}
+
+#[test]
 fn a_border_part_no_principal_reaches_is_refused() {
-    // SetBorder not-reached, NotReachedByPrincipal: the owner links to the operator only.
+    // SetBorder not-reached, NotReachedByPrincipal: the owner links to the operator only. The
+    // check reads the document as a whole, so a part put on the border before the principal
+    // part was added is refused too, as CommitRevision not-reached-by-principal refuses it
+    // (blocks/scenarios/architecture/border-before-principal.yaml).
     let mut a = base();
     a["border"] = json!(["operator", "worker"]);
     only(&a, "not_reached_by_principal", "worker");
