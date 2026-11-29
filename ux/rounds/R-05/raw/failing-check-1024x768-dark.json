@@ -1,0 +1,67 @@
+{
+  "scenario": "failing-check",
+  "variant": "A",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "theme": "dark",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "failing-check-1024x768-dark-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the row of Port the store",
+      "shot": "failing-check-1024x768-dark-01.jpg",
+      "full": "failing-check-1024x768-dark-01-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "shot": "failing-check-1024x768-dark-02.jpg",
+      "full": "failing-check-1024x768-dark-02-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)"
+      ]
+    },
+    {
+      "label": "completion",
+      "shot": "failing-check-1024x768-dark-03.jpg",
+      "full": "failing-check-1024x768-dark-03-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 381..396 of 383..573)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 380..397 of 383..573)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 2,
+    "screen_only.looks": 3,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 152,
+    "reading_load.median": 142,
+    "layout_shift.score": 0.0002
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the row of Port the store: 1",
+    "act the row of Port the store",
+    "look the target: 3",
+    "scroll 139.890625",
+    "look the target: 1"
+  ]
+}

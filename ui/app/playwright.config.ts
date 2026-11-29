@@ -6,7 +6,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'e2e',
   timeout: 60_000,
-  // A round (ux/round.sh, UX_ROUND set) measures 80 runs (about 4 min); the fast loop has 120 s.
+  // A round (ux/round.sh, UX_ROUND set) measures 90 runs (about 4.5 min); the fast loop has 120 s.
   globalTimeout: process.env.UX_ROUND ? 540_000 : 120_000,
   fullyParallel: true,
   forbidOnly: true,

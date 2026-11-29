@@ -13,7 +13,10 @@ const props = defineProps<{
   higherIsBetter?: boolean | null;
   period?: string;
   trend?: (number | null)[];
+  /** The note is a control: pressing it emits `note` (the Tool calls tile leads to its refused calls). */
+  noteAction?: boolean;
 }>();
+const emit = defineEmits<{ note: [] }>();
 
 const delta = computed(() => {
   const c = props.change;
@@ -42,7 +45,8 @@ const hasTrend = computed(() => (props.trend ?? []).filter((v) => v !== null).le
         <span class="delta" :class="delta.tone">{{ delta.arrow }} {{ delta.text }}</span>
         <span v-if="period" class="muted"> vs {{ period }}</span>
       </div>
-      <div v-if="note" class="line muted">{{ note }}</div>
+      <div v-if="note && noteAction" class="line"><button type="button" class="note-action" @click="emit('note')">{{ note }}</button></div>
+      <div v-else-if="note" class="line muted">{{ note }}</div>
     </div>
   </div>
 </template>
@@ -82,6 +86,19 @@ const hasTrend = computed(() => (props.trend ?? []).filter((v) => v !== null).le
   font-size: 12px;
   line-height: 1.45;
   min-height: 17px;
+}
+.note-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.note-action:hover {
+  color: var(--ink);
 }
 .line {
   overflow-wrap: anywhere;

@@ -1,0 +1,2773 @@
+{
+  "round": "R-05",
+  "phase": "first",
+  "date": "2026-11-29",
+  "commit": "7e9c076+dirty",
+  "gating": {
+    "runs": 28,
+    "complete": 28,
+    "clean": 8,
+    "pass": 8
+  },
+  "measured": {
+    "runs": 42,
+    "complete": 40,
+    "clean": 12,
+    "pass": 12
+  },
+  "problems": {
+    "svg text runs past its svg vertically: text.axis-title \"Running cost\"": [
+      "agent-lane 1024x768 dark (measured)",
+      "agent-lane 1024x768 light (measured)",
+      "agent-lane 1280x720 dark",
+      "agent-lane 1280x720 light",
+      "agent-lane 1440x900 dark",
+      "agent-lane 1440x900 light",
+      "agent-lane 1920x1080 dark (measured)",
+      "agent-lane 1920x1080 light (measured)",
+      "agent-lane 390x844 dark (measured)",
+      "agent-lane 390x844 light (measured)",
+      "back-to-list 1024x768 dark (measured)",
+      "back-to-list 1024x768 light (measured)",
+      "back-to-list 1280x720 dark",
+      "back-to-list 1280x720 light",
+      "back-to-list 1440x900 dark",
+      "back-to-list 1440x900 light",
+      "back-to-list 1920x1080 dark (measured)",
+      "back-to-list 1920x1080 light (measured)",
+      "back-to-list 390x844 dark (measured)",
+      "back-to-list 390x844 light (measured)",
+      "embed-session 1024x768 dark (measured)",
+      "embed-session 1024x768 light (measured)",
+      "embed-session 1280x720 dark",
+      "embed-session 1280x720 light",
+      "embed-session 1440x900 dark",
+      "embed-session 1440x900 light",
+      "embed-session 1920x1080 dark (measured)",
+      "embed-session 1920x1080 light (measured)",
+      "embed-session 390x844 dark (measured)",
+      "embed-session 390x844 light (measured)",
+      "failing-check 1024x768 dark (measured)",
+      "failing-check 1024x768 light (measured)",
+      "failing-check 1280x720 dark",
+      "failing-check 1280x720 light",
+      "failing-check 1440x900 dark",
+      "failing-check 1440x900 light",
+      "failing-check 1920x1080 dark (measured)",
+      "failing-check 1920x1080 light (measured)",
+      "failing-check 390x844 dark (measured)",
+      "failing-check 390x844 light (measured)",
+      "refused-call 1024x768 dark (measured)",
+      "refused-call 1024x768 light (measured)",
+      "refused-call 1280x720 dark",
+      "refused-call 1280x720 light",
+      "refused-call 1440x900 dark",
+      "refused-call 1440x900 light",
+      "refused-call 1920x1080 dark (measured)",
+      "refused-call 1920x1080 light (measured)",
+      "refused-call 390x844 dark (measured)",
+      "refused-call 390x844 light (measured)"
+    ],
+    "svg text runs past its svg vertically: text.cost-label \"$0.55\"": [
+      "agent-lane 1024x768 dark (measured)",
+      "agent-lane 1024x768 light (measured)",
+      "agent-lane 1280x720 dark",
+      "agent-lane 1280x720 light",
+      "agent-lane 1440x900 dark",
+      "agent-lane 1440x900 light",
+      "agent-lane 1920x1080 dark (measured)",
+      "agent-lane 1920x1080 light (measured)",
+      "agent-lane 390x844 dark (measured)",
+      "agent-lane 390x844 light (measured)",
+      "embed-session 1024x768 dark (measured)",
+      "embed-session 1024x768 light (measured)",
+      "embed-session 1280x720 dark",
+      "embed-session 1280x720 light",
+      "embed-session 1440x900 dark",
+      "embed-session 1440x900 light",
+      "embed-session 1920x1080 dark (measured)",
+      "embed-session 1920x1080 light (measured)",
+      "embed-session 390x844 dark (measured)",
+      "embed-session 390x844 light (measured)",
+      "failing-check 1024x768 dark (measured)",
+      "failing-check 1024x768 light (measured)",
+      "failing-check 1280x720 dark",
+      "failing-check 1280x720 light",
+      "failing-check 1440x900 dark",
+      "failing-check 1440x900 light",
+      "failing-check 1920x1080 dark (measured)",
+      "failing-check 1920x1080 light (measured)",
+      "failing-check 390x844 dark (measured)",
+      "failing-check 390x844 light (measured)",
+      "refused-call 1024x768 dark (measured)",
+      "refused-call 1024x768 light (measured)",
+      "refused-call 1280x720 dark",
+      "refused-call 1280x720 light",
+      "refused-call 1440x900 dark",
+      "refused-call 1440x900 light",
+      "refused-call 1920x1080 dark (measured)",
+      "refused-call 1920x1080 light (measured)",
+      "refused-call 390x844 dark (measured)",
+      "refused-call 390x844 light (measured)"
+    ],
+    "svg text runs past its svg vertically: text.cost-label \"$0.38\"": [
+      "back-to-list 1024x768 dark (measured)",
+      "back-to-list 1024x768 light (measured)",
+      "back-to-list 1280x720 dark",
+      "back-to-list 1280x720 light",
+      "back-to-list 1440x900 dark",
+      "back-to-list 1440x900 light",
+      "back-to-list 1920x1080 dark (measured)",
+      "back-to-list 1920x1080 light (measured)",
+      "back-to-list 390x844 dark (measured)",
+      "back-to-list 390x844 light (measured)"
+    ]
+  },
+  "metrics": {
+    "agent-lane@1440x900": {
+      "screen_only.actions": 2,
+      "screen_only.looks": 3,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 197,
+      "reading_load.median": 196,
+      "layout_shift.score": 0.0001
+    },
+    "agent-lane@1280x720": {
+      "screen_only.actions": 2,
+      "screen_only.looks": 3,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 141,
+      "layout_shift.score": 0.0002
+    },
+    "back-to-list@1440x900": {
+      "screen_only.actions": 4,
+      "screen_only.looks": 4,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 164,
+      "reading_load.median": 124,
+      "layout_shift.score": 0.0051
+    },
+    "back-to-list@1280x720": {
+      "screen_only.actions": 4,
+      "screen_only.looks": 4,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 123.5,
+      "layout_shift.score": 0.0081
+    },
+    "embed-session@1440x900": {
+      "screen_only.actions": 0,
+      "screen_only.looks": 1,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 0,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 213,
+      "reading_load.median": 213,
+      "layout_shift.score": 0
+    },
+    "embed-session@1280x720": {
+      "screen_only.actions": 0,
+      "screen_only.looks": 1,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 0,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 190,
+      "reading_load.median": 190,
+      "layout_shift.score": 0
+    },
+    "failing-check@1440x900": {
+      "screen_only.actions": 1,
+      "screen_only.looks": 2,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 196,
+      "reading_load.median": 169,
+      "layout_shift.score": 0.0001
+    },
+    "failing-check@1280x720": {
+      "screen_only.actions": 2,
+      "screen_only.looks": 3,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 2,
+      "reading_load.max": 158,
+      "reading_load.median": 142,
+      "layout_shift.score": 0.0002
+    },
+    "find-session-by-search@1440x900": {
+      "screen_only.actions": 2,
+      "screen_only.looks": 2,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 124,
+      "layout_shift.score": 0.0051
+    },
+    "find-session-by-search@1280x720": {
+      "screen_only.actions": 2,
+      "screen_only.looks": 2,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 124,
+      "layout_shift.score": 0.0081
+    },
+    "refused-call@1440x900": {
+      "screen_only.actions": 4,
+      "screen_only.looks": 5,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 2,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 3,
+      "reading_load.max": 204,
+      "reading_load.median": 201,
+      "layout_shift.score": 0.0001
+    },
+    "refused-call@1280x720": {
+      "screen_only.actions": 4,
+      "screen_only.looks": 5,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 2,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 3,
+      "reading_load.max": 169,
+      "reading_load.median": 159,
+      "layout_shift.score": 0.0002
+    },
+    "slice-kpi-averages@1440x900": {
+      "screen_only.actions": 1,
+      "screen_only.looks": 2,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 142,
+      "layout_shift.score": 0.0001
+    },
+    "slice-kpi-averages@1280x720": {
+      "screen_only.actions": 1,
+      "screen_only.looks": 2,
+      "screen_only.steers": 0,
+      "screen_only.time_to_act_steps.max": 1,
+      "glance_cost.median": 1,
+      "glance_cost.p95": 1,
+      "reading_load.max": 142,
+      "reading_load.median": 142,
+      "layout_shift.score": 0.0002
+    }
+  },
+  "decision": {
+    "id": "R-03-D1",
+    "metrics": {
+      "agent-lane@1440x900": {
+        "screen_only.actions": {
+          "A": 2,
+          "B": 2
+        },
+        "screen_only.looks": {
+          "A": 3,
+          "B": 3
+        },
+        "screen_only.steers": {
+          "A": 0,
+          "B": 0
+        },
+        "screen_only.time_to_act_steps.max": {
+          "A": 1,
+          "B": 1
+        },
+        "glance_cost.median": {
+          "A": 1,
+          "B": 1
+        },
+        "glance_cost.p95": {
+          "A": 1,
+          "B": 1
+        },
+        "reading_load.max": {
+          "A": 197,
+          "B": 197
+        },
+        "reading_load.median": {
+          "A": 196,
+          "B": 196
+        },
+        "layout_shift.score": {
+          "A": 0.0001,
+          "B": 0.0001
+        }
+      },
+      "agent-lane@1280x720": {
+        "screen_only.actions": {
+          "A": 2,
+          "B": 3
+        },
+        "screen_only.looks": {
+          "A": 3,
+          "B": 4
+        },
+        "screen_only.steers": {
+          "A": 0,
+          "B": 0
+        },
+        "screen_only.time_to_act_steps.max": {
+          "A": 1,
+          "B": 2
+        },
+        "glance_cost.median": {
+          "A": 1,
+          "B": 1
+        },
+        "glance_cost.p95": {
+          "A": 1,
+          "B": 3
+        },
+        "reading_load.max": {
+          "A": 142,
+          "B": 192
+        },
+        "reading_load.median": {
+          "A": 141,
+          "B": 185.5
+        },
+        "layout_shift.score": {
+          "A": 0.0002,
+          "B": 0.0002
+        }
+      },
+      "failing-check@1440x900": {
+        "screen_only.actions": {
+          "A": 1,
+          "B": 1
+        },
+        "screen_only.looks": {
+          "A": 2,
+          "B": 2
+        },
+        "screen_only.steers": {
+          "A": 0,
+          "B": 0
+        },
+        "screen_only.time_to_act_steps.max": {
+          "A": 1,
+          "B": 1
+        },
+        "glance_cost.median": {
+          "A": 1,
+          "B": 1
+        },
+        "glance_cost.p95": {
+          "A": 1,
+          "B": 1
+        },
+        "reading_load.max": {
+          "A": 196,
+          "B": 196
+        },
+        "reading_load.median": {
+          "A": 169,
+          "B": 169
+        },
+        "layout_shift.score": {
+          "A": 0.0001,
+          "B": 0.0001
+        }
+      },
+      "failing-check@1280x720": {
+        "screen_only.actions": {
+          "A": 2,
+          "B": 1
+        },
+        "screen_only.looks": {
+          "A": 3,
+          "B": 2
+        },
+        "screen_only.steers": {
+          "A": 0,
+          "B": 0
+        },
+        "screen_only.time_to_act_steps.max": {
+          "A": 1,
+          "B": 1
+        },
+        "glance_cost.median": {
+          "A": 1,
+          "B": 1
+        },
+        "glance_cost.p95": {
+          "A": 2,
+          "B": 1
+        },
+        "reading_load.max": {
+          "A": 158,
+          "B": 180
+        },
+        "reading_load.median": {
+          "A": 142,
+          "B": 161
+        },
+        "layout_shift.score": {
+          "A": 0.0002,
+          "B": 0.0002
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 652..667 of 654..844)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 651..668 of 654..844)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 652..667 of 654..844)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 651..668 of 654..844)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 2",
+        "scroll 46.046875",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 652..667 of 654..844)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 651..668 of 654..844)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 652..667 of 654..844)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 651..668 of 654..844)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 2",
+        "scroll 46.046875",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "B",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "B",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "B",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "B",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "B",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 528..543 of 530..720)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 527..544 of 530..720)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 528..543 of 530..720)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 527..544 of 530..720)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 3",
+        "scroll 153.5",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "B",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 528..543 of 530..720)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 527..544 of 530..720)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 528..543 of 530..720)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 527..544 of 530..720)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 3",
+        "scroll 153.5",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "B",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 836..851 of 838..1028)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 835..852 of 838..1028)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 836..851 of 838..1028)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 835..852 of 838..1028)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 576..591 of 578..768)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 575..592 of 578..768)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 576..591 of 578..768)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 575..592 of 578..768)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 3",
+        "scroll 259.859375",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "B",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 836..851 of 838..1028)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 835..852 of 838..1028)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 836..851 of 838..1028)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 835..852 of 838..1028)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 576..591 of 578..768)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 575..592 of 578..768)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 576..591 of 578..768)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 575..592 of 578..768)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 3",
+        "scroll 259.859375",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "B",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 1260..1275 of 1262..1452)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 1259..1276 of 1262..1452)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 1260..1275 of 1262..1452)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 1259..1276 of 1262..1452)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 652..667 of 654..844)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 651..668 of 654..844)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 652..667 of 654..844)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 651..668 of 654..844)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 3",
+        "scroll 608.25",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "agent-lane",
+      "variant": "B",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 1260..1275 of 1262..1452)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 1259..1276 of 1262..1452)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 1260..1275 of 1262..1452)",
+        "scroll toward the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 1259..1276 of 1262..1452)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 652..667 of 654..844)",
+        "after the lane of Sub-agent 1: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 651..668 of 654..844)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 652..667 of 654..844)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 651..668 of 654..844)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the lane of Sub-agent 1: 3",
+        "scroll 608.25",
+        "look the lane of Sub-agent 1: 1",
+        "act the lane of Sub-agent 1",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..536)",
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.cost-label \"$0.38\" (y 401..418 of 404..536)"
+      ],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..536)",
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.cost-label \"$0.38\" (y 401..418 of 404..536)"
+      ],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..536)",
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.cost-label \"$0.38\" (y 401..418 of 404..536)"
+      ],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..536)",
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.cost-label \"$0.38\" (y 401..418 of 404..536)"
+      ],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..536)",
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.cost-label \"$0.38\" (y 401..418 of 404..536)"
+      ],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..536)",
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.cost-label \"$0.38\" (y 401..418 of 404..536)"
+      ],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..655)",
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.cost-label \"$0.38\" (y 520..537 of 523..655)"
+      ],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..655)",
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.cost-label \"$0.38\" (y 520..537 of 523..655)"
+      ],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 651..666 of 653..785)",
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.cost-label \"$0.38\" (y 650..667 of 653..785)"
+      ],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "back-to-list",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 651..666 of 653..785)",
+        "after the row of Fix the planner: svg text runs past its svg vertically: text.cost-label \"$0.38\" (y 650..667 of 653..785)"
+      ],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the row of Fix the planner: 1",
+        "act the row of Fix the planner",
+        "look the way back to the list: 1",
+        "act the way back to the list",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "start: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "start: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)"
+      ],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "start: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "start: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)"
+      ],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "start: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "start: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)"
+      ],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "start: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "start: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)"
+      ],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "start: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "start: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)"
+      ],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "start: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "start: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 299..314 of 301..491)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 298..315 of 301..491)"
+      ],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "start: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 417..432 of 419..609)",
+        "start: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 416..433 of 419..609)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 417..432 of 419..609)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 416..433 of 419..609)"
+      ],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "start: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 417..432 of 419..609)",
+        "start: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 416..433 of 419..609)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 417..432 of 419..609)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 416..433 of 419..609)"
+      ],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "start: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 597..612 of 599..789)",
+        "start: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 596..613 of 599..789)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 597..612 of 599..789)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 596..613 of 599..789)"
+      ],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "embed-session",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "start: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 597..612 of 599..789)",
+        "start: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 596..613 of 599..789)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 597..612 of 599..789)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 596..613 of 599..789)"
+      ],
+      "log": [
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 350..365 of 352..542)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 349..366 of 352..542)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 2",
+        "scroll 51.65625",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 350..365 of 352..542)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 349..366 of 352..542)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 2",
+        "scroll 51.65625",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 381..396 of 383..573)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 380..397 of 383..573)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 3",
+        "scroll 139.890625",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 381..396 of 383..573)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 380..397 of 383..573)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 3",
+        "scroll 139.890625",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 248..263 of 250..440)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 247..264 of 250..440)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 3",
+        "scroll 449.859375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 248..263 of 250..440)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 247..264 of 250..440)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 3",
+        "scroll 449.859375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "B",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "B",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "B",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "B",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "B",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "B",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "B",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 836..851 of 838..1028)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 835..852 of 838..1028)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 836..851 of 838..1028)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 835..852 of 838..1028)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "B",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 836..851 of 838..1028)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 835..852 of 838..1028)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 836..851 of 838..1028)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 835..852 of 838..1028)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "B",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 1260..1275 of 1262..1452)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 1259..1276 of 1262..1452)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 1260..1275 of 1262..1452)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 1259..1276 of 1262..1452)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 1160..1175 of 1162..1352)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 1159..1176 of 1162..1352)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 2",
+        "scroll 99.9375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "failing-check",
+      "variant": "B",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 1,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 1260..1275 of 1262..1452)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 1259..1276 of 1262..1452)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 1260..1275 of 1262..1452)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 1259..1276 of 1262..1452)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 1160..1175 of 1162..1352)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 1159..1176 of 1162..1352)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the target: 2",
+        "scroll 99.9375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "find-session-by-search",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the search box: 1",
+        "act the search box",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 317..332 of 319..509)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 316..333 of 319..509)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 317..332 of 319..509)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 316..333 of 319..509)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 225..240 of 227..417)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 224..241 of 227..417)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 84.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 317..332 of 319..509)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 316..333 of 319..509)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 317..332 of 319..509)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 316..333 of 319..509)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 225..240 of 227..417)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 224..241 of 227..417)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 84.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 137..152 of 139..329)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 136..153 of 139..329)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 137..152 of 139..329)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 136..153 of 139..329)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 45..60 of 47..237)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 44..61 of 47..237)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 264.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 137..152 of 139..329)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 136..153 of 139..329)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 137..152 of 139..329)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 136..153 of 139..329)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 45..60 of 47..237)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 44..61 of 47..237)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 264.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -43..-28 of -41..149)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -44..-27 of -41..149)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -43..-28 of -41..149)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -44..-27 of -41..149)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -135..-120 of -133..57)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -136..-119 of -133..57)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 444.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 402..417 of 404..594)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 401..418 of 404..594)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -43..-28 of -41..149)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -44..-27 of -41..149)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -43..-28 of -41..149)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -44..-27 of -41..149)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -135..-120 of -133..57)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -136..-119 of -133..57)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 444.6875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 92.375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -30..-15 of -28..162)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -31..-14 of -28..162)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -30..-15 of -28..162)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -31..-14 of -28..162)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -155..-140 of -153..37)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -156..-139 of -153..37)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 551.046875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 124.734375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 2,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 521..536 of 523..713)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 520..537 of 523..713)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -30..-15 of -28..162)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -31..-14 of -28..162)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -30..-15 of -28..162)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -31..-14 of -28..162)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -155..-140 of -153..37)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -156..-139 of -153..37)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 551.046875",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 124.734375",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": false,
+        "error": null
+      },
+      "scrolls": 3,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 23..38 of 25..215)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 22..39 of 25..215)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -340..-325 of -338..-148)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -341..-324 of -338..-148)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -340..-325 of -338..-148)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -341..-324 of -338..-148)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -497..-482 of -495..-305)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -498..-481 of -495..-305)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 675",
+        "look the Decisions filter: 3",
+        "scroll 363.03125",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 156.71875",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "refused-call",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": false,
+        "error": null
+      },
+      "scrolls": 3,
+      "problems": [
+        "after the row of Port the store: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "after the row of Port the store: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 698..713 of 700..890)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 697..714 of 700..890)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 23..38 of 25..215)",
+        "scroll toward the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 22..39 of 25..215)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -340..-325 of -338..-148)",
+        "after the Decisions filter: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -341..-324 of -338..-148)",
+        "scroll toward the target: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -340..-325 of -338..-148)",
+        "scroll toward the target: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -341..-324 of -338..-148)",
+        "completion: svg text runs past its svg vertically: text.axis-title \"Running cost\" (y -497..-482 of -495..-305)",
+        "completion: svg text runs past its svg vertically: text.cost-label \"$0.55\" (y -498..-481 of -495..-305)"
+      ],
+      "log": [
+        "look the row of Port the store: 1",
+        "act the row of Port the store",
+        "look the Decisions filter: 3",
+        "scroll 675",
+        "look the Decisions filter: 3",
+        "scroll 363.03125",
+        "look the Decisions filter: 1",
+        "act the Decisions filter",
+        "look the target: 3",
+        "scroll 156.71875",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1440x900",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1280x720",
+      "theme": "light",
+      "gating": true,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "1024x768",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "dark",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    },
+    {
+      "scenario": "slice-kpi-averages",
+      "variant": "A",
+      "viewport": "390x844",
+      "theme": "light",
+      "gating": false,
+      "completion": {
+        "seen": 1,
+        "right": true,
+        "error": null
+      },
+      "scrolls": 0,
+      "problems": [],
+      "log": [
+        "look the 24 h slice: 1",
+        "act the 24 h slice",
+        "look the target: 1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "scenario": "agent-lane",
+  "variant": "B",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "theme": "light",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "agent-lane+B-1280x720-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the row of Port the store",
+      "shot": "agent-lane+B-1280x720-light-01.jpg",
+      "full": "agent-lane+B-1280x720-light-01-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ]
+    },
+    {
+      "label": "scroll toward the lane of Sub-agent 1",
+      "shot": "agent-lane+B-1280x720-light-02.jpg",
+      "full": "agent-lane+B-1280x720-light-02-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 682..697 of 684..874)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 681..698 of 684..874)"
+      ]
+    },
+    {
+      "label": "after the lane of Sub-agent 1",
+      "shot": "agent-lane+B-1280x720-light-03.jpg",
+      "full": "agent-lane+B-1280x720-light-03-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 528..543 of 530..720)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 527..544 of 530..720)"
+      ]
+    },
+    {
+      "label": "completion",
+      "shot": "agent-lane+B-1280x720-light-04.jpg",
+      "full": "agent-lane+B-1280x720-light-04-full.jpg",
+      "problems": [
+        "svg text runs past its svg vertically: text.axis-title \"Running cost\" (y 528..543 of 530..720)",
+        "svg text runs past its svg vertically: text.cost-label \"$0.55\" (y 527..544 of 530..720)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 3,
+    "screen_only.looks": 4,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 2,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 192,
+    "reading_load.median": 185.5,
+    "layout_shift.score": 0.0002
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the row of Port the store: 1",
+    "act the row of Port the store",
+    "look the lane of Sub-agent 1: 3",
+    "scroll 153.5",
+    "look the lane of Sub-agent 1: 1",
+    "act the lane of Sub-agent 1",
+    "look the target: 1"
+  ]
+}

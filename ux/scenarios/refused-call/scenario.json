@@ -1,0 +1,11 @@
+{
+  "name": "refused-call",
+  "card": {
+    "persona": "An engineer who sees \"1 refused\" under Tool calls and wants to know which agent's call was refused and what refused it.",
+    "task": "Open the session that ported the store, show its decisions in the event log and read the refused one."
+  },
+  "start": "/",
+  "input": { "session": "Port the store", "filter": "Decisions" },
+  "truth": { "row": "Refuse", "agent": "Sub-agent 1", "by": "Classifier" },
+  "expectations": ["the refused decision stands out from the accepted ones", "its row says which agent asked and what refused it, in view"]
+}

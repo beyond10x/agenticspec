@@ -4,7 +4,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { settle, TYPING_PAUSE_MS, where } from './bot.ts';
 import { open } from './harness.ts';
-import { adapter, card, SCENARIOS } from './scenarios.ts';
+import { adapter, card, SCENARIOS, startOf, variants } from './scenarios.ts';
 
 async function tabTo(page: Page, l: Locator, what: string, key = 'Tab'): Promise<void> {
   for (let i = 0; i < 120; i++) {
@@ -42,6 +42,13 @@ const KEYS: Record<string, (page: Page, input: Record<string, string>) => Promis
     await tabTo(page, page.getByRole('button', { name: `Show only ${input.agent}` }), 'the lane');
     await page.keyboard.press('Enter');
   },
+  async 'refused-call'(page, input) {
+    await tabTo(page, page.getByRole('row').filter({ hasText: input.session }), 'the session row');
+    await page.keyboard.press('Enter');
+    await settle(page);
+    await tabTo(page, page.locator('[data-ux-region="events"]').getByRole('radio', { name: new RegExp(`^${input.filter}\\b`) }), 'the filter');
+    await page.keyboard.press('Enter');
+  },
   async 'embed-session'() {},
   async 'back-to-list'(page, input) {
     await tabTo(page, page.getByRole('searchbox', { name: 'Search sessions' }), 'the search box');
@@ -58,11 +65,12 @@ const KEYS: Record<string, (page: Page, input: Record<string, string>) => Promis
 
 const vp = adapter.gating_viewports[0];
 
-for (const name of adapter.scenarios) {
-  test(`${name} by keyboard`, async ({ page }) => {
+// Every scenario on A, and the decision's scenarios on B too (B was never played by keyboard before R-05).
+for (const { name, variant } of variants()) {
+  test(`${name}${variant === 'B' ? ' on B' : ''} by keyboard`, async ({ page }) => {
     const c = card(name);
     await page.setViewportSize(vp);
-    await open(page, c.start, adapter.metric_viewport_theme);
+    await open(page, startOf(c, variant), adapter.metric_viewport_theme);
     await settle(page);
     await KEYS[name](page, c.input);
     await settle(page);

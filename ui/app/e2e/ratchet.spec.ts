@@ -9,7 +9,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Metrics } from './bot.ts';
+import { summed } from './round-lib.ts';
 import { adapter, OUT, UX } from './scenarios.ts';
+
+// A rotating card is gated but not ratcheted (T31 of R-05): it would enter the baseline in one round
+// and count as dropped from it in the round that rotates it out. A card made fixed enters it.
+const RATCHETED = summed(adapter.scenarios, adapter.rotating);
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const BASELINE = `${UX}baseline.json`;
@@ -39,7 +44,7 @@ function tolerance(key: string, value: number): number {
 
 function measured(): Record<string, Metrics> {
   const out: Record<string, Metrics> = {};
-  for (const name of adapter.scenarios) {
+  for (const name of RATCHETED) {
     for (const vp of adapter.gating_viewports) {
       const id = `${name}@${vp.width}x${vp.height}`;
       const f = `${OUT}metrics/${id}.json`;
@@ -62,7 +67,7 @@ function onMain(): Baseline | null {
 
 test('the metrics hold the baseline', () => {
   const now = measured();
-  const want = adapter.scenarios.length * adapter.gating_viewports.length;
+  const want = RATCHETED.length * adapter.gating_viewports.length;
   const base: Baseline = existsSync(BASELINE)
     ? JSON.parse(readFileSync(BASELINE, 'utf8'))
     : { about: '', tolerances: TOLERANCES, scenarios: {} };
