@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-29
+
 ### Added
 
 - A human that grants a delegation to itself is refused (`GrantDelegation` `self-delegation`, `DelegationCycle`), as a self-delegation onward already was. The identifiers a gateway call, a store record, read and query, an agent revision and a harness turn hold name their entities by declared relations (no ESS-ENTITY-019 warning in layers 1 to 4). The UNMAPPED notes of layers 1 to 4, `spec/` and `studio/` cite the ESS 0.99.17 limit they meet or the owner's open question; `design/ess-repro/synth-related-field-equals-input/` shows why a route may still name a model its endpoint does not serve.
