@@ -51,3 +51,22 @@ for (const { name, variant } of variants()) {
     }
   }
 }
+
+// The contract itself (T5 of R-01, T27 of R-05): it sees svg text that runs past its svg across and
+// down, and not the leading of a line box whose glyphs stay inside, as the timeline's title at y 10.
+test('the layout contract sees svg text past its svg, across and down, and not a line box', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 400 });
+  const svg = (x: number, y: number) =>
+    `<svg width="200" height="40" style="display:block;overflow:visible;margin:60px"><text x="${x}" y="${y}" font-size="12">10:20:20</text></svg>`;
+  const past = async (kind: string) => (await contract(page)).filter((p) => p.startsWith(kind));
+  for (const [x, y] of [[20, 20], [20, 10]]) {
+    await page.setContent(svg(x, y));
+    expect(await contract(page)).toEqual([]);
+  }
+  await page.setContent(svg(190, 20));
+  expect(await past('svg text runs past its svg:')).toHaveLength(1);
+  for (const y of [52, 5]) {
+    await page.setContent(svg(20, y));
+    expect(await past('svg text runs past its svg vertically:')).toHaveLength(1);
+  }
+});

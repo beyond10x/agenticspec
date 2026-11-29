@@ -333,15 +333,17 @@ Beside the crates, `ui/` holds:
 
 ## UI changes (ui-iteration-loop)
 
-- `ux/adapter.json` is the adapter of the loop, and `ux/scenarios/*/scenario.json` holds the six
-  scenario cards and their truths. Its `decision` names the open design decision: its B is built
+- `ux/adapter.json` is the adapter of the loop, and `ux/scenarios/*/scenario.json` holds the
+  scenario cards and their truths. Its `rotating` names the round's rotating card: gated and measured
+  like the rest and left out of the trend's sums, which name how many scenarios they cover. Its
+  `decision` names the open design decision: its B is built
   behind an address parameter (`?layout=b`), passes the same gates on the decision's scenarios and
   is measured beside A in a round; the ratchet reads only A.
 - The fast loop runs in `task check:app` (`scripts/check-app.sh`): every scenario at the gating
   viewports 1440x900 and 1280x720 in both themes.
   - The screen-only user (`app/e2e/bot.ts`) plays each scenario.
   - The layout contract and axe-core run at every state (`app/e2e/layout.ts`).
-  - Every scenario is done once more by keyboard alone.
+  - Every scenario is done once more by keyboard alone, and the decision's scenarios on B too.
   - One test per finding is in `app/e2e/findings.spec.ts`.
   - The ratchet compares with `ux/baseline.json` (`app/e2e/ratchet.spec.ts`). An improved metric
     is taken into the baseline in the same change with

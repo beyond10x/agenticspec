@@ -37,6 +37,13 @@ export async function contract(page: Page): Promise<string[]> {
         if (t.width && (t.right > b.right + 1 || t.left < b.left - 1)) {
           out.push(`svg text runs past its svg: ${name(el)} "${(el.textContent ?? '').trim().slice(0, 40)}" (${Math.round(t.left)}..${Math.round(t.right)} of ${Math.round(b.left)}..${Math.round(b.right)})`);
         }
+        // Down and up too (T5 of R-01, its vertical half): text above or below the svg is cut off as well.
+        // The line box holds leading above the glyphs (T27 of R-05): the top that counts is one font
+        // size above the box's bottom, where the tallest glyph can reach.
+        const top = t.bottom - parseFloat(getComputedStyle(el).fontSize);
+        if (t.height && (t.bottom > b.bottom + 1 || top < b.top - 1)) {
+          out.push(`svg text runs past its svg vertically: ${name(el)} "${(el.textContent ?? '').trim().slice(0, 40)}" (y ${Math.round(top)}..${Math.round(t.bottom)} of ${Math.round(b.top)}..${Math.round(b.bottom)})`);
+        }
         continue;
       }
       const s = getComputedStyle(el);

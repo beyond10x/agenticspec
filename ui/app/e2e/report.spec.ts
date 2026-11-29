@@ -10,7 +10,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { fileURLToPath } from 'node:url';
 import { test } from '@playwright/test';
 import type { Run } from './measure.spec.ts';
-import { cell, measureDir, moved, openAt, problemKey, problemNodes, runId, scrolls, worstShot, type Entry, type FindingHead, type RoundSummary, type RunSummary } from './round-lib.ts';
+import { cell, measureDir, moved, openAt, problemKey, problemNodes, runId, scrolls, summed, TREND_HEAD, trendRow, worstShot, type Entry, type FindingHead, type RoundSummary, type RunSummary } from './round-lib.ts';
 import { adapter, OUT, UX, variants } from './scenarios.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -21,7 +21,7 @@ const SUFFIX = PHASE ? `-${PHASE}` : '';
 
 const vpName = (v: { width: number; height: number }) => `${v.width}x${v.height}`;
 
-function findings(): (FindingHead & { title: string })[] {
+function findings(): (FindingHead & { title: string; found_on: string })[] {
   const dir = `${UX}findings`;
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
@@ -30,7 +30,7 @@ function findings(): (FindingHead & { title: string })[] {
     .map((f) => {
       const head = readFileSync(`${dir}/${f}`, 'utf8').split('\n\n')[0];
       const get = (k: string) => new RegExp(`^${k}:\\s*(.*)$`, 'm').exec(head)?.[1]?.trim() ?? '';
-      return { id: get('id'), severity: get('severity'), status: get('status'), title: get('title'), filed_in: get('filed_in'), closed_in: get('closed_in') };
+      return { id: get('id'), severity: get('severity'), status: get('status'), title: get('title'), found_on: get('found_on'), filed_in: get('filed_in'), closed_in: get('closed_in') };
     });
 }
 
@@ -76,9 +76,16 @@ test('write the round report', async ({ page }) => {
   rmSync(`${rdir}${raw}`, { recursive: true, force: true });
   mkdirSync(`${rdir}${raw}`, { recursive: true });
   const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim();
-  const dirty = execFileSync('git', ['status', '--porcelain', '--', 'ui', 'ux', ':!ux/rounds'], { cwd: ROOT }).toString().trim()
-    ? ' with uncommitted changes in ui/ or ux/'
-    : '';
+  // The uncommitted files, by name and split into the app and the round's tools and cards (T28 of
+  // R-05): a change of the tools or the cards moves numbers that the app did not move.
+  const changed = execFileSync('git', ['status', '--porcelain', '--', 'ui', 'ux', ':!ux/rounds', ':!ux/findings'], { cwd: ROOT })
+    .toString()
+    .split('\n')
+    .map((l) => l.slice(3).trim())
+    .filter(Boolean);
+  const app = changed.filter((p) => p.startsWith('ui/app/src/'));
+  const tools = changed.filter((p) => !p.startsWith('ui/app/src/'));
+  const dirty = changed.length ? ' with uncommitted changes' : '';
   const date = new Date().toISOString().slice(0, 10);
   const want = variants().length * (adapter.gating_viewports.length + adapter.measured_viewports.length) * adapter.themes.length;
   if (all.length !== want) throw new Error(`${all.length} measured runs, the adapter names ${want}`);
@@ -164,6 +171,11 @@ test('write the round report', async ({ page }) => {
   const lines: string[] = [];
   lines.push(`# ${ROUND} report${PHASE ? `, ${PHASE} the change set` : ''}`, '');
   lines.push(`Date ${date}. App at commit ${commit}${dirty}. Fixtures: ui/fixtures (synthetic). Written by ux/round.sh. Raw run files: \`${raw}/\`.`, '');
+  if (changed.length) {
+    const names = (ps: string[]) => (ps.length ? ps.map((p) => `\`${p}\``).join(', ') : 'none');
+    lines.push(`- Uncommitted in the app (ui/app/src): ${names(app)}.`);
+    lines.push(`- Uncommitted in the round's tools, cards and adapter: ${names(tools)}. A number that moved with no change in the app moved with these.`, '');
+  }
   lines.push('## Levels', '');
   lines.push('- This report: L2 layout contract and axe-core at every moment, L3 screen-only user, on every scenario, viewport and theme.');
   lines.push('- Outside it: L1 unit tests and the gates run in `task check:app` (the keyboard half of gate 5 too); L7, the two review agents, write review-heuristics.md and review-report.md after this report.');
@@ -239,13 +251,14 @@ test('write the round report', async ({ page }) => {
     listProblems(problemsOf(bruns));
     lines.push('', 'B at the measured-only viewports:', '');
     table(bm);
-    lines.push('', 'Frames after the session opens, first gating viewport, light theme:', '');
-    for (const b of bg.filter((r) => vpName(r.viewport) === first && r.theme === 'light')) {
-      const a = runs.find((r) => r.scenario === b.scenario && vpName(r.viewport) === first && r.theme === 'light');
+    // Every gating viewport, not only the first: A and B may differ only at a smaller one (T24 of R-04).
+    lines.push('', 'Frames after the session opens, every gating viewport, light theme:', '');
+    for (const b of bg.filter((r) => r.theme === 'light')) {
+      const a = runs.find((r) => r.scenario === b.scenario && vpName(r.viewport) === vpName(b.viewport) && r.theme === 'light');
       if (!a) continue;
       // The moment after the row was clicked: the session as it opens.
       const at = (r: Run) => r.moments.find((m) => m.label.startsWith('after the row')) ?? r.moments[r.moments.length - 1];
-      lines.push(`- ${b.scenario}: A ![](${copy(at(a).shot, `decision-a-${b.scenario}.jpg`)}) B ![](${copy(at(b).shot, `decision-b-${b.scenario}.jpg`)})`);
+      lines.push(`- ${b.scenario} ${vpName(b.viewport)}: A ![](${copy(at(a).shot, `decision-a-${b.scenario}-${vpName(b.viewport)}.jpg`)}) B ![](${copy(at(b).shot, `decision-b-${b.scenario}-${vpName(b.viewport)}.jpg`)})`);
     }
   }
 
@@ -260,7 +273,8 @@ test('write the round report', async ({ page }) => {
   for (const c of completions) lines.push(`- ${c.r.scenario} ${first} ${c.r.theme}: ![](${c.shot})`);
   lines.push('', `Contact sheets: ![light](${shots}/contact-light.jpg) ![dark](${shots}/contact-dark.jpg)`, '');
   lines.push('## Findings', '', 'As of this report; the review agents file theirs after it.', '');
-  lines.push(fs.length ? fs.map((f) => `- ${f.id} ${f.severity} ${f.status}: ${f.title}`).join('\n') : 'none');
+  // found_on names the version a finding shows on (T25 of R-04): step 2 of the decision order counts it.
+  lines.push(fs.length ? fs.map((f) => `- ${f.id} ${f.severity} ${f.status}, found on ${f.found_on || '?'}: ${f.title}`).join('\n') : 'none');
   lines.push('');
   writeFileSync(`${rdir}report${SUFFIX}.md`, lines.join('\n'));
 
@@ -298,12 +312,24 @@ test('write the round report', async ({ page }) => {
   // trend.md: one row per round, the last measure of the round. The open counts of every row are
   // recomputed from the finding records (filed_in, closed_in) at the end of that row's round.
   const trend = `${UX}rounds/trend.md`;
-  const head =
-    '# Trend\n\nOne row per round (ux/round.sh), from the round\'s last measure. Open S1/S2/S3: the findings open at the end of the round, recomputed from the records (`filed_in`, `closed_in`) whenever a row is written.\n\n| round | date | gating pass | measured pass | distinct problems | actions (sum) | looks (sum) | reading load max (sum) | open S1/S2/S3 |\n|---|---|---|---|---|---|---|---|---|\n';
   const rows = existsSync(trend) ? readFileSync(trend, 'utf8').split('\n').filter((l) => /^\| R-\d{2} /.test(l) && !l.startsWith(`| ${ROUND} `)) : [];
-  const sum = (k: string) => metricRuns.reduce((a, r) => a + (r.metrics[k] ?? 0), 0);
+  // The sums and the pass counts leave out the rotating cards (T21 of R-04, T29 of R-05), so a row
+  // compares with the one before it; the report counts every run.
+  const set = summed(adapter.scenarios, adapter.rotating);
+  const sumRuns = metricRuns.filter((r) => set.includes(r.scenario));
+  const sum = (k: string) => sumRuns.reduce((a, r) => a + (r.metrics[k] ?? 0), 0);
   rows.push(
-    `| ${ROUND} | ${date} | ${gating.filter(ok).length}/${gating.length} | ${measured.filter(ok).length}/${measured.length} | ${problems.size} | ${sum('screen_only.actions')} | ${sum('screen_only.looks')} | ${sum('reading_load.max')} | x |`,
+    trendRow({
+      round: ROUND,
+      date,
+      scenarios: set.length,
+      gating: [gating.filter((r) => set.includes(r.scenario) && ok(r)).length, gating.filter((r) => set.includes(r.scenario)).length],
+      measured: [measured.filter((r) => set.includes(r.scenario) && ok(r)).length, measured.filter((r) => set.includes(r.scenario)).length],
+      problems: problemsOf(runs.filter((r) => set.includes(r.scenario))).size,
+      actions: sum('screen_only.actions'),
+      looks: sum('screen_only.looks'),
+      reading: sum('reading_load.max'),
+    }),
   );
   const withOpen = rows.sort().map((l) => {
     const cells = l.split('|');
@@ -311,5 +337,5 @@ test('write the round report', async ({ page }) => {
     cells[cells.length - 2] = ` ${o.S1}/${o.S2}/${o.S3} `;
     return cells.join('|');
   });
-  writeFileSync(trend, head + withOpen.join('\n') + '\n');
+  writeFileSync(trend, TREND_HEAD + withOpen.join('\n') + '\n');
 });

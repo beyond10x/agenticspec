@@ -3,7 +3,7 @@
 
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { settle, shiftObserver, TYPING_PAUSE_MS } from './bot.ts';
+import { settle, shiftObserver, TYPING_PAUSE_MS, where } from './bot.ts';
 import { open, type Theme } from './harness.ts';
 import { contract } from './layout.ts';
 
@@ -283,4 +283,45 @@ test('UXF-023 at 1024x768 the Agents table keeps an agent and its model on one l
     els.filter((e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 2).map((e) => e.textContent),
   );
   expect(wrapped).toEqual([]);
+});
+
+test('UXF-019 on a phone the lane of Sub-agent 1 is in view when the session opens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, SESSION, 'light');
+  await settle(page);
+  expect(await where(page.getByRole('button', { name: 'Show only Sub-agent 1' }))).toBe(1);
+  await expect(page.locator('.head .hero-value')).toBeInViewport();
+});
+
+for (const vp of [{ width: 1024, height: 768 }, { width: 900, height: 900 }, { width: 1280, height: 720 }]) {
+  test(`UXF-031 the six figure tiles of a session fill their rows evenly at ${vp.width}x${vp.height}`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await open(page, SESSION, 'light');
+    await settle(page);
+    const tops = await page.locator('[data-ux-region="tiles"] > .tile').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    const rows = [...new Set(tops)].map((t) => tops.filter((x) => x === t).length);
+    expect(new Set(rows).size, `tiles per row: ${rows.join(' + ')}`).toBe(1);
+    if (vp.width >= 1024) expect(rows).toEqual([6]);
+  });
+}
+
+test('UXF-025 on a phone a row of the event log says which agent it is about', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, SESSION, 'light');
+  await settle(page);
+  await page.locator('[data-ux-region="events"]').getByRole('radio', { name: /^Decisions\b/ }).click();
+  await settle(page);
+  const refused = page.locator('[data-ux-region="events"] tbody tr').filter({ hasText: 'Refuse' });
+  expect(await refused.innerText()).toContain('Sub-agent 1');
+  expect((await contract(page)).filter((p) => !p.startsWith('svg text'))).toEqual([]);
+});
+
+test('UXF-026 the note "1 refused" opens the decisions of the event log with the refused one in view', async ({ page }) => {
+  await at(page, SESSION, 'light');
+  const note = page.locator('[data-ux-region="tiles"]').getByRole('button', { name: '1 refused' });
+  await note.click({ timeout: 5000 });
+  await settle(page);
+  const events = page.locator('[data-ux-region="events"]');
+  await expect(events.getByRole('radio', { name: /^Decisions\b/ })).toHaveAttribute('aria-checked', 'true');
+  expect(await where(events.locator('tbody tr').filter({ hasText: 'Refuse' }))).toBe(1);
 });

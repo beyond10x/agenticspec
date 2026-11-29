@@ -75,6 +75,33 @@ export function openAt(fs: FindingHead[], round: string): { S1: number; S2: numb
   return out;
 }
 
+/**
+ * The scenarios the trend sums: every scenario of the adapter but the rotating cards (T21 of R-04).
+ * A rotating card is measured and gated like the rest; it stays out of the trend and the ratchet, so a row compares
+ * with the row before it as long as the summed set is the same, and the row names its count.
+ */
+export function summed(scenarios: string[], rotating: string[] = []): string[] {
+  return scenarios.filter((s) => !rotating.includes(s));
+}
+
+export const TREND_HEAD =
+  '# Trend\n\nOne row per round (ux/round.sh), from the round\'s last measure. Pass: a run that both completes (the target in view and right) and is clean (no layout or axe problem at any moment); the report counts the two apart. The pass counts, the distinct problems and the sums cover the summed scenarios only: every scenario of the adapter but its rotating cards. Open S1/S2/S3: the findings open at the end of the round, recomputed from the records (`filed_in`, `closed_in`) whenever a row is written.\n\n| round | date | summed scenarios | gating pass | measured pass | distinct problems | actions (sum) | looks (sum) | reading load max (sum) | open S1/S2/S3 |\n|---|---|---|---|---|---|---|---|---|---|\n';
+
+/** A row of trend.md; the open counts are written later from the records. */
+export function trendRow(r: {
+  round: string;
+  date: string;
+  scenarios: number;
+  gating: [number, number];
+  measured: [number, number];
+  problems: number;
+  actions: number;
+  looks: number;
+  reading: number;
+}): string {
+  return `| ${r.round} | ${r.date} | ${r.scenarios} | ${r.gating[0]}/${r.gating[1]} | ${r.measured[0]}/${r.measured[1]} | ${r.problems} | ${r.actions} | ${r.looks} | ${r.reading} | x |`;
+}
+
 export interface RunSummary {
   id: string;
   complete: boolean;
