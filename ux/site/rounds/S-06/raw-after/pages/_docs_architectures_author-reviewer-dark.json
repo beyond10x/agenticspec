@@ -1,0 +1,19 @@
+{
+  "path": "/docs/architectures/author-reviewer",
+  "theme": "dark",
+  "axe": {
+    "1440x900": []
+  },
+  "layout": {},
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795953851434,
+    "end": 1795953852070
+  },
+  "axe_scans": {
+    "run": 0,
+    "shared": 0,
+    "cached": 1
+  }
+}

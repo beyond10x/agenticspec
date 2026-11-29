@@ -1,0 +1,91 @@
+{
+  "scenario": "gate-kpis-of-authority",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "theme": "light",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the list Block",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the button ^gate \\d+ KPIs?$ in the main",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the button ^gate \\d+ KPIs?$ in the main",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1024x768-light-06.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 6,
+    "screen_only.looks": 6,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 2,
+    "glance_cost.median": 1.5,
+    "glance_cost.p95": 3,
+    "reading_load.max": 217,
+    "reading_load.median": 206.5,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the list Block: 1, 201 words",
+    "act the list Block",
+    "look the button ^gate \\d+ KPIs?$ in the main: 2, 201 words",
+    "scroll 43",
+    "look the button ^gate \\d+ KPIs?$ in the main: 1, 208 words",
+    "act the button ^gate \\d+ KPIs?$ in the main",
+    "look the target: 3, 209 words",
+    "scroll 556",
+    "look the target: 2, 205 words",
+    "scroll 104",
+    "look the target: 1, 217 words"
+  ],
+  "ms": {
+    "start": 1795953620549,
+    "end": 1795953631256
+  },
+  "axe_scans": {
+    "run": 2,
+    "shared": 5,
+    "cached": 0
+  }
+}

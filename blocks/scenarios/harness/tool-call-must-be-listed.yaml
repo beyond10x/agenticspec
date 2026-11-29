@@ -1,0 +1,102 @@
+# An agent revision lists the tools it may call. A call of a tool the revision does not list is
+# refused and not recorded, although the tool is published; a call of a listed tool is requested and
+# waits for the authority.
+type: ess-scenario/7
+domain: agentic.harness
+scenario: tool-call-must-be-listed
+summary: A tool call is requested for a tool the agent revision lists and refused for one it does not list.
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.tool.RegisterToolProvider
+    actor: agentic.tool.ToolCatalogue
+    input:
+      tool_provider_id: 00000000-0000-4000-8000-00000000c301
+      name: shell
+      kind: Shell
+    outcome: registered
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.tool.PublishTool
+    actor: agentic.tool.ToolCatalogue
+    input:
+      tool_id: 00000000-0000-4000-8000-00000000c311
+      tool_provider_id: 00000000-0000-4000-8000-00000000c301
+      name: run
+      input_contract: {digest: sha256-in, length: 10, class: contract}
+      output_contract: {digest: sha256-out, length: 10, class: contract}
+      category: Execute
+      leaves_sandbox: false
+    outcome: published
+  - at: 2026-11-29T09:00:02Z
+    command: agentic.tool.PublishTool
+    actor: agentic.tool.ToolCatalogue
+    input:
+      tool_id: 00000000-0000-4000-8000-00000000c312
+      tool_provider_id: 00000000-0000-4000-8000-00000000c301
+      name: deploy
+      input_contract: {digest: sha256-in, length: 10, class: contract}
+      output_contract: {digest: sha256-out, length: 10, class: contract}
+      category: Execute
+      leaves_sandbox: true
+    outcome: published
+
+  - at: 2026-11-29T09:00:03Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000a311, kind: Agent, name: coder, at: 2026-11-29T09:00:03Z}
+    outcome: registered
+  - at: 2026-11-29T09:00:04Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000a312, principal_id: 00000000-0000-4000-8000-00000000a311, name: coder, at: 2026-11-29T09:00:04Z}
+    outcome: defined
+  - at: 2026-11-29T09:00:05Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000a313
+      agent_id: 00000000-0000-4000-8000-00000000a312
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000a314}}]
+      tools: [00000000-0000-4000-8000-00000000c311]
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T09:00:05Z
+    outcome: published
+
+  # The tool is published but the revision does not list it: refused, nothing recorded.
+  - at: 2026-11-29T09:00:06Z
+    command: agentic.harness.RequestToolCall
+    actor: agentic.harness.CallingHarness
+    input:
+      tool_call_id: 00000000-0000-4000-8000-00000000d311
+      tool_id: 00000000-0000-4000-8000-00000000c312
+      harness_session_id: 00000000-0000-4000-8000-00000000e311
+      agent_revision_id: 00000000-0000-4000-8000-00000000a313
+      input: {digest: sha256-call-1, length: 20, class: command}
+    outcome: tool-not-listed
+    error:
+      name: agentic.harness.ToolNotListed
+    no_events: [agentic.harness.ToolCallRequested]
+
+  # The revision lists this tool: requested.
+  - at: 2026-11-29T09:00:07Z
+    command: agentic.harness.RequestToolCall
+    actor: agentic.harness.CallingHarness
+    input:
+      tool_call_id: 00000000-0000-4000-8000-00000000d312
+      tool_id: 00000000-0000-4000-8000-00000000c311
+      harness_session_id: 00000000-0000-4000-8000-00000000e311
+      agent_revision_id: 00000000-0000-4000-8000-00000000a313
+      input: {digest: sha256-call-2, length: 20, class: command}
+    outcome: requested
+
+assert:
+  - view: agentic.harness.ToolCalls
+    counts:
+      at_least: 1
+      at_most: 1
+  - view: agentic.harness.ToolCalls
+    contains:
+      tool_call_id: 00000000-0000-4000-8000-00000000d312
+      tool_id: 00000000-0000-4000-8000-00000000c311
+      state: Requested

@@ -266,5 +266,7 @@ mapping M, offered or automatic, deduplicated per state entry.
 - Added on Trigger: `condition`, `process_id` (relation to `process` Process), `intake`, and
   `start_mode` (StartMode: Auto, Offer). Absent means Auto.
 - Added: Firing.subject_key, which FireTrigger takes.
-- UNMAPPED: the grammar of `condition` and `intake`. A duplicate firing for one subject key is
-  not refused; that needs a row-set guard, whose cost RecordStart's note records.
+- UNMAPPED: the grammar of `condition` and `intake`.
+- Decided 2026-11-29: an equal subject key on two firings is one subject, not a duplicate.
+  FireTrigger records both and the trigger's SubjectPolicy decides whether and when the second
+  starts. A redelivered event is told by the firing's identity (`firing_id`, FiringExists).

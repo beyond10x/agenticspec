@@ -58,7 +58,7 @@ The ports a runtime implements to run this architecture: each port's protocol, t
 | `harness.session` | `Outbound` | `harness` | `(OpenSession \| SpawnSubAgent) (CompactContext \| RecordRestart \| RecordTurn)* EndSession` | `planner` | `harness: coding`, `role: planner` | 1 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `planner` | none | 1 |
 | `channel.post` | `Outbound` | `channel` | `PostMessage TakePost?` | `plans` | `distribution: queue`, `kind: agent_message` | 1 |
-| `channel.subscription` | `Outbound` | `channel` | `Subscribe Beat* EndSubscription` | `plans` | `distribution: queue`, `kind: agent_message` | 1 |
+| `channel.subscription` | `Outbound` | `channel` | `Subscribe (Beat \| ReceiveEvent \| ResumeSubscription)* EndSubscription` | `plans` | `distribution: queue`, `kind: agent_message` | 1 |
 | `workspace.lease` | `Outbound` | `workspace` | `RequestLease GrantLease RecordWrite* (ExpireLease \| ReleaseLease)` | `tree` | `sharing: exclusive` | 8 |
 | `workspace.proposal` | `Outbound` | `workspace` | `Propose (MergeProposal \| RejectProposal \| SupersedeProposal)` | `tree` | `sharing: exclusive` | 8 |
 
@@ -79,7 +79,7 @@ Ingresses: who reaches the architecture from outside, what each audience may use
 | ingress | audience | authenticated | exports | commands | views | feeds | metrics |
 |---|---|---|---|---|---|---|---|
 | **metrics** | `control.monitor` | no | `metrics_scrape` | 0 | 0 | 0 | 9 |
-| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 8 | 35 | 88 | 0 |
+| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 8 | 37 | 93 | 0 |
 
 - **metrics**: `cache_bust_count`, `cache_hit_share`, `context_size_p90_tokens`, `cost_usd`, `human_prompt_share`, `owner_wait_share`, `priced_message_share`, `sub_agents_started`, `subagent_cost_share`
 - **operator**: `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`, `agentic.question.Answer`, `agentic.trigger.DisableSchedule`, `agentic.trigger.DisableTrigger`, `agentic.trigger.EnableTrigger`, `agentic.trigger.PassScheduleChecks`

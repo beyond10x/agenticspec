@@ -67,7 +67,7 @@ The ports a runtime implements to run this architecture: each port's protocol, t
 | port | kind | block | protocol | part | settings | instances |
 |---|---|---|---|---|---|---|
 | `channel.post` | `Outbound` | `channel` | `PostMessage TakePost?` | `board` | `distribution: board`, `kind: agent_message` | 1 |
-| `channel.subscription` | `Outbound` | `channel` | `Subscribe Beat* EndSubscription` | `board` | `distribution: board`, `kind: agent_message` | 1 |
+| `channel.subscription` | `Outbound` | `channel` | `Subscribe (Beat \| ReceiveEvent \| ResumeSubscription)* EndSubscription` | `board` | `distribution: board`, `kind: agent_message` | 1 |
 | `resource.claim` | `Outbound` | `resource` | `RequestClaim (GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `builds` | `capacity: 16`, `job_limit: 10m`, `kind: build_slots` | 1 |
 | `gateway.call` | `Outbound` | `gateway` | `AdmitCall CompleteCall` | `gateway` | `rate_limit_per_minute: 120` | 1 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `model` | `route: frontier` | 1 |
@@ -97,7 +97,7 @@ Ingresses: who reaches the architecture from outside, what each audience may use
 | ingress | audience | authenticated | exports | commands | views | feeds | metrics |
 |---|---|---|---|---|---|---|---|
 | **metrics** | `control.monitor` | no | `metrics_scrape` | 0 | 0 | 0 | 9 |
-| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 8 | 35 | 88 | 0 |
+| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 8 | 37 | 93 | 0 |
 
 - **metrics**: `cache_bust_count`, `cache_hit_share`, `context_size_p90_tokens`, `cost_usd`, `human_prompt_share`, `owner_wait_share`, `priced_message_share`, `sub_agents_started`, `subagent_cost_share`
 - **operator**: `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`, `agentic.question.Answer`, `agentic.trigger.DisableSchedule`, `agentic.trigger.DisableTrigger`, `agentic.trigger.EnableTrigger`, `agentic.trigger.PassScheduleChecks`

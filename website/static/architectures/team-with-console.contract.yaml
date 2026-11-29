@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: team-with-console
-ports_digest: bc548bbee9698d2e91250327d9adea227f2892c63c4fb895916f62c8b79868dc
+ports_digest: b8635b6aae6ecec5818b13ccd14458cbb1aae05b27a6d776b697e7365e442cad
 ports:
   - port: gateway.call
     part: console.gateway

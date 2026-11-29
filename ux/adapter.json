@@ -9,19 +9,12 @@
     "embed-session",
     "back-to-list",
     "refused-call",
-    "quiet-session"
+    "quiet-session",
+    "sub-agent-tools"
   ],
   "anchor_scenarios": ["find-session-by-search", "failing-check"],
-  "rotating": ["quiet-session"],
+  "rotating": ["sub-agent-tools"],
   "rotating_about": "The rotating card of the round (SKILL.md § 3.1): measured and gated like the rest, left out of the trend's sums so that rows stay comparable; a later round drops it or makes it a fixed card.",
-  "decision": {
-    "id": "R-03-D1",
-    "finding": "UXF-013",
-    "b": "with a found check, the Agents and Checks row stands above the timeline on the session page",
-    "param": "layout=b",
-    "scenarios": ["failing-check", "agent-lane"],
-    "about": "The open design decision (ux/rounds/R-04/decision.md). Its B is built behind the address parameter param, gated and measured beside A on these scenarios, and never written into the baseline."
-  },
   "gating_viewports": [
     { "width": 1440, "height": 900 },
     { "width": 1280, "height": 720 }
@@ -45,7 +38,7 @@
   "screen_only_policy": "deterministic code, no model: ui/app/e2e/bot.ts",
   "metric_notes": {
     "screen_only.steers": "not measured: with no guidance cue there is no cue to steer back, so the key is left out of the metrics, the ratchet and the baseline (round-lib.ts unmeasured, T6 of R-01)",
-    "layout_shift.score": "the sum of the page's layout shifts over the whole run, page load included; the scenarios run on a compressed clock, so a per-minute value would mean nothing",
+    "layout_shift.max_window": "the largest sum of layout shifts in one window of the run: the page load up to the first action, then each action or scroll and what follows it (e2e/bot.ts cut). It stands in for the skill's per-minute value, which means nothing on a compressed clock, and does not grow with the number of actions; it replaced the cumulative layout_shift.score in R-07 (T12)",
     "reading_load": "words of visible text in the viewport at each look"
   },
   "metric_viewport_theme": "light",

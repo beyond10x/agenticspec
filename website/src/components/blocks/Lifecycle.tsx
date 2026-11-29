@@ -36,10 +36,11 @@ interface Drawing {
   edges: {d: string; lx: number; ly: number; anchor: 'start' | 'middle' | 'end'; label: string}[];
 }
 
-const NODE_H = 28;
-const ROW_H = 52;
-const CHAR = 7.7;
-const LABEL_CHAR = 6.7;
+// The names at the 14 px of key data (SUF-030): states 600 14px, transitions 14px, monospace.
+const NODE_H = 30;
+const ROW_H = 56;
+const CHAR = 8.65;
+const LABEL_CHAR = 8.55;
 /** The top-to-bottom layout: the space between two states. */
 const STEP_GAP = 24;
 /** The padding and border of the frame around the diagram, both sides (blocks.css .as-life__frame). */
@@ -198,7 +199,7 @@ function vertical(initial: string, edges: Edge[], depth: Map<string, number>, co
     const lw = labelWidth(label);
     const x1 = anchor === 'start' ? lx : lx - lw;
     let y = ly;
-    for (let i = 0; i < 4 && placed.some((p) => Math.abs(p.y - y) < 12 && x1 < p.x2 + 4 && x1 + lw > p.x1 - 4); i++) y += 13;
+    for (let i = 0; i < 4 && placed.some((p) => Math.abs(p.y - y) < 15 && x1 < p.x2 + 4 && x1 + lw > p.x1 - 4); i++) y += 16;
     placed.push({x1, x2: x1 + lw, y});
     return y;
   };
@@ -282,7 +283,7 @@ function Diagram({drawing, vertical: down, states, terminal, initial, descriptio
           <g key={s} className={`as-life__node${term ? ' as-life__node--terminal' : ''}${s === initial ? ' as-life__node--initial' : ''}`}>
             {term && <rect className="outer" x={p.x - 3} y={p.y - 3} width={p.w + 6} height={NODE_H + 6} rx={17} />}
             <rect x={p.x} y={p.y} width={p.w} height={NODE_H} rx={14} />
-            <text x={p.x + p.w / 2} y={p.y + NODE_H / 2 + 4.5} textAnchor="middle">
+            <text x={p.x + p.w / 2} y={p.y + NODE_H / 2 + 5} textAnchor="middle">
               {s}
             </text>
           </g>

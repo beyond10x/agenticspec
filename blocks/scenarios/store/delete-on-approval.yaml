@@ -1,0 +1,208 @@
+# A record is deleted only by the authority's approval of a request to delete it: the binding
+# delete-record-on-approval (blocks/components.yaml) issues DeleteRecord from ApprovalGranted. No
+# actor issues DeleteRecord, so this scenario walks the path by hand: two key-value records are
+# put and confirmed; a request of action class Delete that names a record is refused when it is an
+# Allow (a delete is approved, never allowed outright) and when its action class is not Delete;
+# two requests await approval and delete nothing yet; the rejected one leaves its record present
+# and the approved one deletes its record. That a second approval deletes nothing more is walked
+# in expire-and-delete.
+type: ess-scenario/7
+domain: agentic.store
+scenario: delete-on-approval
+summary: An approved request to delete a record deletes it; a rejected one leaves it present; a delete is never allowed outright.
+
+arrange:
+  - instance: store
+    entity: agentic.store.Store
+  - instance: kept
+    entity: agentic.store.Record
+  - instance: gone
+    entity: agentic.store.Record
+  - instance: grant
+    entity: agentic.authority.Grant
+  - instance: reject-me
+    entity: agentic.authority.Decision
+  - instance: approve-me
+    entity: agentic.authority.Decision
+
+timeline:
+  - at: 2026-01-15T11:00:00Z
+    command: agentic.store.CreateStore
+    actor: agentic.store.StoreOwner
+    input: {name: cache, kind: KeyValue, scope: Part, retention: Forever}
+    outcome: created
+    capture: {instance: store, event: agentic.store.StoreCreated, field: store_id}
+
+  - at: 2026-01-15T11:00:01Z
+    command: agentic.store.PutRecord
+    actor: agentic.store.Writer
+    input:
+      store_id: {$instance: store}
+      key: answer-1
+      content: {digest: sha256-answer-1, length: 32, class: value}
+      recorded_by: 00000000-0000-4000-8000-0000000000d1
+      derived_from: []
+      at: 2026-01-15T11:00:01Z
+    outcome: requested
+    capture: {instance: kept, event: agentic.store.PutRequested, field: record_id}
+
+  - at: 2026-01-15T11:00:02Z
+    command: agentic.store.PutRecord
+    actor: agentic.store.Writer
+    input:
+      store_id: {$instance: store}
+      key: answer-2
+      content: {digest: sha256-answer-2, length: 32, class: value}
+      recorded_by: 00000000-0000-4000-8000-0000000000d1
+      derived_from: []
+      at: 2026-01-15T11:00:02Z
+    outcome: requested
+    capture: {instance: gone, event: agentic.store.PutRequested, field: record_id}
+
+  - at: 2026-01-15T11:00:03Z
+    command: agentic.store.ConfirmPut
+    actor: agentic.store.StoreService
+    input: {record_id: {$instance: kept}, at: 2026-01-15T11:00:03Z}
+    outcome: confirmed
+
+  - at: 2026-01-15T11:00:04Z
+    command: agentic.store.ConfirmPut
+    actor: agentic.store.StoreService
+    input: {record_id: {$instance: gone}, at: 2026-01-15T11:00:04Z}
+    outcome: confirmed
+
+  - at: 2026-01-15T11:00:05Z
+    command: agentic.authority.GrantAuthority
+    actor: agentic.authority.Steward
+    input:
+      grantee_kind: Principal
+      grantee_id: 00000000-0000-4000-8000-0000000000d1
+      action_class: Delete
+      scope: cache
+      expires_at: 2026-01-16T11:00:00Z
+      granted_by: 00000000-0000-4000-8000-0000000000a1
+      effect: ApprovalRequired
+      excludes: []
+      at: 2026-01-15T11:00:05Z
+    outcome: granted
+    capture: {instance: grant, event: agentic.authority.GrantIssued, field: grant_id}
+
+  # A delete is approved, never allowed outright: an Allow that names a record is refused.
+  - at: 2026-01-15T11:00:06Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: Principal
+      requester_id: 00000000-0000-4000-8000-0000000000d1
+      action_class: Delete
+      scope: cache
+      verdict: Allow
+      decider: Rule
+      attribution: Known
+      record_id: {$instance: kept}
+      at: 2026-01-15T11:00:06Z
+    outcome: delete-allowed
+    error:
+      name: agentic.authority.DeleteNeedsApproval
+    no_events: [agentic.authority.DecisionRecorded, agentic.store.RecordDeleted]
+
+  # A request that names a record asks for action class Delete.
+  - at: 2026-01-15T11:00:07Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: Principal
+      requester_id: 00000000-0000-4000-8000-0000000000d1
+      action_class: Execute
+      scope: cache
+      verdict: ApprovalRequired
+      decider: Rule
+      attribution: Known
+      record_id: {$instance: kept}
+      at: 2026-01-15T11:00:07Z
+    outcome: record-without-delete
+    error:
+      name: agentic.authority.RecordNeedsDelete
+    no_events: [agentic.authority.DecisionRecorded, agentic.store.RecordDeleted]
+
+  # Two requests to delete await approval; neither deletes anything yet.
+  - at: 2026-01-15T11:00:08Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: Principal
+      requester_id: 00000000-0000-4000-8000-0000000000d1
+      action_class: Delete
+      scope: cache
+      verdict: ApprovalRequired
+      decider: Rule
+      attribution: Known
+      record_id: {$instance: kept}
+      at: 2026-01-15T11:00:08Z
+    outcome: recorded
+    capture: {instance: reject-me, event: agentic.authority.DecisionRecorded, field: decision_id}
+    no_events: [agentic.store.RecordDeleted]
+
+  - at: 2026-01-15T11:00:09Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: Principal
+      requester_id: 00000000-0000-4000-8000-0000000000d1
+      action_class: Delete
+      scope: cache
+      verdict: ApprovalRequired
+      decider: Rule
+      attribution: Known
+      record_id: {$instance: gone}
+      at: 2026-01-15T11:00:09Z
+    outcome: recorded
+    capture: {instance: approve-me, event: agentic.authority.DecisionRecorded, field: decision_id}
+    no_events: [agentic.store.RecordDeleted]
+
+  # A rejected request leaves its record present.
+  - at: 2026-01-15T11:00:10Z
+    command: agentic.authority.RejectDecision
+    actor: agentic.authority.Steward
+    input:
+      decision_id: {$instance: reject-me}
+      rejecter: Human
+      at: 2026-01-15T11:00:10Z
+    outcome: rejected
+    no_events: [agentic.store.RecordDeleted]
+
+  # An approved request deletes its record (delete-record-on-approval); the approver names the
+  # record the request names.
+  - at: 2026-01-15T11:00:11Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input:
+      decision_id: {$instance: approve-me}
+      approver: Human
+      record_id: {$instance: gone}
+      at: 2026-01-15T11:00:11Z
+    outcome: approved
+
+assert:
+  - view: agentic.store.Records
+    contains:
+      record_id: {$instance: kept}
+      state: Present
+  - view: agentic.store.Records
+    contains:
+      record_id: {$instance: gone}
+      state: Deleted
+  - view: agentic.authority.Decisions
+    contains:
+      decision_id: {$instance: approve-me}
+      record_id: {$instance: gone}
+      state: Approved
+  - view: agentic.authority.Decisions
+    contains:
+      decision_id: {$instance: reject-me}
+      record_id: {$instance: kept}
+      state: Rejected

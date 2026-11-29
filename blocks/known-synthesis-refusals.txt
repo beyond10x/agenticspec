@@ -1,0 +1,8 @@
+# Bindings of blocks/components.yaml for which the pinned ESS release synthesizes no scenario, so
+# the report holds no `<binding>/binding/...` scenario for them. The specification is not at fault;
+# an authored scenario walks the binding and passes. scripts/check-blocks-conform.sh accepts a
+# binding listed here only when its authored scenario passed, and fails when the binding has a
+# synthesized scenario again (then remove its line).
+#
+# <binding> <authored scenario that walks it>: <the ESS limit>
+delete-record-on-approval agentic.store/authored/delete-on-approval: ESS 0.99.19 refuses every scenario of the binding (ESS-SYNTH-010, condition defined(event.record_id)) and the refusal names-other-record of ApproveDecision (ESS-SYNTH-003) once the decision's guard on record_id is declared; fixed in ESS 0.99.22, not yet released

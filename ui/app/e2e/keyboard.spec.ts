@@ -14,6 +14,17 @@ async function tabTo(page: Page, l: Locator, what: string, key = 'Tab'): Promise
   throw new Error(`Tab never reaches ${what}`);
 }
 
+/** The event filters are one radio group (UXF-028): Tab to the chosen one, then the arrows to `name`. */
+async function chooseFilter(page: Page, name: string): Promise<void> {
+  const events = page.locator('[data-ux-region="events"]');
+  await tabTo(page, events.locator('[role="radio"][aria-checked="true"]'), 'the event filters');
+  const want = events.getByRole('radio', { name: new RegExp(`^${name}\\b`) });
+  for (let i = 0; i < 12 && (await want.getAttribute('aria-checked')) !== 'true'; i++) {
+    await page.keyboard.press('ArrowRight');
+    await settle(page);
+  }
+}
+
 async function pageDownTo(page: Page, l: Locator): Promise<void> {
   for (let i = 0; i < 12 && (await where(l)) !== 1; i++) {
     await page.keyboard.press('PageDown');
@@ -46,8 +57,16 @@ const KEYS: Record<string, (page: Page, input: Record<string, string>) => Promis
     await tabTo(page, page.getByRole('row').filter({ hasText: input.session }), 'the session row');
     await page.keyboard.press('Enter');
     await settle(page);
-    await tabTo(page, page.locator('[data-ux-region="events"]').getByRole('radio', { name: new RegExp(`^${input.filter}\\b`) }), 'the filter');
+    await chooseFilter(page, input.filter);
+  },
+  async 'sub-agent-tools'(page, input) {
+    await tabTo(page, page.getByRole('row').filter({ hasText: input.session }), 'the session row');
     await page.keyboard.press('Enter');
+    await settle(page);
+    await tabTo(page, page.getByRole('button', { name: `Show only ${input.agent}` }), 'the lane');
+    await page.keyboard.press('Enter');
+    await settle(page);
+    await chooseFilter(page, input.filter);
   },
   async 'quiet-session'(page, input) {
     await tabTo(page, page.getByRole('row').filter({ hasText: input.session }), 'the session row');

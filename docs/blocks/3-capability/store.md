@@ -14,16 +14,17 @@ mdx:
 
 <BlockHeader name={"store"} family={"capability"} layer={3} layerName={"capability"} counts={{"commands":14,"entities":4,"events":15,"kpis":4,"refusals":42,"views":6}} />
 
-Data a part writes and another part reads. A store has one of five kinds (record, artifact, key-value, semantic, graph), a scope and a retention. A record is one entry of a store under a key: it is put, confirmed by the service that plays the store, and stays present until a newer revision supersedes it, it expires or it is deleted. The block records that a write happened, its key, the digest of its content and who wrote it, never the bytes; the bytes live behind the store's port. An artifact is a record of an artifact store: its content is never revised, its key is its digest, and its provenance (who recorded it, which artifacts it derives from) is required. Reads are recorded too: a get by key and a query, each with the digests of what was asked and answered and a count. A store names no part: the architecture names the store a part links to.
+Data a part writes and another part reads. A store has one of five kinds (record, artifact, key-value, semantic, graph), a scope and a retention. A record is one entry of a store under a key: it is put, confirmed by the service that plays the store, and stays present until a newer revision supersedes it, it expires or it is deleted once the authority approved a request to delete it. The block records that a write happened, its key, the digest of its content and who wrote it, never the bytes; the bytes live behind the store's port. An artifact is a record of an artifact store: its content is never revised, its key is its digest, and its provenance (who recorded it, which artifacts it derives from) is required. Reads are recorded too: a get by key and a query, each with the digests of what was asked and answered and a count. A store names no part: the architecture names the store a part links to.
 
 ## Depends on
 
-- [principal](../1-principals/principal.md) · layer 1 · 22 references
-- [shared](../0-foundation/shared.md) · layer 0 · 22 references
+- [principal](../1-principals/principal.md) · layer 1 · 20 references
+- [shared](../0-foundation/shared.md) · layer 0 · 24 references
 
 ## Used by
 
 - [work](../5-work/work.md) · layer 5 · 8 references
+- [authority](../6-governance/authority.md) · layer 6 · 12 references
 - [workspace](../8-place/workspace.md) · layer 8 · 5 references
 
 ## Entities
@@ -189,15 +190,13 @@ Called by: Store owner.
 
 ### DeleteRecord
 
-**Delete a record.** A writer deletes a present record; it leaves a tombstone. Deleting data cannot be undone; whether it needed an approval is decided by `agentic.authority` before the writer reports the delete here, and this block does not check that decision.
+**Delete a record.** The authority's approval deletes a present record; it leaves a tombstone. Deleting data cannot be undone, so no actor issues this command: a request of action class Delete that names the record (agentic.authority.DecideRequest, recorded as ApprovalRequired) awaits a human or a delegate, and its approval issues it through the binding delete-record-on-approval. A rejected request issues nothing: the record stays present.
 
-Called by: Writer.
-
-| field | type |
-|---|---|
-| `record_id` | [`RecordId`](../0-foundation/shared.md#type-recordid) |
-| `deleted_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
-| `at` | `timestamp` |
+| field | type | meaning |
+|---|---|---|
+| `record_id` | [`RecordId`](../0-foundation/shared.md#type-recordid) |  |
+| `approved_by` | [`Decider`](../0-foundation/shared.md#type-decider) | Who approved the request to delete: a human, or a delegate under a delegation of approval. |
+| `at` | `timestamp` |  |
 
 | outcome | when | result |
 |---|---|---|
@@ -414,7 +413,7 @@ Called by: Writer.
 | `QueryRequested` | `query_id` [QueryId](../0-foundation/shared.md#type-queryid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `form` [QueryForm](#type-queryform), `question` [Content](../0-foundation/shared.md#type-content), `limit` optional integer, `read_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `QueryStore` |
 | `ReadFailed` | `read_id` [ReadId](../0-foundation/shared.md#type-readid), `reason` string, `at` timestamp | `FailGet` |
 | `ReadRequested` | `read_id` [ReadId](../0-foundation/shared.md#type-readid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `key` string, `read_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `GetRecord` |
-| `RecordDeleted` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `deleted_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `DeleteRecord` |
+| `RecordDeleted` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `approved_by` [Decider](../0-foundation/shared.md#type-decider), `at` timestamp | `DeleteRecord` |
 | `RecordExpired` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid) | `ExpireRecord` |
 | `RecordPut` | `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `store_id` [StoreId](../0-foundation/shared.md#type-storeid), `key` string, `revision` integer, `content` [Content](../0-foundation/shared.md#type-content), `recorded_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `ConfirmPut` |
 | `RecordReturned` | `read_id` [ReadId](../0-foundation/shared.md#type-readid), `record_id` [RecordId](../0-foundation/shared.md#type-recordid), `content` [Content](../0-foundation/shared.md#type-content), `at` timestamp | `ReturnRecord` |

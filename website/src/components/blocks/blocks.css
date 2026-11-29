@@ -224,11 +224,11 @@
 .as-life__node--terminal rect.outer { fill: none; stroke: color-mix(in srgb, var(--as-muted) 60%, transparent); }
 .as-life__node--terminal rect:not(.outer) { stroke: color-mix(in srgb, var(--as-muted) 70%, transparent); }
 .as-life__node--initial rect { stroke: var(--as-edge-on); stroke-width: 1.8; }
-.as-life__node text { fill: var(--as-ink); font: 600 12.5px/1 var(--b10x-font-mono, ui-monospace, monospace); }
+.as-life__node text { fill: var(--as-ink); font: 600 14px/1 var(--b10x-font-mono, ui-monospace, monospace); }
 .as-life__edge { fill: none; stroke: var(--as-muted); stroke-width: 1.2; }
 .as-life__start { fill: var(--as-edge-on); }
 .as-life__arrow { fill: var(--as-muted); }
-.as-life__label { fill: var(--as-muted); font: 11px/1 var(--b10x-font-mono, ui-monospace, monospace); paint-order: stroke; stroke: var(--b10x-color-canvas, #f4f2eb); stroke-width: 4px; stroke-linejoin: round; }
+.as-life__label { fill: var(--as-muted); font: 14px/1 var(--b10x-font-mono, ui-monospace, monospace); paint-order: stroke; stroke: var(--b10x-color-canvas, #f4f2eb); stroke-width: 4px; stroke-linejoin: round; }
 
 /* ---------- KPI catalogue ---------- */
 
@@ -280,9 +280,36 @@
 .as-kpis__block { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-family: var(--b10x-font-mono, ui-monospace, monospace); font-size: 0.875rem; }
 .as-kpis__block i { width: 9px; height: 9px; border-radius: 2px; background: var(--fam); display: inline-block; }
 .as-kpis__empty { padding: 1.4rem; text-align: center; color: var(--as-muted); }
+/* Where the table is narrower than its seven columns (939 px), the kind, unit and better columns
+ * fold into the first cell, one line under the KPI's name, at the size of key data (SUF-006). */
+.as-kpis { container: kpis / inline-size; }
+.as-kpis__what small.as-kpis__facts { display: none; font-size: 0.875rem; color: var(--as-text); }
+@container kpis (max-width: 939px) {
+  .as-kpis th:nth-child(3), .as-kpis th:nth-child(4), .as-kpis th:nth-child(5),
+  .as-kpis td:nth-child(3), .as-kpis td:nth-child(4), .as-kpis td:nth-child(5) { display: none; }
+  .as-kpis__what small.as-kpis__facts { display: block; }
+}
 
 @media (max-width: 720px) {
   .as-kpis__controls { grid-template-columns: 1fr; }
+}
+
+/* Version B of the S-06 decision (SUF-026), off unless the reader's browser holds the flag
+ * (docusaurus.config.ts, `?tables=rows`): below 997 px a row of a Markdown table is one block, each
+ * cell under the name of its column (src/rehype/cellLabels.ts); the header row is read out only. */
+@media (max-width: 996px) {
+  html[data-as-tables='rows'] .b10x-table-wrap > table,
+  html[data-as-tables='rows'] .b10x-table-wrap > table > tbody,
+  html[data-as-tables='rows'] .b10x-table-wrap > table > tbody > tr,
+  html[data-as-tables='rows'] .b10x-table-wrap > table > tbody > tr > td { display: block; width: auto; }
+  html[data-as-tables='rows'] .b10x-table-wrap > table > thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  html[data-as-tables='rows'] .b10x-table-wrap > table > tbody > tr { padding: 0.5rem 0; border-top: 1px solid var(--as-line); background: none; }
+  html[data-as-tables='rows'] .b10x-table-wrap > table > tbody > tr > td { border: 0; padding: 0.15rem 0.75rem; }
+  html[data-as-tables='rows'] .b10x-table-wrap > table > tbody > tr > td[data-label]::before {
+    content: attr(data-label); display: block; font-size: 0.78rem; font-weight: 600; color: var(--as-muted);
+  }
 }
 
 /* ---------- architecture frame ---------- */

@@ -6,6 +6,6 @@
   },
   "start": "/",
   "input": { "session": "Read the logs" },
-  "truth": { "check": "Waiting on human", "status": "Passed" },
+  "truth": { "check": "Waiting on human", "status": "Passed", "ended": "Turn end" },
   "expectations": ["a session without tool calls still reads as finished, not as broken or empty", "the check on waiting says its verdict in words, in view"]
 }

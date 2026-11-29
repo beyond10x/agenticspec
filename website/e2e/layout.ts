@@ -5,16 +5,24 @@
 // axe-core violations.
 
 import {createHash} from 'node:crypto';
-import {existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import type {Page} from '@playwright/test';
 import {nameOf, where} from './bot';
 import {adapter, OUT, pageKind, ROOT, sitePath} from './site';
 
+/**
+ * The boxes a decision lets scroll sideways at this viewport width (the adapter's `scroll_boxes`,
+ * each with its decision): beside a code block, the only boxes the contract accepts as scrolling.
+ */
+export function acceptedBoxes(width: number): string[] {
+  return (adapter.scroll_boxes ?? []).filter((b) => width <= b.max_width).map((b) => b.selector);
+}
+
 /** Layout problems of the page as it is now, without the always-visible elements. */
 export async function overflow(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+  return page.evaluate((accepted) => {
     const out: string[] = [];
     const vw = document.documentElement.clientWidth;
     const name = (el: Element) => {
@@ -47,7 +55,7 @@ export async function overflow(page: Page): Promise<string[]> {
         out.push(`runs past the viewport: ${name(el)} (${Math.round(r.left)}..${Math.round(r.right)} of ${vw})`);
       }
       const he = el as HTMLElement;
-      if ((s.overflowX === 'auto' || s.overflowX === 'scroll') && he.scrollWidth > he.clientWidth + 1 && !el.closest('pre')) {
+      if ((s.overflowX === 'auto' || s.overflowX === 'scroll') && he.scrollWidth > he.clientWidth + 1 && !el.closest('pre') && !accepted.some((sel) => el.matches(sel))) {
         out.push(`scrolls sideways in its box: ${name(el)} (${he.scrollWidth} > ${he.clientWidth})`);
       }
       if (s.textOverflow === 'ellipsis' && he.scrollWidth > he.clientWidth + 1) {
@@ -57,7 +65,7 @@ export async function overflow(page: Page): Promise<string[]> {
       }
     }
     return out;
-  });
+  }, acceptedBoxes(page.viewportSize()?.width ?? 0));
 }
 
 /** The adapter's always-visible elements of this page and viewport that are not 100 % in view. */
@@ -136,6 +144,22 @@ function digest(): string {
  * to need a result scans; another that needs it meanwhile waits for that file, at most 20 s, instead
  * of scanning the same state on the same CPUs (scripts/check-site.sh starts the gate with no results).
  */
+/**
+ * Where this worker's axe-core results came from (S-05, T12): scanned now, read from a scan of the
+ * same run (another test of this run wrote it), or read from the cache of an earlier run of the
+ * same build. A round copies the counts of each test into its record, and the report says how many
+ * results it did not scan, so its times are compared only with that said.
+ */
+export const axeScans = {run: 0, shared: 0, cached: 0};
+
+/** When this Playwright run started (playwright.config.ts sets it once, in the runner). */
+const RUN_STARTED = Number(process.env.SITE_UX_STARTED ?? 0);
+
+function countRead(f: string): void {
+  if (RUN_STARTED && statSync(f).mtimeMs < RUN_STARTED) axeScans.cached += 1;
+  else axeScans.shared += 1;
+}
+
 export async function axeOnce(page: Page, theme: string, state = '', rules?: string[]): Promise<AxeHit[]> {
   const key = `${sitePath(page)}${state ? `#${state}` : ''}`.replace(/[^A-Za-z0-9_-]+/g, '_');
   const vp = page.viewportSize();
@@ -144,8 +168,14 @@ export async function axeOnce(page: Page, theme: string, state = '', rules?: str
   // A full scan of the same state answers a scan of some rules too.
   const full = `${OUT}axe/${digest()}/${vp?.width}x${vp?.height}-${theme}/${key}.json`;
   const known = (): AxeHit[] | null => {
-    if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8'));
-    if (rules && existsSync(full)) return (JSON.parse(readFileSync(full, 'utf8')) as AxeHit[]).filter((h) => rules.includes(h.id));
+    if (existsSync(f)) {
+      countRead(f);
+      return JSON.parse(readFileSync(f, 'utf8'));
+    }
+    if (rules && existsSync(full)) {
+      countRead(full);
+      return (JSON.parse(readFileSync(full, 'utf8')) as AxeHit[]).filter((h) => rules.includes(h.id));
+    }
     return null;
   };
   let hit = known();
@@ -165,6 +195,7 @@ export async function axeOnce(page: Page, theme: string, state = '', rules?: str
     }
   }
   const hits = await axeHits(page, rules);
+  axeScans.run += 1;
   const tmp = `${f}.${process.pid}`;
   writeFileSync(tmp, JSON.stringify(hits));
   renameSync(tmp, f);

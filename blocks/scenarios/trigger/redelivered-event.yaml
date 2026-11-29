@@ -1,0 +1,125 @@
+# A redelivered event is told by the firing's identity, which the caller names once per event, not
+# by its subject key. An OnEvent trigger that answers a subject with one run at a time (Skip) fires
+# for task-1, runs and ends. The event delivered again, with no firing of task-1 open, is refused
+# as a repeat (FiringExists) and records nothing; so is a redelivery that names another subject
+# key. A new event for task-1 fires and starts, and its own redelivery is refused while it runs.
+type: ess-scenario/7
+domain: agentic.trigger
+scenario: redelivered-event
+summary: A firing identity seen before is refused as a repeat whatever its subject key; a new firing for the same subject is recorded.
+
+arrange:
+  - instance: trig
+    entity: agentic.trigger.Trigger
+
+timeline:
+  # the agent revision the trigger wakes
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000008a1, kind: Agent, name: reviewer, at: 2026-11-29T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000008a2, principal_id: 00000000-0000-4000-8000-0000000008a1, name: reviewer, at: 2026-11-29T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-29T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000008a3
+      agent_id: 00000000-0000-4000-8000-0000000008a2
+      number: 1
+      role: reviewer
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000008a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T09:00:02Z
+    outcome: published
+
+  - at: 2026-11-29T09:00:03Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.TaskSubmitted
+      agent_revision_id: 00000000-0000-4000-8000-0000000008a3
+      policy: Parallel
+      max_parallel: 2
+      subject_policy: Skip
+    outcome: created
+    capture: {instance: trig, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-29T09:00:04Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: trig}}
+    outcome: enabled
+
+  # the first event for task-1 fires, runs and ends
+  - at: 2026-11-29T10:00:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000861, trigger_id: {$instance: trig}, subject_key: task-1}
+    outcome: fired
+  - at: 2026-11-29T10:00:01Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: trig}, firing_id: 00000000-0000-4000-8000-000000000861, run_id: 00000000-0000-4000-8000-0000000008b1}
+    outcome: started
+  - at: 2026-11-29T10:00:02Z
+    command: agentic.trigger.RecordEnd
+    input: {trigger_id: {$instance: trig}, firing_id: 00000000-0000-4000-8000-000000000861}
+    outcome: ended
+
+  # the same event delivered again: no firing of task-1 is open, and the repeat is still refused
+  - at: 2026-11-29T10:00:03Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000861, trigger_id: {$instance: trig}, subject_key: task-1}
+    outcome: repeated
+    error:
+      name: agentic.trigger.FiringExists
+      fields: {firing_id: 00000000-0000-4000-8000-000000000861}
+    no_events: [agentic.trigger.TriggerFired]
+  # a redelivery that names another subject key is the same event, refused the same way
+  - at: 2026-11-29T10:00:04Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000861, trigger_id: {$instance: trig}, subject_key: task-2}
+    outcome: repeated
+    error:
+      name: agentic.trigger.FiringExists
+      fields: {firing_id: 00000000-0000-4000-8000-000000000861}
+    no_events: [agentic.trigger.TriggerFired]
+
+  # a new event for task-1 is another firing of the same subject: recorded and started
+  - at: 2026-11-29T10:05:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000862, trigger_id: {$instance: trig}, subject_key: task-1}
+    outcome: fired
+    events:
+      - event: agentic.trigger.TriggerFired
+        payload: {firing_id: 00000000-0000-4000-8000-000000000862, trigger_id: {$instance: trig}}
+  - at: 2026-11-29T10:05:01Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: trig}, firing_id: 00000000-0000-4000-8000-000000000862, run_id: 00000000-0000-4000-8000-0000000008b2}
+    outcome: started
+  # its redelivery while it runs is refused as a repeat, not answered by the subject policy
+  - at: 2026-11-29T10:05:02Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000862, trigger_id: {$instance: trig}, subject_key: task-1}
+    outcome: repeated
+    error:
+      name: agentic.trigger.FiringExists
+      fields: {firing_id: 00000000-0000-4000-8000-000000000862}
+    no_events: [agentic.trigger.TriggerFired]
+
+assert:
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-000000000861
+      subject_key: task-1
+      state: Ended
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-000000000862
+      subject_key: task-1
+      state: Started
+  - view: agentic.trigger.Triggers
+    contains:
+      trigger_id: {$instance: trig}
+      running: 1

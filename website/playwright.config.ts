@@ -7,7 +7,8 @@ import {defineConfig} from '@playwright/test';
 // the screen-only user, the page sweep), then the ratchet against ux/site/baseline.json.
 // A test is killed at 60 s and the run at 120 s; the ten slowest tests are printed. One worker per
 // CPU of the forge's runner (e2e/forge.json), here and on the forge; scripts/check-site.sh runs the
-// gate on that many CPUs, so a host with more meets the 120 s at about the forge's speed.
+// gate on that many CPUs and, through slot, holds as many slots of the pool for it, so a host with
+// more meets the 120 s at about the forge's speed.
 // A round (ux/site/round.sh, SITE_UX_ROUND set) runs the projects measure and report instead.
 
 // The workers load this file again; the port is chosen once, in the runner, and passed on in the
@@ -21,6 +22,9 @@ if (!process.env.SITE_UX_PORT) {
     .trim();
 }
 const port = Number(process.env.SITE_UX_PORT);
+// When the run started, set once in the runner like the port: an axe-core result older than this
+// came from the cache of an earlier run (e2e/layout.ts, axeScans; S-05, T12).
+if (!process.env.SITE_UX_STARTED) process.env.SITE_UX_STARTED = String(Date.now());
 if (port === 8471 || port === 8472) throw new Error(`port ${port} serves the human; pick another SITE_UX_PORT`);
 const origin = `http://127.0.0.1:${port}`;
 

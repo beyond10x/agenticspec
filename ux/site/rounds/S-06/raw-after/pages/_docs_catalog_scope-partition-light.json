@@ -1,0 +1,35 @@
+{
+  "path": "/docs/catalog/scope-partition",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (383 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (560 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (463 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (607 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (667 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795953943779,
+    "end": 1795953962076
+  },
+  "axe_scans": {
+    "run": 5,
+    "shared": 0,
+    "cached": 0
+  }
+}

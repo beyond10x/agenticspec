@@ -1,0 +1,41 @@
+{
+  "path": "/docs/blocks/6-governance/authority",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (483 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (378 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (418 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (377 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (475 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (386 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (383 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (404 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (390 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (396 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (378 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (573 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (511 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (616 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (523 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795951139009,
+    "end": 1795951144941
+  }
+}

@@ -1,0 +1,131 @@
+# An event channel keeps its events for its retention; the runtime then drops them, and a dropped
+# event stays as a row in state Expired. A subscription resuming from a cursor with a dropped
+# event after it would miss that event, so the resume is refused as CursorExpired, never skipped;
+# the consumer then rereads state through the views. A resume from a cursor after every dropped
+# event misses nothing and is accepted, and a dropped event is no longer received.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: event-cursor-expired
+summary: A resume from a cursor older than the event channel's retention is refused as CursorExpired.
+
+arrange:
+  - instance: bus
+    entity: agentic.channel.Channel
+  - instance: s1
+    entity: agentic.channel.Subscription
+  - instance: e1
+    entity: agentic.channel.EventPost
+  - instance: e2
+    entity: agentic.channel.EventPost
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    input: {kind: Event, distribution: Topic, ordered: true, may_lose: false, retention_seconds: 60}
+    outcome: opened
+    capture: {instance: bus, event: agentic.channel.SharedChannelOpened, field: channel_id}
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    input: {channel_id: {$instance: bus}, party: 00000000-0000-4000-8000-0000000000c1}
+    outcome: subscribed
+    capture: {instance: s1, event: agentic.channel.Subscribed, field: subscription_id}
+
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.channel.PublishEvent
+    actor: agentic.channel.Publisher
+    input:
+      channel_id: {$instance: bus}
+      sequence: 1
+      event_name: agentic.work.TaskCreated
+      architecture: factory
+      part_path: intake
+      emitted_at: 2026-11-27T09:00:01Z
+      payload_digest: sha256-payload-1
+    outcome: published
+    capture: {instance: e1, event: agentic.channel.EventPublished, field: event_post_id}
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.channel.PublishEvent
+    actor: agentic.channel.Publisher
+    input:
+      channel_id: {$instance: bus}
+      sequence: 2
+      event_name: agentic.work.TaskCreated
+      architecture: factory
+      part_path: intake
+      emitted_at: 2026-11-27T09:00:02Z
+      payload_digest: sha256-payload-2
+    outcome: published
+    capture: {instance: e2, event: agentic.channel.EventPublished, field: event_post_id}
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.channel.PublishEvent
+    actor: agentic.channel.Publisher
+    input:
+      channel_id: {$instance: bus}
+      sequence: 3
+      event_name: agentic.work.TaskCreated
+      architecture: factory
+      part_path: intake
+      emitted_at: 2026-11-27T09:00:03Z
+      payload_digest: sha256-payload-3
+    outcome: published
+
+  - at: 2026-11-27T09:02:05Z
+    command: agentic.channel.ExpireEvent
+    actor: agentic.channel.Publisher
+    input: {event_post_id: {$instance: e1}}
+    outcome: expired
+    events:
+      - event: agentic.channel.EventExpired
+        payload: {event_post_id: {$instance: e1}}
+  - at: 2026-11-27T09:02:06Z
+    command: agentic.channel.ExpireEvent
+    actor: agentic.channel.Publisher
+    input: {event_post_id: {$instance: e2}}
+    outcome: expired
+
+  - at: 2026-11-27T09:02:07Z
+    command: agentic.channel.ResumeSubscription
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    input: {channel_id: {$instance: bus}, subscription_id: {$instance: s1}, party: 00000000-0000-4000-8000-0000000000c1, cursor: 1}
+    outcome: cursor-expired
+    error:
+      name: agentic.channel.CursorExpired
+    no_events: [agentic.channel.SubscriptionResumed]
+
+  - at: 2026-11-27T09:02:08Z
+    command: agentic.channel.ResumeSubscription
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    input: {channel_id: {$instance: bus}, subscription_id: {$instance: s1}, party: 00000000-0000-4000-8000-0000000000c1, cursor: 2}
+    outcome: resumed
+    events:
+      - event: agentic.channel.SubscriptionResumed
+        payload: {subscription_id: {$instance: s1}, cursor: 2}
+
+  - at: 2026-11-27T09:02:09Z
+    command: agentic.channel.ReceiveEvent
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    input: {channel_id: {$instance: bus}, subscription_id: {$instance: s1}, party: 00000000-0000-4000-8000-0000000000c1, sequence: 2}
+    outcome: unknown-event
+    error:
+      name: agentic.channel.UnknownEvent
+    no_events: [agentic.channel.EventReceived]
+
+assert:
+  - view: agentic.channel.Subscriptions
+    contains:
+      subscription_id: {$instance: s1}
+      cursor: 2
+  - view: agentic.channel.ChannelEvents
+    params:
+      channel_id: {$instance: bus}
+    contains:
+      event_post_id: {$instance: e2}
+      state: Expired

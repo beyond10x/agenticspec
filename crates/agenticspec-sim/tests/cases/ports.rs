@@ -141,7 +141,24 @@ fn the_committed_ports_carry_the_runtime_ui_interface_as_five_interface_ports() 
         ["NotFound", "Rows", "Unauthenticated", "ViewNotServed"]
     );
     assert_interface(&file.ports);
-    assert_eq!(file.ports.len(), 41);
+    assert_eq!(file.ports.len(), 42);
+}
+
+/// An event the runtime publishes on an event channel waits until one subscription of a queue
+/// takes it or the runtime drops it past the retention: an Outbound port of the channel block.
+#[test]
+fn the_committed_ports_carry_the_event_post_of_an_event_channel() {
+    let file = committed();
+    let post = file.port("channel.event-post").unwrap();
+    assert_eq!(post.kind, Kind::Outbound);
+    assert_eq!(
+        post.protocol.to_string(),
+        "PublishEvent (ExpireEvent | TakeEvent ExpireEvent?)?"
+    );
+    assert_eq!(
+        post.reports,
+        ["agentic.channel.ExpireEvent", "agentic.channel.TakeEvent"]
+    );
 }
 
 /// An answer of an Interface port is a wire name, never a command of the blocks: no command
@@ -488,7 +505,7 @@ fn every_binding_of_the_blocks_is_compiled_and_its_command_is_no_entry() {
         .filter_map(|l| l.strip_prefix("  - id: "))
         .map(str::trim)
         .collect();
-    assert_eq!(ids.len(), 4, "{ids:?}");
+    assert_eq!(ids.len(), 5, "{ids:?}");
     let file = committed();
     let bound: Vec<&str> = file.bindings.keys().map(String::as_str).collect();
     let mut sorted = ids.clone();
@@ -502,6 +519,10 @@ fn every_binding_of_the_blocks_is_compiled_and_its_command_is_no_entry() {
     assert_eq!(
         file.bindings["start-inference-on-admitted-call"],
         "agentic.model.StartInference"
+    );
+    assert_eq!(
+        file.bindings["delete-record-on-approval"],
+        "agentic.store.DeleteRecord"
     );
 }
 
@@ -735,6 +756,66 @@ fn no_actor_decides_a_tool_call_but_through_the_authority() {
     assert_eq!(
         file.surface.role("agentic.harness.DecideToolCall"),
         Some(ports::Role::Internal)
+    );
+}
+
+#[test]
+fn no_actor_deletes_a_record_but_through_the_authority() {
+    // Design (events and storage, E5): deleting a record that has not expired needs an approval.
+    // A record is deleted only by the binding of the authority's approval of a request to delete
+    // it, never by an actor straight.
+    let file = committed();
+    let deleters: Vec<&String> = file
+        .surface
+        .actors
+        .iter()
+        .filter(|(_, may)| may.iter().any(|c| c == "agentic.store.DeleteRecord"))
+        .map(|(a, _)| a)
+        .collect();
+    assert!(deleters.is_empty(), "{deleters:?}");
+    assert_eq!(
+        file.surface.role("agentic.store.DeleteRecord"),
+        Some(ports::Role::Internal)
+    );
+}
+
+#[test]
+fn a_present_record_waits_for_its_expiry_beside_an_approved_delete() {
+    // A state that a binding may leave (an approved delete) and the world may leave (the store's
+    // clock expires the record) still waits on the world: the expiry stays a report of the port,
+    // and the conversation may end in the state, since the binding ends it from outside.
+    let file = committed();
+    let record = file.port("store.record").unwrap();
+    assert!(
+        record
+            .reports
+            .iter()
+            .any(|r| r == "agentic.store.ExpireRecord"),
+        "{:?}",
+        record.reports
+    );
+    assert!(
+        !record
+            .reports
+            .iter()
+            .any(|r| r == "agentic.store.DeleteRecord"),
+        "{:?}",
+        record.reports
+    );
+    for run in [
+        &["PutRecord", "ConfirmPut", "ExpireRecord"][..],
+        &["PutRecord", "ConfirmPut"][..],
+        &["ReviseRecord", "FailPut"][..],
+    ] {
+        assert!(
+            record.protocol.accepts(run).unwrap(),
+            "{run:?} in {}",
+            record.protocol
+        );
+    }
+    assert_eq!(
+        file.surface.role("agentic.store.ExpireRecord"),
+        Some(ports::Role::Report)
     );
 }
 

@@ -9,8 +9,8 @@ summary: >-
   Every model call of a session is a turn, with the inference it made and its usage. Every call of a
   tool by a session is a tool call: requested, decided by the authority (allowed or denied, with who
   decided), and then completed, failed, or recorded as could not read when its result could not be
-  read; a call of a withdrawn tool, or for a retired agent revision, is refused, and a
-  call that was not allowed cannot complete. A session opens
+  read; a call of a withdrawn tool, of a tool the agent revision does not list, or for a retired
+  agent revision, is refused, and a call that was not allowed cannot complete. A session opens
   in a permission mode a field of work or a binding registered; the core names no mode. A session
   that restarts an ended one names it, and the chain of restarts is its lineage.
 
@@ -488,6 +488,12 @@ errors:
     summary: The tool is withdrawn; a call to it is refused.
     fields:
       - {name: tool_id, type: agentic.shared.ToolId}
+
+  - name: agentic.harness.ToolNotListed
+    summary: The agent revision does not list the tool; a call to it is refused.
+    fields:
+      - {name: tool_id, type: agentic.shared.ToolId}
+      - {name: agent_revision_id, type: agentic.shared.AgentRevisionId}
 
   - name: agentic.harness.ApprovalNotFinal
     summary: >-
@@ -1063,19 +1069,14 @@ commands:
       display: Request a tool call
       summary: >-
         Asks for one call of a tool for the agent revision the session runs. A revision that was
-        never published or is retired calls no tool. The call then waits for the authority's
-        decision, which needs a grant that covers the revision, the tool's category and the scope.
+        never published or is retired calls no tool, and a tool the revision does not list is not
+        called. The call then waits for the authority's decision, which needs a grant that covers
+        the revision, the tool's category and the scope.
     # UNMAPPED: that the session runs the revision named is not compared here; the calling harness
     # names the revision of its own session. Expressible (a guard on the session's
     # `agent_revision_id`), but this command reads no session row: the guard needs an unknown-session
     # refusal beside it, and the authored tool-call scenarios open no session. Open question for
     # the owner: refuse a revision the session does not run, or drop the revision from the input.
-    # ESS limit: that the revision's tools list names the tool is not checked here. The guard
-    # `when_related: {via: input.agent_revision_id, predicate: {forall: {in: tools, as: t, that:
-    # t != input.tool_id}}}` validates, but beside the guards on the tool's row synthesis arranges
-    # the revision with a tools list that misses the arranged tool, so every synthesized scenario
-    # that needs a requested call fails (design/ess-repro/synth-list-names-other-row/). The
-    # authority's grant is the check meanwhile (fixed in ESS 0.99.19, after the pin).
     input:
       - {name: tool_call_id, type: agentic.shared.ToolCallId}
       - {name: tool_id, type: agentic.shared.ToolId}
@@ -1109,6 +1110,16 @@ commands:
         payload:
           agentic.harness.RevisionRetired: {agent_revision_id: input.agent_revision_id}
         summary: The revision is retired; it calls no tool.
+      - name: tool-not-listed
+        when_related:
+          via: input.agent_revision_id
+          predicate: {forall: {in: tools, as: t, that: t != input.tool_id}}
+        error: agentic.harness.ToolNotListed
+        payload:
+          agentic.harness.ToolNotListed:
+            tool_id: input.tool_id
+            agent_revision_id: input.agent_revision_id
+        summary: The revision does not list the tool; the call is refused and not recorded.
       - name: requested
         creates: agentic.harness.ToolCall
         instance: tool_call_id

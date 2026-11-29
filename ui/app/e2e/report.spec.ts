@@ -10,8 +10,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { fileURLToPath } from 'node:url';
 import { test } from '@playwright/test';
 import type { Run } from './measure.spec.ts';
-import { cell, measureDir, moved, openAt, pickWorst, problemKey, problemNodes, runId, scrolls, summed, TREND_HEAD, trendRow, worstShot, type Entry, type FindingHead, type RoundSummary, type RunSummary } from './round-lib.ts';
-import { adapter, OUT, UX, variants } from './scenarios.ts';
+import { cell, coverage, decisionRows, splitChanged, measureDir, moved, openAt, pickWorst, problemKey, problemNodes, runId, scrolls, summed, TREND_HEAD, trendRow, worstShot, type Entry, type FindingHead, type RoundSummary, type RunSummary } from './round-lib.ts';
+import { adapter, card, CHECKS, OUT, UX, variants } from './scenarios.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const ROUND = process.env.UX_ROUND ?? '';
@@ -90,9 +90,9 @@ test('write the round report', async ({ page }) => {
     .slice(1)
     .map((l) => l.slice(3).trim())
     .filter(Boolean);
-  const app = changed.filter((p) => p.startsWith('ui/app/src/'));
-  const tools = changed.filter((p) => !p.startsWith('ui/app/src/'));
-  const dirty = changed.length ? ' with uncommitted changes' : '';
+  const { app, fixtures, tools } = splitChanged(changed);
+  // Dirty means the app itself (T39 of R-07): a unit test or a tool does not change the bundle.
+  const dirty = app.length ? ' with uncommitted changes' : changed.length ? ' unchanged (uncommitted files outside the app only)' : '';
   const date = new Date().toISOString().slice(0, 10);
   const want = variants().length * (adapter.gating_viewports.length + adapter.measured_viewports.length) * adapter.themes.length;
   if (all.length !== want) throw new Error(`${all.length} measured runs, the adapter names ${want}`);
@@ -221,12 +221,21 @@ test('write the round report', async ({ page }) => {
   lines.push(`Date ${date}. App at commit ${commit}${dirty}. Fixtures: ui/fixtures (synthetic). Written by ux/round.sh. Raw run files: \`${raw}/\`.`, '');
   if (changed.length) {
     const names = (ps: string[]) => (ps.length ? ps.map((p) => `\`${p}\``).join(', ') : 'none');
-    lines.push(`- Uncommitted in the app (ui/app/src): ${names(app)}.`);
+    lines.push(`- Uncommitted in the app (ui/app/src, without its unit tests): ${names(app)}.`);
+    lines.push(`- Uncommitted in the fixtures (ui/fixtures): ${names(fixtures)}.`);
     lines.push(`- Uncommitted in the round's tools, cards and adapter: ${names(tools)}. A number that moved with no change in the app moved with these.`, '');
   }
   lines.push('## Scenarios', '');
   lines.push(`- Summed (${set.length}): ${set.join(', ')}. Rotating: ${(adapter.rotating ?? []).join(', ') || 'none'}.`);
   lines.push(setNote ? `- The summed set changed since ${lastName}: ${setNote}. The trend's sums and pass counts move with it, whatever the app does.` : `- The summed set is the one of ${lastName}.`, '');
+  // T36 of R-06: a card's expectations, each with what checks it; a run is right only as far as these reach.
+  const expectations = adapter.scenarios.flatMap((name) => card(name).expectations.map((e, i) => ({ name, e, check: CHECKS[name]?.[i] ?? 'none: not named' })));
+  const cover = coverage(expectations.map((x) => x.check));
+  lines.push('## Card expectations and what checks them', '');
+  lines.push(`Of ${expectations.length} expectations, ${cover.full} are checked, ${cover.part} in part and ${cover.none} by nothing; a run is right only as far as these reach.`, '');
+  lines.push('| scenario | expectation | checked by |', '|---|---|---|');
+  for (const x of expectations) lines.push(`| ${x.name} | ${x.e} | ${x.check} |`);
+  lines.push('');
   lines.push('## Levels', '');
   lines.push('- This report: L2 layout contract and axe-core at every moment, L3 screen-only user, on every scenario, viewport and theme.');
   lines.push('- Outside it: L1 unit tests and the gates run in `task check:app` (the keyboard half of gate 5 too); L7, the two review agents, write review-heuristics.md and review-report.md after this report.');
@@ -283,21 +292,17 @@ test('write the round report', async ({ page }) => {
     const bm = bruns.filter((r) => !r.gating);
     lines.push(`- B at the gating viewports: ${bg.filter(completes).length} of ${bg.length} runs complete, ${bg.filter(clean).length} of ${bg.length} clean.`);
     lines.push(`- B at the measured-only viewports: ${bm.filter(completes).length} of ${bm.length} complete, ${bm.filter(clean).length} of ${bm.length} clean.`, '');
-    lines.push('| scenario | key | A | B | B against A |', '|---|---|---|---|---|');
-    for (const b of bg.filter((r) => r.theme === adapter.metric_viewport_theme)) {
-      const a = runs.find((r) => r.scenario === b.scenario && vpName(r.viewport) === vpName(b.viewport) && r.theme === b.theme);
-      if (!a) continue;
-      const id = `${b.scenario}@${vpName(b.viewport)}`;
-      decision[id] = {};
-      for (const k of keys) {
-        decision[id][k] = { A: a.metrics[k], B: b.metrics[k] };
-        if (a.metrics[k] === b.metrics[k]) continue;
-        const tol = (baseline.scenarios[id]?.[k] as Entry | undefined)?.tolerance ?? 0;
-        const diff = b.metrics[k] - a.metrics[k];
-        const verdict = diff > tol ? 'worse beyond tolerance' : diff < -tol ? 'better beyond tolerance' : 'within tolerance';
-        lines.push(`| ${id} | ${k} | ${a.metrics[k]} | ${b.metrics[k]} | ${verdict} |`);
-      }
+    // Every viewport, the measured-only ones too, in the metric theme.
+    const dr = (rs: Run[]) =>
+      rs.filter((r) => r.theme === adapter.metric_viewport_theme).map((r) => ({ scenario: r.scenario, viewport: vpName(r.viewport), gating: r.gating, metrics: r.metrics }));
+    const da = dr(runs.filter((r) => d.scenarios.includes(r.scenario)));
+    const db = dr(bruns);
+    for (const b of db) {
+      const a = da.find((r) => r.scenario === b.scenario && r.viewport === b.viewport);
+      if (a) decision[`${b.scenario}@${b.viewport}`] = Object.fromEntries(keys.map((k) => [k, { A: a.metrics[k], B: b.metrics[k] }]));
     }
+    lines.push('| scenario | viewport | key | A | B | B against A |', '|---|---|---|---|---|---|');
+    lines.push(...decisionRows(da, db, keys, (id, k) => (baseline.scenarios[id]?.[k] as Entry | undefined)?.tolerance ?? 0));
     lines.push('', 'Keys not listed are equal on A and B. Problems seen on B:', '');
     listProblems(problemsOf(bruns));
     lines.push('', 'B at the measured-only viewports:', '');
@@ -337,7 +342,7 @@ test('write the round report', async ({ page }) => {
         round: ROUND,
         phase: PHASE || 'first',
         date,
-        commit: commit + (dirty ? '+dirty' : ''),
+        commit: commit + (app.length ? '+dirty' : ''),
         summed: set,
         rotating: adapter.rotating ?? [],
         gating: { runs: gating.length, complete: gating.filter(completes).length, clean: gating.filter(clean).length, pass: gating.filter(ok).length },

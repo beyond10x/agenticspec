@@ -80,9 +80,9 @@
         "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
       },
       "reading_load.median": {
-        "value": 302,
-        "tolerance": 15.1,
-        "decision": "integration of the 2026-11-28 work: new blocks and pages"
+        "value": 322,
+        "tolerance": 16.1,
+        "decision": "integration of the 2026-11-28 work: new blocks and pages; story harness-tools-guard: RequestToolCall gains the refusal tool-not-listed and its error ToolNotListed, so the harness page is longer; open decision for the owner, default A: take the longer page"
       },
       "layout_shift.score": {
         "value": 0,
@@ -356,9 +356,9 @@
         "decision": "S-02 change set 2 (SUF-002): the search result tables fill the first screens of the architecture page; the S-01 value counted no word of the frame, an iframe the word count does not read; decision D4, 2026-11-27: taken, the owner asked for the search result to lead the page"
       },
       "reading_load.median": {
-        "value": 249,
-        "tolerance": 12.45,
-        "decision": "S-02 change set 2 (SUF-002): the search result tables fill the first screens of the architecture page; the S-01 value counted no word of the frame, an iframe the word count does not read; decision D4, 2026-11-27: taken, the owner asked for the search result to lead the page"
+        "value": 282,
+        "tolerance": 14.1,
+        "decision": "S-02 change set 2 (SUF-002): the search result tables fill the first screens of the architecture page; the S-01 value counted no word of the frame, an iframe the word count does not read; decision D4, 2026-11-27: taken, the owner asked for the search result to lead the page; docs positioning, 2026-11-29: the owner asked the start page (/docs) to present the five stages architect, simulate, optimize, evaluate and deploy, so its first screen holds more words (249 to 282)"
       },
       "layout_shift.score": {
         "value": 0,

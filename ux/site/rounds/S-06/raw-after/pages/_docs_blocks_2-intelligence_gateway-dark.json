@@ -1,0 +1,19 @@
+{
+  "path": "/docs/blocks/2-intelligence/gateway",
+  "theme": "dark",
+  "axe": {
+    "1440x900": []
+  },
+  "layout": {},
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795953905913,
+    "end": 1795953907526
+  },
+  "axe_scans": {
+    "run": 1,
+    "shared": 0,
+    "cached": 0
+  }
+}

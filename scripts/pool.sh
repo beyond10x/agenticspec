@@ -17,3 +17,17 @@ pool() {
   done
   "$@"
 }
+
+# reserve N CMD...: runs CMD as a job of its own that holds N slots of the pool, also inside a slot
+# job (`slot task check`). There a plain `slot --tokens N` runs CMD on the outer job's slots and
+# holds nothing more (SLOT_JOB is set), so the pool would start other jobs on the CPUs CMD uses.
+# Without slot (the forge's runner) CMD runs as it is.
+reserve() {
+  n=$1
+  shift
+  if command -v slot >/dev/null 2>&1; then
+    env -u SLOT_JOB -u SLOT_WIDTH slot --tokens "$n" "$@"
+    return
+  fi
+  "$@"
+}

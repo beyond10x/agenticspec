@@ -35,6 +35,8 @@ export interface Adapter {
   measured_viewports: Viewport[];
   themes: Theme[];
   always_visible: AlwaysVisible[];
+  /** Boxes a design decision lets scroll sideways up to a viewport width, beside a code block (S-06, SUF-009 answered A). */
+  scroll_boxes?: {selector: string; max_width: number; decision: string}[];
   pages_checked: string[];
   metric_viewport_theme: Theme;
   axe_tags: string[];

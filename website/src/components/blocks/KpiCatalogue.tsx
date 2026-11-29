@@ -214,6 +214,10 @@ export default function KpiCatalogue(): ReactNode {
               <tr key={r.id}>
                 <td className="as-kpis__what">
                   <code>{r.id}</code>
+                  {/* The kind, unit and better columns, folded into this cell where the table is narrower than its columns (SUF-006). */}
+                  <small className="as-kpis__facts">
+                    {r.kind} · {r.unit} · {r.direction} is better
+                  </small>
                   <p>{r.summary}</p>
                   {r.how && <small>How: {r.how}</small>}
                   {r.modes.length > 0 && (

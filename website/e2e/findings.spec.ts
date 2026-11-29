@@ -5,6 +5,7 @@
 // frame check of e2e/pages.spec.ts under `docusaurus serve`, and the test below on a host with
 // the layout of GitHub Pages.
 
+import {readFileSync} from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import {expect, test, type Page} from '@playwright/test';
 import {settle, where} from './bot';
@@ -14,6 +15,9 @@ import {pagesHost} from './pages-host';
 import {adapter, open, sitemapPaths, type Viewport} from './site';
 
 const DESK = {width: 1440, height: 900};
+
+/** The KPIs the catalogue page draws, from the data file its component reads. */
+const KPIS: {id: string; kind: string; unit: string; direction: string}[] = JSON.parse(readFileSync(`${__dirname}/../src/generated/kpis.json`, 'utf8')).kpis;
 
 async function at(page: Page, path: string, vp: Viewport = DESK): Promise<void> {
   await page.setViewportSize(vp);
@@ -47,7 +51,7 @@ test('SUF-002 an architecture page links to its Marked places from its first scr
 });
 
 test('SUF-003 the layer map shows the harness card in its first screen at 1440x900', async ({page}) => {
-  test.fail(true, 'SUF-003 open');
+  test.fail(true, 'SUF-003 decided A (S-04 decision): the map keeps one row per layer, so the harness card is below the first screen');
   await at(page, '/docs/blocks');
   expect(await where(page.locator('.as-map').getByRole('link', {name: /^harness\b/}))).toBe(1);
 });
@@ -76,10 +80,20 @@ test('SUF-005 from the skip link the KPIs entry of the harness page contents is 
   expect(reached, 'the KPIs entry of the contents has focus within 30 Tab presses').toBe(true);
 });
 
-test('SUF-006 the KPI catalogue table does not scroll sideways at 1024x768', async ({page}) => {
-  test.fail(true, 'SUF-006 open');
-  await at(page, '/docs/kpis-catalogue', {width: 1024, height: 768});
-  expect((await overflow(page)).filter((p) => p.includes('as-kpis__scroll'))).toEqual([]);
+test('SUF-006 the KPI catalogue table does not scroll sideways at 1024x768 and 768x1024, and each row still says its kind, unit and better', async ({page}) => {
+  const out: string[] = [];
+  for (const vp of [{width: 1024, height: 768}, {width: 768, height: 1024}]) {
+    await at(page, '/docs/kpis-catalogue', vp);
+    out.push(...(await overflow(page)).filter((p) => p.includes('as-kpis__scroll')).map((p) => `${vp.width}x${vp.height} ${p}`));
+    // The first row's own words on the screen: its kind, its unit and the direction that is better.
+    const row = page.locator('.as-kpis tbody tr').first();
+    const id = ((await row.locator('code').first().textContent()) ?? '').trim();
+    const kpi = KPIS.find((k) => k.id === id);
+    expect(kpi, `the first row ${id} is a KPI of the catalogue`).toBeTruthy();
+    const words = await row.innerText();
+    for (const w of [kpi!.kind, kpi!.unit, `${kpi!.direction} is better`]) if (!words.includes(w)) out.push(`${vp.width}x${vp.height} the first row does not show "${w}"`);
+  }
+  expect(out).toEqual([]);
 });
 
 test('SUF-007 no table or lifecycle of the harness page scrolls sideways at 1024x768', async ({page}) => {
@@ -119,10 +133,17 @@ test('SUF-008 a lifecycle diagram that scrolls on a phone can be reached by keyb
   expect(unnamed, 'boxes that scroll sideways without a focusable named region').toEqual([]);
 });
 
-test('SUF-009 the layer map does not scroll sideways at 390x844', async ({page}) => {
-  test.fail(true, 'SUF-009 open');
+test('SUF-009 (decided A) on a phone the layer map scrolls sideways in its frame only: a named region the keyboard reaches, accepted by the contract, the page still', async ({page}) => {
   await at(page, '/docs/blocks', {width: 390, height: 844});
-  expect((await overflow(page)).filter((p) => p.includes('as-map__frame'))).toEqual([]);
+  const frame = page.locator('.as-map__frame');
+  expect(await frame.evaluate((el) => el.scrollWidth > el.clientWidth + 1), 'the map is wider than its frame at 390x844').toBe(true);
+  // The region attributes come after hydration, when a ResizeObserver has measured the box (as in SUF-008).
+  await expect(frame).toHaveAttribute('role', 'region', {timeout: 20_000});
+  await expect(frame).toHaveAttribute('aria-label', 'Layer map');
+  await expect(frame).toHaveAttribute('tabindex', '0');
+  const all = await overflow(page);
+  expect(all.filter((p) => p.startsWith('page scrolls')), 'the page itself does not scroll sideways').toEqual([]);
+  expect(all.filter((p) => p.includes('as-map__frame')), 'the contract accepts the frame by the adapter\'s scroll_boxes').toEqual([]);
 });
 
 test('SUF-010 the links of the menu end inside its drawer at 768x1024', async ({page}) => {
@@ -257,6 +278,62 @@ test('SUF-019 the ladder page does not scroll sideways as a page at the measured
     wide.push(...(await overflow(page)).filter((p) => p.startsWith('page scrolls') || p.startsWith('runs past')).slice(0, 2).map((p) => `${vp.width}x${vp.height} ${p}`));
   }
   expect(wide).toEqual([]);
+});
+
+test('SUF-026 B behind its flag (S-06 decision): with tables drawn as rows, no table of the harness, trigger and model pages scrolls sideways at 390x844, and each cell names its column', async ({page}) => {
+  // B is off unless the reader's browser holds the flag (`?tables=rows` sets it); A stays the site.
+  await page.addInitScript(() => localStorage.setItem('as-tables', 'rows'));
+  const out: string[] = [];
+  for (const path of ['/docs/blocks/4-agent/harness', '/docs/blocks/7-collaboration/trigger', '/docs/blocks/2-intelligence/model']) {
+    await at(page, path, {width: 390, height: 844});
+    out.push(...(await overflow(page)).filter((p) => p.includes('b10x-table-wrap')).map((p) => `${path}: ${p}`));
+    const unlabelled = await page.locator('main article .b10x-table-wrap td').evaluateAll((tds) => tds.filter((td) => !td.getAttribute('data-label')).length);
+    if (unlabelled) out.push(`${path}: ${unlabelled} cell(s) without the name of their column`);
+  }
+  expect(out).toEqual([]);
+});
+
+test('SUF-030 the state and transition names of the harness, trigger and deployment lifecycles are drawn at 14 px or more at 1440x900', async ({page}) => {
+  const small: string[] = [];
+  for (const path of ['/docs/blocks/4-agent/harness', '/docs/blocks/7-collaboration/trigger', '/docs/blocks/9-composition/deployment']) {
+    await at(page, path);
+    // The size on the screen: the font size times the scale of the drawing in its box.
+    const sizes = await page.locator('figure.as-life svg').evaluateAll((svgs) =>
+      // A drawing the container query hides (the other layout of the same lifecycle) is not on the screen.
+      svgs.filter((svg) => svg.getBoundingClientRect().width > 0).flatMap((svg) => {
+        const s = svg as SVGSVGElement;
+        const scale = s.getBoundingClientRect().width / (s.viewBox.baseVal?.width || s.getBoundingClientRect().width);
+        return Array.from(s.querySelectorAll('.as-life__node text, .as-life__label')).map((t) => ({
+          text: t.textContent ?? '',
+          px: parseFloat(getComputedStyle(t).fontSize) * scale,
+        }));
+      }),
+    );
+    expect(sizes.length, `${path} draws a lifecycle`).toBeGreaterThan(0);
+    small.push(...sizes.filter((x) => x.px < 13.95).slice(0, 3).map((x) => `${path}: "${x.text}" at ${x.px.toFixed(1)} px`));
+  }
+  expect(small).toEqual([]);
+});
+
+test('SUF-031 at 1440x900 the sidebar shows the link of the page that is open, on the deployment and author-reviewer pages', async ({page}) => {
+  test.fail(true, 'SUF-031 open: waits for a decision (S-06 triage): showing the link costs reading load on the KPI catalogue at 1280x800');
+  const out: string[] = [];
+  for (const path of ['/docs/blocks/9-composition/deployment', '/docs/architectures/author-reviewer']) {
+    await at(page, path);
+    const link = page.getByRole('navigation', {name: 'Docs sidebar'}).locator('a[aria-current="page"]');
+    const g = await where(link);
+    if (g !== 1) out.push(`${path}: the sidebar link of the page is not in view (glance ${g})`);
+  }
+  expect(out).toEqual([]);
+});
+
+test('SUF-029 at 1440x900 the ladder page links the building blocks from its first two screens', async ({page}) => {
+  await at(page, '/docs/ladder');
+  const top = await page
+    .locator('main article a[href$="/docs/blocks"]')
+    .first()
+    .evaluate((a) => a.getBoundingClientRect().top + window.scrollY);
+  expect(top, 'the first link to the building blocks, in px from the top of the page').toBeLessThan(2 * DESK.height);
 });
 
 /** The boxes of `path` that scroll sideways at each gating viewport. */

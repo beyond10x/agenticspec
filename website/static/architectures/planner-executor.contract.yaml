@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: planner-executor
-ports_digest: bc548bbee9698d2e91250327d9adea227f2892c63c4fb895916f62c8b79868dc
+ports_digest: b8635b6aae6ecec5818b13ccd14458cbb1aae05b27a6d776b697e7365e442cad
 ports:
   - port: resource.claim
     part: builds
@@ -69,7 +69,7 @@ ports:
     settings: {distribution: queue, kind: agent_message}
   - port: channel.subscription
     part: plans
-    protocol: "Subscribe Beat* EndSubscription"
+    protocol: "Subscribe (Beat | ReceiveEvent | ResumeSubscription)* EndSubscription"
     instances: 1
     settings: {distribution: queue, kind: agent_message}
   - port: workspace.lease
@@ -138,9 +138,11 @@ ingress:
       - {kind: view, name: agentic.agent.AgentRevisions}
       - {kind: view, name: agentic.agent.Agents}
       - {kind: view, name: agentic.agent.RevisionUsages}
+      - {kind: view, name: agentic.channel.ChannelEvents}
       - {kind: view, name: agentic.channel.ChannelMessages}
       - {kind: view, name: agentic.channel.ChannelPosts}
       - {kind: view, name: agentic.channel.Channels}
+      - {kind: view, name: agentic.channel.EventPosts}
       - {kind: view, name: agentic.channel.Messages}
       - {kind: view, name: agentic.channel.Posts}
       - {kind: view, name: agentic.channel.Subscriptions}
@@ -177,6 +179,10 @@ ingress:
       - {kind: feed, name: agentic.agent.AgentRevisionUsed}
       - {kind: feed, name: agentic.channel.ChannelClosed}
       - {kind: feed, name: agentic.channel.ChannelOpened}
+      - {kind: feed, name: agentic.channel.EventExpired}
+      - {kind: feed, name: agentic.channel.EventPublished}
+      - {kind: feed, name: agentic.channel.EventReceived}
+      - {kind: feed, name: agentic.channel.EventTaken}
       - {kind: feed, name: agentic.channel.HeartbeatRecorded}
       - {kind: feed, name: agentic.channel.MessageDelivered}
       - {kind: feed, name: agentic.channel.MessageLost}
@@ -187,6 +193,7 @@ ingress:
       - {kind: feed, name: agentic.channel.SharedChannelOpened}
       - {kind: feed, name: agentic.channel.Subscribed}
       - {kind: feed, name: agentic.channel.SubscriptionEnded}
+      - {kind: feed, name: agentic.channel.SubscriptionResumed}
       - {kind: feed, name: agentic.gateway.CallCompleted}
       - {kind: feed, name: agentic.gateway.CallDecided}
       - {kind: feed, name: agentic.gateway.GatewayDrained}

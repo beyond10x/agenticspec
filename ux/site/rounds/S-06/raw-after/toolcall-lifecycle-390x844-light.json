@@ -1,0 +1,307 @@
+{
+  "scenario": "toolcall-lifecycle",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "theme": "light",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/",
+      "shot": "toolcall-lifecycle-390x844-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after opening Toggle navigation bar",
+      "path": "/",
+      "shot": "toolcall-lifecycle-390x844-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Building blocks in the navbar",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-390x844-light-02.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^harness\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-390x844-light-03.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^harness\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-390x844-light-04.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^harness\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-390x844-light-05.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^harness\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-390x844-light-06.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^harness\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-390x844-light-07.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^harness\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-390x844-light-08.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^harness\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-390x844-light-09.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the link ^harness\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "toolcall-lifecycle-390x844-light-10.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (472 > 358)"
+      ]
+    },
+    {
+      "label": "after the link ^harness\\b in the main",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "toolcall-lifecycle-390x844-light-11.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (368 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (512 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (500 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (412 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (435 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (528 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (483 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (451 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (382 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (413 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (462 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (469 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (456 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (573 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (579 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)"
+      ]
+    },
+    {
+      "label": "after opening On this page",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "toolcall-lifecycle-390x844-light-12.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (368 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (512 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (500 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (412 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (435 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (528 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (483 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (451 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (382 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (413 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (462 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (469 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (456 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (573 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (579 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)"
+      ]
+    },
+    {
+      "label": "after the link ToolCall in the toc",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "toolcall-lifecycle-390x844-light-13.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (368 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (512 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (500 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (412 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (435 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (528 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (483 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (451 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (382 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (413 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (462 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (469 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (456 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (573 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (579 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "toolcall-lifecycle-390x844-light-14.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (368 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (512 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (500 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (412 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (435 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (528 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (483 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (451 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (382 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (413 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (462 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (469 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (456 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (573 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (579 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "toolcall-lifecycle-390x844-light-15.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (368 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (512 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (500 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (412 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (435 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (528 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (483 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (451 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (382 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (413 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (462 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (469 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (456 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (573 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (579 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)"
+      ]
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "toolcall-lifecycle-390x844-light-16.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (368 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (512 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (500 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (412 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (393 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (435 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (528 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (483 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (451 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (382 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (413 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (462 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (469 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (456 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (573 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (579 > 358)",
+        "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 15,
+    "screen_only.looks": 14,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 9,
+    "glance_cost.median": 3,
+    "glance_cost.p95": 3,
+    "reading_load.max": 269,
+    "reading_load.median": 118,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "open Toggle navigation bar",
+    "look the link Building blocks in the navbar: 1, 97 words",
+    "act the link Building blocks in the navbar",
+    "look the link ^harness\\b in the main: 3, 134 words",
+    "scroll 616",
+    "look the link ^harness\\b in the main: 3, 269 words",
+    "scroll 616",
+    "look the link ^harness\\b in the main: 3, 168 words",
+    "scroll 616",
+    "look the link ^harness\\b in the main: 3, 132 words",
+    "scroll 616",
+    "look the link ^harness\\b in the main: 3, 122 words",
+    "scroll 616",
+    "look the link ^harness\\b in the main: 3, 83 words",
+    "scroll 616",
+    "look the link ^harness\\b in the main: 3, 142 words",
+    "scroll 616",
+    "look the link ^harness\\b in the main: 3, 114 words",
+    "scroll 450",
+    "look the link ^harness\\b in the main: 1, 141 words",
+    "act the link ^harness\\b in the main",
+    "open On this page",
+    "look the link ToolCall in the toc: 1, 35 words",
+    "act the link ToolCall in the toc",
+    "look the target: 3, 86 words",
+    "scroll 616",
+    "look the target: 3, 48 words",
+    "scroll 485",
+    "look the target: 1, 55 words"
+  ],
+  "ms": {
+    "start": 1795953727274,
+    "end": 1795953747230
+  },
+  "axe_scans": {
+    "run": 1,
+    "shared": 16,
+    "cached": 0
+  }
+}

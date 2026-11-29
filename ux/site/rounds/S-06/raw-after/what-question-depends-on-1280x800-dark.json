@@ -1,0 +1,83 @@
+{
+  "scenario": "what-question-depends-on",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "theme": "dark",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/",
+      "shot": "what-question-depends-on-1280x800-dark-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Building blocks in the navbar",
+      "path": "/docs/blocks",
+      "shot": "what-question-depends-on-1280x800-dark-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link ^question\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "what-question-depends-on-1280x800-dark-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^question\\b in the main",
+      "path": "/docs/blocks/7-collaboration/question",
+      "shot": "what-question-depends-on-1280x800-dark-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Depends on in the toc",
+      "path": "/docs/blocks/7-collaboration/question",
+      "shot": "what-question-depends-on-1280x800-dark-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/7-collaboration/question",
+      "shot": "what-question-depends-on-1280x800-dark-05.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 4,
+    "screen_only.looks": 5,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 2,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 456,
+    "reading_load.median": 194,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link Building blocks in the navbar: 1, 91 words",
+    "act the link Building blocks in the navbar",
+    "look the link ^question\\b in the main: 3, 298 words",
+    "scroll 247",
+    "look the link ^question\\b in the main: 1, 456 words",
+    "act the link ^question\\b in the main",
+    "look the link Depends on in the toc: 1, 194 words",
+    "act the link Depends on in the toc",
+    "look the target: 1, 191 words"
+  ],
+  "ms": {
+    "start": 1795953642075,
+    "end": 1795953651120
+  },
+  "axe_scans": {
+    "run": 2,
+    "shared": 4,
+    "cached": 0
+  }
+}

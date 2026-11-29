@@ -1,0 +1,110 @@
+{
+  "scenario": "price-type-of-model",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "theme": "light",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/",
+      "shot": "price-type-of-model-1440x900-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Building blocks in the navbar",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-1440x900-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-1440x900-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link ^model\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "price-type-of-model-1440x900-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^model\\b in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1440x900-light-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1440x900-light-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1440x900-light-06.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1440x900-light-07.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link TokenPrice in the main",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1440x900-light-08.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/2-intelligence/model",
+      "shot": "price-type-of-model-1440x900-light-09.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 8,
+    "screen_only.looks": 9,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 4,
+    "glance_cost.median": 3,
+    "glance_cost.p95": 3,
+    "reading_load.max": 443,
+    "reading_load.median": 204,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link Building blocks in the navbar: 1, 107 words",
+    "act the link Building blocks in the navbar",
+    "look the link ^model\\b in the main: 3, 393 words",
+    "scroll 661",
+    "look the link ^model\\b in the main: 3, 443 words",
+    "scroll 358",
+    "look the link ^model\\b in the main: 1, 315 words",
+    "act the link ^model\\b in the main",
+    "look the link TokenPrice in the main: 3, 204 words",
+    "scroll 661",
+    "look the link TokenPrice in the main: 3, 184 words",
+    "scroll 661",
+    "look the link TokenPrice in the main: 3, 196 words",
+    "scroll 661",
+    "look the link TokenPrice in the main: 1, 169 words",
+    "act the link TokenPrice in the main",
+    "look the target: 1, 279 words"
+  ],
+  "ms": {
+    "start": 1795950966367,
+    "end": 1795950982545
+  }
+}

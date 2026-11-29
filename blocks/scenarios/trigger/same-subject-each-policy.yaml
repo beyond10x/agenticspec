@@ -1,0 +1,279 @@
+# An equal subject key means the same subject, and the trigger's subject policy answers it: no
+# firing is refused as a duplicate for its key. Four OnEvent triggers that allow three runs at once
+# fire twice each for one subject, task-1, one under each subject policy. FireTrigger records both
+# firings of every trigger. Another starts both. Skip, Queue and Replace refuse to start the second
+# while the first runs (SubjectRunning); the dispatcher then skips it (Skip), starts it after the
+# first ended (Queue), or ends the first as Replaced and starts it (Replace).
+type: ess-scenario/7
+domain: agentic.trigger
+scenario: same-subject-each-policy
+summary: Two firings with one subject key are both recorded; each subject policy decides whether and when the second starts.
+
+arrange:
+  - instance: another
+    entity: agentic.trigger.Trigger
+  - instance: skip
+    entity: agentic.trigger.Trigger
+  - instance: queue
+    entity: agentic.trigger.Trigger
+  - instance: replace
+    entity: agentic.trigger.Trigger
+
+timeline:
+  # the agent revision the triggers wake
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000007a1, kind: Agent, name: reviewer, at: 2026-11-29T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000007a2, principal_id: 00000000-0000-4000-8000-0000000007a1, name: reviewer, at: 2026-11-29T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-29T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000007a3
+      agent_id: 00000000-0000-4000-8000-0000000007a2
+      number: 1
+      role: reviewer
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000007a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T09:00:02Z
+    outcome: published
+
+  # four OnEvent triggers, three runs at once each, one per subject policy
+  - at: 2026-11-29T09:00:03Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.TaskSubmitted
+      agent_revision_id: 00000000-0000-4000-8000-0000000007a3
+      policy: Parallel
+      max_parallel: 3
+      subject_policy: Another
+    outcome: created
+    capture: {instance: another, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-29T09:00:04Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: another}}
+    outcome: enabled
+  - at: 2026-11-29T09:00:05Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.TaskSubmitted
+      agent_revision_id: 00000000-0000-4000-8000-0000000007a3
+      policy: Parallel
+      max_parallel: 3
+      subject_policy: Skip
+    outcome: created
+    capture: {instance: skip, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-29T09:00:06Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: skip}}
+    outcome: enabled
+  - at: 2026-11-29T09:00:07Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.TaskSubmitted
+      agent_revision_id: 00000000-0000-4000-8000-0000000007a3
+      policy: Parallel
+      max_parallel: 3
+      subject_policy: Queue
+    outcome: created
+    capture: {instance: queue, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-29T09:00:08Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: queue}}
+    outcome: enabled
+  - at: 2026-11-29T09:00:09Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.TaskSubmitted
+      agent_revision_id: 00000000-0000-4000-8000-0000000007a3
+      policy: Parallel
+      max_parallel: 3
+      subject_policy: Replace
+    outcome: created
+    capture: {instance: replace, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-29T09:00:10Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: replace}}
+    outcome: enabled
+
+  # Another: both firings for task-1 are recorded and both start
+  - at: 2026-11-29T10:00:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000761, trigger_id: {$instance: another}, subject_key: task-1}
+    outcome: fired
+  - at: 2026-11-29T10:00:01Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: another}, firing_id: 00000000-0000-4000-8000-000000000761, run_id: 00000000-0000-4000-8000-0000000007b1}
+    outcome: started
+  - at: 2026-11-29T10:00:02Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000762, trigger_id: {$instance: another}, subject_key: task-1}
+    outcome: fired
+    events:
+      - event: agentic.trigger.TriggerFired
+        payload: {firing_id: 00000000-0000-4000-8000-000000000762, trigger_id: {$instance: another}}
+  - at: 2026-11-29T10:00:03Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: another}, firing_id: 00000000-0000-4000-8000-000000000762, run_id: 00000000-0000-4000-8000-0000000007b2}
+    outcome: started
+
+  # Skip: the second firing for task-1 is recorded, does not start while the first runs, and the
+  # dispatcher skips it
+  - at: 2026-11-29T10:01:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000771, trigger_id: {$instance: skip}, subject_key: task-1}
+    outcome: fired
+  - at: 2026-11-29T10:01:01Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: skip}, firing_id: 00000000-0000-4000-8000-000000000771, run_id: 00000000-0000-4000-8000-0000000007b3}
+    outcome: started
+  - at: 2026-11-29T10:01:02Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000772, trigger_id: {$instance: skip}, subject_key: task-1}
+    outcome: fired
+    events:
+      - event: agentic.trigger.TriggerFired
+        payload: {firing_id: 00000000-0000-4000-8000-000000000772, trigger_id: {$instance: skip}}
+  - at: 2026-11-29T10:01:03Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: skip}, firing_id: 00000000-0000-4000-8000-000000000772, run_id: 00000000-0000-4000-8000-0000000007b4}
+    outcome: subject-running
+    error:
+      name: agentic.trigger.SubjectRunning
+    no_events: [agentic.trigger.FiringStarted]
+  - at: 2026-11-29T10:01:04Z
+    command: agentic.trigger.SkipFiring
+    input: {firing_id: 00000000-0000-4000-8000-000000000772}
+    outcome: skipped
+    events:
+      - event: agentic.trigger.FiringSkipped
+        payload: {firing_id: 00000000-0000-4000-8000-000000000772, trigger_id: {$instance: skip}}
+
+  # Queue: the second firing for task-1 is recorded, waits while the first runs, and starts after
+  # the first ended
+  - at: 2026-11-29T10:02:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000781, trigger_id: {$instance: queue}, subject_key: task-1}
+    outcome: fired
+  - at: 2026-11-29T10:02:01Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: queue}, firing_id: 00000000-0000-4000-8000-000000000781, run_id: 00000000-0000-4000-8000-0000000007b5}
+    outcome: started
+  - at: 2026-11-29T10:02:02Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000782, trigger_id: {$instance: queue}, subject_key: task-1}
+    outcome: fired
+    events:
+      - event: agentic.trigger.TriggerFired
+        payload: {firing_id: 00000000-0000-4000-8000-000000000782, trigger_id: {$instance: queue}}
+  - at: 2026-11-29T10:02:03Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: queue}, firing_id: 00000000-0000-4000-8000-000000000782, run_id: 00000000-0000-4000-8000-0000000007b6}
+    outcome: subject-running
+    error:
+      name: agentic.trigger.SubjectRunning
+    no_events: [agentic.trigger.FiringStarted]
+  - at: 2026-11-29T10:02:04Z
+    command: agentic.trigger.RecordEnd
+    input: {trigger_id: {$instance: queue}, firing_id: 00000000-0000-4000-8000-000000000781}
+    outcome: ended
+  - at: 2026-11-29T10:02:05Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: queue}, firing_id: 00000000-0000-4000-8000-000000000782, run_id: 00000000-0000-4000-8000-0000000007b6}
+    outcome: started
+
+  # Replace: the second firing for task-1 is recorded; the dispatcher ends the first as Replaced
+  # and starts the second
+  - at: 2026-11-29T10:03:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000791, trigger_id: {$instance: replace}, subject_key: task-1}
+    outcome: fired
+  - at: 2026-11-29T10:03:01Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: replace}, firing_id: 00000000-0000-4000-8000-000000000791, run_id: 00000000-0000-4000-8000-0000000007b7}
+    outcome: started
+  - at: 2026-11-29T10:03:02Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-000000000792, trigger_id: {$instance: replace}, subject_key: task-1}
+    outcome: fired
+    events:
+      - event: agentic.trigger.TriggerFired
+        payload: {firing_id: 00000000-0000-4000-8000-000000000792, trigger_id: {$instance: replace}}
+  - at: 2026-11-29T10:03:03Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: replace}, firing_id: 00000000-0000-4000-8000-000000000792, run_id: 00000000-0000-4000-8000-0000000007b8}
+    outcome: subject-running
+    error:
+      name: agentic.trigger.SubjectRunning
+    no_events: [agentic.trigger.FiringStarted]
+  - at: 2026-11-29T10:03:04Z
+    command: agentic.trigger.RecordReplaced
+    input: {trigger_id: {$instance: replace}, firing_id: 00000000-0000-4000-8000-000000000791}
+    outcome: replaced
+  - at: 2026-11-29T10:03:05Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: replace}, firing_id: 00000000-0000-4000-8000-000000000792, run_id: 00000000-0000-4000-8000-0000000007b8}
+    outcome: started
+
+assert:
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-000000000762
+      subject_key: task-1
+      state: Started
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-000000000771
+      subject_key: task-1
+      state: Started
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-000000000772
+      subject_key: task-1
+      state: Skipped
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-000000000781
+      subject_key: task-1
+      state: Ended
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-000000000782
+      subject_key: task-1
+      state: Started
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-000000000791
+      subject_key: task-1
+      state: Replaced
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-000000000792
+      subject_key: task-1
+      state: Started
+  - view: agentic.trigger.Triggers
+    contains:
+      trigger_id: {$instance: another}
+      running: 2
+  - view: agentic.trigger.Triggers
+    contains:
+      trigger_id: {$instance: skip}
+      running: 1
+  - view: agentic.trigger.Triggers
+    contains:
+      trigger_id: {$instance: queue}
+      running: 1
+  - view: agentic.trigger.Triggers
+    contains:
+      trigger_id: {$instance: replace}
+      running: 1

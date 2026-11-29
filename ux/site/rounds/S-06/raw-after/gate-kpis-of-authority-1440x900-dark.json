@@ -1,0 +1,75 @@
+{
+  "scenario": "gate-kpis-of-authority",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "theme": "dark",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1440x900-dark-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the list Block",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1440x900-dark-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the button ^gate \\d+ KPIs?$ in the main",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1440x900-dark-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1440x900-dark-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-1440x900-dark-04.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 4,
+    "screen_only.looks": 4,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 2,
+    "reading_load.max": 314,
+    "reading_load.median": 265.5,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the list Block: 1, 258 words",
+    "act the list Block",
+    "look the button ^gate \\d+ KPIs?$ in the main: 1, 265 words",
+    "act the button ^gate \\d+ KPIs?$ in the main",
+    "look the target: 2, 266 words",
+    "scroll 342",
+    "look the target: 1, 314 words"
+  ],
+  "ms": {
+    "start": 1795953615158,
+    "end": 1795953621045
+  },
+  "axe_scans": {
+    "run": 0,
+    "shared": 0,
+    "cached": 5
+  }
+}

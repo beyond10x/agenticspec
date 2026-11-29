@@ -27,14 +27,14 @@ Nothing: this block is the foundation.
 - [gateway](../2-intelligence/gateway.md) · layer 2 · 10 references
 - [model](../2-intelligence/model.md) · layer 2 · 18 references
 - [knowledge](../3-capability/knowledge.md) · layer 3 · 7 references
-- [store](../3-capability/store.md) · layer 3 · 22 references
+- [store](../3-capability/store.md) · layer 3 · 24 references
 - [tool](../3-capability/tool.md) · layer 3 · 8 references
 - [agent](../4-agent/agent.md) · layer 4 · 9 references
 - [harness](../4-agent/harness.md) · layer 4 · 26 references
 - [process](../5-work/process.md) · layer 5 · 4 references
 - [work](../5-work/work.md) · layer 5 · 11 references
-- [authority](../6-governance/authority.md) · layer 6 · 16 references
-- [channel](../7-collaboration/channel.md) · layer 7 · 8 references
+- [authority](../6-governance/authority.md) · layer 6 · 17 references
+- [channel](../7-collaboration/channel.md) · layer 7 · 13 references
 - [question](../7-collaboration/question.md) · layer 7 · 5 references
 - [resource](../8-place/resource.md) · layer 8 · 3 references
 - [runtime](../8-place/runtime.md) · layer 8 · 7 references
@@ -68,6 +68,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-deploymentid" />`DeploymentId` | an identifier or value | `uuid` |
 | <Anchor id="type-deploymentunitid" />`DeploymentUnitId` | an identifier or value | `uuid` |
 | <Anchor id="type-endpointid" />`EndpointId` | an identifier or value | `uuid` |
+| <Anchor id="type-eventpostid" />`EventPostId` | an identifier or value | `uuid` |
 | <Anchor id="type-experimentid" />`ExperimentId` | an identifier or value | `uuid` |
 | <Anchor id="type-exportid" />`ExportId` | an identifier or value | `uuid` |
 | <Anchor id="type-firingid" />`FiringId` | an identifier or value | `uuid` |
@@ -117,7 +118,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-subscriptionid" />`SubscriptionId` | an identifier or value | `uuid` |
 | <Anchor id="type-taskid" />`TaskId` | an identifier or value | `uuid` |
 | <Anchor id="type-toolcallid" />`ToolCallId` | an identifier or value | `uuid` |
-| <Anchor id="type-toolcategory" />`ToolCategory` | one of | `Read`, `Search`, `Edit`, `Execute`, `Network`, `Spawn`, `Message`, `Plan`, `Other` |
+| <Anchor id="type-toolcategory" />`ToolCategory`<br/>The category of a tool's calls, and the action class an authority grants and decides on. Delete removes data that cannot be restored: a request of this class that names a store record deletes it only once approved. | one of | `Read`, `Search`, `Edit`, `Execute`, `Network`, `Spawn`, `Message`, `Plan`, `Delete`, `Other` |
 | <Anchor id="type-toolid" />`ToolId` | an identifier or value | `uuid` |
 | <Anchor id="type-toolproviderid" />`ToolProviderId` | an identifier or value | `uuid` |
 | <Anchor id="type-triggerid" />`TriggerId` | an identifier or value | `uuid` |

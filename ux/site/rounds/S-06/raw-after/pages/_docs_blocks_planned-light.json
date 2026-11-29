@@ -1,0 +1,39 @@
+{
+  "path": "/docs/blocks/planned",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (609 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (548 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (606 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (608 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (633 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (534 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (628 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (600 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (629 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795953931661,
+    "end": 1795953935075
+  },
+  "axe_scans": {
+    "run": 5,
+    "shared": 0,
+    "cached": 0
+  }
+}

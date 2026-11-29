@@ -1,0 +1,94 @@
+# An event topic gives every event to every subscription. The party of a subscription on it is the
+# principal that owns the reaction (here two service principals). The runtime publishes one
+# event, and both subscriptions receive it: each one's cursor moves to the event's sequence. A
+# receipt of a sequence the channel does not hold is refused. Synthesis cannot reach a receipt (it
+# sits behind a published event, a row of another command), so this scenario walks the path by
+# hand.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: event-topic-fan-out
+summary: On an event topic, one published event reaches both subscriptions.
+
+arrange:
+  - instance: bus
+    entity: agentic.channel.Channel
+  - instance: s1
+    entity: agentic.channel.Subscription
+  - instance: s2
+    entity: agentic.channel.Subscription
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    input: {kind: Event, distribution: Topic, ordered: true, may_lose: false, retention_seconds: 3600}
+    outcome: opened
+    capture: {instance: bus, event: agentic.channel.SharedChannelOpened, field: channel_id}
+
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    input: {channel_id: {$instance: bus}, party: 00000000-0000-4000-8000-0000000000c1}
+    outcome: subscribed
+    capture: {instance: s1, event: agentic.channel.Subscribed, field: subscription_id}
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c2, party_kind: Principal}
+    input: {channel_id: {$instance: bus}, party: 00000000-0000-4000-8000-0000000000c2}
+    outcome: subscribed
+    capture: {instance: s2, event: agentic.channel.Subscribed, field: subscription_id}
+
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.channel.PublishEvent
+    actor: agentic.channel.Publisher
+    input:
+      channel_id: {$instance: bus}
+      sequence: 1
+      event_name: agentic.work.DeliverableAccepted
+      architecture: factory
+      part_path: lead
+      emitted_at: 2026-11-27T09:00:03Z
+      payload_digest: sha256-payload-1
+    outcome: published
+
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.channel.ReceiveEvent
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    input: {channel_id: {$instance: bus}, subscription_id: {$instance: s1}, party: 00000000-0000-4000-8000-0000000000c1, sequence: 1}
+    outcome: received
+    events:
+      - event: agentic.channel.EventReceived
+        payload: {subscription_id: {$instance: s1}, sequence: 1}
+  - at: 2026-11-27T09:00:06Z
+    command: agentic.channel.ReceiveEvent
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c2, party_kind: Principal}
+    input: {channel_id: {$instance: bus}, subscription_id: {$instance: s2}, party: 00000000-0000-4000-8000-0000000000c2, sequence: 1}
+    outcome: received
+    events:
+      - event: agentic.channel.EventReceived
+        payload: {subscription_id: {$instance: s2}, sequence: 1}
+
+  - at: 2026-11-27T09:00:07Z
+    command: agentic.channel.ReceiveEvent
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000000c2, party_kind: Principal}
+    input: {channel_id: {$instance: bus}, subscription_id: {$instance: s2}, party: 00000000-0000-4000-8000-0000000000c2, sequence: 2}
+    outcome: unknown-event
+    error:
+      name: agentic.channel.UnknownEvent
+    no_events: [agentic.channel.EventReceived]
+
+assert:
+  - view: agentic.channel.Subscriptions
+    contains:
+      subscription_id: {$instance: s1}
+      cursor: 1
+  - view: agentic.channel.Subscriptions
+    contains:
+      subscription_id: {$instance: s2}
+      cursor: 1

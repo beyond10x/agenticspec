@@ -6,9 +6,11 @@ import { useActions, useCommand, useShell } from '../runtime';
 import AgenticAgentAgentRevisions from '../widgets/AgenticAgentAgentRevisions.vue';
 import AgenticAgentAgents from '../widgets/AgenticAgentAgents.vue';
 import AgenticAgentRevisionUsages from '../widgets/AgenticAgentRevisionUsages.vue';
+import AgenticChannelChannelEvents from '../widgets/AgenticChannelChannelEvents.vue';
 import AgenticChannelChannelMessages from '../widgets/AgenticChannelChannelMessages.vue';
 import AgenticChannelChannelPosts from '../widgets/AgenticChannelChannelPosts.vue';
 import AgenticChannelChannels from '../widgets/AgenticChannelChannels.vue';
+import AgenticChannelEventPosts from '../widgets/AgenticChannelEventPosts.vue';
 import AgenticChannelMessages from '../widgets/AgenticChannelMessages.vue';
 import AgenticChannelPosts from '../widgets/AgenticChannelPosts.vue';
 import AgenticChannelSubscriptions from '../widgets/AgenticChannelSubscriptions.vue';
@@ -87,6 +89,9 @@ const c_part_operator_send_message = useCommand('agentic.channel.SendMessage', (
       </KitPanel>
       <KitPanel name="area_channel" title="Channel" collapsible :collapsed="true">
         <KitStack :padded="false">
+          <KitPanel name="channel_channel_events" title="Events of a channel" collapsible>
+            <AgenticChannelChannelEvents :architecture="'workstation'" :channel="'level'" :channel_id="'00000000-0000-4000-8000-f4f3536e0000'" :part="'operator'" />
+          </KitPanel>
           <KitPanel name="channel_channel_messages" title="Messages of a channel" collapsible>
             <AgenticChannelChannelMessages :architecture="'workstation'" :channel="'level'" :channel_id="'00000000-0000-4000-8000-f4f3536e0000'" :part="'operator'" />
           </KitPanel>
@@ -95,6 +100,9 @@ const c_part_operator_send_message = useCommand('agentic.channel.SendMessage', (
           </KitPanel>
           <KitPanel name="channel_channels" title="Channels" collapsible>
             <AgenticChannelChannels :architecture="'workstation'" :channel="'level'" :part="'operator'" />
+          </KitPanel>
+          <KitPanel name="channel_event_posts" title="Published events" collapsible>
+            <AgenticChannelEventPosts :architecture="'workstation'" :channel="'level'" :part="'operator'" />
           </KitPanel>
           <KitPanel name="channel_messages" title="Messages" collapsible>
             <AgenticChannelMessages :architecture="'workstation'" :channel="'level'" :part="'operator'" />

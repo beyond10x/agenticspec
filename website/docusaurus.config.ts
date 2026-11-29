@@ -3,6 +3,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {withProductSite} from '@beyond10x/docs-system/product-site';
+import rehypeCellLabels from './src/rehype/cellLabels';
 import rehypeCodeBreaks from './src/rehype/codeBreaks';
 
 // The documentation pages are the user documentation in docs/, read in place from the repository
@@ -129,6 +130,17 @@ const config: Config = {
     },
   },
   i18n: {defaultLocale: 'en', locales: ['en']},
+  // The flag of version B of the S-06 decision (SUF-026): `?tables=rows` (or `?tables=` to drop it)
+  // keeps the choice in the browser, and with it on a table row is drawn as one block below 997 px
+  // (blocks.css). Set before the first paint, so the page loads in its final layout. Off by default.
+  headTags: [
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML:
+        "try{var q=new URLSearchParams(location.search).get('tables');if(q!==null)localStorage.setItem('as-tables',q);if(localStorage.getItem('as-tables')==='rows')document.documentElement.setAttribute('data-as-tables','rows')}catch(e){}",
+    },
+  ],
 
   presets: [
     [
@@ -138,8 +150,9 @@ const config: Config = {
           path: '..',
           include: ['docs/*.md', 'docs/ladder.mdx', 'docs/blocks/**/*.md', 'docs/architectures/*.md', 'docs/catalog/*.md', 'docs/packs/**/*.md', 'docs/fields/**/*.md'],
           numberPrefixParser: false,
-          // A name in a table cell breaks between its words, never inside one (SUF-015).
-          rehypePlugins: [rehypeCodeBreaks],
+          // A name in a table cell breaks between its words, never inside one (SUF-015); each body
+          // cell carries the name of its column for version B of the S-06 decision (SUF-026).
+          rehypePlugins: [rehypeCodeBreaks, rehypeCellLabels],
           sidebarPath: './sidebars.ts',
           routeBasePath: 'docs',
           // A generated page is changed through its sources, so it has no edit link.

@@ -1,0 +1,90 @@
+{
+  "scenario": "deployment-ends-from-ladder",
+  "viewport": {
+    "width": 768,
+    "height": 1024
+  },
+  "theme": "light",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/docs/ladder",
+      "shot": "deployment-ends-from-ladder-768x1024-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link building blocks in the main",
+      "path": "/docs/blocks",
+      "shot": "deployment-ends-from-ladder-768x1024-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^deployment\\b in the main",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-768x1024-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "after opening On this page",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-768x1024-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Deployment in the toc",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-768x1024-light-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-768x1024-light-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/9-composition/deployment",
+      "shot": "deployment-ends-from-ladder-768x1024-light-06.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 5,
+    "screen_only.looks": 5,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 429,
+    "reading_load.median": 115,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "look the link building blocks in the main: 1, 138 words",
+    "act the link building blocks in the main",
+    "look the link ^deployment\\b in the main: 1, 429 words",
+    "act the link ^deployment\\b in the main",
+    "open On this page",
+    "look the link Deployment in the toc: 1, 43 words",
+    "act the link Deployment in the toc",
+    "look the target: 3, 115 words",
+    "scroll 753",
+    "look the target: 1, 99 words"
+  ],
+  "ms": {
+    "start": 1795953834973,
+    "end": 1795953847930
+  },
+  "axe_scans": {
+    "run": 3,
+    "shared": 4,
+    "cached": 0
+  }
+}

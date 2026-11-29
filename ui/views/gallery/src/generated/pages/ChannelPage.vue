@@ -3,9 +3,11 @@
 <script setup lang="ts">
 import { KitPanel, KitShell, KitStack } from '@kit';
 import { useShell } from '../runtime';
+import AgenticChannelChannelEvents from '../widgets/AgenticChannelChannelEvents.vue';
 import AgenticChannelChannelMessages from '../widgets/AgenticChannelChannelMessages.vue';
 import AgenticChannelChannelPosts from '../widgets/AgenticChannelChannelPosts.vue';
 import AgenticChannelChannels from '../widgets/AgenticChannelChannels.vue';
+import AgenticChannelEventPosts from '../widgets/AgenticChannelEventPosts.vue';
 import AgenticChannelMessages from '../widgets/AgenticChannelMessages.vue';
 import AgenticChannelPosts from '../widgets/AgenticChannelPosts.vue';
 import AgenticChannelSubscriptions from '../widgets/AgenticChannelSubscriptions.vue';
@@ -16,6 +18,9 @@ const shell = useShell();
 <template>
   <KitShell :title="shell.title" page-title="Channel" :theme="shell.theme" :themes="shell.themes" :nav="shell.nav" :toasts="shell.toasts" @update:theme="shell.setTheme" @dismiss="shell.dismiss">
     <KitStack>
+      <KitPanel name="channel_events" title="Events of a channel" collapsible>
+        <AgenticChannelChannelEvents :channel="'channel'" :channel_id="'00000000-0000-4000-8000-f4f3536e0000'" />
+      </KitPanel>
       <KitPanel name="channel_messages" title="Messages of a channel" collapsible>
         <AgenticChannelChannelMessages :channel="'channel'" :channel_id="'00000000-0000-4000-8000-f4f3536e0000'" />
       </KitPanel>
@@ -24,6 +29,9 @@ const shell = useShell();
       </KitPanel>
       <KitPanel name="channels" title="Channels" collapsible>
         <AgenticChannelChannels :channel="'channel'" />
+      </KitPanel>
+      <KitPanel name="event_posts" title="Published events" collapsible>
+        <AgenticChannelEventPosts :channel="'channel'" />
       </KitPanel>
       <KitPanel name="messages" title="Messages" collapsible>
         <AgenticChannelMessages :channel="'channel'" />

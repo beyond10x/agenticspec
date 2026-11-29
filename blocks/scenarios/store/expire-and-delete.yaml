@@ -4,8 +4,9 @@
 # hand: a Duration retention without seconds is refused, three key-value records are put and
 # confirmed, the one with no expiry and the one whose time lies ahead are refused by the clock,
 # the one whose time has passed expires once, a get of its key finds nothing, a get the service
-# cannot answer fails, and a record is deleted once. The interpreter's clock is the time of the
-# run, so the passed expiry lies in the past of any run and the one ahead far in its future.
+# cannot answer fails, and a record is deleted once, by the authority's approval of a request to
+# delete it (no actor issues DeleteRecord). The interpreter's clock is the time of the run, so the
+# passed expiry lies in the past of any run and the one ahead far in its future.
 type: ess-scenario/7
 domain: agentic.store
 scenario: expire-and-delete
@@ -22,6 +23,12 @@ arrange:
     entity: agentic.store.Record
   - instance: get
     entity: agentic.store.Read
+  - instance: grant
+    entity: agentic.authority.Grant
+  - instance: first
+    entity: agentic.authority.Decision
+  - instance: second
+    entity: agentic.authority.Decision
 
 timeline:
   - at: 2026-01-15T11:00:00Z
@@ -159,23 +166,69 @@ timeline:
       - event: agentic.store.ReadFailed
         payload: {read_id: {$instance: get}}
 
+  # A record is deleted by the approval of a request to delete it (delete-record-on-approval).
   - at: 2026-01-15T12:00:08Z
-    command: agentic.store.DeleteRecord
-    actor: agentic.store.Writer
-    input: {record_id: {$instance: kept}, deleted_by: 00000000-0000-4000-8000-0000000000d1, at: 2026-01-15T12:00:08Z}
-    outcome: deleted
-    events:
-      - event: agentic.store.RecordDeleted
-        payload: {record_id: {$instance: kept}}
+    command: agentic.authority.GrantAuthority
+    actor: agentic.authority.Steward
+    input:
+      grantee_kind: Principal
+      grantee_id: 00000000-0000-4000-8000-0000000000d1
+      action_class: Delete
+      scope: cache
+      expires_at: 2026-01-16T12:00:00Z
+      granted_by: 00000000-0000-4000-8000-0000000000a1
+      effect: ApprovalRequired
+      excludes: []
+      at: 2026-01-15T12:00:08Z
+    outcome: granted
+    capture: {instance: grant, event: agentic.authority.GrantIssued, field: grant_id}
 
   - at: 2026-01-15T12:00:09Z
-    command: agentic.store.DeleteRecord
-    actor: agentic.store.Writer
-    input: {record_id: {$instance: kept}, deleted_by: 00000000-0000-4000-8000-0000000000d1, at: 2026-01-15T12:00:09Z}
-    outcome: wrong-state
-    error:
-      name: agentic.store.RecordStateConflict
-    no_events: [agentic.store.RecordDeleted]
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: Principal
+      requester_id: 00000000-0000-4000-8000-0000000000d1
+      action_class: Delete
+      scope: cache
+      verdict: ApprovalRequired
+      decider: Rule
+      attribution: Known
+      record_id: {$instance: kept}
+      at: 2026-01-15T12:00:09Z
+    outcome: recorded
+    capture: {instance: first, event: agentic.authority.DecisionRecorded, field: decision_id}
+
+  - at: 2026-01-15T12:00:10Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input: {decision_id: {$instance: first}, approver: Human, record_id: {$instance: kept}, at: 2026-01-15T12:00:10Z}
+    outcome: approved
+
+  # A second approved request deletes nothing more: the tombstone is left once.
+  - at: 2026-01-15T12:00:11Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: Principal
+      requester_id: 00000000-0000-4000-8000-0000000000d1
+      action_class: Delete
+      scope: cache
+      verdict: ApprovalRequired
+      decider: Rule
+      attribution: Known
+      record_id: {$instance: kept}
+      at: 2026-01-15T12:00:11Z
+    outcome: recorded
+    capture: {instance: second, event: agentic.authority.DecisionRecorded, field: decision_id}
+
+  - at: 2026-01-15T12:00:12Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input: {decision_id: {$instance: second}, approver: Human, record_id: {$instance: kept}, at: 2026-01-15T12:00:12Z}
+    outcome: approved
 
 assert:
   - view: agentic.store.Records

@@ -74,6 +74,8 @@ scenarios:
   - scenarios/trigger/schedule-queue-and-skip.yaml
   - scenarios/trigger/fire-after-schedule-disabled.yaml
   - scenarios/trigger/subject-one-run.yaml
+  - scenarios/trigger/same-subject-each-policy.yaml
+  - scenarios/trigger/redelivered-event.yaml
   - scenarios/work/run-records-steps.yaml
   - scenarios/workspace/exclusive-and-shared-leases.yaml
   - scenarios/workspace/propose-by-another-party.yaml
@@ -89,6 +91,7 @@ scenarios:
   - scenarios/authority/record-spend-refusals.yaml
   - scenarios/authority/record-spend-stores-total.yaml
   - scenarios/harness/tool-call-for-retired-revision.yaml
+  - scenarios/harness/tool-call-must-be-listed.yaml
   - scenarios/agent/publish-invalid-number-without-model.yaml
   - scenarios/work/complete-offered-assignment.yaml
   - scenarios/work/offer-to-retired-revision.yaml
@@ -98,8 +101,15 @@ scenarios:
   - scenarios/authority/approve-under-delegation.yaml
   - scenarios/question/answer-under-delegation.yaml
   - scenarios/channel/operator-channel-owner.yaml
+  - scenarios/channel/event-published-not-sent.yaml
+  - scenarios/channel/event-topic-fan-out.yaml
+  - scenarios/channel/event-queue-taken-once.yaml
+  - scenarios/channel/event-cursor-expired.yaml
   - scenarios/store/record-revised-by-compare-and-set.yaml
   - scenarios/store/artifact-immutable.yaml
   - scenarios/store/expire-and-delete.yaml
   - scenarios/store/create-store-refusal-order.yaml
   - scenarios/store/artifact-put-once.yaml
+  - scenarios/store/delete-on-approval.yaml
+  - scenarios/store/delete-not-granted-to-writer.yaml
+  - scenarios/store/delete-approval-names-other-record.yaml

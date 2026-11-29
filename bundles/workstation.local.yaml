@@ -120,7 +120,7 @@ architecture:
   sha256: sha256:9f48c790a19597559396e9cb96d13e753d6d7b427c48eaf6bd9a91cd49fdfe99
 nested: {}
 contract:
-  digest: sha256:c94bccf1c428ef5ab4c8d0f974f0eac6871c04ef86a59910a425526c88d6e133
+  digest: sha256:a47f4244b6c9797abfe267c8c617a9f3510e9e4eb03413a675dc9ba1b599fce1
   document:
     architecture: workstation
     border:
@@ -183,11 +183,15 @@ contract:
       - kind: view
         name: agentic.agent.RevisionUsages
       - kind: view
+        name: agentic.channel.ChannelEvents
+      - kind: view
         name: agentic.channel.ChannelMessages
       - kind: view
         name: agentic.channel.ChannelPosts
       - kind: view
         name: agentic.channel.Channels
+      - kind: view
+        name: agentic.channel.EventPosts
       - kind: view
         name: agentic.channel.Messages
       - kind: view
@@ -253,6 +257,14 @@ contract:
       - kind: feed
         name: agentic.channel.ChannelOpened
       - kind: feed
+        name: agentic.channel.EventExpired
+      - kind: feed
+        name: agentic.channel.EventPublished
+      - kind: feed
+        name: agentic.channel.EventReceived
+      - kind: feed
+        name: agentic.channel.EventTaken
+      - kind: feed
         name: agentic.channel.HeartbeatRecorded
       - kind: feed
         name: agentic.channel.MessageDelivered
@@ -272,6 +284,8 @@ contract:
         name: agentic.channel.Subscribed
       - kind: feed
         name: agentic.channel.SubscriptionEnded
+      - kind: feed
+        name: agentic.channel.SubscriptionResumed
       - kind: feed
         name: agentic.gateway.CallCompleted
       - kind: feed
@@ -514,7 +528,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: bc548bbee9698d2e91250327d9adea227f2892c63c4fb895916f62c8b79868dc
+    ports_digest: b8635b6aae6ecec5818b13ccd14458cbb1aae05b27a6d776b697e7365e442cad
 binding:
   digest: sha256:5de7a02b01eeac21eca86454dc3a9b682121fefa02bd1d8d6e9e7411915bb50a
   document:
@@ -766,4 +780,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:1bdc426fa5a7e2364ea6f49380564148b31895d0a74e584950bdf68e82f9e4cc
+digest: sha256:a114a7a0425a476be3aca0ad232f5bc6c4d9b2a606caf29eab34615460907cad

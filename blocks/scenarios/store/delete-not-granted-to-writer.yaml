@@ -1,0 +1,53 @@
+# A writer no longer deletes a record straight: no actor is granted DeleteRecord, which only the
+# authority's approval of a request to delete issues (delete-record-on-approval in
+# blocks/components.yaml). A writer that sends it is refused and the record stays present.
+type: ess-scenario/7
+domain: agentic.store
+scenario: delete-not-granted-to-writer
+summary: A writer that deletes a record straight is refused as not granted; the record stays present.
+
+arrange:
+  - instance: store
+    entity: agentic.store.Store
+  - instance: kept
+    entity: agentic.store.Record
+
+timeline:
+  - at: 2026-01-15T11:00:00Z
+    command: agentic.store.CreateStore
+    actor: agentic.store.StoreOwner
+    input: {name: cache, kind: KeyValue, scope: Part, retention: Forever}
+    outcome: created
+    capture: {instance: store, event: agentic.store.StoreCreated, field: store_id}
+
+  - at: 2026-01-15T11:00:01Z
+    command: agentic.store.PutRecord
+    actor: agentic.store.Writer
+    input:
+      store_id: {$instance: store}
+      key: answer-1
+      content: {digest: sha256-answer-1, length: 32, class: value}
+      recorded_by: 00000000-0000-4000-8000-0000000000d1
+      derived_from: []
+      at: 2026-01-15T11:00:01Z
+    outcome: requested
+    capture: {instance: kept, event: agentic.store.PutRequested, field: record_id}
+
+  - at: 2026-01-15T11:00:02Z
+    command: agentic.store.ConfirmPut
+    actor: agentic.store.StoreService
+    input: {record_id: {$instance: kept}, at: 2026-01-15T11:00:02Z}
+    outcome: confirmed
+
+  - at: 2026-01-15T11:00:03Z
+    command: agentic.store.DeleteRecord
+    actor: agentic.store.Writer
+    input: {record_id: {$instance: kept}, approved_by: Human, at: 2026-01-15T11:00:03Z}
+    refused: not_granted
+    no_events: [agentic.store.RecordDeleted]
+
+assert:
+  - view: agentic.store.Records
+    contains:
+      record_id: {$instance: kept}
+      state: Present

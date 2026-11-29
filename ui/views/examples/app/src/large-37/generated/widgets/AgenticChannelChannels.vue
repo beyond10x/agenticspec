@@ -23,6 +23,7 @@ const fields_rows: FieldDef[] = [
   { field: 'owner', label: 'Owner', as: 'text' },
   { field: 'delegation_id', label: 'Delegation id', as: 'text' },
   { field: 'audience', label: 'Audience', as: 'badge' },
+  { field: 'retention_seconds', label: 'Retention seconds', as: 'number' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

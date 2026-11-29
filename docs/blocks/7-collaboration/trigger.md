@@ -47,7 +47,7 @@ Identified by `firing_id` ([`FiringId`](../0-foundation/shared.md#type-firingid)
 | `started_at` | `optional timestamp` |  |
 | `ended_at` | `optional timestamp` |  |
 | `failure` | `optional string` |  |
-| `subject_key` | `optional string` | The subject and the state entry an OnEvent firing is for, so a second firing for the same entry can be told as a duplicate. Under a subject policy other than Another, RecordStart refuses to start a firing while another of the same subject has started. |
+| `subject_key` | `optional string` | The subject a firing is for. A firing with an earlier one's key is another firing of that subject, not a duplicate: unless the subject policy is Another, it does not start while that one runs. A repeated event is told by the firing's identity. |
 
 Relations:
 
@@ -89,9 +89,9 @@ Identified by `trigger_id` ([`TriggerId`](../0-foundation/shared.md#type-trigger
 | `policy` | [`ConcurrencyPolicy`](#type-concurrencypolicy) |  |
 | `max_parallel` | `integer` | How many of its runs may overlap; 1 under Skip and Queue. |
 | `running` | `integer` | Its firings started and not yet ended. |
-| `condition` | `optional string` | A condition over the subject of the event an OnEvent trigger waits for, such as an entity of one kind entering one state with a field over a bound. UNMAPPED: its grammar is not stated; the scheduler evaluates it (consumer gap G15). |
+| `condition` | `optional string` | A condition over the subject of the event an OnEvent trigger waits for, such as an entity of one kind entering one state with a field over a bound. **Not specified yet:** its grammar is not stated; the scheduler evaluates it. |
 | `process_id` | `optional` [`ProcessId`](../0-foundation/shared.md#type-processid) | The process the task it starts follows. |
-| `intake` | `optional string` | How the task's intake is taken from the event's subject. UNMAPPED: a mapping in text; its form is not stated (consumer gap G15). |
+| `intake` | `optional string` | How the task's intake is taken from the event's subject. **Not specified yet:** a mapping in text; its form is not stated. |
 | `start_mode` | `optional` [`StartMode`](#type-startmode) | Absent means Auto. |
 | `subject_policy` | `optional` [`SubjectPolicy`](#type-subjectpolicy) | What a firing for a subject that already has a started firing does. Absent means Another; any other policy needs a subject key on every firing. |
 
@@ -426,9 +426,9 @@ Called by: Dispatcher.
 
 | KPI | unit | better | gate | status |
 |---|---|---|---|---|
-| `firing_skip_share`<br/>Share of firings skipped because a run of the trigger was still going.<br/><small>How: FiringSkipped events divided by TriggerFired events per trigger. High means the trigger fires faster than its agent finishes, or its concurrency policy is too tight.</small> | share | lower | – | simulated<br/><small>source: design</small> |
+| `firing_skip_share`<br/>Share of firings skipped because a run of the trigger or of its subject was still going.<br/><small>How: FiringSkipped events divided by TriggerFired events per trigger. High means the trigger fires faster than its agent finishes, or its concurrency policy is too tight.</small> | share | lower | – | simulated<br/><small>source: design</small> |
 | `firing_start_wait_p90_seconds`<br/>Time from a firing to the start of its run, 90th percentile.<br/><small>How: Per firing, FiringStarted minus TriggerFired, including the time a queued firing waits; p90 over the window.</small> | seconds | lower | – | simulated<br/><small>source: design</small> |
-| `firings_skipped`<br/>Firings skipped because the trigger's runs already filled its limit.<br/><small>How: FiringSkipped events in the window. The simulator counts a firing under policy Skip at its limit.</small> | count | lower | – | simulated<br/><small>source: design</small> |
+| `firings_skipped`<br/>Firings skipped because the trigger's runs filled its limit or its subject's firing ran.<br/><small>How: FiringSkipped events in the window. The simulator counts a firing under policy Skip at its limit.</small> | count | lower | – | simulated<br/><small>source: design</small> |
 | `firings_queued`<br/>Firings that waited in the trigger's queue for a run to end before they started.<br/><small>How: FiringQueued events in the window. The simulator counts a firing under policy Queue at its limit.</small> | count | lower | – | simulated<br/><small>source: design</small> |
 | `firings_empty`<br/>Runs a firing started that found nothing to take, looked once and ended.<br/><small>How: FiringStarted events whose run took no post and no task before FiringEnded. The simulator counts a started firing with no item on its source; the run still costs one model call.</small> | count | lower | – | simulated<br/><small>source: design</small> |
 | `firings_replaced_share`<br/>Share of started firings that a newer firing for the same subject replaced.<br/><small>How: FiringReplaced events divided by FiringStarted events, per trigger with the Replace subject policy. High means work is started and thrown away.</small> | share | lower | – | planned<br/><small>source: design</small> |

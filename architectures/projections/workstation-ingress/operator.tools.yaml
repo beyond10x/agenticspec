@@ -6,7 +6,7 @@ format: agenticspec-tools/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:a00fcf99eccc54388c969001396e40dda5ccd603fe28d4f4c44cb0b77463b575
+  source_digest: sha256:22c67f4a2c2ceaebf5e9448796949b78c2b71402d02cabf16df462a6e96bdf7a
 ingress:
   architecture: workstation-ingress
   audience: admin
@@ -118,6 +118,28 @@ tools:
       additionalProperties: false
       properties: {}
       type: object
+  - name: channel-events
+    description: Events of a channel
+    operation: agentic.channel.ChannelEvents
+    annotations:
+      readOnlyHint: true
+    inputSchema:
+      $defs:
+        agentic.shared.ChannelId:
+          format: uuid
+          pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+          title: ChannelId
+          type: string
+          x-ess-kind: newtype
+          x-ess-name: agentic.shared.ChannelId
+      additionalProperties: false
+      properties:
+        channel_id:
+          $ref: '#/$defs/agentic.shared.ChannelId'
+          description: Read by the view's filter as `param.channel_id`; it selects which rows the view holds.
+      required:
+      - channel_id
+      type: object
   - name: channel-messages
     description: Messages of a channel
     operation: agentic.channel.ChannelMessages
@@ -165,6 +187,15 @@ tools:
   - name: channels
     description: Channels
     operation: agentic.channel.Channels
+    annotations:
+      readOnlyHint: true
+    inputSchema:
+      additionalProperties: false
+      properties: {}
+      type: object
+  - name: event-posts
+    description: Published events
+    operation: agentic.channel.EventPosts
     annotations:
       readOnlyHint: true
     inputSchema:

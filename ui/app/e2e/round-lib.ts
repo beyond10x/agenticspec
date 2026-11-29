@@ -37,6 +37,59 @@ export function cell(value: number, base: Entry | undefined, last: number | unde
   return out;
 }
 
+/**
+ * The uncommitted files of a measure, split (T39 of R-07): the app is what the bundle is built from
+ * (ui/app/src without its unit tests and its test fixtures module), the fixtures are the data the
+ * app shows, and the rest are the round's tools, cards and adapter.
+ */
+export function splitChanged(paths: string[]): { app: string[]; fixtures: string[]; tools: string[] } {
+  const isApp = (p: string) => p.startsWith('ui/app/src/') && !/\.test\.ts$/.test(p) && !p.startsWith('ui/app/src/testing/');
+  return {
+    app: paths.filter(isApp),
+    fixtures: paths.filter((p) => p.startsWith('ui/fixtures/')),
+    tools: paths.filter((p) => !isApp(p) && !p.startsWith('ui/fixtures/')),
+  };
+}
+
+/**
+ * How far the cards' expectations are checked (T36 of R-06, T40 of R-07): an entry of `CHECKS` that
+ * says "in part" is not counted as checked, one that starts "none" is checked by nothing.
+ */
+export function coverage(checks: string[]): { full: number; part: number; none: number } {
+  const none = checks.filter((c) => c.startsWith('none')).length;
+  const part = checks.filter((c) => !c.startsWith('none') && /\bin part\b/.test(c)).length;
+  return { full: checks.length - none - part, part, none };
+}
+
+export interface DecisionRun {
+  scenario: string;
+  viewport: string;
+  gating: boolean;
+  metrics: Record<string, number>;
+}
+
+/**
+ * The rows of a decision table (SKILL.md § 3.4 step 3): every key on which B differs from A, at every
+ * viewport, the measured-only ones too, each marked (the table left them out from R-04 to R-06).
+ * `tolerance` answers for a scenario@viewport and a key; a viewport without a baseline entry has 0.
+ */
+export function decisionRows(a: DecisionRun[], b: DecisionRun[], keys: string[], tolerance: (id: string, key: string) => number): string[] {
+  const rows: string[] = [];
+  for (const rb of [...b].sort((x, y) => Number(y.gating) - Number(x.gating))) {
+    const ra = a.find((r) => r.scenario === rb.scenario && r.viewport === rb.viewport);
+    if (!ra) continue;
+    const id = `${rb.scenario}@${rb.viewport}`;
+    for (const k of keys) {
+      if (ra.metrics[k] === rb.metrics[k]) continue;
+      const diff = rb.metrics[k] - ra.metrics[k];
+      const tol = tolerance(id, k);
+      const verdict = diff > tol ? 'worse beyond tolerance' : diff < -tol ? 'better beyond tolerance' : 'within tolerance';
+      rows.push(`| ${id} | ${rb.gating ? 'gating' : 'measured only'} | ${k} | ${ra.metrics[k]} | ${rb.metrics[k]} | ${verdict} |`);
+    }
+  }
+  return rows;
+}
+
 /** The key of a problem: an axe rule without its nodes, a layout problem without its positions. */
 export function problemKey(p: string): string {
   const axe = /^(axe \S+ \S+?):/.exec(p);
@@ -216,6 +269,13 @@ export function pickWorst<T extends { group: string; defect: string; weight: num
 export function unmeasured(guidanceCue: unknown): string[] {
   return guidanceCue ? [] : ['screen_only.steers'];
 }
+
+/**
+ * Metric keys a tool fix replaced, each with its successor: the comparison with the baseline on main
+ * skips them, and the successor enters the baseline in the same change. T12 of R-02: the cumulative
+ * layout shift, page load included, became the worst window of the run (e2e/bot.ts `cut`).
+ */
+export const RETIRED: Record<string, string> = { 'layout_shift.score': 'layout_shift.max_window' };
 
 /** The metrics without the keys the UI does not measure. */
 export function measuredOnly(metrics: object, guidanceCue: unknown): Record<string, number> {

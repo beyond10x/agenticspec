@@ -1,0 +1,61 @@
+{
+  "scenario": "back-to-list",
+  "variant": "A",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "theme": "light",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "back-to-list-390x844-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the search box",
+      "shot": "back-to-list-390x844-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the row of Fix the planner",
+      "shot": "back-to-list-390x844-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the way back to the list",
+      "shot": "back-to-list-390x844-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "shot": "back-to-list-390x844-light-04.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 4,
+    "screen_only.looks": 4,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 1,
+    "reading_load.max": 108,
+    "reading_load.median": 87,
+    "layout_shift.max_window": 0.0114
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the search box: 1",
+    "act the search box",
+    "look the row of Fix the planner: 1",
+    "act the row of Fix the planner",
+    "look the way back to the list: 1",
+    "act the way back to the list",
+    "look the target: 1"
+  ]
+}

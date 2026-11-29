@@ -98,6 +98,8 @@ change.
   `task docs:generate` in the same change, and `task check:docs` (in the gate) fails on any byte
   difference. Generated pages carry their route and header in their own front matter, not in
   `pages` of `docusaurus.config.ts`, and draw with the components in `website/src/components/blocks/`.
+  A source marker `UNMAPPED:` in a description reaches the pages as "Not specified yet:", and a
+  consumer's gap id ("(consumer gap G15)") not at all (`md.rs`, `text`; SUF-021).
   The short optimization run on an architecture page uses a fixed budget (`DOCS_BUDGET`), so the
   page changes when the simulator changes.
 - The catalog (`docs/catalog/`, `website/static/catalog/<architecture>/`) is generated the same
@@ -118,7 +120,9 @@ change.
 - Cross-block causation is declared as ESS bindings in `blocks/components.yaml` (one component
   owns every block); `scripts/check-layers.sh` counts a binding as a dependency of the event's
   domain on the command's, and `scripts/check-blocks-conform.sh` fails when a binding has no
-  `<binding>/binding/...` scenario. A causation ESS cannot express gets a reproduction under
+  `<binding>/binding/...` scenario, unless `blocks/known-synthesis-refusals.txt` lists it with
+  the ESS limit and the authored scenario that walks it, and that scenario passed; a listed
+  binding with a synthesized scenario fails the run too. A causation ESS cannot express gets a reproduction under
   `design/ess-repro/<gap>/` (a header comment says what `ess specify validate` answers).
 - That component is `reached_by: network` and `accepts` each entry command an ingress may export:
   every command whose role in `blocks/ports.json` is intent or administration, or that the
@@ -339,7 +343,7 @@ Beside the crates, `ui/` holds:
   scenario cards and their truths. Its `rotating` names the round's rotating card: gated and measured
   like the rest and left out of the trend's sums, which name how many scenarios they cover. Its
   `decision` names the open design decision: its B is built
-  behind an address parameter (`?layout=b`), passes the same gates on the decision's scenarios and
+  behind an address parameter, passes the same gates on the decision's scenarios and
   is measured beside A in a round; the ratchet reads only A.
 - The fast loop runs in `task check:app` (`scripts/check-app.sh`): every scenario at the gating
   viewports 1440x900 and 1280x720 in both themes.
@@ -347,6 +351,8 @@ Beside the crates, `ui/` holds:
   - The layout contract and axe-core run at every state (`app/e2e/layout.ts`).
   - Every scenario is done once more by keyboard alone, and the decision's scenarios on B too.
   - One test per finding is in `app/e2e/findings.spec.ts`.
+  - Each expectation of a card names what checks it (`CHECKS` in `app/e2e/scenarios.ts`); the
+    report prints them, and `app/e2e/records.spec.ts` fails on a card without one per expectation.
   - The ratchet compares with `ux/baseline.json` (`app/e2e/ratchet.spec.ts`). An improved metric
     is taken into the baseline in the same change with
     `UX_RATCHET=write npx playwright test --project=ratchet`, which keeps an entry whose value is
@@ -381,13 +387,27 @@ Beside the crates, `ui/` holds:
   that cache first, as the forge starts without one, and each state is scanned by one worker. The
   gate runs one Playwright worker per CPU of the forge's runner (`website/e2e/forge.json`, 4) and,
   on a host with more, on that many threads of whole cores (`taskset`), so its 120 s holds at about
-  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. A
+  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. The
+  step ends at 120 s of wall time, locally and on the forge. Locally its Playwright step is a slot
+  job of its own holding one slot per worker (`reserve` in `scripts/pool.sh`), also inside
+  `slot task check`, where a nested `slot --tokens` holds nothing more; it prints its wall time
+  and the load average of the host that ran it. The specs of 712f434 run over the 120 s. A
   gate test plays one card at one gating viewport in both themes. A round's page
   sweep runs every axe-core rule once per page and theme and only the rules that depend on the
   width (`LAYOUT_RULES` in `website/e2e/layout.ts`) at the other viewports; `report.spec.ts` fails
   the round, after writing its report, when the measure step took more than `MEASURE_BOUND_S`
   (600 s) of wall time, 4 min under Playwright's 14-min bound. A name in a table cell gets break
-  points between its words from the rehype plugin `website/src/rehype/codeBreaks.ts`.
+  points between its words from the rehype plugin `website/src/rehype/codeBreaks.ts`. Each run
+  file records where its axe-core results came from (scanned, read from a scan of the same run,
+  read from the cache of an earlier run of the same build), and the report says the three counts
+  beside the measure step's time.
+  - The adapter's `scroll_boxes` names the boxes a design decision lets scroll sideways, each up to
+    a viewport width and with its decision (the layer map's frame on a phone: S-05, SUF-009 answered
+    A); the layout contract accepts them as it accepts a code block, and accepts no other box.
+  - Version B of an open design decision is built behind a flag and stays off on the site. S-06
+    (SUF-026): `?tables=rows` keeps `as-tables=rows` in the browser (an inline script of
+    `website/docusaurus.config.ts`), and below 997 px a Markdown table row is then one block, each
+    cell under the `data-label` that `website/src/rehype/cellLabels.ts` gives it.
   - The adapter's `rotating` names the round's rotating card: gated and measured like the rest,
     left out of the trend's counts, distinct problems and sums and out of the ratchet (`SUMMED` in
     `website/e2e/site.ts`); the trend gives it a column of its own.
@@ -418,7 +438,7 @@ Beside the crates, `ui/` holds:
 | `ui/operator/` | the generic operator app of `agenticspec ui build` (Vue over `ui/kit` and `/views`): it reads `config.json`, `views.json`, `contract.json` and `ports.json` beside it at start and calls the runtime interface at `config.json`'s `api_base`. Its browser test is `e2e/`, over one static server with a fixture adapter and over one `agenticspec ui serve` of the workstation (`e2e/serve.spec.ts`, the operator UI at `/` and the control-plane UI at `/control/`). `src/Control*.vue` and `src/control.ts` draw the pages across parts of a layout with a `control` key |
 | `ui/operator/built/`, `ui/operator/built.sources.sha256` | the committed build of the app (`index.html`, `app.js`, `app.css`, fixed names), which the binary embeds, and the digest of its sources (the app without `e2e/`, `ui/kit/src`, `ui/views/src`, the generated panels, `ui/package.json`, `ui/package-lock.json`) and of the built files. Never edited: `task operator:build` (`scripts/operator-app.sh --write`) rebuilds both after a change of those sources; `task check:operator` compares the digest without node, `task slow:operator` builds afresh and compares bytes |
 | `scripts/operator-app.sh`, `scripts/check-operator.sh` | the digest check, `--write` and `--slow` of the operator app; `task check:operator`: the digest, the app's types, `agenticspec ui build` of the workstation into `target/operator/workstation` and its browser test over one static server and fixture adapter |
-| `scripts/check-app.sh` | `task check:app`: types, vitest, the build, and the Playwright gates and ratchet of `ux/` |
+| `scripts/check-app.sh` | `task check:app`: types of the app and of `app/e2e` (`app/e2e/tsconfig.json`), vitest, the build, and the Playwright gates and ratchet of `ux/` |
 | `scripts/check-ui-kit.sh`, `scripts/check-studio.sh` | `task check:ui-kit` and `task check:studio` (`ui/kit`, `ui/studio`, `crates/agenticstudio/e2e`); `SCREENS=1` writes screenshots into `target/screens` |
 | `studio/studio.ui.yaml` | the studio app as an `ess-ui/1` document over the `studio` model (`studio/components.yaml` serves it); its `unmapped` entries name what the document cannot say yet |
 | `ux/` | the ui-iteration-loop: adapter, scenarios, `baseline.json`, `round.sh`, rounds and findings |
@@ -545,8 +565,11 @@ bot is `b10x-gates bot --repository beyond10x/agenticspec -- <git command>`:
    `sh scripts/release-check.sh <version>` passes and `slot task check` is green on it.
 2. A bot pull request to `main`, merged by the bot with a merge commit when its checks are green,
    among them the `Package` job of `Release` for every target.
-3. An annotated tag on that merge commit: `tag -a <version> -m "agenticspec <version>" <commit>`,
-   then `push origin refs/tags/<version>`.
+3. Tag only after main CI is green on the merge commit: every run of the `push` event on that
+   commit has ended with success (`gh run list --repo beyond10x/agenticspec --commit <commit>`).
+   Then an annotated tag on that merge commit: `tag -a <version> -m "agenticspec <version>"
+   <commit>`, then `push origin refs/tags/<version>`. A tag that is out is never moved or deleted;
+   a red run on main after it is reported to the owner.
 4. The tag starts `Release`. Wait for it in the background; read a red run with
    `gh run view <run> --repo beyond10x/agenticspec --log-failed`. A runner fault is re-run once
    (`b10x-gates gh --repository beyond10x/agenticspec -- run rerun <run>`); a fault of the tree

@@ -38,6 +38,7 @@ components:
         - agentic.channel.CloseChannel
         - agentic.channel.CloseSharedChannel
         - agentic.channel.PostMessage
+        - agentic.channel.PublishEvent
         - agentic.channel.SendMessage
         - agentic.channel.Subscribe
         - agentic.delegation.RevokeDelegation
@@ -179,5 +180,23 @@ bindings:
       verdict: Deny
       decider: event.rejecter
       attribution: Known
+    delivery: at_most_once
+    on_failure: drop
+
+  # A store record is deleted only once the authority approved a request of action class Delete
+  # that names it (design/events-and-storage.md, E5). The approval reads the record from the
+  # decision it approves; a rejection deletes nothing, and a record no longer present is not
+  # deleted again (DeleteRecord refuses it and the binding drops the refusal).
+  - id: delete-record-on-approval
+    summary: An approved request to delete a store record deletes the record.
+    when:
+      event: agentic.authority.ApprovalGranted
+      where: [defined(event.record_id)]
+    invoke:
+      command: agentic.store.DeleteRecord
+    mapping:
+      record_id: event.record_id
+      approved_by: event.approver
+      at: event.at
     delivery: at_most_once
     on_failure: drop

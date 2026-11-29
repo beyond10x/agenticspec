@@ -1,22 +1,26 @@
+# Fixed in ESS 0.99.19: synthesis now puts the input's tool into the revision's list, and the six
+# scenarios of this model pass on the interpreter (`requested` and `not-listed` included). The files
+# stay as the case that proves it; agentic.harness.RequestToolCall carries this guard.
+#
 # A call names a tool and a revision; the revision's list of tools says what it may call, so a call
 # of a tool the list does not name is refused (`not-listed`). The model is valid:
 #
 #   ess specify validate --path design/ess-repro/synth-list-names-other-row
 #
-# answers `demo v1 — 2 file(s), valid`. Synthesis (ess 0.99.2 to 0.99.17) arranges the revision with a list of
-# one fresh identity, then the tool between two decoys, and sends `Request` naming that tool: the
-# list misses it, so the interpreter answers `not-listed` where the suite expects `requested`:
+# answers `demo v1 — 2 file(s), valid`. Before 0.99.19 (0.99.2 to 0.99.17) synthesis arranged the revision with a list of
+# one fresh identity, then the tool between two decoys, and sent `Request` naming that tool: the
+# list misses it, so the interpreter answered `not-listed` where the suite expected `requested`:
 #
 #   ess verify conform synthesize --path design/ess-repro/synth-list-names-other-row --compact \
 #     --out suite.json
 #   ess verify conform run --target interpreted --path design/ess-repro/synth-list-names-other-row \
 #     --suite suite.json --report-format 2 --report-out report.json
 #
-# fails `demo.calls.Request/outcome/requested`. Without the `no-tool` guard on the tool's row the
+# failed `demo.calls.Request/outcome/requested`. Without the `no-tool` guard on the tool's row the
 # suite passes: synthesis then puts the input's tool into the list. With the tool's row read through
 # a row-set guard instead, or the list test as a row-set guard, `requested` gets no scenario
-# (ESS-SYNTH-001). agentic.harness.RequestToolCall needs exactly this guard beside its guards on the
-# tool (unknown-tool, tool-withdrawn), so it does not check the revision's tools list yet.
+# (ESS-SYNTH-001). agentic.harness.RequestToolCall has exactly this guard beside its guards on the
+# tool (unknown-tool, tool-withdrawn).
 domain: demo.calls
 types:
   - {name: demo.calls.ToolId, kind: newtype, of: Uuid}
