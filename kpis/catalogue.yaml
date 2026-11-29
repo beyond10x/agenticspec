@@ -1309,7 +1309,7 @@ kpis:
     block: trigger
     kind: quality
     unit: share
-    summary: Share of firings skipped because a run of the trigger was still going.
+    summary: Share of firings skipped because a run of the trigger or of its subject was still going.
     how: FiringSkipped events divided by TriggerFired events per trigger. High means the trigger fires faster than its agent finishes, or its concurrency policy is too tight.
     direction: lower
     gate: false
@@ -1345,7 +1345,7 @@ kpis:
     block: trigger
     kind: quality
     unit: count
-    summary: Firings skipped because the trigger's runs already filled its limit.
+    summary: Firings skipped because the trigger's runs filled its limit or its subject's firing ran.
     how: FiringSkipped events in the window. The simulator counts a firing under policy Skip at its limit.
     direction: lower
     gate: false

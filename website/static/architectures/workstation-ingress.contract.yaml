@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: workstation-ingress
-ports_digest: bc548bbee9698d2e91250327d9adea227f2892c63c4fb895916f62c8b79868dc
+ports_digest: c0aaeebcd0569aad0f976ce5f2b95fc46d2c73ca6ec316d87fa4e2a8a500d088
 ports:
   - port: sandbox.sandbox
     part: box

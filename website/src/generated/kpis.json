@@ -2387,7 +2387,7 @@
       "route": "/docs/blocks/7-collaboration/trigger#kpis",
       "source": "design",
       "status": "simulated",
-      "summary": "Share of firings skipped because a run of the trigger was still going.",
+      "summary": "Share of firings skipped because a run of the trigger or of its subject was still going.",
       "unit": "share"
     },
     {
@@ -2450,7 +2450,7 @@
       "route": "/docs/blocks/7-collaboration/trigger#kpis",
       "source": "design",
       "status": "simulated",
-      "summary": "Firings skipped because the trigger's runs already filled its limit.",
+      "summary": "Firings skipped because the trigger's runs filled its limit or its subject's firing ran.",
       "unit": "count"
     },
     {
