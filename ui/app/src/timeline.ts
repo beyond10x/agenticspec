@@ -141,6 +141,34 @@ export function scale(times: number[], width: number, o: ScaleOptions = {}): Sca
   return { width, stretches, breaks, x: at, ticks };
 }
 
+export interface PlacedTick extends Tick {
+  /** The label ends at its tick (the plot's right end) instead of starting there. */
+  end: boolean;
+}
+
+/**
+ * The ticks whose labels fit: a label is drawn right of its tick, or ends at it where it would run
+ * past the plot's right end. A label that would print over the one before it is dropped with its
+ * tick; when the later one is the end-anchored last label, the one before gives way, so the end of
+ * the session stays readable (UXF-027). `widthOf` measures a label in pixels.
+ */
+export function placeTicks(ticks: Tick[], plotW: number, widthOf: (label: string) => number, gap = 6): PlacedTick[] {
+  const box = (t: PlacedTick) => {
+    const w = widthOf(t.label);
+    return t.end ? { l: t.x - 3 - w, r: t.x - 3 } : { l: t.x + 3, r: t.x + 3 + w };
+  };
+  const out: PlacedTick[] = [];
+  for (const t of ticks) {
+    const p: PlacedTick = { ...t, end: t.x + 3 + widthOf(t.label) > plotW + 6 };
+    const b = box(p);
+    if (p.end) {
+      while (out.length && box(out[out.length - 1]).r + gap > b.l) out.pop();
+      out.push(p);
+    } else if (!out.length || box(out[out.length - 1]).r + gap <= b.l) out.push(p);
+  }
+  return out;
+}
+
 export function breakLabel(b: Break): string {
   return shortDuration(b.to - b.from);
 }

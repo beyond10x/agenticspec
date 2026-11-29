@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, toRef, watch } from 'vue';
 import { useSession } from '../session.ts';
 import type { LiveState } from '../client.ts';
-import { compact, dayClock, duration, int, money, modelName, percent, plural, projectName, clock } from '../format.ts';
+import { compact, duration, int, money, modelName, percent, plural, projectName, timeSpan } from '../format.ts';
 import { backToList, go, href, layoutB } from '../router.ts';
 import { AUTHOR } from '../legend.ts';
 import { ms, wallSeconds } from '../stats.ts';
@@ -81,10 +81,6 @@ const prompts = computed(() => {
 });
 
 const wall = computed(() => (row.value ? wallSeconds(row.value) : 0));
-const sameDay = computed(() => {
-  if (!row.value) return false;
-  return new Date(ms(row.value.first_at)).toDateString() === new Date(ms(row.value.last_at)).toDateString();
-});
 const gaps = computed(() => s.checks.value.filter((c) => c.verdict === 'Gap').length);
 // The order of the timeline and the Agents and Checks row: B of R-03-D1 puts the row first when a
 // check found something (router.ts, layoutB).
@@ -108,7 +104,7 @@ const blocks = computed(() => (layoutB && gaps.value > 0 && !props.embed ? ['row
             <span :title="row.project">{{ projectName(row.project) }}</span>
             <span class="sep">·</span>
             <span class="num">
-              {{ dayClock(ms(row.first_at)) }} – {{ sameDay ? clock(ms(row.last_at)) : dayClock(ms(row.last_at)) }}
+              {{ timeSpan(ms(row.first_at), ms(row.last_at)) }}
             </span>
             <span class="sep">·</span>
             <span>{{ duration(wall) }} wall</span>

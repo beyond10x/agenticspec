@@ -349,23 +349,29 @@ Beside the crates, `ui/` holds:
   - One test per finding is in `app/e2e/findings.spec.ts`.
   - The ratchet compares with `ux/baseline.json` (`app/e2e/ratchet.spec.ts`). An improved metric
     is taken into the baseline in the same change with
-    `UX_RATCHET=write npx playwright test --project=ratchet`. A worse one needs a decision id
-    beside the value.
+    `UX_RATCHET=write npx playwright test --project=ratchet`, which keeps an entry whose value is
+    within its tolerance. A worse one needs a decision id beside the value. Without a guidance cue
+    `screen_only.steers` is not measured and is in no metric file and no baseline entry.
 - A round is measured by `task ux:round -- R-nn` into `ux/rounds/R-nn/` (report.md, round.json,
   raw/ with every run file, shots/, `ux/rounds/trend.md`), with the measured-only viewports too;
   `task ux:round -- R-nn after` measures again after the change set into report-after.md,
   round-after.json, raw-after/ and shots-after/ and writes the round's trend row. Every frame stays in
   `target/ux/measure/R-nn[-after]/`, which no later round touches; a finding record cites only
-  files in the repository (the findings rule checks it). The pure parts of the round tools are in
-  `app/e2e/round-lib.ts`, tested by vitest (`app/e2e/round-lib.test.ts`). Then:
+  files in the repository (the findings rule checks it). The round records the commit and the
+  uncommitted files before its build (`target/ux/measure/R-nn[-after].state`); the report names its
+  summed set and says when it changed since the last measure, and `trend.md` keeps a note under the
+  table for such a round. The contact sheets show every moment at the first gating viewport
+  (`contact-<theme>.jpg`) and the completion frames (`contact-<theme>-completion.jpg`). A probe of a
+  kept build sets `UX_WWW` for the fixtures harness (`app/e2e/harness.ts`). The pure parts of the
+  round tools are in `app/e2e/round-lib.ts`, tested by vitest (`app/e2e/round-lib.test.ts`). Then:
   - two fresh review agents write `review-heuristics.md` and `review-report.md`;
   - `triage.md` picks at most 5 changes;
   - each change is built test first, with its `ux/findings/UXF-nnn.md` and the test that is its
     regression asset.
 - Round screenshots come from the fixtures only, never from a real store.
 - A closed S1 or S2 finding without an existing regression asset fails the ratchet project, and so
-  does a record without `filed_in` (and `closed_in` once closed) or with evidence that is not in
-  the repository. The trend's open counts are recomputed from those two fields.
+  does a record without `filed_in` (and `closed_in` once closed), with a `found_on` other than A,
+  B or both, or with evidence that is not in the repository. The trend's open counts are recomputed from those two fields.
 - The docs site has its own adapter, `ux/site/adapter.json`, with scenario cards in
   `ux/site/scenarios/`, findings `ux/site/findings/SUF-nnn.md`, the baseline
   `ux/site/baseline.json` and rounds `ux/site/rounds/S-nn/` (`task ux:site-round -- S-nn`). Its

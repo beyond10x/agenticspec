@@ -19,10 +19,14 @@ export interface Entry {
 
 const num = (x: number) => String(Math.round(x * 10_000) / 10_000);
 
-/** A metric cell of the report: the value, its baseline with the difference and the verdict, and the last round's value when it differs. */
-export function cell(value: number, base: Entry | undefined, last: number | undefined, lastId: string): string {
+/**
+ * A metric cell of the report: the value, its baseline with the difference and the verdict, and the
+ * last round's value when it differs. Without a baseline a rotating card says it is not ratcheted,
+ * and a fixed card that the ratchet fails on says so (T34 of R-06).
+ */
+export function cell(value: number, base: Entry | undefined, last: number | undefined, lastId: string, rotating = false): string {
   let out = num(value);
-  if (!base) out += ' (no base)';
+  if (!base) out += rotating ? ' (rotating card, not ratcheted)' : ' (no base: the ratchet fails until it is written)';
   else if (value === base.value) out += ` (base ${num(base.value)})`;
   else {
     const d = value - base.value;
@@ -143,4 +147,78 @@ export function moved(last: RoundSummary, now: RoundSummary): string[] {
     }
   }
   return out;
+}
+
+/** The header fields of a finding record (SKILL.md § 5), with filed_in and closed_in of this repository. */
+export const FINDING_FIELDS = ['id', 'title', 'class', 'severity', 'metric', 'status', 'found_by', 'found_on', 'evidence_recording', 'evidence_screenshot', 'evidence_lines', 'regression_asset', 'filed_in', 'closed_in'];
+
+/** The paths a record's evidence names: a directory and a file with an extension. */
+const EVIDENCE_PATH = /\b(?:ux|ui|target|website|crates)\/[\w./@+-]*\.(?:json|jpe?g|png|md|ts|vue|log|txt)\b/g;
+
+/**
+ * What is wrong with one finding record (the findings rule, e2e/records.spec.ts): a missing field, an
+ * id that is not its file's, filed_in and closed_in against its status, a found_on that is not A, B or
+ * both (SKILL.md § 3.4 step 2 counts it), evidence that is not in the repository, and a closed S1 or S2
+ * without a regression asset that exists. `exists` answers for a path from the repository root.
+ */
+export function recordProblems(file: string, text: string, exists: (path: string) => boolean): string[] {
+  const problems: string[] = [];
+  const fields: Record<string, string> = Object.fromEntries(
+    text
+      .split('\n\n')[0]
+      .split('\n')
+      .map((l) => /^([a-z_]+):\s*(.*)$/.exec(l))
+      .filter((m): m is RegExpExecArray => !!m)
+      .map((m) => [m[1], m[2].trim()]),
+  );
+  for (const k of FINDING_FIELDS) if (!(k in fields)) problems.push(`${file}: no ${k}`);
+  if (fields.id !== file.replace(/\.md$/, '')) problems.push(`${file}: id ${fields.id}`);
+  if (!/^R-\d{2}$/.test(fields.filed_in ?? '')) problems.push(`${file}: filed_in ${fields.filed_in} is not R-nn`);
+  if (fields.status === 'closed' ? !/^R-\d{2}$/.test(fields.closed_in ?? '') : (fields.closed_in ?? '') !== '')
+    problems.push(`${file}: status ${fields.status} with closed_in "${fields.closed_in}"`);
+  if ('found_on' in fields && !['A', 'B', 'both'].includes(fields.found_on)) problems.push(`${file}: found_on "${fields.found_on}" is not A, B or both`);
+  // Evidence a later round can overwrite or that was never kept cannot be recomputed (T18 of R-03).
+  for (const k of ['evidence_recording', 'evidence_screenshot']) {
+    for (const p of (fields[k] ?? '').match(EVIDENCE_PATH) ?? []) if (!exists(p)) problems.push(`${file}: ${k} names ${p}, which is not in the repository`);
+  }
+  if (fields.status === 'closed' && (fields.severity === 'S1' || fields.severity === 'S2')) {
+    const asset = (fields.regression_asset ?? '').split(/[\s#]/)[0];
+    if (!asset || asset === 'none') problems.push(`${file}: closed ${fields.severity} without a regression asset`);
+    else if (!exists(asset)) problems.push(`${file}: regression asset ${asset} does not exist`);
+  }
+  return problems;
+}
+
+/**
+ * The worst moments a report shows (T24 of R-04): heaviest first, gating before measured-only, at most
+ * one per run group (scenario, version and viewport) and one per defect, so that one defect seen at
+ * five viewports takes one slot and the next defect gets the second.
+ */
+export function pickWorst<T extends { group: string; defect: string; weight: number; gating: boolean }>(cands: T[], n: number): T[] {
+  const groups = new Set<string>();
+  const defects = new Set<string>();
+  const out: T[] = [];
+  for (const c of cands.filter((x) => x.weight > 0).sort((a, b) => b.weight - a.weight || Number(b.gating) - Number(a.gating))) {
+    if (out.length >= n) break;
+    if (groups.has(c.group) || defects.has(c.defect)) continue;
+    groups.add(c.group);
+    defects.add(c.defect);
+    out.push(c);
+  }
+  return out;
+}
+
+/**
+ * The metrics a UI measures (T6 of R-01): without a guidance cue there is no cue to steer back
+ * (SKILL.md § 7, step 3), so `screen_only.steers` is not a measurement and stays out of the metrics,
+ * the ratchet and the baseline.
+ */
+export function unmeasured(guidanceCue: unknown): string[] {
+  return guidanceCue ? [] : ['screen_only.steers'];
+}
+
+/** The metrics without the keys the UI does not measure. */
+export function measuredOnly(metrics: object, guidanceCue: unknown): Record<string, number> {
+  const drop = unmeasured(guidanceCue);
+  return Object.fromEntries(Object.entries(metrics).filter(([k]) => !drop.includes(k)));
 }

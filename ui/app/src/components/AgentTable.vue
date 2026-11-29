@@ -7,6 +7,8 @@ const props = defineProps<{ lanes: AgentLane[]; selected?: string | null }>();
 const emit = defineEmits<{ select: [string | null] }>();
 
 const maxCost = computed(() => Math.max(0.0001, ...props.lanes.map((l) => l.agent.cost_usd)));
+// The refused calls of an agent, said beside its tool calls as the list does (UXF-032).
+const refused = (l: AgentLane) => l.slots.reduce((n, s) => n + s.refusals, 0);
 </script>
 
 <template>
@@ -37,7 +39,9 @@ const maxCost = computed(() => Math.max(0.0001, ...props.lanes.map((l) => l.agen
           <div class="muted small">{{ modelName(l.agent.model) }}</div>
         </td>
         <td class="r">{{ int(l.agent.turns) }}</td>
-        <td class="r hide-sm hide-md">{{ int(l.agent.tool_calls) }}</td>
+        <td class="r hide-sm hide-md">
+          {{ int(l.agent.tool_calls) }}<span v-if="refused(l)" class="refused"> · {{ int(refused(l)) }} refused</span>
+        </td>
         <td class="r hide-sm hide-md">{{ compact(l.agent.context_max) }}</td>
         <td class="r hide-sm">{{ duration((l.last - l.first) / 1000) }}</td>
         <td class="r cost">
@@ -50,6 +54,11 @@ const maxCost = computed(() => Math.max(0.0001, ...props.lanes.map((l) => l.agen
 </template>
 
 <style scoped>
+.refused {
+  color: var(--bad-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
 /* From 901 to 1100 px the table shares its row with the checks: two columns go, so an agent and its
    model keep one line each (the tiles carry the tool calls and the peak context). */
 @media (min-width: 901px) and (max-width: 1100px) {
@@ -65,6 +74,10 @@ const maxCost = computed(() => Math.max(0.0001, ...props.lanes.map((l) => l.agen
 }
 tr.on td {
   background: var(--accent-wash);
+}
+/* On the chosen row's wash the red would miss 4.5:1 in the dark theme; the words still say it. */
+tr.on .refused {
+  color: inherit;
 }
 .cost {
   white-space: nowrap;

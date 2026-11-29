@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ago, compact, duration, modelName, money, percent, projectName, shortDuration } from './format.ts';
+import { ago, compact, duration, modelName, money, percent, projectName, shortDuration, timeSpan } from './format.ts';
 
 describe('format', () => {
   it('reads money at the precision a reader needs', () => {
@@ -41,5 +41,12 @@ describe('format', () => {
     expect(modelName('model-demo-large')).toBe('model-demo-large');
     expect(projectName('~/src/ess')).toBe('src/ess');
     expect(projectName('alpha')).toBe('alpha');
+  });
+
+  it('says a span of time once per minute it covers (UXF-024)', () => {
+    const at = (d: number, h: number, m: number, s = 0) => new Date(2026, 10, d, h, m, s).getTime();
+    expect(timeSpan(at(20, 10, 0, 0), at(20, 10, 0, 31))).toBe('Nov 20, 10:00');
+    expect(timeSpan(at(20, 9, 0), at(20, 9, 20, 21))).toBe('Nov 20, 09:00 – 09:20');
+    expect(timeSpan(at(20, 23, 50), at(21, 0, 10))).toBe('Nov 20, 23:50 – Nov 21, 00:10');
   });
 });

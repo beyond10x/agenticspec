@@ -9,3 +9,6 @@ One row per round (ux/round.sh), from the round's last measure. Pass: a run that
 | R-03 | 2026-11-29 | 5 | 20/20 | 30/30 | 0 | 13 | 21 | 1664 | 0/1/4 |
 | R-04 | 2026-11-29 | 6 | 24/24 | 36/36 | 0 | 21 | 29 | 1970 | 0/0/5 |
 | R-05 | 2026-11-29 | 6 | 24/24 | 36/36 | 0 | 21 | 29 | 1970 | 0/0/9 |
+| R-06 | 2026-11-29 | 7 | 28/28 | 42/42 | 0 | 29 | 39 | 2371 | 0/0/6 |
+
+- R-06: the summed set changed (6 to 7 scenarios); the sums and pass counts are not comparable with the row before.

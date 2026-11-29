@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { query, subscribe, upsert, type LiveState } from '../client.ts';
 import type { OverviewFiguresRow, SessionListRow } from '../generated/types.ts';
 import { bucketsOf, change, figures, slice, SLICES, ms, window, type Figure, type Slice } from '../stats.ts';
 import { compact, duration, int, money, percent, plural } from '../format.ts';
 import StatTile from '../components/StatTile.vue';
 import SessionTable from '../components/SessionTable.vue';
+import { takeReturn } from '../router.ts';
 
 const emit = defineEmits<{ live: [LiveState] }>();
 
@@ -23,6 +24,9 @@ const loading = ref(true);
 const error = ref<string | null>(null);
 const now = ref(Date.now());
 const more = ref(false);
+
+// Back from a session, the keyboard goes on from its row once the list shows it (UXF-022).
+let returnTo = takeReturn();
 
 let controller: AbortController | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -52,6 +56,12 @@ async function load() {
     buckets.value = figs;
     more.value = !search.value.trim() && list.length >= PAGE;
     error.value = null;
+    if (returnTo) {
+      const id = returnTo;
+      returnTo = null;
+      await nextTick();
+      document.querySelector<HTMLElement>(`tbody tr[data-session="${CSS.escape(id)}"]`)?.focus();
+    }
   } catch (e) {
     if ((e as Error).name !== 'AbortError') error.value = (e as Error).message;
   } finally {

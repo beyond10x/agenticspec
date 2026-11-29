@@ -15,6 +15,10 @@ case $round in R-[0-9][0-9]) ;; *) echo "round.sh: $round is not R-nn" >&2; exit
 case $phase in '' | after) ;; *) echo "round.sh: $phase is not after" >&2; exit 2 ;; esac
 tag=$round${phase:+-$phase}
 cd "$(dirname "$0")/.."
+# The state the round measures, taken before the build (T32 of R-06): the commit and the uncommitted
+# files of the app, the tools and the cards. The report reads it, not the worktree after the measure.
+mkdir -p target/ux/measure
+{ git rev-parse --short HEAD; git status --porcelain -- ui ux ':!ux/rounds' ':!ux/findings'; } > "target/ux/measure/$tag.state"
 sh scripts/ui-build.sh
 rm -rf "target/ux/measure/$tag"
 cd ui/app

@@ -1,7 +1,7 @@
 {
   "about": "Lower is better. Written by UX_RATCHET=write from target/ux/metrics (ui/app/e2e/ratchet.spec.ts); one scenario per gating viewport, light theme.",
   "tolerances": {
-    "counts": "exact (0), for actions, looks, steers and glances",
+    "counts": "exact (0), for actions, looks and glances",
     "steps": "5 % of the value, for time to act in steps and reading load in words",
     "layout_shift": "0.01"
   },
@@ -13,10 +13,6 @@
       },
       "screen_only.looks": {
         "value": 2,
-        "tolerance": 0
-      },
-      "screen_only.steers": {
-        "value": 0,
         "tolerance": 0
       },
       "screen_only.time_to_act_steps.max": {
@@ -53,10 +49,6 @@
         "value": 2,
         "tolerance": 0
       },
-      "screen_only.steers": {
-        "value": 0,
-        "tolerance": 0
-      },
       "screen_only.time_to_act_steps.max": {
         "value": 1,
         "tolerance": 0.05
@@ -89,10 +81,6 @@
       },
       "screen_only.looks": {
         "value": 2,
-        "tolerance": 0
-      },
-      "screen_only.steers": {
-        "value": 0,
         "tolerance": 0
       },
       "screen_only.time_to_act_steps.max": {
@@ -129,10 +117,6 @@
         "value": 2,
         "tolerance": 0
       },
-      "screen_only.steers": {
-        "value": 0,
-        "tolerance": 0
-      },
       "screen_only.time_to_act_steps.max": {
         "value": 1,
         "tolerance": 0.05
@@ -165,10 +149,6 @@
       },
       "screen_only.looks": {
         "value": 2,
-        "tolerance": 0
-      },
-      "screen_only.steers": {
-        "value": 0,
         "tolerance": 0
       },
       "screen_only.time_to_act_steps.max": {
@@ -205,10 +185,6 @@
         "value": 3,
         "tolerance": 0
       },
-      "screen_only.steers": {
-        "value": 0,
-        "tolerance": 0
-      },
       "screen_only.time_to_act_steps.max": {
         "value": 1,
         "tolerance": 0.05
@@ -241,10 +217,6 @@
       },
       "screen_only.looks": {
         "value": 3,
-        "tolerance": 0
-      },
-      "screen_only.steers": {
-        "value": 0,
         "tolerance": 0
       },
       "screen_only.time_to_act_steps.max": {
@@ -281,10 +253,6 @@
         "value": 3,
         "tolerance": 0
       },
-      "screen_only.steers": {
-        "value": 0,
-        "tolerance": 0
-      },
       "screen_only.time_to_act_steps.max": {
         "value": 1,
         "tolerance": 0.05
@@ -317,10 +285,6 @@
       },
       "screen_only.looks": {
         "value": 1,
-        "tolerance": 0
-      },
-      "screen_only.steers": {
-        "value": 0,
         "tolerance": 0
       },
       "screen_only.time_to_act_steps.max": {
@@ -357,10 +321,6 @@
         "value": 1,
         "tolerance": 0
       },
-      "screen_only.steers": {
-        "value": 0,
-        "tolerance": 0
-      },
       "screen_only.time_to_act_steps.max": {
         "value": 0,
         "tolerance": 0
@@ -393,10 +353,6 @@
       },
       "screen_only.looks": {
         "value": 4,
-        "tolerance": 0
-      },
-      "screen_only.steers": {
-        "value": 0,
         "tolerance": 0
       },
       "screen_only.time_to_act_steps.max": {
@@ -433,10 +389,6 @@
         "value": 4,
         "tolerance": 0
       },
-      "screen_only.steers": {
-        "value": 0,
-        "tolerance": 0
-      },
       "screen_only.time_to_act_steps.max": {
         "value": 1,
         "tolerance": 0.05
@@ -459,6 +411,74 @@
       },
       "layout_shift.score": {
         "value": 0.0081,
+        "tolerance": 0.01
+      }
+    },
+    "refused-call@1440x900": {
+      "screen_only.actions": {
+        "value": 4,
+        "tolerance": 0
+      },
+      "screen_only.looks": {
+        "value": 5,
+        "tolerance": 0
+      },
+      "screen_only.time_to_act_steps.max": {
+        "value": 2,
+        "tolerance": 0.1
+      },
+      "glance_cost.median": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "glance_cost.p95": {
+        "value": 3,
+        "tolerance": 0
+      },
+      "reading_load.max": {
+        "value": 204,
+        "tolerance": 10.2
+      },
+      "reading_load.median": {
+        "value": 201,
+        "tolerance": 10.05
+      },
+      "layout_shift.score": {
+        "value": 0.0001,
+        "tolerance": 0.01
+      }
+    },
+    "refused-call@1280x720": {
+      "screen_only.actions": {
+        "value": 4,
+        "tolerance": 0
+      },
+      "screen_only.looks": {
+        "value": 5,
+        "tolerance": 0
+      },
+      "screen_only.time_to_act_steps.max": {
+        "value": 2,
+        "tolerance": 0.1
+      },
+      "glance_cost.median": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "glance_cost.p95": {
+        "value": 3,
+        "tolerance": 0
+      },
+      "reading_load.max": {
+        "value": 169,
+        "tolerance": 8.45
+      },
+      "reading_load.median": {
+        "value": 159,
+        "tolerance": 7.95
+      },
+      "layout_shift.score": {
+        "value": 0.0002,
         "tolerance": 0.01
       }
     }
