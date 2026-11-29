@@ -1,0 +1,14 @@
+{
+  "path": "/docs/packs/tracking/board",
+  "theme": "dark",
+  "axe": {
+    "1440x900": []
+  },
+  "layout": {},
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940553241,
+    "end": 1795940555215
+  }
+}

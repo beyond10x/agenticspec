@@ -10,7 +10,8 @@ import type { Page } from '@playwright/test';
 import { answer, FIXTURE_NOW } from '../src/testing/fixtures.ts';
 
 export const ORIGIN = 'http://ux.test';
-const WWW = fileURLToPath(new URL('../../../target/ui/www/', import.meta.url));
+// UX_WWW points a probe at another build, such as a round's measured build kept beside the round.
+const WWW = process.env.UX_WWW ? `${process.env.UX_WWW.replace(/\/$/, '')}/` : fileURLToPath(new URL('../../../target/ui/www/', import.meta.url));
 
 export type Theme = 'light' | 'dark';
 

@@ -114,24 +114,45 @@ export default function KpiCatalogue(): ReactNode {
     return [...seen.values()].sort((a, b) => compare(a, b, 'block')).map((r) => r);
   }, []);
 
-  const shown = useMemo(() => {
+  /** Whether a row passes every filter but the chip group `skip`, whose own chips it counts. */
+  const passes = (r: Row, skip?: 'kind' | 'status' | 'gate') => {
     const q = query.trim().toLowerCase();
-    const out = rows.filter(
-      (r) =>
-        (!block || r.block === block) &&
-        (kinds.length === 0 || kinds.includes(r.kind)) &&
-        (statuses.length === 0 || statuses.includes(r.status)) &&
-        (gate.length === 0 || gate.includes(r.gate ? 'gate' : 'no gate')) &&
-        (!q || `${r.id} ${r.summary} ${r.how} ${r.block}`.toLowerCase().includes(q)),
+    return (
+      (!block || r.block === block) &&
+      (skip === 'kind' || kinds.length === 0 || kinds.includes(r.kind)) &&
+      (skip === 'status' || statuses.length === 0 || statuses.includes(r.status)) &&
+      (skip === 'gate' || gate.length === 0 || gate.includes(r.gate ? 'gate' : 'no gate')) &&
+      (!q || `${r.id} ${r.summary} ${r.how} ${r.block}`.toLowerCase().includes(q))
     );
+  };
+
+  const shown = useMemo(() => {
+    const out = rows.filter((r) => passes(r));
     out.sort((a, b) => (sort.up ? 1 : -1) * compare(a, b, sort.key));
     return out;
   }, [query, block, kinds, statuses, gate, sort]);
 
-  const count = (pick: (r: Row) => string) => {
+  /** The rows each chip would show: over the rows the other filters leave (SUF-022). */
+  const count = (group: 'kind' | 'status' | 'gate', pick: (r: Row) => string) => {
     const c: Record<string, number> = {};
-    for (const r of rows) c[pick(r)] = (c[pick(r)] ?? 0) + 1;
+    for (const r of rows) if (passes(r, group)) c[pick(r)] = (c[pick(r)] ?? 0) + 1;
     return c;
+  };
+
+  // The filters that are on, in words (SUF-022): the pressed chips say it by a tint only.
+  const active = [
+    ...(block ? [block] : []),
+    ...kinds,
+    ...statuses.map((v) => STATUS_WORDS[v] ?? v),
+    ...gate,
+    ...(query.trim() ? [`"${query.trim()}"`] : []),
+  ];
+  const clear = () => {
+    setQuery('');
+    setBlock('');
+    setKinds([]);
+    setStatuses([]);
+    setGate([]);
   };
 
   if (rows.length === 0) {
@@ -156,14 +177,24 @@ export default function KpiCatalogue(): ReactNode {
           </select>
         </label>
         <div className="as-kpis__chips">
-          <Chips label="Kind" values={KINDS} selected={kinds} onChange={setKinds} counts={count((r) => r.kind)} />
-          <Chips label="Status" values={STATUSES} words={STATUS_WORDS} selected={statuses} onChange={setStatuses} counts={count((r) => r.status)} />
-          <Chips label="Gate" values={['gate', 'no gate']} selected={gate} onChange={setGate} counts={count((r) => (r.gate ? 'gate' : 'no gate'))} />
+          <Chips label="Kind" values={KINDS} selected={kinds} onChange={setKinds} counts={count('kind', (r) => r.kind)} />
+          <Chips label="Status" values={STATUSES} words={STATUS_WORDS} selected={statuses} onChange={setStatuses} counts={count('status', (r) => r.status)} />
+          <Chips label="Gate" values={['gate', 'no gate']} selected={gate} onChange={setGate} counts={count('gate', (r) => (r.gate ? 'gate' : 'no gate'))} />
         </div>
       </div>
-      <p className="as-kpis__count" aria-live="polite">
-        {shown.length} of {rows.length} KPIs
-      </p>
+      <div className="as-kpis__state">
+        <p className="as-kpis__count" aria-live="polite">
+          {shown.length} of {rows.length} KPIs
+        </p>
+        {active.length > 0 && (
+          <>
+            <p className="as-kpis__active">Filters: {active.join(', ')}</p>
+            <button type="button" className="as-chip as-kpis__clear" aria-label="Clear filters" onClick={clear}>
+              Clear
+            </button>
+          </>
+        )}
+      </div>
       <div className="as-kpis__scroll" ref={scroller} {...region}>
         <table>
           <thead>

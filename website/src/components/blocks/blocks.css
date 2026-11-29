@@ -202,7 +202,9 @@
 
 /* ---------- lifecycle ---------- */
 
-.as-life { margin: 0.4rem 0 1.6rem; }
+/* The figure is the container its diagram is chosen by: top to bottom when the box is narrower than
+ * the diagram across (SUF-020; the query is written by Lifecycle.tsx per figure). */
+.as-life { margin: 0.4rem 0 1.6rem; container-type: inline-size; }
 .as-life__frame {
   display: inline-block;
   max-width: 100%;
@@ -214,6 +216,7 @@
 }
 .as-life__title { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--as-muted); margin: 0 0 2px; }
 .as-life svg { display: block; }
+.as-life svg.as-life__down { display: none; }
 /* The end states in words under the diagram, outside its sideways scroll (SUF-017). */
 .as-life__ends { font-size: 0.875rem; color: var(--as-muted); margin: 4px 0 0; }
 .as-life__ends code { font-size: 0.875rem; }
@@ -258,7 +261,11 @@
 }
 .as-chip[aria-pressed='true'] { background: color-mix(in srgb, var(--as-edge-on) 16%, transparent); border-color: var(--as-edge-on); color: var(--as-ink); }
 .as-chip small { color: var(--as-muted); margin-left: 1px; font-size: 1em; font-variant-numeric: tabular-nums; }
-.as-kpis__count { font-size: 0.82rem; color: var(--as-muted); margin: 4px 0 8px; }
+/* The answer of a filter at the size of key data, in the body colour (SUF-025), with the filters that are on in words beside it (SUF-022). */
+.as-kpis__state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 4px 0 8px; }
+.as-kpis__count { font-size: 0.875rem; color: var(--as-text); margin: 0; font-weight: 600; }
+.as-kpis__active { font-size: 0.875rem; color: var(--as-text); margin: 0; }
+.as-kpis__clear { min-height: 1.6rem; padding: 0.05rem 0.6rem; }
 .as-kpis__scroll { overflow-x: auto; border: 1px solid var(--as-line); border-radius: 12px; }
 .as-kpis table { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: 0.875rem; }
 .as-kpis thead th { position: sticky; top: 0; background: var(--as-card); z-index: 1; text-align: left; white-space: nowrap; padding: 0; border-bottom: 1px solid var(--as-line); font-size: 0.875rem; letter-spacing: 0; text-transform: none; }

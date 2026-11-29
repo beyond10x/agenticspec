@@ -1,0 +1,44 @@
+{
+  "path": "/docs/blocks/5-work/work",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (413 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (449 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (402 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (398 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (397 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (398 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (400 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (402 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (367 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (415 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (418 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (430 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (392 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (561 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (498 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (598 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940483908,
+    "end": 1795940490211
+  }
+}

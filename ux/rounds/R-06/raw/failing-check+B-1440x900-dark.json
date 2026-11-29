@@ -1,0 +1,48 @@
+{
+  "scenario": "failing-check",
+  "variant": "B",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "theme": "dark",
+  "gating": true,
+  "moments": [
+    {
+      "label": "start",
+      "shot": "failing-check+B-1440x900-dark-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the row of Port the store",
+      "shot": "failing-check+B-1440x900-dark-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "shot": "failing-check+B-1440x900-dark-02.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 1,
+    "screen_only.looks": 2,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 1,
+    "reading_load.max": 196,
+    "reading_load.median": 169,
+    "layout_shift.score": 0.0001
+  },
+  "completion": {
+    "seen": 1,
+    "right": true,
+    "error": null
+  },
+  "log": [
+    "look the row of Port the store: 1",
+    "act the row of Port the store",
+    "look the target: 1"
+  ]
+}

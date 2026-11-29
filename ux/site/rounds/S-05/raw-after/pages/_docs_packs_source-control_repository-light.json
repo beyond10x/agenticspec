@@ -1,0 +1,38 @@
+{
+  "path": "/docs/packs/source-control/repository",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (420 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (385 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (386 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (382 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (375 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (378 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (385 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (448 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (373 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (486 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (565 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940550410,
+    "end": 1795940555800
+  }
+}

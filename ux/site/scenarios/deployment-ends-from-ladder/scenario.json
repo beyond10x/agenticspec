@@ -1,0 +1,20 @@
+{
+  "name": "deployment-ends-from-ladder",
+  "anchor": false,
+  "card": {
+    "persona": "A team lead reading the agentic ladder who wants to know every way a deployment of an architecture can end before putting one on a target.",
+    "task": "From the agentic ladder page, follow its link to the building blocks, open the deployment block and read the lifecycle of a deployment and the states it ends in."
+  },
+  "start": "/docs/ladder",
+  "steps": [
+    { "click": "link", "name": "building blocks", "in": "main" },
+    { "click": "link", "name": "^deployment\\b", "in": "main" },
+    { "click": "link", "name": "Deployment", "in": "toc" }
+  ],
+  "target": { "kind": "lifecycle", "entity": "Deployment" },
+  "truth": {
+    "path": "/docs/blocks/9-composition/deployment",
+    "terminal": ["Failed", "Refused", "Stopped"]
+  },
+  "expectations": ["the lifecycle diagram of Deployment is in view and marks Failed, Refused and Stopped as the end states"]
+}

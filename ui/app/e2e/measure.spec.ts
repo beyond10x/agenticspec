@@ -10,8 +10,8 @@ import { test } from '@playwright/test';
 import { Bot, settle, shiftObserver, where } from './bot.ts';
 import { open } from './harness.ts';
 import { axe, contract } from './layout.ts';
-import { measureDir, runId } from './round-lib.ts';
-import { adapter, card, OUT, SCENARIOS, startOf, variants, type Variant } from './scenarios.ts';
+import { measureDir, measuredOnly, runId } from './round-lib.ts';
+import { adapter, card, OUT, SCENARIOS, startOf, variants, whyNot, type Variant } from './scenarios.ts';
 
 export interface Moment {
   label: string;
@@ -76,7 +76,10 @@ for (const { name, variant } of variants()) {
           error = String(e instanceof Error ? e.message : e);
         }
         const target = s.target(page, c);
-        const completion = { seen: await where(target), right: await s.truth(page, c).catch(() => false), error };
+        const seen = await where(target);
+        const right = await s.truth(page, c).catch(() => false);
+        // A run that is not right says what its target showed instead (T30 of R-05).
+        const completion = { seen, right, error: error ?? (right ? null : await whyNot(target, c.truth)) };
         await moment('completion');
         const run: Run = {
           scenario: name,
@@ -85,7 +88,7 @@ for (const { name, variant } of variants()) {
           theme,
           gating: vp.gating,
           moments,
-          metrics: { ...(await bot.metrics()) },
+          metrics: { ...measuredOnly(await bot.metrics(), adapter.guidance_cue) },
           completion,
           log: bot.log,
         };

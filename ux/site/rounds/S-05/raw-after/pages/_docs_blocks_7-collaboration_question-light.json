@@ -1,0 +1,33 @@
+{
+  "path": "/docs/blocks/7-collaboration/question",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (428 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (419 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (363 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (372 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (540 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (658 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (516 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940490251,
+    "end": 1795940491266
+  }
+}

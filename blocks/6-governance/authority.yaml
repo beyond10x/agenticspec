@@ -196,6 +196,16 @@ entities:
         target: agentic.authority.Grant
         cardinality: one
         via: grant_id
+      - name: decided_under
+        kind: references
+        target: agentic.delegation.Delegation
+        cardinality: one
+        via: delegation
+      - name: approved_under
+        kind: references
+        target: agentic.delegation.Delegation
+        cardinality: one
+        via: approval_delegation
     lifecycle:
       initial: Recorded
       states: [Recorded, Approved, Rejected]
@@ -333,7 +343,13 @@ errors:
         type: agentic.shared.Decider
 
   - name: agentic.authority.DelegationScopeLacksApproval
-    summary: The delegation's scope does not cover approval.
+    summary: The delegation is not an active delegation of approval, so it does not cover approval.
+    fields:
+      - name: delegation
+        type: Optional<agentic.shared.DelegationId>
+
+  - name: agentic.authority.UnknownDelegation
+    summary: No delegation of this identity was granted.
     fields:
       - name: delegation
         type: Optional<agentic.shared.DelegationId>
@@ -506,9 +522,11 @@ commands:
       wire: record-spend
       display: Record spend
       summary: >-
-        The meter reports the cumulative total spent. UNMAPPED: ESS has no arithmetic over a stored
-        field and an input, so the command carries the new total, not the amount; the meter is the
-        one that adds.
+        The meter reports the cumulative total spent. UNMAPPED: the command carries the new
+        total, not the amount; the meter is the one that adds. ESS 0.99.17 stores a sum
+        (`spent: {expr: "subject.spent + input.amount"}`), but no guard compares one: a
+        predicate's left side is a field and its right side a field or a literal offset, so
+        `spent + input.amount > limit` (OverLimit) and `== limit` (exhausted) cannot be stated.
     input:
       - name: budget_id
         type: agentic.shared.BudgetId
@@ -761,8 +779,8 @@ commands:
       wire: approve-decision
       display: Approve a pending decision
       summary: >-
-        Only a human, or a delegate whose delegation scope covers approval, approves. UNMAPPED: the
-        delegation's scope lives in the delegation block, so the check is an external refusal here.
+        Only a human, or a delegate whose delegation scope covers approval, approves: a delegate
+        names an active delegation (agentic.delegation) whose action is Approve.
     input:
       - name: decision_id
         type: agentic.shared.DecisionId
@@ -801,13 +819,25 @@ commands:
         payload:
           agentic.authority.DecisionNotAwaiting:
             decision_id: input.decision_id
+      - name: unknown-delegation
+        when_related: {via: input.delegation, exists: false}
+        error: agentic.authority.UnknownDelegation
+        payload:
+          agentic.authority.UnknownDelegation:
+            delegation: input.delegation
+        summary: >-
+          A delegation nobody granted is refused whoever approves: ESS answers a missing related
+          row before any input guard, so a human naming one is refused too.
       - name: scope-lacks-approval
-        external: the delegation's scope does not cover approval
         when: approver == Delegate
+        when_related:
+          via: input.delegation
+          predicate: {any: [action != Approve, state != Active]}
         error: agentic.authority.DelegationScopeLacksApproval
         payload:
           agentic.authority.DelegationScopeLacksApproval:
             delegation: input.delegation
+        summary: A delegation of another action, or one revoked or expired, does not cover approval.
       - name: approved
         moves: agentic.authority.Decision.approve
         instance: decision_id

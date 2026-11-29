@@ -1,0 +1,31 @@
+{
+  "path": "/docs/packs/source-control/check",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (370 > 358)",
+      "scrolls sideways in its box: div.as-life__frame (522 > 356)",
+      "scrolls sideways in its box: div.b10x-table-wrap (380 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (360 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (475 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (431 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795937338068,
+    "end": 1795937339259
+  }
+}

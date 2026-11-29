@@ -20,13 +20,13 @@ The loop that turns a model into an agent: it sends the context to a model, take
 
 - [agent](agent.md) · layer 4 · 10 references
 - [tool](../3-capability/tool.md) · layer 3 · 7 references
-- [model](../2-intelligence/model.md) · layer 2 · 9 references
+- [model](../2-intelligence/model.md) · layer 2 · 10 references
 - [principal](../1-principals/principal.md) · layer 1 · 8 references
 - [shared](../0-foundation/shared.md) · layer 0 · 26 references
 
 ## Used by
 
-- [work](../5-work/work.md) · layer 5 · 8 references
+- [work](../5-work/work.md) · layer 5 · 9 references
 - [authority](../6-governance/authority.md) · layer 6 · 10 references
 - [channel](../7-collaboration/channel.md) · layer 7 · 8 references
 - [trigger](../7-collaboration/trigger.md) · layer 7 · 6 references
@@ -151,7 +151,7 @@ Identified by `turn_id` ([`TurnId`](../0-foundation/shared.md#type-turnid)).
 | field | type | meaning |
 |---|---|---|
 | `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |  |
-| `inference_id` | [`InferenceId`](../0-foundation/shared.md#type-inferenceid) | The model block's record of the call; held by identifier only. |
+| `inference_id` | [`InferenceId`](../0-foundation/shared.md#type-inferenceid) | The model block's record of the call. |
 | `usage` | [`Usage`](../0-foundation/shared.md#type-usage) |  |
 | `context_tokens` | `integer` |  |
 | `at` | `timestamp` |  |
@@ -159,6 +159,7 @@ Identified by `turn_id` ([`TurnId`](../0-foundation/shared.md#type-turnid)).
 Relations:
 
 - `session` references **HarnessSession** (one, by `harness_session_id`)
+- `inference` references **Inference** of [model](../2-intelligence/model.md) (one, by `inference_id`)
 
 Lifecycle: one state, `Recorded`; a recorded Turn does not change.
 

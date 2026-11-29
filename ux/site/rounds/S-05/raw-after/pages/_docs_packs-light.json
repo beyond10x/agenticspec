@@ -1,0 +1,29 @@
+{
+  "path": "/docs/packs",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (483 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (510 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (512 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (503 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940540695,
+    "end": 1795940544076
+  }
+}

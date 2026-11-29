@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scale } from './timeline.ts';
+import { placeTicks, scale } from './timeline.ts';
 
 const MIN = 60_000;
 
@@ -49,5 +49,27 @@ describe('compressed time scale', () => {
   it('labels ticks without overlap', () => {
     const s = scale([0, 3 * 3600_000], 900, { tickPx: 72 });
     for (let i = 1; i < s.ticks.length; i++) expect(s.ticks[i].x - s.ticks[i - 1].x).toBeGreaterThanOrEqual(72 * 0.8);
+  });
+});
+
+describe('placed tick labels (UXF-027)', () => {
+  const w = (label: string) => label.length * 7;
+  const tick = (x: number, label: string) => ({ t: x, x, label });
+  const ink = (p: { x: number; label: string; end: boolean }) => (p.end ? [p.x - 3 - w(p.label), p.x - 3] : [p.x + 3, p.x + 3 + w(p.label)]);
+
+  it('keeps the end-anchored last label and drops the one it would print over', () => {
+    const placed = placeTicks([tick(0, '09:20:05'), tick(100, '09:20:10'), tick(160, '09:20:15'), tick(240, '09:20:20')], 260, w);
+    expect(placed.map((p) => p.label)).toEqual(['09:20:05', '09:20:10', '09:20:20']);
+    expect(placed[placed.length - 1].end).toBe(true);
+    for (let i = 1; i < placed.length; i++) expect(ink(placed[i])[0]).toBeGreaterThanOrEqual(ink(placed[i - 1])[1]);
+  });
+
+  it('drops a middle label that would touch the one before it', () => {
+    expect(placeTicks([tick(0, '10:00'), tick(30, '10:01'), tick(80, '10:02')], 400, w).map((p) => p.label)).toEqual(['10:00', '10:02']);
+  });
+
+  it('keeps labels that fit as they are', () => {
+    const placed = placeTicks([tick(0, '10:00'), tick(100, '10:05'), tick(200, '10:10')], 400, w);
+    expect(placed.map((p) => [p.label, p.end])).toEqual([['10:00', false], ['10:05', false], ['10:10', false]]);
   });
 });

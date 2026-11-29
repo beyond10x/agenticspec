@@ -1552,6 +1552,29 @@ components:
       - published
       - error
       type: object
+    agentic.question.Answer.delegation-not-for-answers.Response:
+      additionalProperties: false
+      description: Taken when `input.delegation_id`, checked only when present, names a `agentic.delegation.Delegation` that exists and whose stored fields satisfy `(action != AnswerQuestions or state != Active)`.
+      properties:
+        error:
+          const: agentic.question.DelegationNotForAnswers
+          description: The delegation is not an active delegation to answer questions (agentic.delegation, action AnswerQuestions); nothing was recorded.
+          type: string
+        outcome:
+          const: delegation-not-for-answers
+          description: Which declared outcome the command took.
+        payload:
+          $ref: '#/components/schemas/agentic.question.DelegationNotForAnswers.Error'
+        published:
+          description: 'Every event this branch published, in publication order: its qualified name and its payload.'
+          maxItems: 0
+          type: array
+      required:
+      - outcome
+      - published
+      - error
+      - payload
+      type: object
     agentic.question.Answer.not-the-addressee.Response:
       additionalProperties: false
       description: Taken when the existing subject's stored fields satisfy `addressee != caller.party` and `not (defined(delegation_id))` holds of the input.
@@ -1585,6 +1608,29 @@ components:
           description: Which declared outcome the command took.
         payload:
           $ref: '#/components/schemas/agentic.question.OptionNotOffered.Error'
+        published:
+          description: 'Every event this branch published, in publication order: its qualified name and its payload.'
+          maxItems: 0
+          type: array
+      required:
+      - outcome
+      - published
+      - error
+      - payload
+      type: object
+    agentic.question.Answer.unknown-delegation.Response:
+      additionalProperties: false
+      description: Taken when `input.delegation_id`, checked only when present, names an identity no `agentic.delegation.Delegation` carries.
+      properties:
+        error:
+          const: agentic.question.UnknownDelegation
+          description: No delegation of this identity was granted; nothing was recorded.
+          type: string
+        outcome:
+          const: unknown-delegation
+          description: Which declared outcome the command took.
+        payload:
+          $ref: '#/components/schemas/agentic.question.UnknownDelegation.Error'
         published:
           description: 'Every event this branch published, in publication order: its qualified name and its payload.'
           maxItems: 0
@@ -1662,6 +1708,16 @@ components:
       type: object
       x-ess-kind: struct
       x-ess-name: agentic.question.AnswerOption
+    agentic.question.DelegationNotForAnswers.Error:
+      additionalProperties: false
+      description: The delegation is not an active delegation to answer questions (agentic.delegation, action AnswerQuestions); nothing was recorded.
+      properties:
+        delegation_id:
+          $ref: '#/components/schemas/agentic.shared.DelegationId'
+      title: DelegationNotForAnswers payload
+      type: object
+      x-ess-kind: error-payload
+      x-ess-name: agentic.question.DelegationNotForAnswers
     agentic.question.OpenQuestions.Response:
       additionalProperties: false
       description: The rows of `agentic.question.OpenQuestions`.
@@ -1840,6 +1896,16 @@ components:
       type: object
       x-ess-kind: view-row
       x-ess-name: agentic.question.Questions
+    agentic.question.UnknownDelegation.Error:
+      additionalProperties: false
+      description: No delegation of this identity was granted; nothing was recorded.
+      properties:
+        delegation_id:
+          $ref: '#/components/schemas/agentic.shared.DelegationId'
+      title: UnknownDelegation payload
+      type: object
+      x-ess-kind: error-payload
+      x-ess-name: agentic.question.UnknownDelegation
     agentic.question.UnknownQuestion.Error:
       additionalProperties: false
       description: No question has this identity.
@@ -2123,7 +2189,7 @@ info:
     authenticated: true
     ingress: user
   x-ess-provenance:
-    contract_digest: slice-sha256/2:9558e9d833c9f9e18759b165efc6c55a7848bdb6a644cec20c91293146886a28
+    contract_digest: slice-sha256/2:2cae38195854c9acd313f0be077e51e15d778e60718c5fd7c63fd53d36227c65
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -2602,14 +2668,18 @@ paths:
                 discriminator:
                   mapping:
                     deadline-passed: '#/components/schemas/agentic.question.Answer.deadline-passed.Response'
+                    delegation-not-for-answers: '#/components/schemas/agentic.question.Answer.delegation-not-for-answers.Response'
                     option-not-offered: '#/components/schemas/agentic.question.Answer.option-not-offered.Response'
+                    unknown-delegation: '#/components/schemas/agentic.question.Answer.unknown-delegation.Response'
                     wrong-state: '#/components/schemas/agentic.question.Answer.wrong-state.Response'
                   propertyName: outcome
                 oneOf:
                 - $ref: '#/components/schemas/agentic.question.Answer.option-not-offered.Response'
                 - $ref: '#/components/schemas/agentic.question.Answer.deadline-passed.Response'
+                - $ref: '#/components/schemas/agentic.question.Answer.unknown-delegation.Response'
+                - $ref: '#/components/schemas/agentic.question.Answer.delegation-not-for-answers.Response'
                 - $ref: '#/components/schemas/agentic.question.Answer.wrong-state.Response'
-          description: 'Outcomes `option-not-offered`, `deadline-passed` and `wrong-state`: the input was acceptable and the subject is in a state this command does not act from. Resending the same request changes nothing until something else moves it.'
+          description: 'Outcomes `option-not-offered`, `deadline-passed`, `unknown-delegation`, `delegation-not-for-answers` and `wrong-state`: the input was acceptable and the subject is in a state this command does not act from. Resending the same request changes nothing until something else moves it.'
         '501':
           content:
             application/json:

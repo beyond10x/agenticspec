@@ -1,0 +1,92 @@
+{
+  "scenario": "find-harness-kpis",
+  "viewport": {
+    "width": 768,
+    "height": 1024
+  },
+  "theme": "light",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/",
+      "shot": "find-harness-kpis-768x1024-light-00.jpg",
+      "problems": []
+    },
+    {
+      "label": "after opening Toggle navigation bar",
+      "path": "/",
+      "shot": "find-harness-kpis-768x1024-light-01.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link Building blocks in the navbar",
+      "path": "/docs/blocks",
+      "shot": "find-harness-kpis-768x1024-light-02.jpg",
+      "problems": []
+    },
+    {
+      "label": "scroll toward the link ^harness\\b in the main",
+      "path": "/docs/blocks",
+      "shot": "find-harness-kpis-768x1024-light-03.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link ^harness\\b in the main",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "find-harness-kpis-768x1024-light-04.jpg",
+      "problems": []
+    },
+    {
+      "label": "after opening On this page",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "find-harness-kpis-768x1024-light-05.jpg",
+      "problems": []
+    },
+    {
+      "label": "after the link KPIs in the toc",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "find-harness-kpis-768x1024-light-06.jpg",
+      "problems": []
+    },
+    {
+      "label": "completion",
+      "path": "/docs/blocks/4-agent/harness",
+      "shot": "find-harness-kpis-768x1024-light-07.jpg",
+      "problems": []
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 6,
+    "screen_only.looks": 5,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 2,
+    "glance_cost.median": 1,
+    "glance_cost.p95": 3,
+    "reading_load.max": 513,
+    "reading_load.median": 242,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 1,
+    "wrong": null,
+    "error": null
+  },
+  "log": [
+    "open Toggle navigation bar",
+    "look the link Building blocks in the navbar: 1, 193 words",
+    "act the link Building blocks in the navbar",
+    "look the link ^harness\\b in the main: 3, 429 words",
+    "scroll 238",
+    "look the link ^harness\\b in the main: 1, 513 words",
+    "act the link ^harness\\b in the main",
+    "open On this page",
+    "look the link KPIs in the toc: 1, 43 words",
+    "act the link KPIs in the toc",
+    "look the target: 1, 242 words"
+  ],
+  "ms": {
+    "start": 1795937090720,
+    "end": 1795937100999
+  }
+}

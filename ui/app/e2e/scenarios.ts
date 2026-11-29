@@ -34,6 +34,8 @@ export interface Adapter {
   decision?: Decision | null;
   /** The rotating cards of the round (SKILL.md § 3.1): measured and gated, left out of the trend's sums. */
   rotating?: string[];
+  /** The element that tells the user what to do next, or null (SKILL.md § 1). */
+  guidance_cue?: string | null;
 }
 
 export interface Decision {
@@ -176,6 +178,16 @@ export const SCENARIOS: Record<string, Scenario> = {
     },
   },
 
+  'quiet-session': {
+    act: (bot, c) => bot.click(sessionRow(bot.page, c.input.session), `the row of ${c.input.session}`),
+    target: (page, c) => page.locator('[data-ux-region="checks"] li').filter({ hasText: c.truth.check as string }),
+    async truth(page, c) {
+      const row = page.locator('[data-ux-region="checks"] li').filter({ hasText: c.truth.check as string });
+      if ((await row.count()) !== 1) return false;
+      return (await row.innerText()).includes(c.truth.status as string);
+    },
+  },
+
   'embed-session': {
     act: async () => {},
     target: (page, c) => page.getByRole('group', { name: c.truth.timeline as string }),
@@ -186,6 +198,20 @@ export const SCENARIOS: Record<string, Scenario> = {
     },
   },
 };
+
+/**
+ * Why a run is not right (T30 of R-05): the card's truth values the target's visible text lacks,
+ * and that text, or that there is no target. A truth that reads more than the target (the list's
+ * rows, the search box) names no missing value and still shows what the target reads.
+ */
+export async function whyNot(target: Locator, truth: Record<string, unknown>): Promise<string> {
+  const n = await target.count();
+  if (n === 0) return 'not right: the screen shows no target';
+  const text = (await target.first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+  const values = Object.values(truth).flatMap((v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []));
+  const missing = values.filter((v) => !text.includes(v));
+  return `not right: ${n > 1 ? `${n} targets, the first` : 'the target'} reads "${text.slice(0, 120)}"${missing.length ? `, without ${missing.map((m) => `"${m}"`).join(', ')}` : ''}`;
+}
 
 /** The page kind of a URL path, for the always-visible elements. */
 export function pageKind(path: string): string {

@@ -1,0 +1,34 @@
+{
+  "path": "/docs/catalog",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [
+      "scrolls sideways in its box: div.as-kpis__scroll (1712 > 821)"
+    ],
+    "1280x800": [
+      "scrolls sideways in its box: div.as-kpis__scroll (1712 > 701)"
+    ],
+    "1024x768": [
+      "scrolls sideways in its box: div.as-kpis__scroll (1712 > 690)"
+    ],
+    "768x1024": [
+      "scrolls sideways in its box: div.as-kpis__scroll (1712 > 734)"
+    ],
+    "390x844": [
+      "scrolls sideways in its box: div.as-kpis__scroll (1712 > 356)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940503586,
+    "end": 1795940507418
+  }
+}

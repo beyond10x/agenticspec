@@ -5,7 +5,9 @@ target. To run it somewhere, three more things are needed: a **binding** says wh
 plays each part on one target and how the parts are **packed** into units; **admission** checks the
 architecture, its contract, the binding and the packing together; and the **deployment bundle** is
 the one file a translator turns into its target's own architecture. agenticspec writes the bundle;
-translating it and running it are the target's work.
+translating it and running it are the target's work. The states a deployment passes through, and the
+three it can end in, are the [lifecycle of a Deployment](blocks/9-composition/deployment.md#deployment)
+in the deployment block.
 
 ```sh
 agenticspec packing default architectures/workstation.yaml                  # the default packing

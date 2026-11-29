@@ -128,11 +128,18 @@ entities:
         target: agentic.gateway.Upstream
         cardinality: one
         via: upstream_id
-      # UNMAPPED: the caller is a principal of `agentic.principal` (layer 1)
-      # and the budget is one of `agentic.authority` (layer 6): the record holds the caller as a
-      # PrincipalId and the budget left as a value the caller of AdmitCall reads from the authority
-      # block. Open question for the owner: who debits the budget after an admitted call, the
-      # gateway (a command of authority) or authority from the CallCompleted event.
+      # Decision taken, reversible: `references`. AdmitCall does not check that the caller is
+      # registered; the relation says what the identifier names.
+      - name: caller_principal
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: caller
+      # UNMAPPED: the budget is one of `agentic.authority` (layer 6), above this block: the record
+      # holds the budget left as a value the caller of AdmitCall reads from the authority block.
+      # Open question for the owner: who debits the budget after an admitted call, the gateway (a
+      # command of authority) or authority from the CallCompleted event; a binding from this
+      # block's event to authority would point up the layers.
     lifecycle:
       initial: Recorded
       states: [Recorded, Completed]
@@ -375,10 +382,11 @@ commands:
         on one that does not serve, is an error and leaves no record, except that a call naming
         an upstream that does not exist is recorded no-upstream whatever state the gateway is in.
         UNMAPPED: how the gateway picks an upstream for a route is not modelled; and a draining
-        gateway cannot refuse a call that names a missing upstream before recording it: ESS
-        answers a missing row before it reads any row's state, and an outcome over the upstream's
-        fields needs the missing-row outcome beside it
-        (design/ess-repro/missing-row-before-state/).
+        gateway cannot refuse a call that names a missing upstream before recording it. ESS
+        limit (0.99.17): a missing row answers before any row's state, and an outcome over the
+        upstream's fields needs the missing-row outcome beside it
+        (design/ess-repro/missing-row-before-state/; an ESS draft story lets a missing-row refusal
+        answer before the held-state outcomes of its command).
     input:
       - {name: inference_id, type: agentic.shared.InferenceId}
       - {name: gateway_id, type: agentic.shared.GatewayId}

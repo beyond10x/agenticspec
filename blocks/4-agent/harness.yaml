@@ -19,17 +19,20 @@ naming:
   display: Harness
 
 # UNMAPPED: the session's limits (`context_window`, `max_depth`) are request fields at OpenSession,
-# refused when above the harness's (`limits-above-harness`), and not copied from the harness: a
-# `{related: ...}` value in a `creates` outcome made every scenario that needs a stored session
-# unarrangeable (ESS-SYNTH-003). A session may therefore run with smaller limits than its harness.
+# refused when above the harness's (`limits-above-harness`), and not copied from the harness (with
+# ESS 0.99.2 a `{related: ...}` value in a `creates` outcome left every scenario that needs a stored
+# session unarrangeable, ESS-SYNTH-003). A session may therefore run with smaller limits than its
+# harness. Open question for the owner: copy the harness's limits, or keep smaller limits per
+# session.
 # UNMAPPED: nothing checks that a session's principal may use the agent revision, nor that a
 # sub-agent's revision is within the parent's delegation; delegation checks live in
-# agentic.delegation and are not read here.
+# agentic.delegation and are not read here. Open question for the owner.
 # UNMAPPED: the depth of a sub-agent is a request field, checked against the parent's depth plus 1
-# (`wrong-depth`); ESS cannot derive it from the parent in the same outcome.
+# (`wrong-depth`). ESS limit (0.99.17): an `{expr: ...}` value reads the input and the subject, not
+# a related row, so the depth cannot be computed from the parent's in the same outcome.
 # UNMAPPED: no outcome ends a session on a context-size or budget limit; the harness only refuses a
 # turn above the window (`context-window-exceeded`). A budget limit lives on agentic.agent.BudgetLimits
-# and is not enforced here.
+# and is not enforced here. Open question for the owner.
 types:
   - name: agentic.harness.HarnessKind
     kind: enum
@@ -221,7 +224,7 @@ entities:
         type: agentic.shared.HarnessSessionId
       - name: inference_id
         type: agentic.shared.InferenceId
-        summary: The model block's record of the call; held by identifier only.
+        summary: The model block's record of the call.
       - name: usage
         type: agentic.shared.Usage
       - name: context_tokens
@@ -234,10 +237,11 @@ entities:
         target: agentic.harness.HarnessSession
         cardinality: one
         via: harness_session_id
-    # UNMAPPED: `inference_id` is an InferenceId and no `references` relation is declared. The
-    # model block that owns the inference record is layer 2 and is written separately. A
-    # full-system validate may warn ESS-ENTITY-019 once it declares that entity. Open question for
-    # the owner: declare the relation then.
+      - name: inference
+        kind: references
+        target: agentic.model.Inference
+        cardinality: one
+        via: inference_id
     lifecycle:
       initial: Recorded
       states: [Recorded]
@@ -261,8 +265,8 @@ entities:
       - name: at
         type: Timestamp
     # UNMAPPED: the identity of a compaction is a TurnId because `agentic.shared` declares no
-    # CompactionId and shared.yaml is not mine to edit. Open question for the owner: add
-    # `CompactionId` to shared and use it here.
+    # CompactionId. Open question for the owner: add `CompactionId` to shared (layer 0) and use it
+    # here.
     relations:
       - name: session
         kind: references
@@ -614,7 +618,8 @@ commands:
       - {name: at, type: Timestamp}
     outcomes:
       # UNMAPPED: a second registered mode of the same name is not refused; the registrar (a field
-      # being installed, a binding) keeps names unique.
+      # being installed, a binding) keeps names unique. Open question for the owner: refuse a
+      # second registered mode of a name here (a row-set guard), or leave it to the registrar.
       - name: registered
         creates: agentic.harness.PermissionMode
         instance: permission_mode_id
@@ -1037,9 +1042,10 @@ commands:
           agentic.harness.SessionEnded:
             harness_session_id: input.harness_session_id
             at: input.at
-        # UNMAPPED: ending a session must end its sub-agents at every depth. ESS has no transitive
-        # closure, so only the sessions spawned directly from this one end here (`affects:`).
-        # Open question for the owner: end sub-agents bottom-up by the caller, or accept depth 1.
+        # UNMAPPED: ending a session must end its sub-agents at every depth. ESS limit (0.99.17): an
+        # `affects:` row set selects by the subject's own fields and has no transitive closure, so
+        # only the sessions spawned directly from this one end here. Open question for the owner:
+        # end sub-agents bottom-up by the caller, or accept depth 1.
         affects:
           - entity: agentic.harness.HarnessSession
             where: parent_session_id == subject.harness_session_id
@@ -1060,13 +1066,16 @@ commands:
         never published or is retired calls no tool. The call then waits for the authority's
         decision, which needs a grant that covers the revision, the tool's category and the scope.
     # UNMAPPED: that the session runs the revision named is not compared here; the calling harness
-    # names the revision of its own session.
+    # names the revision of its own session. Expressible (a guard on the session's
+    # `agent_revision_id`), but this command reads no session row: the guard needs an unknown-session
+    # refusal beside it, and the authored tool-call scenarios open no session. Open question for
+    # the owner: refuse a revision the session does not run, or drop the revision from the input.
     # ESS limit: that the revision's tools list names the tool is not checked here. The guard
     # `when_related: {via: input.agent_revision_id, predicate: {forall: {in: tools, as: t, that:
     # t != input.tool_id}}}` validates, but beside the guards on the tool's row synthesis arranges
     # the revision with a tools list that misses the arranged tool, so every synthesized scenario
     # that needs a requested call fails (design/ess-repro/synth-list-names-other-row/). The
-    # authority's grant is the check meanwhile.
+    # authority's grant is the check meanwhile (fixed in ESS 0.99.19, after the pin).
     input:
       - {name: tool_call_id, type: agentic.shared.ToolCallId}
       - {name: tool_id, type: agentic.shared.ToolId}
@@ -1260,13 +1269,14 @@ commands:
   # the lineage of the session it replaces, so history and KPIs follow the chain of restarts. Kept
   # apart from OpenSession: an input of OpenSession naming another session of the same entity left
   # synthesis without a witness for every outcome of OpenSession (ESS-SYNTH-001, ESS-SYNTH-003).
-  # UNMAPPED: a second session restarting a session another one already restarts is not refused;
-  # it needs a row-set guard over sessions beside the guards on the subject, and a command reads
-  # one kind of related row (ESS-COMMAND-009). Taken: the runtime restarts a session once.
-  # UNMAPPED: that both sessions act for the same principal is a claim. The subject's principal
-  # cannot be compared with the replaced session's in one guard, and a principal input checked on
-  # both sides answered a missing replaced session as a principal mismatch. Taken: the runtime
-  # restarts a session for its own principal.
+  # UNMAPPED: a second session restarting a session another one already restarts is not refused.
+  # ESS limit (0.99.17): a row-set guard beside a `when_subject` guard is refused (ESS-COMMAND-009,
+  # "one command reads one kind of related row in this cut"). Taken: the runtime restarts a session
+  # once.
+  # UNMAPPED: that both sessions act for the same principal is a claim. ESS limit (0.99.17): a
+  # `when_related` predicate reads the related row and the input, not the subject's stored fields
+  # (ESS-COMMAND-003), and a principal input checked on both sides answered a missing replaced
+  # session as a principal mismatch. Taken: the runtime restarts a session for its own principal.
   - name: agentic.harness.RecordRestart
     naming:
       wire: record-restart

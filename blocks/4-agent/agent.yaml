@@ -131,11 +131,19 @@ entities:
         target: agentic.agent.Agent
         cardinality: one
         via: agent_id
-    # UNMAPPED: `models` names ModelId and RouteId, `tools` ToolId and `knowledge` KnowledgeId, and
-    # no `references` relation is declared for them. Their domains (model, tool, knowledge) sit in
-    # layers 2 and 3 and are written separately; the entity names to point at are not known here.
-    # A full-system validate may warn ESS-ENTITY-019 for these identifiers. Open question for the
-    # owner: declare the relations once those domains exist.
+      - name: tools
+        kind: references
+        target: agentic.tool.Tool
+        cardinality: many
+        via: tools
+      - name: knowledge
+        kind: references
+        target: agentic.knowledge.KnowledgeItem
+        cardinality: many
+        via: knowledge
+    # UNMAPPED: `models` names a ModelId and a RouteId inside each ModelBinding, and no
+    # `references` relation is declared for them. ESS limit (0.99.17): a relation's `via` is one
+    # field name of the entity; `via: models.target` is refused as an invalid field name.
     lifecycle:
       initial: Published
       states: [Published, Retired]

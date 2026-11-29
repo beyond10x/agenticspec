@@ -1,0 +1,31 @@
+{
+  "path": "/docs/architectures/shared-board",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (430 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (641 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (625 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (667 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (373 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (637 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795937311865,
+    "end": 1795937313364
+  }
+}

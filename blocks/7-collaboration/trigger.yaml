@@ -40,7 +40,9 @@ types:
   # the waiting firing (SkipFiring) under Skip, starts it after the running one ended (RecordEnd)
   # under Queue, and under Replace ends the running one (RecordReplaced) and starts the waiting one.
   # UNMAPPED: which of the three the dispatcher does after the refusal is a claim; the guard is that
-  # no second run starts. Another comes first: synthesis builds its inputs with the first variant.
+  # no second run starts. ESS 0.99.17 states what a command accepts, and a binding reacts to an
+  # event; a refusal emits none, so no construct obliges the dispatcher's next command. Another
+  # comes first: synthesis builds its inputs with the first variant.
   - name: agentic.trigger.SubjectPolicy
     kind: enum
     variants: [Another, Skip, Queue, Replace]
@@ -90,11 +92,13 @@ entities:
   # template (agentic.work has tasks, not templates). Taken: an optional text naming it, until
   # the owner says what a template is and which block holds it.
   # UNMAPPED: whether a post matches the subscription's filter, and whether the post is on the
-  # subscription's channel, is decided where posts are delivered (two hops from here). Taken: a
-  # firing for a post records the post; the match is not checked by this contract. Nor is it
-  # checked that the post exists: with a relation to agentic.channel.Post and an `unknown-post`
-  # refusal, no firing could be arranged for a scenario, because a post is created only behind
-  # PostMessage's subscription check (ESS-SYNTH-004), and FireTrigger lost every scenario.
+  # subscription's channel, is not checked here: the guard reads the post through the firing's
+  # trigger and its subscription, a `when_related via` through two relations, which ESS 0.99.17
+  # cannot state (ESS story "at-the-new-format-a-when-related-via-is-a-chain-of-declared-
+  # references"). Taken: a firing for a post records the post (relation `post`). Nor is it
+  # checked that the post exists: with an `unknown-post` refusal, no firing could be arranged for
+  # a scenario, because a post is created only behind PostMessage's subscription check
+  # (ESS-SYNTH-004), and FireTrigger lost every scenario.
   - name: agentic.trigger.Trigger
     naming:
       summary: What wakes one agent revision, and how many of its runs may overlap.
@@ -192,15 +196,19 @@ entities:
         type: Optional<Timestamp>
       - name: failure
         type: Optional<String>
+      # UNMAPPED: the refusal of a duplicate (a second firing for the same entry) is not written
+      # (consumer gap G15). The key serves both the duplicate and the subject policy, which reads
+      # an equal key as the same subject, not the same entry. Open question for the owner: is a
+      # firing with the key of an earlier one refused as a duplicate (a row-set guard over the
+      # trigger's firings in FireTrigger), or another firing of the same subject?
       - name: subject_key
         type: Optional<String>
         summary: >-
           The subject and the state entry an OnEvent firing is for, so a second firing for the
-          same entry can be told as a duplicate. UNMAPPED: the refusal of a duplicate is not
-          written; it needs a row-set guard over the trigger's firings, which costs synthesis time
-          (see RecordStart) (consumer gap G15). Under a subject policy other than Another, RecordStart
-          refuses to start a firing while another of the same subject has started.
+          same entry can be told as a duplicate. Under a subject policy other than Another,
+          RecordStart refuses to start a firing while another of the same subject has started.
     relations:
+      - {name: post, kind: references, target: agentic.channel.Post, cardinality: one, via: post_id}
       - {name: run, kind: references, target: agentic.work.Run, cardinality: one, via: run_id}
       - {name: harness_session, kind: references, target: agentic.harness.HarnessSession, cardinality: one, via: harness_session_id}
     lifecycle:

@@ -1,0 +1,151 @@
+# A delegate approves a pending decision only under an active delegation of approval
+# (agentic.authority, ApproveDecision `unknown-delegation` and `scope-lacks-approval`). A
+# delegation nobody granted is refused as unknown; a delegation to answer questions, and a revoked
+# delegation of approval, do not cover approval; an active delegation of approval does.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: approve-under-delegation
+summary: A delegate's approval is refused under an unknown delegation, one of another action and a revoked one, and taken under an active delegation of approval.
+
+arrange:
+  - instance: grant
+    entity: agentic.authority.Grant
+  - instance: pending
+    entity: agentic.authority.Decision
+
+timeline:
+  - at: 2026-11-29T12:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000007a1, kind: Human, name: owner, at: 2026-11-29T12:00:00Z}
+    outcome: registered
+  - at: 2026-11-29T12:00:01Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000007a2, kind: Agent, name: operator, at: 2026-11-29T12:00:01Z}
+    outcome: registered
+  - at: 2026-11-29T12:00:02Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000007d1
+      delegator: 00000000-0000-4000-8000-0000000007a1
+      delegate: 00000000-0000-4000-8000-0000000007a2
+      action: AnswerQuestions
+      excludes: []
+      at: 2026-11-29T12:00:02Z
+    outcome: granted
+  - at: 2026-11-29T12:00:03Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000007d2
+      delegator: 00000000-0000-4000-8000-0000000007a1
+      delegate: 00000000-0000-4000-8000-0000000007a2
+      action: Approve
+      excludes: []
+      at: 2026-11-29T12:00:03Z
+    outcome: granted
+  - at: 2026-11-29T12:00:04Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000007d3
+      delegator: 00000000-0000-4000-8000-0000000007a1
+      delegate: 00000000-0000-4000-8000-0000000007a2
+      action: Approve
+      excludes: []
+      at: 2026-11-29T12:00:04Z
+    outcome: granted
+  - at: 2026-11-29T12:00:05Z
+    command: agentic.delegation.RevokeDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000007d3
+      principal_id: 00000000-0000-4000-8000-0000000007a1
+      at: 2026-11-29T12:00:05Z
+    outcome: revoked
+
+  - at: 2026-11-29T12:00:06Z
+    command: agentic.authority.GrantAuthority
+    actor: agentic.authority.Steward
+    input:
+      grantee_kind: AgentRevision
+      grantee_id: 00000000-0000-4000-8000-0000000007f1
+      action_class: Execute
+      scope: repo
+      expires_at: 2999-12-31T00:00:00Z
+      granted_by: 00000000-0000-4000-8000-0000000007a1
+      effect: ApprovalRequired
+      excludes: []
+      at: 2026-11-29T12:00:06Z
+    outcome: granted
+    capture: {instance: grant, event: agentic.authority.GrantIssued, field: grant_id}
+  - at: 2026-11-29T12:00:07Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: AgentRevision
+      requester_id: 00000000-0000-4000-8000-0000000007f1
+      action_class: Execute
+      scope: repo
+      verdict: ApprovalRequired
+      decider: Rule
+      attribution: Known
+      at: 2026-11-29T12:00:07Z
+    outcome: recorded
+    capture: {instance: pending, event: agentic.authority.DecisionRecorded, field: decision_id}
+
+  - at: 2026-11-29T12:00:08Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input:
+      decision_id: {$instance: pending}
+      approver: Delegate
+      delegation: 00000000-0000-4000-8000-0000000007d9
+      at: 2026-11-29T12:00:08Z
+    outcome: unknown-delegation
+    error:
+      name: agentic.authority.UnknownDelegation
+      fields: {delegation: 00000000-0000-4000-8000-0000000007d9}
+    no_events: [agentic.authority.ApprovalGranted]
+
+  - at: 2026-11-29T12:00:09Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input:
+      decision_id: {$instance: pending}
+      approver: Delegate
+      delegation: 00000000-0000-4000-8000-0000000007d1
+      at: 2026-11-29T12:00:09Z
+    outcome: scope-lacks-approval
+    error:
+      name: agentic.authority.DelegationScopeLacksApproval
+      fields: {delegation: 00000000-0000-4000-8000-0000000007d1}
+    no_events: [agentic.authority.ApprovalGranted]
+
+  - at: 2026-11-29T12:00:10Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input:
+      decision_id: {$instance: pending}
+      approver: Delegate
+      delegation: 00000000-0000-4000-8000-0000000007d3
+      at: 2026-11-29T12:00:10Z
+    outcome: scope-lacks-approval
+    error:
+      name: agentic.authority.DelegationScopeLacksApproval
+    no_events: [agentic.authority.ApprovalGranted]
+
+  - at: 2026-11-29T12:00:11Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input:
+      decision_id: {$instance: pending}
+      approver: Delegate
+      delegation: 00000000-0000-4000-8000-0000000007d2
+      at: 2026-11-29T12:00:11Z
+    outcome: approved
+
+assert:
+  - view: agentic.authority.Decisions
+    contains:
+      decision_id: {$instance: pending}
+      approved_by: Delegate
+      approval_delegation: 00000000-0000-4000-8000-0000000007d2
+      state: Approved

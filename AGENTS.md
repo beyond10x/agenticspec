@@ -36,7 +36,7 @@ change.
 
 ## Specification first (ESS)
 
-- One ESS release is pinned: `ESS_VERSION` of `.github/workflows/pages.yml` and `release.yml`, `0.99.17`.
+- One ESS release is pinned: `ESS_VERSION` of `.github/workflows/pages.yml` and `release.yml`, `0.99.19`.
   Every `requires: ess` of an `ess-inputs.yaml` (the root one must have it) names that exact version,
   no range; `scripts/check-ess-pin.sh` (cases in `scripts/check-ess-pin.test.sh`, run by
   `task check:scripts`) fails on a range and on a pin that differs from CI, on a release a workflow
@@ -164,7 +164,7 @@ change.
   (`scripts/check-packs.sh`); the catalog of the docs groups its entries by field.
 - The root `ess-inputs.yaml` is the whole system: `packs/system.yaml` (the core domains and the
   pack domains), every core file, every pack file and the packs' authored scenarios. It pins the
-  release CI installs (`ess 0.99.17`), so an `ess` run at the root is that release. A new block of
+  release CI installs (`ess 0.99.19`), so an `ess` run at the root is that release. A new block of
   a pack goes into its `pack.yaml`, the root `ess-inputs.yaml` and `packs/system.yaml` in one
   change; `scripts/check-packs.sh` holds the three together.
 - `scripts/check-layers.sh --path .` refuses a core block that depends on a pack or a field, a
@@ -349,34 +349,55 @@ Beside the crates, `ui/` holds:
   - One test per finding is in `app/e2e/findings.spec.ts`.
   - The ratchet compares with `ux/baseline.json` (`app/e2e/ratchet.spec.ts`). An improved metric
     is taken into the baseline in the same change with
-    `UX_RATCHET=write npx playwright test --project=ratchet`. A worse one needs a decision id
-    beside the value.
+    `UX_RATCHET=write npx playwright test --project=ratchet`, which keeps an entry whose value is
+    within its tolerance. A worse one needs a decision id beside the value. Without a guidance cue
+    `screen_only.steers` is not measured and is in no metric file and no baseline entry.
 - A round is measured by `task ux:round -- R-nn` into `ux/rounds/R-nn/` (report.md, round.json,
   raw/ with every run file, shots/, `ux/rounds/trend.md`), with the measured-only viewports too;
   `task ux:round -- R-nn after` measures again after the change set into report-after.md,
   round-after.json, raw-after/ and shots-after/ and writes the round's trend row. Every frame stays in
   `target/ux/measure/R-nn[-after]/`, which no later round touches; a finding record cites only
-  files in the repository (the findings rule checks it). The pure parts of the round tools are in
-  `app/e2e/round-lib.ts`, tested by vitest (`app/e2e/round-lib.test.ts`). Then:
+  files in the repository (the findings rule checks it). The round records the commit and the
+  uncommitted files before its build (`target/ux/measure/R-nn[-after].state`); the report names its
+  summed set and says when it changed since the last measure, and `trend.md` keeps a note under the
+  table for such a round. The contact sheets show every moment at the first gating viewport
+  (`contact-<theme>.jpg`) and the completion frames (`contact-<theme>-completion.jpg`). A probe of a
+  kept build sets `UX_WWW` for the fixtures harness (`app/e2e/harness.ts`). The pure parts of the
+  round tools are in `app/e2e/round-lib.ts`, tested by vitest (`app/e2e/round-lib.test.ts`). Then:
   - two fresh review agents write `review-heuristics.md` and `review-report.md`;
   - `triage.md` picks at most 5 changes;
   - each change is built test first, with its `ux/findings/UXF-nnn.md` and the test that is its
     regression asset.
 - Round screenshots come from the fixtures only, never from a real store.
 - A closed S1 or S2 finding without an existing regression asset fails the ratchet project, and so
-  does a record without `filed_in` (and `closed_in` once closed) or with evidence that is not in
-  the repository. The trend's open counts are recomputed from those two fields.
+  does a record without `filed_in` (and `closed_in` once closed), with a `found_on` other than A,
+  B or both, or with evidence that is not in the repository. The trend's open counts are recomputed from those two fields.
 - The docs site has its own adapter, `ux/site/adapter.json`, with scenario cards in
   `ux/site/scenarios/`, findings `ux/site/findings/SUF-nnn.md`, the baseline
   `ux/site/baseline.json` and rounds `ux/site/rounds/S-nn/` (`task ux:site-round -- S-nn`). Its
   fast loop is `task check:site` (`scripts/check-site.sh`, specs in `website/e2e/`) on the built
   site, run as `slot task check:site`; only `task docs:generate` runs with `slot --here`. axe-core
-  results are cached under `target/site-ux/axe/` by a digest of the built HTML. A round's page
+  results are cached under `target/site-ux/axe/` by a digest of the built HTML; the gate empties
+  that cache first, as the forge starts without one, and each state is scanned by one worker. The
+  gate runs one Playwright worker per CPU of the forge's runner (`website/e2e/forge.json`, 4) and,
+  on a host with more, on that many threads of whole cores (`taskset`), so its 120 s holds at about
+  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. A
+  gate test plays one card at one gating viewport in both themes. A round's page
   sweep runs every axe-core rule once per page and theme and only the rules that depend on the
   width (`LAYOUT_RULES` in `website/e2e/layout.ts`) at the other viewports; `report.spec.ts` fails
   the round, after writing its report, when the measure step took more than `MEASURE_BOUND_S`
   (600 s) of wall time, 4 min under Playwright's 14-min bound. A name in a table cell gets break
   points between its words from the rehype plugin `website/src/rehype/codeBreaks.ts`.
+  - The adapter's `rotating` names the round's rotating card: gated and measured like the rest,
+    left out of the trend's counts, distinct problems and sums and out of the ratchet (`SUMMED` in
+    `website/e2e/site.ts`); the trend gives it a column of its own.
+  - The report copies every run file into the round's `raw/`, since a measure step run on the build
+    node returns only what is under `ux/`; `task ux:site-round -- S-nn after` measures again after
+    the change set into report-after.md, round-after.json, raw-after/ and shots-after/ and writes
+    the round's trend row.
+  - A lifecycle (`website/src/components/blocks/Lifecycle.tsx`) wider than its column is drawn top
+    to bottom, chosen by a container query of its figure; the lifecycle check of a card reads the
+    end states drawn on the screen.
 - `website/e2e/graph.spec.ts` checks the rendered page of a large architecture on the 37-part fixture
   `crates/agenticspec-render/tests/fixtures/large-37.yaml`, which `scripts/check-site.sh` renders
   into `target/site-ux/large-37.html` with `agenticspec sim render`. The fixture is not under

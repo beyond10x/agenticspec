@@ -344,10 +344,13 @@ commands:
         error: agentic.runtime.UnknownWorkload
         payload:
           agentic.runtime.UnknownWorkload: {workload_id: input.workload_id}
-      # UNMAPPED: an instance of a workload whose sandbox was retired after PlaceWorkload is not
-      # refused (SandboxNotActive). The guard has to read the workload named by the input and the
-      # sandbox that workload references; `when_related` follows one reference, and a list in `via:`
-      # is refused. Reproduction: design/ess-repro/guard-through-two-relations/.
+      # UNMAPPED: an instance of a workload whose sandbox was retired after DefineWorkload is not
+      # refused (SandboxNotActive). `when_related` follows one reference, and a list in `via:` is
+      # refused (design/ess-repro/guard-through-two-relations/). A test over the workload rows
+      # with a test over the sandbox rows inside it validates and passes an authored scenario, but
+      # ESS limit (0.99.17): synthesis arranges no sandbox row for the inner test and drops
+      # StartInstance and the lifecycle of Instance from the suite (1030 scenarios of 1050).
+      # Reproduction: design/ess-repro/synth-nested-row-test-over-minted-rows/.
       - name: started
         creates: agentic.runtime.Instance
         instance: instance_id

@@ -1,5 +1,5 @@
 format: ess-inputs/2
-requires: ess 0.99.17
+requires: ess 0.99.19
 specification:
   - system.yaml
   - 0-foundation/shared.yaml
@@ -52,6 +52,7 @@ scenarios:
   - scenarios/channel/queue-post-taken-once.yaml
   - scenarios/channel/close-channel-refusals.yaml
   - scenarios/delegation/onward-refusal-order.yaml
+  - scenarios/delegation/grant-to-itself.yaml
   - scenarios/experiment/best-variant-order.yaml
   - scenarios/deployment/install-drain-roll-back.yaml
   - scenarios/deployment/install-refusals.yaml
@@ -69,6 +70,7 @@ scenarios:
   - scenarios/agent/use-leaves-revision-unchanged.yaml
   - scenarios/harness/restart-lineage.yaml
   - scenarios/resource/claim-withdrawn-from-queue.yaml
+  - scenarios/resource/grant-in-queue-order.yaml
   - scenarios/trigger/schedule-queue-and-skip.yaml
   - scenarios/trigger/fire-after-schedule-disabled.yaml
   - scenarios/trigger/subject-one-run.yaml
@@ -91,6 +93,11 @@ scenarios:
   - scenarios/work/complete-offered-assignment.yaml
   - scenarios/work/offer-to-retired-revision.yaml
   - scenarios/work/release-assignment.yaml
+  - scenarios/work/one-open-run.yaml
+  - scenarios/work/artifact-deliverable.yaml
+  - scenarios/authority/approve-under-delegation.yaml
+  - scenarios/question/answer-under-delegation.yaml
+  - scenarios/channel/operator-channel-owner.yaml
   - scenarios/store/record-revised-by-compare-and-set.yaml
   - scenarios/store/artifact-immutable.yaml
   - scenarios/store/expire-and-delete.yaml

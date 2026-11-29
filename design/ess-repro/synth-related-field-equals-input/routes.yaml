@@ -1,0 +1,144 @@
+# A route names an endpoint and the model that endpoint serves; a route naming another model is
+# refused (`model-not-served`: the endpoint's stored `model_id` differs from the input). The model
+# is valid:
+#
+#   ess specify validate --path design/ess-repro/synth-related-field-equals-input
+#
+# Synthesis (ess 0.99.17) arranges no endpoint whose `model_id` is the model the input names
+# beside that model's own row, so `defined` gets no scenario (ESS-SYNTH-003, "no candidate of the
+# 2 tried satisfies `repro.routes.Endpoint` stored related row selecting this branch"), and neither
+# does any command on a defined route:
+#
+#   ess verify conform synthesize --path design/ess-repro/synth-related-field-equals-input \
+#     --compact --out suite.json
+#
+# Without the `model-not-served` guard every outcome gets a scenario. agentic.model.DefineRoute
+# needs exactly this guard, so a route may name a model its endpoint does not serve (`UNMAPPED`
+# there).
+domain: repro.routes
+
+types:
+  - {name: repro.routes.ModelId, kind: newtype, of: Uuid}
+  - {name: repro.routes.EndpointId, kind: newtype, of: Uuid}
+  - {name: repro.routes.RouteId, kind: newtype, of: Uuid}
+
+entities:
+  - name: repro.routes.Model
+    identity: {name: model_id, type: repro.routes.ModelId}
+    fields:
+      - {name: name, type: String}
+    lifecycle:
+      initial: Declared
+      states: [Declared]
+      terminal: [Declared]
+  - name: repro.routes.Endpoint
+    identity: {name: endpoint_id, type: repro.routes.EndpointId}
+    fields:
+      - {name: model_id, type: repro.routes.ModelId}
+    relations:
+      - {name: model, kind: references, target: repro.routes.Model, cardinality: one, via: model_id}
+    lifecycle:
+      initial: Open
+      states: [Open]
+      terminal: [Open]
+  - name: repro.routes.Route
+    identity: {name: route_id, type: repro.routes.RouteId}
+    fields:
+      - {name: endpoint_id, type: repro.routes.EndpointId}
+      - {name: model_id, type: repro.routes.ModelId}
+    relations:
+      - {name: endpoint, kind: references, target: repro.routes.Endpoint, cardinality: one, via: endpoint_id}
+      - {name: model, kind: references, target: repro.routes.Model, cardinality: one, via: model_id}
+    lifecycle:
+      initial: Active
+      states: [Active, Retired]
+      terminal: [Retired]
+      transitions:
+        - {name: retire, from: [Active], to: Retired}
+
+errors:
+  - name: repro.routes.UnknownModel
+  - name: repro.routes.UnknownEndpoint
+  - name: repro.routes.ModelNotServed
+  - name: repro.routes.RouteStateConflict
+
+events:
+  - name: repro.routes.ModelDeclared
+    fields:
+      - {name: model_id, type: repro.routes.ModelId}
+  - name: repro.routes.EndpointOpened
+    fields:
+      - {name: endpoint_id, type: repro.routes.EndpointId}
+  - name: repro.routes.RouteDefined
+    fields:
+      - {name: route_id, type: repro.routes.RouteId}
+  - name: repro.routes.RouteRetired
+    fields:
+      - {name: route_id, type: repro.routes.RouteId}
+
+commands:
+  - name: repro.routes.DeclareModel
+    input:
+      - {name: model_id, type: repro.routes.ModelId}
+      - {name: name, type: String}
+    outcomes:
+      - name: declared
+        creates: repro.routes.Model
+        instance: model_id
+        sets: {name: input.name}
+        emits: [repro.routes.ModelDeclared]
+        payload:
+          repro.routes.ModelDeclared: {model_id: input.model_id}
+
+  - name: repro.routes.OpenEndpoint
+    input:
+      - {name: endpoint_id, type: repro.routes.EndpointId}
+      - {name: model_id, type: repro.routes.ModelId}
+    outcomes:
+      - name: unknown-model
+        when_related: {via: input.model_id, exists: false}
+        error: repro.routes.UnknownModel
+      - name: opened
+        creates: repro.routes.Endpoint
+        instance: endpoint_id
+        sets: {model_id: input.model_id}
+        emits: [repro.routes.EndpointOpened]
+        payload:
+          repro.routes.EndpointOpened: {endpoint_id: input.endpoint_id}
+
+  - name: repro.routes.DefineRoute
+    input:
+      - {name: route_id, type: repro.routes.RouteId}
+      - {name: endpoint_id, type: repro.routes.EndpointId}
+      - {name: model_id, type: repro.routes.ModelId}
+    outcomes:
+      - name: unknown-endpoint
+        when_related: {via: input.endpoint_id, exists: false}
+        error: repro.routes.UnknownEndpoint
+      - name: unknown-model
+        when_related: {via: input.model_id, exists: false}
+        error: repro.routes.UnknownModel
+      - name: model-not-served
+        when_related: {via: input.endpoint_id, predicate: model_id != input.model_id}
+        error: repro.routes.ModelNotServed
+      - name: defined
+        creates: repro.routes.Route
+        instance: route_id
+        sets: {endpoint_id: input.endpoint_id, model_id: input.model_id}
+        emits: [repro.routes.RouteDefined]
+        payload:
+          repro.routes.RouteDefined: {route_id: input.route_id}
+
+  - name: repro.routes.RetireRoute
+    input:
+      - {name: route_id, type: repro.routes.RouteId}
+    outcomes:
+      - name: retired
+        moves: repro.routes.Route.retire
+        instance: route_id
+        emits: [repro.routes.RouteRetired]
+        payload:
+          repro.routes.RouteRetired: {route_id: input.route_id}
+      - name: wrong-state
+        wrong_state: true
+        error: repro.routes.RouteStateConflict

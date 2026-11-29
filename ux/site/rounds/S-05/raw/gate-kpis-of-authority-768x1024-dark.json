@@ -1,0 +1,80 @@
+{
+  "scenario": "gate-kpis-of-authority",
+  "viewport": {
+    "width": 768,
+    "height": 1024
+  },
+  "theme": "dark",
+  "gating": false,
+  "moments": [
+    {
+      "label": "start",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-768x1024-dark-00.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (939 > 734)"
+      ]
+    },
+    {
+      "label": "after the list Block",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-768x1024-dark-01.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (859 > 734)"
+      ]
+    },
+    {
+      "label": "after the button ^gate \\d+ KPIs?$ in the main",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-768x1024-dark-02.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (771 > 734)"
+      ]
+    },
+    {
+      "label": "scroll toward the target",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-768x1024-dark-03.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (771 > 734)"
+      ]
+    },
+    {
+      "label": "completion",
+      "path": "/docs/kpis-catalogue",
+      "shot": "gate-kpis-of-authority-768x1024-dark-04.jpg",
+      "problems": [
+        "scrolls sideways in its box: div.as-kpis__scroll (771 > 734)"
+      ]
+    }
+  ],
+  "metrics": {
+    "screen_only.actions": 4,
+    "screen_only.looks": 4,
+    "screen_only.steers": 0,
+    "screen_only.time_to_act_steps.max": 1,
+    "glance_cost.median": 1.5,
+    "glance_cost.p95": 2,
+    "reading_load.max": 199,
+    "reading_load.median": 196,
+    "layout_shift.score": 0
+  },
+  "completion": {
+    "seen": 2,
+    "wrong": null,
+    "error": "the target is not fully in view and not covered (glance 2): clipped sideways by div.as-kpis__scroll"
+  },
+  "log": [
+    "look the list Block: 1, 193 words",
+    "act the list Block",
+    "look the button ^gate \\d+ KPIs?$ in the main: 1, 199 words",
+    "act the button ^gate \\d+ KPIs?$ in the main",
+    "look the target: 2, 199 words",
+    "scroll 548",
+    "look the target: 2, 172 words"
+  ],
+  "ms": {
+    "start": 1795937129406,
+    "end": 1795937134661
+  }
+}

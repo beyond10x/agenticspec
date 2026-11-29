@@ -106,12 +106,12 @@ fn a_changed_input_changes_the_digest_even_when_the_document_does_not() {
 #[test]
 fn the_ess_version_is_the_release_that_runs_not_the_dispatcher() {
     assert_eq!(
-        agenticspec_views::release_line("ess 0.99.14\ness 0.99.17\n"),
-        "ess 0.99.17"
+        agenticspec_views::release_line("ess 0.99.14\ness 0.99.19\n"),
+        "ess 0.99.19"
     );
     assert_eq!(
-        agenticspec_views::release_line("ess 0.99.17\n"),
-        "ess 0.99.17"
+        agenticspec_views::release_line("ess 0.99.19\n"),
+        "ess 0.99.19"
     );
 }
 

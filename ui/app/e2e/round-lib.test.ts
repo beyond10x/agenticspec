@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { cell, measureDir, moved, openAt, problemKey, problemNodes, scrolls, summed, TREND_HEAD, trendRow, worstShot, type RunSummary } from './round-lib.ts';
+import { cell, measureDir, moved, openAt, measuredOnly, pickWorst, problemKey, problemNodes, recordProblems, scrolls, summed, TREND_HEAD, trendRow, worstShot, type RunSummary } from './round-lib.ts';
 
 const ROUND_SH = fileURLToPath(new URL('../../../ux/round.sh', import.meta.url));
 
@@ -31,7 +31,8 @@ describe('T17 a metric cell says whether it holds the baseline', () => {
     expect(cell(150, { value: 139, tolerance: 6.95 }, undefined, 'R-03')).toBe('150 (base 139, +11 beyond 6.95)');
     expect(cell(1, { value: 2, tolerance: 0 }, 2, 'R-03')).toBe('1 (base 2, -1 better: take it) (R-03 2)');
     expect(cell(2, { value: 2, tolerance: 0 }, 2, 'R-03')).toBe('2 (base 2)');
-    expect(cell(2, undefined, undefined, 'R-03')).toBe('2 (no base)');
+    expect(cell(2, undefined, undefined, 'R-03')).toBe('2 (no base: the ratchet fails until it is written)');
+    expect(cell(2, undefined, undefined, 'R-03', true)).toBe('2 (rotating card, not ratcheted)');
   });
 });
 
@@ -118,5 +119,37 @@ describe('T21 and T4 the trend sums one set of scenarios and says what a pass is
     const trend = readFileSync(fileURLToPath(new URL('../../../ux/rounds/trend.md', import.meta.url)), 'utf8');
     expect(trend.startsWith(TREND_HEAD)).toBe(true);
     for (const row of trend.split('\n').filter((l) => l.startsWith('| R-'))) expect(row.split('|').length).toBe(TREND_HEAD.split('\n').at(-3)!.split('|').length);
+  });
+});
+
+describe('the findings rule checks found_on (R-05: the rule did not)', () => {
+  const record = (foundOn: string) =>
+    ['id: UXF-099', 'title: t', 'class: copy', 'severity: S3', 'metric: none', 'status: open', 'found_by: L7', `found_on: ${foundOn}`, 'evidence_recording: none', 'evidence_screenshot: none', 'evidence_lines: none', 'regression_asset: none', 'filed_in: R-06', 'closed_in:', '', 'Body.'].join('\n');
+  it('takes A, B and both', () => {
+    for (const v of ['A', 'B', 'both']) expect(recordProblems('UXF-099.md', record(v), () => true)).toEqual([]);
+  });
+  it('names any other value', () => {
+    expect(recordProblems('UXF-099.md', record('A and B'), () => true)).toEqual(['UXF-099.md: found_on "A and B" is not A, B or both']);
+    expect(recordProblems('UXF-099.md', record(''), () => true)).toEqual(['UXF-099.md: found_on "" is not A, B or both']);
+  });
+  it('still names evidence that is not in the repository', () => {
+    const text = record('A').replace('evidence_screenshot: none', 'evidence_screenshot: target/ux/measure/R-06/shots/x.jpg');
+    expect(recordProblems('UXF-099.md', text, (p) => !p.startsWith('target/'))).toEqual(['UXF-099.md: evidence_screenshot names target/ux/measure/R-06/shots/x.jpg, which is not in the repository']);
+  });
+});
+
+describe('T24 the worst moments show different defects', () => {
+  it('gives one defect seen at five viewports one slot', () => {
+    const c = (group: string, defect: string, weight: number, gating = true) => ({ group, defect, weight, gating });
+    const picked = pickWorst([c('a 1440', 'x', 11), c('a 1280', 'x', 11), c('a 1024', 'x', 11, false), c('b 1440', 'y', 2), c('c 1440', 'z', 1), c('d 1440', '', 0)], 6);
+    expect(picked.map((p) => p.group)).toEqual(['a 1440', 'b 1440', 'c 1440']);
+  });
+});
+
+describe('T6 steers are not a measurement without a guidance cue', () => {
+  const m = { 'screen_only.actions': 2, 'screen_only.steers': 0 };
+  it('leaves steers out with no cue and keeps them with one', () => {
+    expect(measuredOnly(m, null)).toEqual({ 'screen_only.actions': 2 });
+    expect(measuredOnly(m, 'the Next cue')).toEqual(m);
   });
 });

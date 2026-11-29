@@ -27,6 +27,30 @@ export async function contract(page: Page): Promise<string[]> {
       }
       return false;
     };
+    // Two texts of one svg printed over each other (UXF-027 of R-05): neither can be read. Boxes
+    // that share more than 1 px across and down count; a text inside a hidden group does not. Down,
+    // a text reaches from its box's bottom one font size up, not over its leading (T27 of R-05), so
+    // two lines of a label set one under the other do not count.
+    for (const svg of Array.from(document.body.querySelectorAll('svg'))) {
+      const texts = Array.from(svg.querySelectorAll('text'))
+        .map((t) => {
+          const b = t.getBoundingClientRect();
+          return { t, r: { left: b.left, right: b.right, width: b.width, bottom: b.bottom, top: b.bottom - parseFloat(getComputedStyle(t).fontSize) } };
+        })
+        .filter(({ t, r }) => r.width > 0 && (t.textContent ?? '').trim() !== '' && getComputedStyle(t).visibility !== 'hidden');
+      for (let i = 0; i < texts.length; i++) {
+        for (let j = i + 1; j < texts.length; j++) {
+          const a = texts[i].r;
+          const b = texts[j].r;
+          const across = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const down = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (across > 1 && down > 1) {
+            const say = (t: Element) => `"${(t.textContent ?? '').trim().slice(0, 30)}"`;
+            out.push(`svg texts print over each other: ${say(texts[i].t)} and ${say(texts[j].t)} (${Math.round(across)} px)`);
+          }
+        }
+      }
+    }
     for (const el of Array.from(document.body.querySelectorAll('*'))) {
       const svg = el.closest('svg');
       if (svg && el.tagName.toLowerCase() !== 'svg') {

@@ -174,8 +174,8 @@ jobs:
       - name: Install ess
         if: steps.class.outputs.task == 'check'
         env:
-          ESS_VERSION: "0.99.17"
-          ESS_SHA256: 1eb8e111e3412c979a04abb7ae9081ecc14835b45c064d9d143f209fa1b32ad6
+          ESS_VERSION: "0.99.19"
+          ESS_SHA256: da57bac5d1d977970435eea59043bfa9f6c6cd597efbd3996add583be54c4337
         run: |
           set -euo pipefail
           name="ess-$ESS_VERSION-x86_64-unknown-linux-gnu"
@@ -202,7 +202,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: target/blocks-conform
-          key: blocks-conform-ess-0.99.17-${{ hashFiles('blocks/**', 'studio/**', 'scripts/check-blocks-conform.sh') }}
+          key: blocks-conform-ess-0.99.19-${{ hashFiles('blocks/**', 'studio/**', 'scripts/check-blocks-conform.sh') }}
       - name: Run the repository gate
         if: steps.class.outputs.task != 'none'
         env:

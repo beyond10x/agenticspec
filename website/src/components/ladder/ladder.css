@@ -897,8 +897,11 @@
 .ld-table__trust {
   color: var(--b10x-color-success, #477000);
 }
-.ld-table__nowrap {
-  white-space: nowrap;
+/* Below 1200 px the column is too narrow for a stage or a barrier on one line (SUF-019). */
+@media (min-width: 1200px) {
+  .ld-table__nowrap {
+    white-space: nowrap;
+  }
 }
 .ld-table__num {
   text-align: right;

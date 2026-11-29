@@ -90,7 +90,7 @@ const pages: Record<string, Page> = {
   'docs/deployment.md': {
     slug: '/deployment',
     title: 'Deploying an architecture',
-    sidebar_label: 'Deployment',
+    sidebar_label: 'Deploying an architecture',
     lede: 'The binding and its packing, admission, and the deployment bundle a target translates.',
   },
 };

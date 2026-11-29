@@ -263,11 +263,11 @@ fn committed() -> PortsFile {
 #[test]
 fn the_ess_version_is_the_release_that_runs_not_the_dispatcher() {
     assert_eq!(
-        ports::release_line("ess 0.99.14\ness 0.99.17\n"),
-        "ess 0.99.17"
+        ports::release_line("ess 0.99.14\ness 0.99.19\n"),
+        "ess 0.99.19"
     );
-    assert_eq!(ports::release_line("ess 0.99.17\n"), "ess 0.99.17");
-    assert_eq!(ports::release_line("ess 0.99.17"), "ess 0.99.17");
+    assert_eq!(ports::release_line("ess 0.99.19\n"), "ess 0.99.19");
+    assert_eq!(ports::release_line("ess 0.99.19"), "ess 0.99.19");
 }
 
 /// The committed ports were derived with the release the root `ess-inputs.yaml` pins.

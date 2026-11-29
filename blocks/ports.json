@@ -949,7 +949,7 @@
       ]
     }
   },
-  "ess": "ess 0.99.17",
+  "ess": "ess 0.99.19",
   "format": "agenticspec-ports/1",
   "ports": [
     {
@@ -1467,5 +1467,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "8c15f3a1d92e37bf7cbd5cab8e2f5e53a76f7edd816df8bb9e6515b43d0de53f"
+  "sources_sha256": "bc548bbee9698d2e91250327d9adea227f2892c63c4fb895916f62c8b79868dc"
 }

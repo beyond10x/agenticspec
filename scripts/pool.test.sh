@@ -31,6 +31,9 @@ case_ "$bin:/usr/bin:/bin" "slot --here --timeout 15m echo a" --here --timeout 1
 case_ "$nobin:/usr/bin:/bin" "a" --here --timeout 15m echo a
 case_ "$nobin:/usr/bin:/bin" "a b" --timeout=2m --local echo a b
 case_ "$nobin:/usr/bin:/bin" "--x" echo --x
+case_ "$bin:/usr/bin:/bin" "slot --tokens 4 echo a" --tokens 4 echo a
+case_ "$nobin:/usr/bin:/bin" "a" --tokens 4 echo a
+case_ "$nobin:/usr/bin:/bin" "a" --tokens=4 echo a
 
 if [ "$fail" -ne 0 ]; then exit 1; fi
-echo "pool: 4 cases pass"
+echo "pool: 7 cases pass"

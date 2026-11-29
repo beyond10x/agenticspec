@@ -1,0 +1,31 @@
+{
+  "path": "/docs/architectures/scope-partition",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.b10x-table-wrap (424 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (599 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (607 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (667 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (368 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (631 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795940444928,
+    "end": 1795940455841
+  }
+}

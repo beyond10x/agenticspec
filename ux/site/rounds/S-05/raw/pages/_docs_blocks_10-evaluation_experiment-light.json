@@ -1,0 +1,35 @@
+{
+  "path": "/docs/blocks/10-evaluation/experiment",
+  "theme": "light",
+  "axe": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": []
+  },
+  "layout": {
+    "1440x900": [],
+    "1280x800": [],
+    "1024x768": [],
+    "768x1024": [],
+    "390x844": [
+      "scrolls sideways in its box: div.as-life__frame (470 > 356)",
+      "scrolls sideways in its box: div.b10x-table-wrap (391 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (398 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (478 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (396 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (398 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (376 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (500 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (563 > 358)",
+      "scrolls sideways in its box: div.b10x-table-wrap (444 > 358)"
+    ]
+  },
+  "errors": [],
+  "frames": [],
+  "ms": {
+    "start": 1795937317753,
+    "end": 1795937318945
+  }
+}

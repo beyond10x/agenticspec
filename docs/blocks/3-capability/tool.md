@@ -22,7 +22,7 @@ Something an agent can call. A tool provider supplies tools: built in, a tool se
 
 ## Used by
 
-- [agent](../4-agent/agent.md) · layer 4 · 3 references
+- [agent](../4-agent/agent.md) · layer 4 · 4 references
 - [harness](../4-agent/harness.md) · layer 4 · 7 references
 
 ## Entities
