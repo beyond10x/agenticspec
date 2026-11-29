@@ -112,8 +112,8 @@ jobs:
           ./cargo-nextest --version | grep -F "cargo-nextest $NEXTEST_VERSION "
       - name: Install ess
         env:
-          ESS_VERSION: "0.99.2"
-          ESS_SHA256: 8b32cb02ac156929a873f4a1faf4c8c6d686d45565ce567ce2d360b9072dc42e
+          ESS_VERSION: "0.99.17"
+          ESS_SHA256: 1eb8e111e3412c979a04abb7ae9081ecc14835b45c064d9d143f209fa1b32ad6
         run: |
           set -euo pipefail
           name="ess-$ESS_VERSION-x86_64-unknown-linux-gnu"

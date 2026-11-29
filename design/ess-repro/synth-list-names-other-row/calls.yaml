@@ -3,7 +3,7 @@
 #
 #   ess specify validate --path design/ess-repro/synth-list-names-other-row
 #
-# answers `demo v1 — 2 file(s), valid`. Synthesis (ess 0.99.2) arranges the revision with a list of
+# answers `demo v1 — 2 file(s), valid`. Synthesis (ess 0.99.2 to 0.99.17) arranges the revision with a list of
 # one fresh identity, then the tool between two decoys, and sends `Request` naming that tool: the
 # list misses it, so the interpreter answers `not-listed` where the suite expects `requested`:
 #

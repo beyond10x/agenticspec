@@ -257,6 +257,30 @@ fn committed() -> PortsFile {
     PortsFile::load(&repo_root().join("blocks/ports.json")).unwrap()
 }
 
+/// `ess --version` through a dispatcher of another release prints the dispatcher's line, then the
+/// line of the release the pin selects. The ports name the release that ran, so the committed file
+/// and its digest are the same on every host, CI's included (no dispatcher there).
+#[test]
+fn the_ess_version_is_the_release_that_runs_not_the_dispatcher() {
+    assert_eq!(
+        ports::release_line("ess 0.99.14\ness 0.99.17\n"),
+        "ess 0.99.17"
+    );
+    assert_eq!(ports::release_line("ess 0.99.17\n"), "ess 0.99.17");
+    assert_eq!(ports::release_line("ess 0.99.17"), "ess 0.99.17");
+}
+
+/// The committed ports were derived with the release the root `ess-inputs.yaml` pins.
+#[test]
+fn the_committed_ports_name_the_release_the_root_pins() {
+    let inputs = std::fs::read_to_string(repo_root().join("ess-inputs.yaml")).unwrap();
+    let pin = inputs
+        .lines()
+        .find_map(|l| l.strip_prefix("requires: "))
+        .expect("the root ess-inputs.yaml has a requires line");
+    assert_eq!(committed().ess, pin);
+}
+
 #[test]
 fn the_committed_ports_hold_the_model_port() {
     let file = committed();

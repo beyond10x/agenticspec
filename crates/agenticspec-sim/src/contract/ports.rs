@@ -1072,7 +1072,18 @@ pub fn ess(args: &[&str]) -> Result<String, String> {
 
 /// The `ess --version` line.
 pub fn ess_version() -> Result<String, String> {
-    Ok(ess(&["--version"])?.trim().to_owned())
+    Ok(release_line(&ess(&["--version"])?))
+}
+
+/// The line of the release that runs, from the output of `ess --version`: its last line. A
+/// dispatcher of another release prints its own line first, then the release the pin selects.
+pub fn release_line(stdout: &str) -> String {
+    stdout
+        .lines()
+        .map(str::trim)
+        .rfind(|l| !l.is_empty())
+        .unwrap_or_default()
+        .to_owned()
 }
 
 /// `ess specify compile --path <blocks> --format json`.
