@@ -52,6 +52,10 @@ scenarios:
   - scenarios/deployment/deployment-refused-by-coverage-and-target.yaml
   - scenarios/deployment/observe-unit-refuses-negative-ready.yaml
   - scenarios/deployment/roll-back-keeps-one-active.yaml
+  - scenarios/deployment/report-from-wrong-state.yaml
+  - scenarios/deployment/promotion-keeps-revision-and-contract.yaml
+  - scenarios/deployment/record-unit-replicas.yaml
+  - scenarios/deployment/observe-unit-by-host.yaml
   - scenarios/question/answer-after-deadline.yaml
   - scenarios/question/unreadable-after-deadline.yaml
   - scenarios/agent/use-leaves-revision-unchanged.yaml
