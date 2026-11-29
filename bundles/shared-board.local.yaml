@@ -77,7 +77,7 @@ architecture:
   sha256: sha256:b70807a8341d44d3cec3f862bdc46e7d57c610d6aa29f37f3199c2a0b167491b
 nested: {}
 contract:
-  digest: sha256:a63e9e64a86aaee1c45016c3a232325edf7ef5f667462e5fed0e156acebae982
+  digest: sha256:a5c71c25e27cf18f2deb1c048eb5fa7def266496223b1ecd0ec53980c582c4ad
   document:
     architecture: shared-board
     border: []
@@ -139,11 +139,15 @@ contract:
       - kind: view
         name: agentic.agent.RevisionUsages
       - kind: view
+        name: agentic.channel.ChannelEvents
+      - kind: view
         name: agentic.channel.ChannelMessages
       - kind: view
         name: agentic.channel.ChannelPosts
       - kind: view
         name: agentic.channel.Channels
+      - kind: view
+        name: agentic.channel.EventPosts
       - kind: view
         name: agentic.channel.Messages
       - kind: view
@@ -217,6 +221,14 @@ contract:
       - kind: feed
         name: agentic.channel.ChannelOpened
       - kind: feed
+        name: agentic.channel.EventExpired
+      - kind: feed
+        name: agentic.channel.EventPublished
+      - kind: feed
+        name: agentic.channel.EventReceived
+      - kind: feed
+        name: agentic.channel.EventTaken
+      - kind: feed
         name: agentic.channel.HeartbeatRecorded
       - kind: feed
         name: agentic.channel.MessageDelivered
@@ -236,6 +248,8 @@ contract:
         name: agentic.channel.Subscribed
       - kind: feed
         name: agentic.channel.SubscriptionEnded
+      - kind: feed
+        name: agentic.channel.SubscriptionResumed
       - kind: feed
         name: agentic.gateway.CallCompleted
       - kind: feed
@@ -409,7 +423,7 @@ contract:
     - instances: 1
       part: board
       port: channel.subscription
-      protocol: Subscribe Beat* EndSubscription
+      protocol: Subscribe (Beat | ReceiveEvent | ResumeSubscription)* EndSubscription
       settings:
         distribution: board
         kind: agent_message
@@ -486,7 +500,7 @@ contract:
       protocol: Propose (MergeProposal | RejectProposal | SupersedeProposal)
       settings:
         sharing: exclusive
-    ports_digest: bc548bbee9698d2e91250327d9adea227f2892c63c4fb895916f62c8b79868dc
+    ports_digest: 86f73a8aa115f09f7932301becb7e3a90ac2cbabb56afd686ee69746ac9f43ba
 binding:
   digest: sha256:b709a7de99fbb1d9d3343afdc2e9b8aee0a84caae8524bcbcdd5ff5d785d47dc
   document:
@@ -723,4 +737,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:67241e5b34afdd581580f3180c3814bbfaab205122b5adc0abe6745283a6549d
+digest: sha256:8498b37d27fac9101d410dca64d931271bc86a31c74ce486fe792f34274e8b23

@@ -98,6 +98,10 @@ scenarios:
   - scenarios/authority/approve-under-delegation.yaml
   - scenarios/question/answer-under-delegation.yaml
   - scenarios/channel/operator-channel-owner.yaml
+  - scenarios/channel/event-published-not-sent.yaml
+  - scenarios/channel/event-topic-fan-out.yaml
+  - scenarios/channel/event-queue-taken-once.yaml
+  - scenarios/channel/event-cursor-expired.yaml
   - scenarios/store/record-revised-by-compare-and-set.yaml
   - scenarios/store/artifact-immutable.yaml
   - scenarios/store/expire-and-delete.yaml

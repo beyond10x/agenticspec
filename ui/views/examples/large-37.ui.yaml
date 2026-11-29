@@ -60,6 +60,10 @@ channels:
         - agentic.authority.SpendRecorded
         - agentic.channel.ChannelClosed
         - agentic.channel.ChannelOpened
+        - agentic.channel.EventExpired
+        - agentic.channel.EventPublished
+        - agentic.channel.EventReceived
+        - agentic.channel.EventTaken
         - agentic.channel.HeartbeatRecorded
         - agentic.channel.MessageDelivered
         - agentic.channel.MessageLost
@@ -70,6 +74,7 @@ channels:
         - agentic.channel.SharedChannelOpened
         - agentic.channel.Subscribed
         - agentic.channel.SubscriptionEnded
+        - agentic.channel.SubscriptionResumed
         - agentic.gateway.CallCompleted
         - agentic.gateway.CallDecided
         - agentic.gateway.GatewayDrained
@@ -1227,6 +1232,36 @@ widgets:
           - {field: decider, as: badge}
           - delegation
           - {field: decided_at, as: timestamp}
+  agentic.channel.ChannelEvents:
+    summary: "Rows of the view agentic.channel.ChannelEvents over EventPost, keyed by event_post_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+      channel_id: {type: ChannelId, required: true, note: the parameter channel_id of the view}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.channel.ChannelEvents, key: event_post_id, params: {channel_id: args.channel_id}}
+        live:
+          channel: args.channel
+          on:
+            - agentic.channel.EventExpired
+            - agentic.channel.EventPublished
+            - agentic.channel.EventTaken
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - event_post_id
+          - {field: sequence, as: number}
+          - event_name
+          - subject_key
+          - {field: emitted_at, as: timestamp}
+          - taken_by
+          - {field: state, as: badge}
   agentic.channel.ChannelMessages:
     summary: "Rows of the view agentic.channel.ChannelMessages over Message, keyed by message_id."
     params:
@@ -1321,6 +1356,42 @@ widgets:
           - owner
           - delegation_id
           - {field: audience, as: badge}
+          - {field: retention_seconds, as: number}
+          - {field: state, as: badge}
+  agentic.channel.EventPosts:
+    summary: "Rows of the view agentic.channel.EventPosts over EventPost, keyed by event_post_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.channel.EventPosts, key: event_post_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.channel.EventExpired
+            - agentic.channel.EventPublished
+            - agentic.channel.EventTaken
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - event_post_id
+          - channel_id
+          - {field: sequence, as: number}
+          - event_name
+          - architecture
+          - part_path
+          - {field: instance, as: number}
+          - subject_key
+          - {field: emitted_at, as: timestamp}
+          - payload_digest
+          - taken_by
+          - {field: taken_at, as: timestamp}
           - {field: state, as: badge}
   agentic.channel.Messages:
     summary: "Rows of the view agentic.channel.Messages over Message, keyed by message_id."
@@ -1409,9 +1480,11 @@ widgets:
         live:
           channel: args.channel
           on:
+            - agentic.channel.EventReceived
             - agentic.channel.HeartbeatRecorded
             - agentic.channel.Subscribed
             - agentic.channel.SubscriptionEnded
+            - agentic.channel.SubscriptionResumed
           effect: refetch
           coalesce: 1s
         columns:
@@ -1425,6 +1498,7 @@ widgets:
           - {field: subscribed_at, as: timestamp}
           - relays_for
           - {field: last_beat_at, as: timestamp}
+          - {field: cursor, as: number}
           - {field: state, as: badge}
   agentic.question.OpenQuestions:
     summary: "Rows of the view agentic.question.OpenQuestions over Question, keyed by question_id."
@@ -2086,12 +2160,16 @@ pages:
         grid: [[area_instances], [area_channel]]
         place:
           area_instances: [channel_channels]
-          area_channel: {sections: [channel_channel_messages, channel_channel_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
     sections:
       - name: channel_channels
         title: Channels
         component: agentic.channel.Channels
         args: {architecture: "'large-37'", part: "'alerts'", channel: level}
+      - name: channel_channel_events
+        title: Events of a channel
+        component: agentic.channel.ChannelEvents
+        args: {architecture: "'large-37'", part: "'alerts'", channel: level, channel_id: "'00000000-0000-4000-8000-f4f3536e0000'"}
       - name: channel_channel_messages
         title: Messages of a channel
         component: agentic.channel.ChannelMessages
@@ -2100,6 +2178,10 @@ pages:
         title: Posts of a channel
         component: agentic.channel.ChannelPosts
         args: {architecture: "'large-37'", part: "'alerts'", channel: level, channel_id: "'00000000-0000-4000-8000-f4f3536e0000'"}
+      - name: channel_event_posts
+        title: Published events
+        component: agentic.channel.EventPosts
+        args: {architecture: "'large-37'", part: "'alerts'", channel: level}
       - name: channel_messages
         title: Messages
         component: agentic.channel.Messages
@@ -2144,7 +2226,7 @@ pages:
           area_gateway: {sections: [gateway_calls, gateway_gateways, gateway_upstreams], frame: shared, title: Gateway, collapsed: true}
           area_store: {sections: [store_artifacts, store_present_records, store_queries, store_reads, store_records, store_stores], frame: shared, title: Store, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
-          area_channel: {sections: [channel_channel_messages, channel_channel_posts, channel_channels, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
     sections:
       - name: agent_agents
         title: Agents
@@ -2214,6 +2296,10 @@ pages:
         title: Turns
         component: agentic.harness.Turns
         args: {architecture: "'large-37'", part: "'architect'", channel: level}
+      - name: channel_channel_events
+        title: Events of a channel
+        component: agentic.channel.ChannelEvents
+        args: {architecture: "'large-37'", part: "'architect'", channel: level, channel_id: "'00000000-0000-4000-8000-f4f3536e0000'"}
       - name: channel_channel_messages
         title: Messages of a channel
         component: agentic.channel.ChannelMessages
@@ -2225,6 +2311,10 @@ pages:
       - name: channel_channels
         title: Channels
         component: agentic.channel.Channels
+        args: {architecture: "'large-37'", part: "'architect'", channel: level}
+      - name: channel_event_posts
+        title: Published events
+        component: agentic.channel.EventPosts
         args: {architecture: "'large-37'", part: "'architect'", channel: level}
       - name: channel_messages
         title: Messages
@@ -2278,13 +2368,17 @@ pages:
         grid: [[area_instances], [area_channel], [area_resource]]
         place:
           area_instances: [channel_channels]
-          area_channel: {sections: [channel_channel_messages, channel_channel_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_resource: {sections: [resource_claims, resource_pools, resource_queue], frame: shared, title: Resource, collapsed: true}
     sections:
       - name: channel_channels
         title: Channels
         component: agentic.channel.Channels
         args: {architecture: "'large-37'", part: "'board'", channel: level}
+      - name: channel_channel_events
+        title: Events of a channel
+        component: agentic.channel.ChannelEvents
+        args: {architecture: "'large-37'", part: "'board'", channel: level, channel_id: "'00000000-0000-4000-8000-f4f3536e0000'"}
       - name: channel_channel_messages
         title: Messages of a channel
         component: agentic.channel.ChannelMessages
@@ -2293,6 +2387,10 @@ pages:
         title: Posts of a channel
         component: agentic.channel.ChannelPosts
         args: {architecture: "'large-37'", part: "'board'", channel: level, channel_id: "'00000000-0000-4000-8000-f4f3536e0000'"}
+      - name: channel_event_posts
+        title: Published events
+        component: agentic.channel.EventPosts
+        args: {architecture: "'large-37'", part: "'board'", channel: level}
       - name: channel_messages
         title: Messages
         component: agentic.channel.Messages
@@ -3048,7 +3146,7 @@ pages:
           area_per: {sections: [per_repo_workspace_workspaces], frame: shared, title: "One per operator: repo"}
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
-          area_channel: {sections: [channel_channel_messages, channel_channel_posts, channel_channels, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_question: {sections: [question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
           area_workspace: {sections: [workspace_leases, workspace_proposals, workspace_workspaces], frame: shared, title: Workspace, collapsed: true}
     sections:
@@ -3088,6 +3186,10 @@ pages:
         title: Turns
         component: agentic.harness.Turns
         args: {architecture: "'large-37'", part: "'operator'", channel: level}
+      - name: channel_channel_events
+        title: Events of a channel
+        component: agentic.channel.ChannelEvents
+        args: {architecture: "'large-37'", part: "'operator'", channel: level, channel_id: "'00000000-0000-4000-8000-f4f3536e0000'"}
       - name: channel_channel_messages
         title: Messages of a channel
         component: agentic.channel.ChannelMessages
@@ -3099,6 +3201,10 @@ pages:
       - name: channel_channels
         title: Channels
         component: agentic.channel.Channels
+        args: {architecture: "'large-37'", part: "'operator'", channel: level}
+      - name: channel_event_posts
+        title: Published events
+        component: agentic.channel.EventPosts
         args: {architecture: "'large-37'", part: "'operator'", channel: level}
       - name: channel_messages
         title: Messages
@@ -3179,7 +3285,7 @@ pages:
           area_instances: [agent_agents]
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
-          area_channel: {sections: [channel_channel_messages, channel_channel_posts, channel_channels, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
     sections:
       - name: agent_agents
         title: Agents
@@ -3213,6 +3319,10 @@ pages:
         title: Turns
         component: agentic.harness.Turns
         args: {architecture: "'large-37'", part: "'planner'", channel: level}
+      - name: channel_channel_events
+        title: Events of a channel
+        component: agentic.channel.ChannelEvents
+        args: {architecture: "'large-37'", part: "'planner'", channel: level, channel_id: "'00000000-0000-4000-8000-f4f3536e0000'"}
       - name: channel_channel_messages
         title: Messages of a channel
         component: agentic.channel.ChannelMessages
@@ -3224,6 +3334,10 @@ pages:
       - name: channel_channels
         title: Channels
         component: agentic.channel.Channels
+        args: {architecture: "'large-37'", part: "'planner'", channel: level}
+      - name: channel_event_posts
+        title: Published events
+        component: agentic.channel.EventPosts
         args: {architecture: "'large-37'", part: "'planner'", channel: level}
       - name: channel_messages
         title: Messages
@@ -3592,7 +3706,7 @@ pages:
           area_store: {sections: [store_artifacts, store_present_records, store_queries, store_reads, store_records, store_stores], frame: shared, title: Store, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_authority: {sections: [authority_budgets, authority_decisions, authority_grants, authority_open_approvals], frame: shared, title: Authority, collapsed: true}
-          area_channel: {sections: [channel_channel_messages, channel_channel_posts, channel_channels, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_resource: {sections: [resource_claims, resource_pools, resource_queue], frame: shared, title: Resource, collapsed: true}
     sections:
       - name: agent_agents
@@ -3679,6 +3793,10 @@ pages:
         title: Open approvals
         component: agentic.authority.OpenApprovals
         args: {architecture: "'large-37'", part: "'testers'", channel: level}
+      - name: channel_channel_events
+        title: Events of a channel
+        component: agentic.channel.ChannelEvents
+        args: {architecture: "'large-37'", part: "'testers'", channel: level, channel_id: "'00000000-0000-4000-8000-f4f3536e0000'"}
       - name: channel_channel_messages
         title: Messages of a channel
         component: agentic.channel.ChannelMessages
@@ -3690,6 +3808,10 @@ pages:
       - name: channel_channels
         title: Channels
         component: agentic.channel.Channels
+        args: {architecture: "'large-37'", part: "'testers'", channel: level}
+      - name: channel_event_posts
+        title: Published events
+        component: agentic.channel.EventPosts
         args: {architecture: "'large-37'", part: "'testers'", channel: level}
       - name: channel_messages
         title: Messages

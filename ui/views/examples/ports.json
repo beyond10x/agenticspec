@@ -62,9 +62,16 @@
       "agentic.channel.OpenChannel",
       "agentic.channel.OpenSharedChannel",
       "agentic.channel.PostMessage",
+      "agentic.channel.ReceiveEvent",
+      "agentic.channel.ResumeSubscription",
       "agentic.channel.SendMessage",
       "agentic.channel.Subscribe",
+      "agentic.channel.TakeEvent",
       "agentic.channel.TakePost"
+    ],
+    "agentic.channel.Publisher": [
+      "agentic.channel.ExpireEvent",
+      "agentic.channel.PublishEvent"
     ],
     "agentic.channel.Transport": [
       "agentic.channel.MarkDelivered",
@@ -390,19 +397,28 @@
         "agentic.channel.CloseChannel": "administration",
         "agentic.channel.CloseSharedChannel": "administration",
         "agentic.channel.EndSubscription": "report",
+        "agentic.channel.ExpireEvent": "report",
         "agentic.channel.MarkDelivered": "report",
         "agentic.channel.MarkLost": "report",
         "agentic.channel.MarkRead": "report",
         "agentic.channel.OpenChannel": "configuration",
         "agentic.channel.OpenSharedChannel": "configuration",
         "agentic.channel.PostMessage": "intent",
+        "agentic.channel.PublishEvent": "intent",
+        "agentic.channel.ReceiveEvent": "report",
+        "agentic.channel.ResumeSubscription": "report",
         "agentic.channel.SendMessage": "intent",
         "agentic.channel.Subscribe": "intent",
+        "agentic.channel.TakeEvent": "report",
         "agentic.channel.TakePost": "report"
       },
       "events": [
         "agentic.channel.ChannelClosed",
         "agentic.channel.ChannelOpened",
+        "agentic.channel.EventExpired",
+        "agentic.channel.EventPublished",
+        "agentic.channel.EventReceived",
+        "agentic.channel.EventTaken",
         "agentic.channel.HeartbeatRecorded",
         "agentic.channel.MessageDelivered",
         "agentic.channel.MessageLost",
@@ -412,12 +428,15 @@
         "agentic.channel.Posted",
         "agentic.channel.SharedChannelOpened",
         "agentic.channel.Subscribed",
-        "agentic.channel.SubscriptionEnded"
+        "agentic.channel.SubscriptionEnded",
+        "agentic.channel.SubscriptionResumed"
       ],
       "views": [
+        "agentic.channel.ChannelEvents",
         "agentic.channel.ChannelMessages",
         "agentic.channel.ChannelPosts",
         "agentic.channel.Channels",
+        "agentic.channel.EventPosts",
         "agentic.channel.Messages",
         "agentic.channel.Posts",
         "agentic.channel.Subscriptions"
@@ -1057,6 +1076,18 @@
     },
     {
       "block": "channel",
+      "intent_event": "agentic.channel.EventPublished",
+      "kind": "Outbound",
+      "name": "channel.event-post",
+      "protocol": "PublishEvent (ExpireEvent | TakeEvent ExpireEvent?)?",
+      "reports": [
+        "agentic.channel.ExpireEvent",
+        "agentic.channel.TakeEvent"
+      ],
+      "waiting_state": "agentic.channel.EventPost.Published"
+    },
+    {
+      "block": "channel",
       "intent_event": "agentic.channel.MessageSent",
       "kind": "Outbound",
       "name": "channel.message",
@@ -1084,10 +1115,12 @@
       "intent_event": "agentic.channel.Subscribed",
       "kind": "Outbound",
       "name": "channel.subscription",
-      "protocol": "Subscribe Beat* EndSubscription",
+      "protocol": "Subscribe (Beat | ReceiveEvent | ResumeSubscription)* EndSubscription",
       "reports": [
         "agentic.channel.Beat",
-        "agentic.channel.EndSubscription"
+        "agentic.channel.EndSubscription",
+        "agentic.channel.ReceiveEvent",
+        "agentic.channel.ResumeSubscription"
       ],
       "waiting_state": "agentic.channel.Subscription.Active"
     },
@@ -1467,5 +1500,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "bc548bbee9698d2e91250327d9adea227f2892c63c4fb895916f62c8b79868dc"
+  "sources_sha256": "86f73a8aa115f09f7932301becb7e3a90ac2cbabb56afd686ee69746ac9f43ba"
 }

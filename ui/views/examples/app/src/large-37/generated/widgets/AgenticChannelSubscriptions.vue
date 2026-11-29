@@ -8,7 +8,7 @@ import { useRead, useWidget } from '../runtime';
 /** Rows of the view agentic.channel.Subscriptions over Subscription, keyed by subscription_id. */
 const args = defineProps<{ architecture?: string; channel: string; instance?: number; part?: string; source?: string }>();
 const client = useWidget(args);
-const r_rows = useRead('agentic.channel.Subscriptions', () => ({}), { channel: args['channel'], on: ['agentic.channel.HeartbeatRecorded', 'agentic.channel.Subscribed', 'agentic.channel.SubscriptionEnded'], coalesce: 1000 }, client);
+const r_rows = useRead('agentic.channel.Subscriptions', () => ({}), { channel: args['channel'], on: ['agentic.channel.EventReceived', 'agentic.channel.HeartbeatRecorded', 'agentic.channel.Subscribed', 'agentic.channel.SubscriptionEnded', 'agentic.channel.SubscriptionResumed'], coalesce: 1000 }, client);
 const fields_rows: FieldDef[] = [
   { field: 'subscription_id', label: 'Subscription id', as: 'text' },
   { field: 'channel_id', label: 'Channel id', as: 'text' },
@@ -20,6 +20,7 @@ const fields_rows: FieldDef[] = [
   { field: 'subscribed_at', label: 'Subscribed at', as: 'timestamp' },
   { field: 'relays_for', label: 'Relays for', as: 'text' },
   { field: 'last_beat_at', label: 'Last beat at', as: 'timestamp' },
+  { field: 'cursor', label: 'Cursor', as: 'number' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

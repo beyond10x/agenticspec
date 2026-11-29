@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: orchestrator-workers
-ports_digest: bc548bbee9698d2e91250327d9adea227f2892c63c4fb895916f62c8b79868dc
+ports_digest: 86f73a8aa115f09f7932301becb7e3a90ac2cbabb56afd686ee69746ac9f43ba
 ports:
   - port: resource.claim
     part: builds

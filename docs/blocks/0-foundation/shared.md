@@ -34,7 +34,7 @@ Nothing: this block is the foundation.
 - [process](../5-work/process.md) · layer 5 · 4 references
 - [work](../5-work/work.md) · layer 5 · 11 references
 - [authority](../6-governance/authority.md) · layer 6 · 16 references
-- [channel](../7-collaboration/channel.md) · layer 7 · 8 references
+- [channel](../7-collaboration/channel.md) · layer 7 · 13 references
 - [question](../7-collaboration/question.md) · layer 7 · 5 references
 - [resource](../8-place/resource.md) · layer 8 · 3 references
 - [runtime](../8-place/runtime.md) · layer 8 · 7 references
@@ -68,6 +68,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-deploymentid" />`DeploymentId` | an identifier or value | `uuid` |
 | <Anchor id="type-deploymentunitid" />`DeploymentUnitId` | an identifier or value | `uuid` |
 | <Anchor id="type-endpointid" />`EndpointId` | an identifier or value | `uuid` |
+| <Anchor id="type-eventpostid" />`EventPostId` | an identifier or value | `uuid` |
 | <Anchor id="type-experimentid" />`ExperimentId` | an identifier or value | `uuid` |
 | <Anchor id="type-exportid" />`ExportId` | an identifier or value | `uuid` |
 | <Anchor id="type-firingid" />`FiringId` | an identifier or value | `uuid` |

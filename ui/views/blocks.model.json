@@ -690,6 +690,16 @@
         "display": "End a subscription"
       }
     },
+    "agentic.channel.ExpireEvent": {
+      "input": [
+        {
+          "name": "event_post_id"
+        }
+      ],
+      "naming": {
+        "display": "Drop an expired event"
+      }
+    },
     "agentic.channel.MarkDelivered": {
       "input": [
         {
@@ -776,6 +786,9 @@
         },
         {
           "name": "audience"
+        },
+        {
+          "name": "retention_seconds"
         }
       ],
       "naming": {
@@ -811,6 +824,78 @@
       ],
       "naming": {
         "display": "Post to a shared channel"
+      }
+    },
+    "agentic.channel.PublishEvent": {
+      "input": [
+        {
+          "name": "channel_id"
+        },
+        {
+          "name": "sequence"
+        },
+        {
+          "name": "event_name"
+        },
+        {
+          "name": "architecture"
+        },
+        {
+          "name": "part_path"
+        },
+        {
+          "name": "instance"
+        },
+        {
+          "name": "subject_key"
+        },
+        {
+          "name": "emitted_at"
+        },
+        {
+          "name": "payload_digest"
+        }
+      ],
+      "naming": {
+        "display": "Publish an event"
+      }
+    },
+    "agentic.channel.ReceiveEvent": {
+      "input": [
+        {
+          "name": "channel_id"
+        },
+        {
+          "name": "subscription_id"
+        },
+        {
+          "name": "party"
+        },
+        {
+          "name": "sequence"
+        }
+      ],
+      "naming": {
+        "display": "Receive an event"
+      }
+    },
+    "agentic.channel.ResumeSubscription": {
+      "input": [
+        {
+          "name": "channel_id"
+        },
+        {
+          "name": "subscription_id"
+        },
+        {
+          "name": "party"
+        },
+        {
+          "name": "cursor"
+        }
+      ],
+      "naming": {
+        "display": "Resume a subscription"
       }
     },
     "agentic.channel.SendMessage": {
@@ -870,6 +955,22 @@
       ],
       "naming": {
         "display": "Subscribe to a shared channel"
+      }
+    },
+    "agentic.channel.TakeEvent": {
+      "input": [
+        {
+          "name": "event_post_id"
+        },
+        {
+          "name": "subscription_id"
+        },
+        {
+          "name": "party"
+        }
+      ],
+      "naming": {
+        "display": "Take an event from a queue"
       }
     },
     "agentic.channel.TakePost": {
@@ -3572,6 +3673,7 @@
     "agentic.authority.Decision": {},
     "agentic.authority.Grant": {},
     "agentic.channel.Channel": {},
+    "agentic.channel.EventPost": {},
     "agentic.channel.Message": {},
     "agentic.channel.Post": {},
     "agentic.channel.Subscription": {},
@@ -3979,7 +4081,8 @@
           "Chat",
           "Notification",
           "Control",
-          "Screen"
+          "Screen",
+          "Event"
         ]
       }
     },
@@ -4001,6 +4104,15 @@
           "Fail",
           "Claim",
           "PatchSummary"
+        ]
+      }
+    },
+    "agentic.channel.EventPost.State": {
+      "body": {
+        "variants": [
+          "Expired",
+          "Published",
+          "Taken"
         ]
       }
     },
@@ -5124,6 +5236,9 @@
     "agentic.authority.OpenApprovals": {
       "source": "agentic.authority.Decision"
     },
+    "agentic.channel.ChannelEvents": {
+      "source": "agentic.channel.EventPost"
+    },
     "agentic.channel.ChannelMessages": {
       "source": "agentic.channel.Message"
     },
@@ -5132,6 +5247,9 @@
     },
     "agentic.channel.Channels": {
       "source": "agentic.channel.Channel"
+    },
+    "agentic.channel.EventPosts": {
+      "source": "agentic.channel.EventPost"
     },
     "agentic.channel.Messages": {
       "source": "agentic.channel.Message"

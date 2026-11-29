@@ -1,0 +1,8 @@
+{
+  "view": "agentic.channel.EventPosts",
+  "rows": [
+    {"event_post_id": "00000000-0000-4000-8000-8502e67a0000", "channel_id": "00000000-0000-4000-8000-f4f3536e0000", "sequence": 1, "event_name": "event name 1", "architecture": "architecture 1", "part_path": "part path 1", "instance": 1, "subject_key": "subject key 1", "emitted_at": "2026-11-20T09:08:00Z", "payload_digest": "payload digest 1", "taken_by": "00000000-0000-4000-8000-f489e8720000", "taken_at": "2026-11-20T09:11:00Z", "state": "Expired"},
+    {"event_post_id": "00000000-0000-4000-8000-8502e67a0001", "channel_id": "00000000-0000-4000-8000-f4f3536e0001", "sequence": 2, "event_name": "event name 2", "architecture": "architecture 2", "part_path": "part path 2", "emitted_at": "2026-11-20T10:08:00Z", "payload_digest": "payload digest 2", "state": "Published"},
+    {"event_post_id": "00000000-0000-4000-8000-8502e67a0002", "channel_id": "00000000-0000-4000-8000-f4f3536e0002", "sequence": 3, "event_name": "event name 3", "architecture": "architecture 3", "part_path": "part path 3", "instance": 3, "subject_key": "subject key 3", "emitted_at": "2026-11-20T11:08:00Z", "payload_digest": "payload digest 3", "taken_by": "00000000-0000-4000-8000-f489e8720002", "taken_at": "2026-11-20T11:11:00Z", "state": "Taken"}
+  ]
+}

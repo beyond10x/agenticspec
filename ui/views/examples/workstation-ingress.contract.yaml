@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: workstation-ingress
-ports_digest: bc548bbee9698d2e91250327d9adea227f2892c63c4fb895916f62c8b79868dc
+ports_digest: 86f73a8aa115f09f7932301becb7e3a90ac2cbabb56afd686ee69746ac9f43ba
 ports:
   - port: sandbox.sandbox
     part: box
@@ -134,9 +134,11 @@ ingress:
       - {kind: view, name: agentic.agent.AgentRevisions}
       - {kind: view, name: agentic.agent.Agents}
       - {kind: view, name: agentic.agent.RevisionUsages}
+      - {kind: view, name: agentic.channel.ChannelEvents}
       - {kind: view, name: agentic.channel.ChannelMessages}
       - {kind: view, name: agentic.channel.ChannelPosts}
       - {kind: view, name: agentic.channel.Channels}
+      - {kind: view, name: agentic.channel.EventPosts}
       - {kind: view, name: agentic.channel.Messages}
       - {kind: view, name: agentic.channel.Posts}
       - {kind: view, name: agentic.channel.Subscriptions}
@@ -169,6 +171,10 @@ ingress:
       - {kind: feed, name: agentic.agent.AgentRevisionUsed}
       - {kind: feed, name: agentic.channel.ChannelClosed}
       - {kind: feed, name: agentic.channel.ChannelOpened}
+      - {kind: feed, name: agentic.channel.EventExpired}
+      - {kind: feed, name: agentic.channel.EventPublished}
+      - {kind: feed, name: agentic.channel.EventReceived}
+      - {kind: feed, name: agentic.channel.EventTaken}
       - {kind: feed, name: agentic.channel.HeartbeatRecorded}
       - {kind: feed, name: agentic.channel.MessageDelivered}
       - {kind: feed, name: agentic.channel.MessageLost}
@@ -179,6 +185,7 @@ ingress:
       - {kind: feed, name: agentic.channel.SharedChannelOpened}
       - {kind: feed, name: agentic.channel.Subscribed}
       - {kind: feed, name: agentic.channel.SubscriptionEnded}
+      - {kind: feed, name: agentic.channel.SubscriptionResumed}
       - {kind: feed, name: agentic.gateway.CallCompleted}
       - {kind: feed, name: agentic.gateway.CallDecided}
       - {kind: feed, name: agentic.gateway.GatewayDrained}
@@ -247,9 +254,11 @@ ingress:
       - {kind: view, name: agentic.agent.AgentRevisions}
       - {kind: view, name: agentic.agent.Agents}
       - {kind: view, name: agentic.agent.RevisionUsages}
+      - {kind: view, name: agentic.channel.ChannelEvents}
       - {kind: view, name: agentic.channel.ChannelMessages}
       - {kind: view, name: agentic.channel.ChannelPosts}
       - {kind: view, name: agentic.channel.Channels}
+      - {kind: view, name: agentic.channel.EventPosts}
       - {kind: view, name: agentic.channel.Messages}
       - {kind: view, name: agentic.channel.Posts}
       - {kind: view, name: agentic.channel.Subscriptions}
@@ -271,6 +280,10 @@ ingress:
       - {kind: feed, name: agentic.agent.AgentRevisionUsed}
       - {kind: feed, name: agentic.channel.ChannelClosed}
       - {kind: feed, name: agentic.channel.ChannelOpened}
+      - {kind: feed, name: agentic.channel.EventExpired}
+      - {kind: feed, name: agentic.channel.EventPublished}
+      - {kind: feed, name: agentic.channel.EventReceived}
+      - {kind: feed, name: agentic.channel.EventTaken}
       - {kind: feed, name: agentic.channel.HeartbeatRecorded}
       - {kind: feed, name: agentic.channel.MessageDelivered}
       - {kind: feed, name: agentic.channel.MessageLost}
@@ -281,6 +294,7 @@ ingress:
       - {kind: feed, name: agentic.channel.SharedChannelOpened}
       - {kind: feed, name: agentic.channel.Subscribed}
       - {kind: feed, name: agentic.channel.SubscriptionEnded}
+      - {kind: feed, name: agentic.channel.SubscriptionResumed}
       - {kind: feed, name: agentic.harness.ContextCompacted}
       - {kind: feed, name: agentic.harness.HarnessRegistered}
       - {kind: feed, name: agentic.harness.HarnessRetired}

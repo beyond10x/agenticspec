@@ -1,0 +1,8 @@
+{
+  "view": "agentic.channel.ChannelEvents",
+  "rows": [
+    {"event_post_id": "00000000-0000-4000-8000-8502e67a0000", "sequence": 1, "event_name": "event name 1", "subject_key": "subject key 1", "emitted_at": "2026-11-20T09:04:00Z", "taken_by": "00000000-0000-4000-8000-f489e8720000", "state": "Expired"},
+    {"event_post_id": "00000000-0000-4000-8000-8502e67a0001", "sequence": 2, "event_name": "event name 2", "emitted_at": "2026-11-20T10:04:00Z", "state": "Published"},
+    {"event_post_id": "00000000-0000-4000-8000-8502e67a0002", "sequence": 3, "event_name": "event name 3", "subject_key": "subject key 3", "emitted_at": "2026-11-20T11:04:00Z", "taken_by": "00000000-0000-4000-8000-f489e8720002", "state": "Taken"}
+  ]
+}

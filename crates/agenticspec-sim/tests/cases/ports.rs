@@ -141,7 +141,24 @@ fn the_committed_ports_carry_the_runtime_ui_interface_as_five_interface_ports() 
         ["NotFound", "Rows", "Unauthenticated", "ViewNotServed"]
     );
     assert_interface(&file.ports);
-    assert_eq!(file.ports.len(), 41);
+    assert_eq!(file.ports.len(), 42);
+}
+
+/// An event the runtime publishes on an event channel waits until one subscription of a queue
+/// takes it or the runtime drops it past the retention: an Outbound port of the channel block.
+#[test]
+fn the_committed_ports_carry_the_event_post_of_an_event_channel() {
+    let file = committed();
+    let post = file.port("channel.event-post").unwrap();
+    assert_eq!(post.kind, Kind::Outbound);
+    assert_eq!(
+        post.protocol.to_string(),
+        "PublishEvent (ExpireEvent | TakeEvent ExpireEvent?)?"
+    );
+    assert_eq!(
+        post.reports,
+        ["agentic.channel.ExpireEvent", "agentic.channel.TakeEvent"]
+    );
 }
 
 /// An answer of an Interface port is a wire name, never a command of the blocks: no command
