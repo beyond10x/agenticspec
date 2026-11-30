@@ -24,7 +24,7 @@ scope:
   path: crates/agenticspec-sim/src/sim/swarm.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 7
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:42Z", actor: "human:operator", revision: 2}
 ---
@@ -56,8 +56,8 @@ What is there:
   - `condition_share`: a number from 0 to 1, a simulator parameter beside `model_share`.
 - Carried fields: a table `CARRIED` in `events.rs`, beside the trigger rows, names the fields a
   simulated event carries and where each value comes from: `part` (the path of the part the stamp
-  is at) and `moment` (the stamp's timeline kind, such as `task_arrived`). Both are defined at every
-  event kind. Every other field is uncarried. On a carried field, `Equal`, `NotEqual`, `Defined`
+  is at), defined at every event kind. A trigger already fires only on its `event_name`, so the
+  event kind is not a field. Every other field is uncarried. On `part`, `Equal`, `NotEqual`, `Defined`
   (always true) and `NotDefined` (always false) are evaluated; `Less` to `GreaterOrEqual` are
   refused by `sim check` (`op_unsupported`).
 - Evaluation, in a new module `sim/condition.rs` so the change to `fires_on` is one call:
@@ -94,8 +94,9 @@ item reads time.
 3. Test `condition-false-no-firing`: workers `lane-a` and `lane-b`, condition
    `all: [{field: part, op: Equal, value: lane-a}]`; an event at `lane-b` gives no firing, one at
    `lane-a` gives one.
-4. Test `condition-any`: `any: [{field: part, op: Equal, value: lane-a}, {field: moment, op:
-   Equal, value: task_reworked}]` fires on a `task_reworked` event at `lane-b`.
+4. Test `condition-any`: workers `lane-a`, `lane-b` and `lane-c`, a trigger on
+   `agentic.work.TaskCompleted` with `any: [{field: part, op: Equal, value: lane-a}, {field: part,
+   op: Equal, value: lane-c}]` fires on a `task_done` at `lane-c` and not on one at `lane-b`.
 5. Given `{field: part, op: Less, value: lane-a}`, `sim check` refuses with `op_unsupported`.
 6. Given a condition with a comparison on `customer_tier` and no `condition_share`, `sim check`
    refuses with `condition_unmodelled`.
