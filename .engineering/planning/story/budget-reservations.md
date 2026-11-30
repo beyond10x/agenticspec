@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:budget-reservations
 kind: story
-status: proposed
+status: active
 title: Budgets per process, nested budgets, reservations and recorded overruns
 relations:
 - decomposes: epic:building-blocks
@@ -23,9 +23,10 @@ scope:
   path: docs/blocks/6-governance/authority.md
 - confidence: inferred
   path: ui/views
-revision: 7
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:38Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T06:20:49Z", actor: "human:operator", revision: 9}
 ---
 ## Problem
 
@@ -63,7 +64,8 @@ takes the rest.
   `Budget.overrun_total: Optional<Integer>` takes the reported total, and event `BudgetOverran`
   (budget_id, spent_total, at) is emitted. `spent` keeps the last total within the limit, so the
   invariant `spent <= limit` (`authority.yaml:141`) holds unchanged. A total not past the limit is
-  refused (`no-overrun`, error `NoOverrun`). `RecordSpend` is unchanged: it still refuses a total
+  refused (`no-overrun`, error `NoOverrun`). A budget not `Open` is refused (`wrong-state`, error
+  `BudgetStateConflict`, as for `RecordSpend`). `RecordSpend` is unchanged: it still refuses a total
   past the limit before a call is admitted.
 - Entity `Reservation` (identity `agentic.shared.ReservationId`; budget_id, step: String,
   reserved: Integer, booked: Optional<Integer>, basis: Optional<SpendBasis>, reserved_at,
@@ -134,26 +136,28 @@ state its view items name.
 7. At the end of `budget-under-parent`: C's `Budgets` row has `parent: P`.
 8. Scenario `overrun-recorded` (steps: `OpenBudget` Tokens, Total, `limit: 10`; `RecordSpend`
    `spent_total: 9`; `RecordOverrun` `spent_total: 10`; `RecordOverrun` `spent_total: 19`, a call
-   admitted with 1 left that cost 10), step 2: outcome `recorded`.
+   admitted with 1 left that cost 10; `RecordOverrun` `spent_total: 20`), step 2: outcome
+   `recorded`.
 9. Same scenario, step 3: refused `NoOverrun`.
 10. Same scenario, step 4: outcome `overran`.
 11. Same scenario, step 4: event `BudgetOverran` with `spent_total: 19`.
-12. At the end of `overrun-recorded`: the `Budgets` row has `state: Exhausted`.
-13. At the end of `overrun-recorded`: the `Budgets` row has `overrun_total: 19`.
-14. At the end of `overrun-recorded`: the `Budgets` row has `spent: 9`.
-15. Scenario `reservation-booked` (steps: `OpenBudget` Money, Total, `limit: 10000000`;
+12. Same scenario, step 5, on the budget now `Exhausted`: refused `BudgetStateConflict`.
+13. At the end of `overrun-recorded`: the `Budgets` row has `state: Exhausted`.
+14. At the end of `overrun-recorded`: the `Budgets` row has `overrun_total: 19`.
+15. At the end of `overrun-recorded`: the `Budgets` row has `spent: 9`.
+16. Scenario `reservation-booked` (steps: `OpenBudget` Money, Total, `limit: 10000000`;
     `ReserveSpend` `amount: 500000`; `BookReservation` `booked: 620000`, `basis: Measured`),
     step 2: outcome `reserved`.
-16. Same scenario, step 2: event `SpendReserved` with `reserved: 500000`.
-17. Same scenario, step 3: outcome `booked`.
-18. At the end of `reservation-booked`: the `Reservations` row has `booked: 620000`.
-19. At the end of `reservation-booked`: the `Reservations` row has `basis: Measured`.
-20. At the end of `reservation-booked`: the `Reservations` row has `state: Booked`.
-21. Scenario `reservation-released` (steps: `OpenBudget` Money, Total, `limit: 10000000`;
+17. Same scenario, step 2: event `SpendReserved` with `reserved: 500000`.
+18. Same scenario, step 3: outcome `booked`.
+19. At the end of `reservation-booked`: the `Reservations` row has `booked: 620000`.
+20. At the end of `reservation-booked`: the `Reservations` row has `basis: Measured`.
+21. At the end of `reservation-booked`: the `Reservations` row has `state: Booked`.
+22. Scenario `reservation-released` (steps: `OpenBudget` Money, Total, `limit: 10000000`;
     `ReserveSpend` `amount: 500000`; `ReleaseReservation`; `BookReservation` `booked: 620000`,
     `basis: Measured`), step 3: outcome `released`.
-22. Same scenario, step 4: refused `ReservationStateConflict`.
-23. At the end of `reservation-released`: the `Reservations` row has `state: Released`.
-24. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`).
-25. The test step: no test over 60 s, the step within 120 s.
+23. Same scenario, step 4: refused `ReservationStateConflict`.
+24. At the end of `reservation-released`: the `Reservations` row has `state: Released`.
+25. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`).
+26. The test step: no test over 60 s, the step within 120 s.
 

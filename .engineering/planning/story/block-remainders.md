@@ -34,7 +34,7 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: website/src/generated
-revision: 19
+revision: 20
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-27T23:44:08Z", actor: "human:operator", revision: 15}
 - {from: "proposed", to: "active", at: "2026-11-27T23:44:08Z", actor: "human:operator", revision: 16}
@@ -126,15 +126,20 @@ M25 and is not repeated here. Each item names the place at `25fbfcb`:
 - M23: given a route, its record names its authentication kind and its billing kind (taken: an
   enum each, the variants settled here), and opening a route without them is refused or takes a
   stated default.
-- M26, a claim's run; scenario `claim-names-its-run` (steps: `CreatePool` capacity 2;
-  `RequestClaim` with `run_id: 00000000-0000-4000-8000-0000000000c1`; `RequestClaim` without
-  `run_id`). ESS checks views once, at the end of the scenario. Multi-unit claims are accepted in
-  `story:claim-units-and-wait`; queue order in `story:pool-order-priority`.
-  - step 2: the `RequestClaim` input `run_id` is taken: outcome `queued`;
-  - step 3: `run_id` is optional: outcome `queued`;
-  - at the end: the first claim's `Claims` row has `run_id: 00000000-0000-4000-8000-0000000000c1`,
-    read from the field `Claim.run_id` through the view field `run_id`;
-  - at the end: the second claim's `Claims` row has no `run_id`.
+- M26, a claim's run. ESS checks views once, at the end of a scenario. Multi-unit claims are
+  accepted in `story:claim-units-and-wait`; queue order in `story:pool-order-priority`.
+  - scenario `claim-names-its-run` (steps: `CreatePool` capacity 2; `RequestClaim` with
+    `run_id: 00000000-0000-4000-8000-0000000000c1`), step 2: outcome `queued`;
+  - at the end of `claim-names-its-run`: the `Claims` row has
+    `run_id: 00000000-0000-4000-8000-0000000000c1` (`contains:`), read from the field
+    `Claim.run_id` through the view field `run_id`;
+  - scenario `claim-without-run` (steps: `CreatePool` capacity 2; `RequestClaim` without
+    `run_id`), step 2: outcome `queued`;
+  - at the end of `claim-without-run`: the `Claims` view, which holds that one claim, satisfies
+    `not defined(run_id)` (`satisfies:`, every row and at least one). Not `contains:` with
+    `run_id: null`: ESS compares a top-level view field exactly, so a target that omits the absent
+    field and one that publishes `null` would not both pass (`row_matches` in ess-conformance's
+    runner).
 - M27: given a model policy named `standard` with ceiling route R, a session under it that
   requests a route above R is refused; given an open session named `n`, opening a second session
   named `n` is refused while the first is open; a session opened in the classifier mode records

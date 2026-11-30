@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:claim-units-and-wait
 kind: story
-status: proposed
+status: active
 title: A claim holds several units, names its run and gives up after a wait limit
 relations:
 - decomposes: epic:building-blocks
@@ -21,9 +21,10 @@ scope:
   path: docs/blocks/8-place/resource.md
 - confidence: inferred
   path: ui/views
-revision: 8
+revision: 10
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:38Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T06:20:49Z", actor: "human:operator", revision: 10}
 ---
 ## Problem
 
@@ -44,8 +45,10 @@ for a queue) is `story:pool-order-priority`, landed first (edge `depends_on`).
 ## Outcome
 
 - `Claim.units: Integer` (invariant `units > 0`). `RequestClaim` takes `units: Optional<Integer>`;
-  a request without it stores `units: 1`; a request with `units` below 1 is refused (`no-units`,
-  error `NoUnits`).
+  the `queued` outcome sets `units: {input: units, else: 1}`, ESS's `else:` fallback for an
+  omitted optional input, so a request without it stores `units: 1` through the one creating
+  outcome. A request with `units` below 1 is refused (`no-units`, error `NoUnits`; `when:` over
+  `all: [defined(units), units < 1]`).
 - `Pool.held` becomes the count of units held (invariant `held <= capacity` holds), and new
   `Pool.free: Integer`, the units not held (invariants `free >= 0`, `free <= capacity`).
   `CreatePool` sets `free` to `capacity`.
@@ -62,11 +65,15 @@ for a queue) is `story:pool-order-priority`, landed first (edge `depends_on`).
 - `Claim.wait_until: Optional<Timestamp>`, taken by `RequestClaim`: the claimant sets the deadline
   (request time plus its wait limit), as the scheduler sets `held_until` on a grant.
 - New state `WaitExpired` (terminal) and transition `give_up` from `Queued` to `WaitExpired`;
-  `Expired` keeps its meaning. New command `ExpireWait` (actor `Scheduler`; input claim_id): a
-  `when_subject` guard `wait_until > now` refuses (`wait-not-over`, error `WaitNotOver`); a claim
-  without `wait_until` is refused (`no-wait-limit`, error `NoWaitLimit`); outcome `wait-expired`
-  moves the claim by `give_up` and emits `ClaimWaitExpired` (claim_id, pool_id). The pool is not
-  touched, as for `WithdrawClaim`.
+  `Expired` keeps its meaning. New command `ExpireWait` (actor `Scheduler`; input claim_id),
+  outcomes in this declared order:
+  - `no-wait-limit`: `when_subject` over `not defined(wait_until)`, error `NoWaitLimit`;
+  - `wait-not-over`: `when_subject` over `all: [defined(wait_until), wait_until > now]`, error
+    `WaitNotOver`; the `defined` term keeps an absent deadline out of the comparison;
+  - `wait-expired`: moves the claim by `give_up` and emits `ClaimWaitExpired` (claim_id,
+    pool_id);
+  - `wrong-state`: a claim not `Queued`, error `ClaimStateConflict` (the existing error).
+  The pool is not touched, as for `WithdrawClaim`.
 - View `Claims` gains `units` and `wait_until`; view `Pools` gains `free`.
 - Every guard compares a field with an input, with `now` or with a constant. The existing
   scenarios under `blocks/scenarios/resource` pass `units: 1` to the commands that now take it.
@@ -156,14 +163,16 @@ state its view items name.
 26. At the end of `claim-of-four-for-a-run`: the `Pools` row has `free: 36`.
 27. Scenario `wait-limit` (steps: `CreatePool` capacity 1; `RequestClaim` at 2026-12-01T09:00:00Z
     with `wait_until: 2026-12-01T09:10:00Z`, 600 s; `ExpireWait` at 2026-12-01T09:09:59Z, 599 s;
-    `ExpireWait` at 2026-12-01T09:10:01Z, 601 s), step 3: refused `WaitNotOver`.
+    `ExpireWait` at 2026-12-01T09:10:01Z, 601 s; `ExpireWait` at 2026-12-01T09:10:02Z), step 3:
+    refused `WaitNotOver`.
 28. Same scenario, step 4: outcome `wait-expired`.
 29. Same scenario, step 4: event `ClaimWaitExpired` with the claim's `claim_id`.
-30. At the end of `wait-limit`: the `Claims` row has `state: WaitExpired`.
-31. At the end of `wait-limit`: the `Claims` row has `wait_until: 2026-12-01T09:10:00Z`.
-32. At the end of `wait-limit`: the `Queue` view of the pool has 0 rows.
-33. Scenario `wait-no-limit` (steps: `CreatePool` capacity 1; `RequestClaim` without `wait_until`;
-    `ExpireWait`), step 3: refused `NoWaitLimit`.
-34. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`).
-35. The test step: no test over 60 s, the step within 120 s.
+30. Same scenario, step 5, on the claim now `WaitExpired`: refused `ClaimStateConflict`.
+31. At the end of `wait-limit`: the `Claims` row has `state: WaitExpired`.
+32. At the end of `wait-limit`: the `Claims` row has `wait_until: 2026-12-01T09:10:00Z`.
+33. At the end of `wait-limit`: the `Queue` view of the pool has 0 rows.
+34. Scenario `wait-no-limit` (steps: `CreatePool` capacity 1; `RequestClaim` without `wait_until`;
+    `ExpireWait`), step 3: refused `NoWaitLimit`, declared before `wait-not-over`.
+35. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`).
+36. The test step: no test over 60 s, the step within 120 s.
 
