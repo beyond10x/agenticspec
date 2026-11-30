@@ -2,7 +2,8 @@
 //! thing plays each part, the transports of links that cross units, the runtimes pinned by
 //! digest (or, from the target's local image store, by tag), the claims and check ports of each
 //! unit, where each export of an ingress listens (`ingress:`), what the target gives a unit
-//! (`target:` isolation, images, network policy), the UIs it asks for (`ui:`, [`super::ui`]),
+//! (`target:` isolation, images, network policy) and how it serves Ingress objects
+//! (`target.ingress`, [`ingress_ok`]), the UIs it asks for (`ui:`, [`super::ui`]),
 //! and the packing (`packing:`). A binding may `refines:` a base binding; [`load`] resolves the
 //! chain into one document, the child's keys over the base's.
 
@@ -199,6 +200,8 @@ pub fn problems(binding: &Value, arch: &Value) -> Vec<String> {
                         "target: network_policy is one of {}",
                         NETWORK_POLICY.join(", ")
                     )),
+                    "ingress" if ingress_ok(v) => {}
+                    "ingress" => out.push("target: ingress is none or {class: <name>}".into()),
                     other => out.push(format!("target: unknown key `{other}`")),
                 }
             }
@@ -412,6 +415,20 @@ pub const IMAGES: &[&str] = &["registry", "local"];
 
 /// Whether the target enforces a network policy.
 pub const NETWORK_POLICY: &[&str] = &["enforced", "not_enforced"];
+
+/// Whether `target.ingress` has its form: `none` (the target serves no Ingress object), or
+/// `{class: <name>}` with one key, a non-empty class without whitespace (the target's name for
+/// its ingress controller, carried to the translator unchanged; agenticspec gives it no meaning).
+pub fn ingress_ok(v: &Value) -> bool {
+    if v == "none" {
+        return true;
+    }
+    v.as_object()
+        .filter(|m| m.len() == 1)
+        .and_then(|m| m.get("class"))
+        .and_then(Value::as_str)
+        .is_some_and(|c| !c.is_empty() && !c.contains(char::is_whitespace))
+}
 
 /// A port: a whole number from 1 to 65535.
 pub fn is_port(v: &Value) -> bool {
