@@ -27,8 +27,9 @@
           "tolerance": 0
         },
         "bytes": {
-          "value": 321859,
-          "tolerance": 1609
+          "value": 330767,
+          "tolerance": 1654,
+          "decision": "batch m adds the generated widgets of the block derivation (R130: Derivations, DerivedFrom, DerivedFromDecision) and the Dry runs widget of trigger (R131) to the views gallery; decision D-m1, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {
