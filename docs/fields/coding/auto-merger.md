@@ -49,10 +49,10 @@ The ports a runtime implements to run this architecture: each port's protocol, t
 | `authority.decision` | `Principal` | `authority` | `(DecideRequest \| DenyRequest) (ApproveDecision \| RejectDecision)?` | `merge_grant` | `kind: grant` | 1 |
 | `harness.session` | `Outbound` | `harness` | `(OpenSession \| SpawnSubAgent) (CompactContext \| RecordRestart \| RecordTurn)* EndSession` | `merger` | `acts_for: owner`, `harness: coding`, `role: merger` | 1 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `merger` | none | 1 |
-| `question.question` | `Principal` | `question` | `Ask (Answer \| RecordUnreadableAnswer \| TakeDefault \| Withdraw)` | `merger` | none | 1 |
+| `question.question` | `Principal` | `question` | `Ask (Answer \| RecordUnreadableAnswer \| TakeDefault ReviseAnswer? \| Withdraw)` | `merger` | none | 1 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `model` | `route: small` | 1 |
 | `trigger.firing` | `Outbound` | `trigger` | `FireTrigger (RecordFailure \| RecordStart (RecordEnd \| RecordReplaced) \| SkipFiring)` | `on_checks` | `event_name: agentic.scm.change.ChecksRecorded`, `kind: on_event`, `max_parallel: 1`, `policy: queue` | 1 |
-| `question.question` | `Principal` | `question` | `Ask (Answer \| RecordUnreadableAnswer \| TakeDefault \| Withdraw)` | `owner` | `kind: human` | 1 |
+| `question.question` | `Principal` | `question` | `Ask (Answer \| RecordUnreadableAnswer \| TakeDefault ReviseAnswer? \| Withdraw)` | `owner` | `kind: human` | 1 |
 
 Routing invariants, one per link whose value travels in a port:
 
@@ -69,7 +69,7 @@ Ingresses: who reaches the architecture from outside, what each audience may use
 | ingress | audience | authenticated | exports | commands | views | feeds | metrics |
 |---|---|---|---|---|---|---|---|
 | **metrics** | `control.monitor` | no | `metrics_scrape` | 0 | 0 | 0 | 11 |
-| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 9 | 28 | 68 | 0 |
+| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 9 | 28 | 69 | 0 |
 
 - **metrics**: `cache_bust_count`, `cache_hit_share`, `context_size_p90_tokens`, `cost_usd`, `decider_recorded_share`, `human_decided_share`, `human_prompt_share`, `owner_wait_share`, `priced_message_share`, `sub_agents_started`, `subagent_cost_share`
 - **operator**: `agentic.authority.RevokeGrant`, `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`, `agentic.question.Answer`, `agentic.trigger.DisableSchedule`, `agentic.trigger.DisableTrigger`, `agentic.trigger.EnableTrigger`, `agentic.trigger.PassScheduleChecks`

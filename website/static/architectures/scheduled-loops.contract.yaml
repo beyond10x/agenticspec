@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: scheduled-loops
-ports_digest: a4da4bb6d721bb39d22d78fe2bb946cc625302d3a5748c165fced07f2f22e584
+ports_digest: a5e051e43b823d1eb15030e5895cbf2fca9c8b18ff17fa19d0a0a7271301cb35
 ports:
   - port: resource.claim
     part: builds
@@ -29,7 +29,7 @@ ports:
     settings: {every: 24h, next_fire_at: 2h}
   - port: question.question
     part: owner
-    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)"
+    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)"
     instances: 1
     settings: {kind: human}
   - port: trigger.firing
@@ -49,7 +49,7 @@ ports:
     settings: {}
   - port: question.question
     part: sweeper
-    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)"
+    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)"
     instances: 1
     settings: {}
   - port: resource.claim
@@ -74,7 +74,7 @@ ports:
     settings: {}
   - port: question.question
     part: triager
-    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)"
+    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)"
     instances: 2
     settings: {}
   - port: resource.claim
@@ -162,6 +162,7 @@ ingress:
       - {kind: view, name: agentic.resource.Claims}
       - {kind: view, name: agentic.resource.Pools}
       - {kind: view, name: agentic.resource.Queue}
+      - {kind: view, name: agentic.trigger.DryRuns}
       - {kind: view, name: agentic.trigger.Firings}
       - {kind: view, name: agentic.trigger.RecentFirings}
       - {kind: view, name: agentic.trigger.Schedules}
@@ -207,6 +208,7 @@ ingress:
       - {kind: feed, name: agentic.principal.PrincipalRegistered}
       - {kind: feed, name: agentic.principal.PrincipalRetired}
       - {kind: feed, name: agentic.question.AnswerNotRead}
+      - {kind: feed, name: agentic.question.AnswerRevised}
       - {kind: feed, name: agentic.question.DefaultTaken}
       - {kind: feed, name: agentic.question.QuestionAnswered}
       - {kind: feed, name: agentic.question.QuestionAsked}
@@ -231,5 +233,6 @@ ingress:
       - {kind: feed, name: agentic.trigger.ScheduleEnabled}
       - {kind: feed, name: agentic.trigger.TriggerCreated}
       - {kind: feed, name: agentic.trigger.TriggerDisabled}
+      - {kind: feed, name: agentic.trigger.TriggerDryRun}
       - {kind: feed, name: agentic.trigger.TriggerEnabled}
       - {kind: feed, name: agentic.trigger.TriggerFired}

@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: parallel-unaware
-ports_digest: a4da4bb6d721bb39d22d78fe2bb946cc625302d3a5748c165fced07f2f22e584
+ports_digest: a5e051e43b823d1eb15030e5895cbf2fca9c8b18ff17fa19d0a0a7271301cb35
 ports:
   - port: harness.session
     part: a
@@ -14,7 +14,7 @@ ports:
     settings: {}
   - port: question.question
     part: a
-    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)"
+    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)"
     instances: 1
     settings: {}
   - port: harness.session
@@ -29,7 +29,7 @@ ports:
     settings: {}
   - port: question.question
     part: b
-    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)"
+    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)"
     instances: 1
     settings: {}
   - port: model.inference
@@ -39,7 +39,7 @@ ports:
     settings: {route: frontier}
   - port: question.question
     part: owner
-    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)"
+    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)"
     instances: 1
     settings: {kind: human}
 invariants:
@@ -123,6 +123,7 @@ ingress:
       - {kind: feed, name: agentic.principal.PrincipalRegistered}
       - {kind: feed, name: agentic.principal.PrincipalRetired}
       - {kind: feed, name: agentic.question.AnswerNotRead}
+      - {kind: feed, name: agentic.question.AnswerRevised}
       - {kind: feed, name: agentic.question.DefaultTaken}
       - {kind: feed, name: agentic.question.QuestionAnswered}
       - {kind: feed, name: agentic.question.QuestionAsked}

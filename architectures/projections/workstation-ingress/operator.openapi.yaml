@@ -2716,7 +2716,7 @@ info:
     authenticated: true
     ingress: operator
   x-ess-provenance:
-    contract_digest: slice-sha256/2:a4313fc23e0bb4ff8562fc234e47f6f1735f46b556149d4e56e9c0d7b98f60a5
+    contract_digest: slice-sha256/2:4f622a817aba8401d87047d2caee011c49b088ef0e1ad00c81b3704ad9f900ac
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -3525,7 +3525,7 @@ tags:
   name: model
 - description: 'Who can want something and answer for it. A principal is a human, an organization, a service or an agent. Everything that is asked, approved, delegated or paid for traces back to one. A principal has a name and a kind. How it is reached is the channel block''s concern: a channel names its parties, a principal names no channel, so the dependency points down.'
   name: principal
-- description: 'A message that needs an answer. A question offers lettered options and names either the option it takes by default and a deadline, past which the default is taken, or neither: a question without a default never takes one and waits until it is answered. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject.'
+- description: 'A message that needs an answer. A question offers lettered options and names either the option it takes by default and a deadline, past which the default is taken, or neither: a question without a default never takes one and waits until it is answered. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject. A decision taken is changed by revising the answer to another offered option.'
   name: question
 - description: 'What agents share and wait for: a pool of a fixed capacity (build slots, a rate limit, a cache, seats, a work queue) and the claims on it. A claim waits in the queue until the pool grants it, holds for at most its time limit, and ends released, expired or killed; its holder may withdraw it while it is queued. A claim over capacity waits; it is never refused for that. The queue publishes when each claim joined it (queued_at). A pool grants in its order: Fifo (the default) in queue order, so a grant while an earlier claim of the pool still waits is refused, and a claim on it names no priority; Priority by the claim''s priority, highest first, equal priorities in queue order and a claim without a priority behind every claim with one, so a grant while a claim that comes before it still waits is refused.'
   name: resource
