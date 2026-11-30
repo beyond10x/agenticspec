@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: orchestrator-workers
-ports_digest: 517d3e0f8e464f4fcbdecefa7985c77ec8bd234d6cfc15899665c4df00fec4d3
+ports_digest: 79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a
 ports:
   - port: resource.claim
     part: builds
@@ -121,6 +121,7 @@ ingress:
       - {kind: view, name: agentic.model.Models}
       - {kind: view, name: agentic.model.Routes}
       - {kind: view, name: agentic.principal.Principals}
+      - {kind: view, name: agentic.question.DecisionKinds}
       - {kind: view, name: agentic.question.OpenQuestions}
       - {kind: view, name: agentic.question.Questions}
       - {kind: view, name: agentic.resource.Claims}
@@ -170,6 +171,7 @@ ingress:
       - {kind: feed, name: agentic.principal.PrincipalRetired}
       - {kind: feed, name: agentic.question.AnswerNotRead}
       - {kind: feed, name: agentic.question.AnswerRevised}
+      - {kind: feed, name: agentic.question.DecisionKindRegistered}
       - {kind: feed, name: agentic.question.DefaultTaken}
       - {kind: feed, name: agentic.question.QuestionAnswered}
       - {kind: feed, name: agentic.question.QuestionAsked}

@@ -6,7 +6,7 @@ format: agenticspec-tools/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:2aed4b0703c2e494daabd51b2ececd8045571b2f3be6e3c1446f039aff2a055b
+  source_digest: sha256:0754322013c97688842f4c405b19298e8b5b4ebf926d77437383744111028f26
 ingress:
   architecture: workstation-ingress
   audience: admin
@@ -340,6 +340,15 @@ tools:
   - name: principals
     description: Principals
     operation: agentic.principal.Principals
+    annotations:
+      readOnlyHint: true
+    inputSchema:
+      additionalProperties: false
+      properties: {}
+      type: object
+  - name: decision-kinds
+    description: Decision kinds
+    operation: agentic.question.DecisionKinds
     annotations:
       readOnlyHint: true
     inputSchema:

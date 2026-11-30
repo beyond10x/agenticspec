@@ -36,7 +36,7 @@ Nothing: this block is the foundation.
 - [work](../5-work/work.md) · layer 5 · 11 references
 - [authority](../6-governance/authority.md) · layer 6 · 17 references
 - [channel](../7-collaboration/channel.md) · layer 7 · 13 references
-- [question](../7-collaboration/question.md) · layer 7 · 5 references
+- [question](../7-collaboration/question.md) · layer 7 · 9 references
 - [trigger](../7-collaboration/trigger.md) · layer 7 · 3 references
 - [resource](../8-place/resource.md) · layer 8 · 3 references
 - [runtime](../8-place/runtime.md) · layer 8 · 7 references
@@ -68,6 +68,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-contractid" />`ContractId` | an identifier or value | `uuid` |
 | <Anchor id="type-decider" />`Decider` | one of | `PermissionMode`, `Classifier`, `Hook`, `Rule`, `Delegate`, `Human`, `NotRecorded` |
 | <Anchor id="type-decisionid" />`DecisionId` | an identifier or value | `uuid` |
+| <Anchor id="type-decisionkindid" />`DecisionKindId` | an identifier or value | `uuid` |
 | <Anchor id="type-delegationid" />`DelegationId` | an identifier or value | `uuid` |
 | <Anchor id="type-deliverableid" />`DeliverableId` | an identifier or value | `uuid` |
 | <Anchor id="type-deploymentid" />`DeploymentId` | an identifier or value | `uuid` |

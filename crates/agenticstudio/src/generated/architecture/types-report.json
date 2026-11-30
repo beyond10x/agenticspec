@@ -1,12 +1,12 @@
 {
   "format": "ess-types-report/3",
-  "source_digest": "2aed4b0703c2e494daabd51b2ececd8045571b2f3be6e3c1446f039aff2a055b",
+  "source_digest": "0754322013c97688842f4c405b19298e8b5b4ebf926d77437383744111028f26",
   "input": {
     "kind": "model",
     "system": "agentic",
     "specification_version": "v1",
-    "contract_digest": "slice-sha256/2:e7c4967ee982812da520cb77a4656848845053c01d26cee81463ac740e41187b",
-    "projection_digest": "97dfb949f4f8e8537a4e9682645252eeedefc5ecd5245f0101296ed1f07e9574"
+    "contract_digest": "slice-sha256/2:f9b5ea1dce712cfb910fca01da37dacf7f8044be92f43e34f9c1b060a044dae7",
+    "projection_digest": "7741423b04f4f8c0839cc7214550cfdd5dade08739c34c5e7a2c7cb413679dc0"
   },
   "generator_version": "0.99.22",
   "target": "rust",
