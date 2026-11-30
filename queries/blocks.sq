@@ -71,6 +71,42 @@ block_received(P, Turn) :-
     block_input(P, A, _, _), seq(P, Turn, scope: agent), turn{node: Turn, agent: A},
     turn_of(Turn, P).
 
+// The agents that run in a harness session: the main agent and its sub-agents. A side call is a
+// model call of the harness outside every agent's conversation, so it has no session.
+session_agent(A) :- agent{id: A, role: Role}, Role ~ "^(Main|SubAgent)$".
+
+// agentic.harness.HarnessSession: each such agent, lifted from its first node. Parent: the agent
+// that spawned it, empty for the main agent.
+block_session(N, A, Role, Depth, Parent, Started, Ended) :-
+    agent{id: A, role: Role, depth: Depth, parent: Parent, started_at: Started, ended_at: Ended},
+    session_agent(A), S = min(S2) { cmd{agent: A, seq: S2} }, cmd{node: N, agent: A, seq: S}.
+
+// agentic.harness.Turn: each model turn of such an agent, with its usage and context size.
+block_turn(N, A, Ctx, Uncached, CacheRead, Write5m, Write1h, Output, T) :-
+    turn{node: N, agent: A, ctx: Ctx, uncached: Uncached, cache_read: CacheRead,
+         write_5m: Write5m, write_1h: Write1h, output: Output},
+    session_agent(A), at(N, T).
+
+// agentic.harness.ToolCall: each tool call of such an agent, in the state its record shows:
+// Denied when refused, Completed or Failed by its result, Requested when neither a decision nor
+// a result is recorded. Verdict and decider are empty when no decision is recorded.
+block_call(N, A, I, State, Verdict, Decider, Bytes, Digest, T) :-
+    call{node: N, id: I, agent: A, bytes: Bytes, digest: Digest}, session_agent(A),
+    call_state(I, State), call_verdict(I, Verdict, Decider), at(N, T).
+
+decided_call(I) :- decided{call: I}.
+call_state(I, "Denied") :- refused_call(I).
+call_state(I, "Completed") :- completed{call: I, ok: true}, !refused_call(I).
+call_state(I, "Failed") :- completed{call: I, ok: false}, !refused_call(I).
+call_state(I, "Requested") :- call{id: I}, !decided_call(I), !done_call(I).
+call_verdict(I, "Allow", D) :- decided{call: I, decision: "Accept", decider: D}.
+call_verdict(I, "Deny", D) :- decided{call: I, decision: "Refuse", decider: D}.
+call_verdict(I, "", "") :- call{id: I}, !decided_call(I).
+
+// The result of a call that ran: its output.
+block_output(I, Bytes, Digest) :-
+    completed{call: I, bytes: Bytes, digest: Digest}, !refused_call(I).
+
 // agentic.resource.Claim: no relation of the session IR records a claim on a pool, so no rule
 // writes one, and the lift reports the entity as not observable.
 
@@ -81,3 +117,6 @@ block_received(P, Turn) :-
 ?- block_message(Node, Agent, From, Call, Bytes, Digest, At).
 ?- block_input(Node, Agent, Author, At).
 ?- block_received(Node, Turn).
+?- block_session(Node, Agent, Role, Depth, Parent, StartedAt, EndedAt).
+?- block_turn(Node, Agent, Context, Uncached, CacheRead, Write5m, Write1h, Output, At).
+?- block_call(Node, Agent, Call, State, Verdict, Decider, Bytes, Digest, At).
