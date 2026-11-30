@@ -8,7 +8,7 @@ import { useRead, useWidget } from '../runtime';
 /** Rows of the view agentic.authority.Budgets over Budget, keyed by budget_id. */
 const args = defineProps<{ architecture?: string; channel: string; instance?: number; part?: string; source?: string }>();
 const client = useWidget(args);
-const r_rows = useRead('agentic.authority.Budgets', () => ({}), { channel: args['channel'], on: ['agentic.authority.BudgetExhausted', 'agentic.authority.BudgetOpened', 'agentic.authority.BudgetReset', 'agentic.authority.SpendRecorded'], coalesce: 1000 }, client);
+const r_rows = useRead('agentic.authority.Budgets', () => ({}), { channel: args['channel'], on: ['agentic.authority.BudgetExhausted', 'agentic.authority.BudgetOpened', 'agentic.authority.BudgetOverran', 'agentic.authority.BudgetReset', 'agentic.authority.SpendRecorded'], coalesce: 1000 }, client);
 const fields_rows: FieldDef[] = [
   { field: 'budget_id', label: 'Budget id', as: 'text' },
   { field: 'owner_kind', label: 'Owner kind', as: 'badge' },
@@ -18,6 +18,10 @@ const fields_rows: FieldDef[] = [
   { field: 'window_start', label: 'Window start', as: 'timestamp' },
   { field: 'limit', label: 'Limit', as: 'number' },
   { field: 'spent', label: 'Spent', as: 'number' },
+  { field: 'timezone', label: 'Timezone', as: 'text' },
+  { field: 'parent', label: 'Parent', as: 'text' },
+  { field: 'enforced_by', label: 'Enforced by', as: 'text' },
+  { field: 'overrun_total', label: 'Overrun total', as: 'number' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

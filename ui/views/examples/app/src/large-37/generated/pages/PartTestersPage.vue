@@ -10,6 +10,7 @@ import AgenticAuthorityBudgets from '../widgets/AgenticAuthorityBudgets.vue';
 import AgenticAuthorityDecisions from '../widgets/AgenticAuthorityDecisions.vue';
 import AgenticAuthorityGrants from '../widgets/AgenticAuthorityGrants.vue';
 import AgenticAuthorityOpenApprovals from '../widgets/AgenticAuthorityOpenApprovals.vue';
+import AgenticAuthorityReservations from '../widgets/AgenticAuthorityReservations.vue';
 import AgenticChannelChannelEvents from '../widgets/AgenticChannelChannelEvents.vue';
 import AgenticChannelChannelMessages from '../widgets/AgenticChannelChannelMessages.vue';
 import AgenticChannelChannelPosts from '../widgets/AgenticChannelChannelPosts.vue';
@@ -122,6 +123,9 @@ const shell = useShell();
           </KitPanel>
           <KitPanel name="authority_open_approvals" title="Open approvals" collapsible>
             <AgenticAuthorityOpenApprovals :architecture="'large-37'" :channel="'level'" :part="'testers'" />
+          </KitPanel>
+          <KitPanel name="authority_reservations" title="Reservations" collapsible>
+            <AgenticAuthorityReservations :architecture="'large-37'" :channel="'level'" :part="'testers'" />
           </KitPanel>
         </KitStack>
       </KitPanel>

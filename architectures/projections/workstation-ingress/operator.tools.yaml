@@ -6,7 +6,7 @@ format: agenticspec-tools/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:5f4c6aaee552e24c80049ed7b3de504c585d7c778c849618388c822464c4696c
+  source_digest: sha256:e8633867b154a49ed3fa9961c23be0c22355d7abfa6d3114b476d40c7f6367bd
 ingress:
   architecture: workstation-ingress
   audience: admin

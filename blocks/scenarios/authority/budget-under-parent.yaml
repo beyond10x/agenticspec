@@ -1,0 +1,70 @@
+# A monthly money budget of 10 USD is the parent of a budget of 3 USD, which opens under it. A
+# budget of 12 USD under the same parent asks for more than the parent holds and is refused; no
+# budget opens for it.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: budget-under-parent
+summary: A child budget opens under a parent whose limit is not below its own, and one above its parent's limit is refused.
+
+arrange:
+  - instance: parent
+    entity: agentic.authority.Budget
+  - instance: child
+    entity: agentic.authority.Budget
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.authority.OpenBudget
+    actor: agentic.authority.Steward
+    input:
+      owner_kind: Principal
+      owner_id: 00000000-0000-4000-8000-00000000b411
+      resource: Money
+      window: Month
+      limit: 10000000
+      at: 2026-11-28T09:00:00Z
+    outcome: opened
+    capture: {instance: parent, event: agentic.authority.BudgetOpened, field: budget_id}
+
+  - at: 2026-11-28T09:00:01Z
+    command: agentic.authority.OpenBudget
+    actor: agentic.authority.Steward
+    input:
+      owner_kind: Process
+      owner_id: 00000000-0000-4000-8000-00000000b412
+      resource: Money
+      window: Month
+      limit: 3000000
+      parent: {$instance: parent}
+      at: 2026-11-28T09:00:01Z
+    outcome: opened
+    capture: {instance: child, event: agentic.authority.BudgetOpened, field: budget_id}
+
+  - at: 2026-11-28T09:00:02Z
+    command: agentic.authority.OpenBudget
+    actor: agentic.authority.Steward
+    input:
+      owner_kind: Process
+      owner_id: 00000000-0000-4000-8000-00000000b413
+      resource: Money
+      window: Month
+      limit: 12000000
+      parent: {$instance: parent}
+      at: 2026-11-28T09:00:02Z
+    outcome: child-over-parent
+    error:
+      name: agentic.authority.ChildOverParent
+    no_events: [agentic.authority.BudgetOpened]
+
+assert:
+  - view: agentic.authority.Budgets
+    contains:
+      budget_id: {$instance: child}
+      parent: {$instance: parent}
+      limit: 3000000
+      state: Open
+  - view: agentic.authority.Budgets
+    contains:
+      budget_id: {$instance: parent}
+      limit: 10000000
+      state: Open

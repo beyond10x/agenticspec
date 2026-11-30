@@ -44,7 +44,11 @@
       "agentic.authority.DenyRequest"
     ],
     "agentic.authority.Meter": [
+      "agentic.authority.BookReservation",
+      "agentic.authority.RecordOverrun",
       "agentic.authority.RecordSpend",
+      "agentic.authority.ReleaseReservation",
+      "agentic.authority.ReserveSpend",
       "agentic.authority.ResetBudget"
     ],
     "agentic.authority.Steward": [
@@ -386,12 +390,16 @@
     "agentic.authority": {
       "commands": {
         "agentic.authority.ApproveDecision": "report",
+        "agentic.authority.BookReservation": "report",
         "agentic.authority.DecideRequest": "intent",
         "agentic.authority.DenyRequest": "intent",
         "agentic.authority.GrantAuthority": "configuration",
         "agentic.authority.OpenBudget": "intent",
+        "agentic.authority.RecordOverrun": "report",
         "agentic.authority.RecordSpend": "report",
         "agentic.authority.RejectDecision": "report",
+        "agentic.authority.ReleaseReservation": "report",
+        "agentic.authority.ReserveSpend": "intent",
         "agentic.authority.ResetBudget": "report",
         "agentic.authority.RevokeGrant": "administration"
       },
@@ -400,17 +408,22 @@
         "agentic.authority.ApprovalRejected",
         "agentic.authority.BudgetExhausted",
         "agentic.authority.BudgetOpened",
+        "agentic.authority.BudgetOverran",
         "agentic.authority.BudgetReset",
         "agentic.authority.DecisionRecorded",
         "agentic.authority.GrantIssued",
         "agentic.authority.GrantRevoked",
-        "agentic.authority.SpendRecorded"
+        "agentic.authority.ReservationBooked",
+        "agentic.authority.ReservationReleased",
+        "agentic.authority.SpendRecorded",
+        "agentic.authority.SpendReserved"
       ],
       "views": [
         "agentic.authority.Budgets",
         "agentic.authority.Decisions",
         "agentic.authority.Grants",
-        "agentic.authority.OpenApprovals"
+        "agentic.authority.OpenApprovals",
+        "agentic.authority.Reservations"
       ]
     },
     "agentic.channel": {
@@ -1120,8 +1133,9 @@
       "intent_event": "agentic.authority.BudgetOpened",
       "kind": "Outbound",
       "name": "authority.budget",
-      "protocol": "OpenBudget (RecordSpend | RecordSpend ResetBudget | ResetBudget)* RecordSpend",
+      "protocol": "OpenBudget ((RecordOverrun | RecordSpend) ResetBudget | RecordSpend | ResetBudget)* (RecordOverrun | RecordSpend)",
       "reports": [
+        "agentic.authority.RecordOverrun",
         "agentic.authority.RecordSpend",
         "agentic.authority.ResetBudget"
       ],
@@ -1138,6 +1152,18 @@
         "agentic.authority.RejectDecision"
       ],
       "waiting_state": "agentic.authority.Decision.Recorded"
+    },
+    {
+      "block": "authority",
+      "intent_event": "agentic.authority.SpendReserved",
+      "kind": "Outbound",
+      "name": "authority.reservation",
+      "protocol": "ReserveSpend (BookReservation | ReleaseReservation)",
+      "reports": [
+        "agentic.authority.BookReservation",
+        "agentic.authority.ReleaseReservation"
+      ],
+      "waiting_state": "agentic.authority.Reservation.Reserved"
     },
     {
       "block": "channel",
@@ -1577,5 +1603,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "e37cae0170b2ad3e2158f980bfcf404f8db16a0c65736782480173b0a22203a5"
+  "sources_sha256": "01547924b755c5a0b5ce209abdee05c35dfd80c93cfec124a52ce63a03e02c52"
 }

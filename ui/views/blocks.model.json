@@ -457,6 +457,25 @@
         "display": "Approve a pending decision"
       }
     },
+    "agentic.authority.BookReservation": {
+      "input": [
+        {
+          "name": "reservation_id"
+        },
+        {
+          "name": "booked"
+        },
+        {
+          "name": "basis"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Book a reservation"
+      }
+    },
     "agentic.authority.DecideRequest": {
       "input": [
         {
@@ -631,11 +650,36 @@
           "name": "limit"
         },
         {
+          "name": "timezone"
+        },
+        {
+          "name": "parent"
+        },
+        {
+          "name": "enforced_by"
+        },
+        {
           "name": "at"
         }
       ],
       "naming": {
         "display": "Open a budget"
+      }
+    },
+    "agentic.authority.RecordOverrun": {
+      "input": [
+        {
+          "name": "budget_id"
+        },
+        {
+          "name": "spent_total"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Record an overrun"
       }
     },
     "agentic.authority.RecordSpend": {
@@ -671,6 +715,38 @@
       ],
       "naming": {
         "display": "Reject a pending decision"
+      }
+    },
+    "agentic.authority.ReleaseReservation": {
+      "input": [
+        {
+          "name": "reservation_id"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Release a reservation"
+      }
+    },
+    "agentic.authority.ReserveSpend": {
+      "input": [
+        {
+          "name": "budget_id"
+        },
+        {
+          "name": "step"
+        },
+        {
+          "name": "amount"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Reserve spend"
       }
     },
     "agentic.authority.ResetBudget": {
@@ -3935,6 +4011,7 @@
     "agentic.authority.Budget": {},
     "agentic.authority.Decision": {},
     "agentic.authority.Grant": {},
+    "agentic.authority.Reservation": {},
     "agentic.channel.Channel": {},
     "agentic.channel.EventPost": {},
     "agentic.channel.Message": {},
@@ -4289,7 +4366,8 @@
           "Principal",
           "AgentRevision",
           "Run",
-          "Route"
+          "Route",
+          "Process"
         ]
       }
     },
@@ -4328,6 +4406,23 @@
         "variants": [
           "Active",
           "Revoked"
+        ]
+      }
+    },
+    "agentic.authority.Reservation.State": {
+      "body": {
+        "variants": [
+          "Booked",
+          "Released",
+          "Reserved"
+        ]
+      }
+    },
+    "agentic.authority.SpendBasis": {
+      "body": {
+        "variants": [
+          "Measured",
+          "Reservation"
         ]
       }
     },
@@ -5647,6 +5742,9 @@
     },
     "agentic.authority.OpenApprovals": {
       "source": "agentic.authority.Decision"
+    },
+    "agentic.authority.Reservations": {
+      "source": "agentic.authority.Reservation"
     },
     "agentic.channel.ChannelEvents": {
       "source": "agentic.channel.EventPost"

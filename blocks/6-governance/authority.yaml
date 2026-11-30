@@ -4,8 +4,11 @@ summary: >-
   What may happen. A grant lets a principal or an agent revision perform an action class on a scope
   until it expires, as a standing permission, a standing approval requirement or a standing
   prohibition, with its conditions and exclusions; a budget caps tokens, money, wall time, tool
-  calls or model calls of a principal, an agent revision, a run or a route, for its whole life or
-  per call, day or month, and a reset opens its next window; a decision answers one request with a verdict, who decided, under which delegation and
+  calls or model calls of a principal, an agent revision, a run, a route or a process, for its
+  whole life or per call, day or month in its timezone, under a parent budget when it names one,
+  and a reset opens its next window; a reservation holds an amount of a budget before a paid step
+  and is booked or released after it, and a cost already paid past a limit is recorded as an
+  overrun; a decision answers one request with a verdict, who decided, under which delegation and
   on which grant. Default deny: a request no grant
   covers is refused with a named error, never allowed by silence.
 
@@ -24,12 +27,13 @@ types:
 
   - name: agentic.authority.BudgetOwnerKind
     kind: enum
-    variants: [Principal, AgentRevision, Run, Route]
+    variants: [Principal, AgentRevision, Run, Route, Process]
     naming:
       summary: >-
         What a budget caps: everything a principal or an agent revision spends, one run of
-        agentic.work, or one route of agentic.model (the starts of a Managed server behind it
-        included). The identifier is a plain Uuid beside this kind, as for SubjectKind.
+        agentic.work, one route of agentic.model (the starts of a Managed server behind it
+        included), or one process of agentic.process. The identifier is a plain Uuid beside this
+        kind, as for SubjectKind.
 
   - name: agentic.authority.BudgetWindow
     kind: enum
@@ -37,10 +41,10 @@ types:
     naming:
       summary: >-
         The period a budget's limit holds for: the whole life of its owner, one call, one
-        calendar day or one calendar month. A budget names the start of its current window
-        (`window_start`); the meter resets a Call, Day or Month budget when its next window opens
-        (ResetBudget), which starts a new spent count of 0. A Total budget has one window and is
-        never reset. UNMAPPED: the timezone of a day is not stated (consumer gap G3).
+        calendar day or one calendar month, a day and a month in the budget's timezone (UTC when
+        it names none). A budget names the start of its current window (`window_start`); the meter
+        resets a Call, Day or Month budget when its next window opens (ResetBudget), which starts a
+        new spent count of 0. A Total budget has one window and is never reset.
 
   - name: agentic.authority.Act
     kind: enum
@@ -60,6 +64,14 @@ types:
         in milliseconds, ToolCalls in tool calls, ModelCalls in model calls (inferences of
         agentic.model, one per request). UNMAPPED: the unit per resource is a convention of this
         description; no type carries it.
+
+  - name: agentic.authority.SpendBasis
+    kind: enum
+    variants: [Measured, Reservation]
+    naming:
+      summary: >-
+        What a booked amount rests on: the cost measured once the step ran, or the amount reserved
+        before it, when nothing measured the step.
 
   - name: agentic.authority.ApproverRule
     kind: enum
@@ -164,7 +176,11 @@ entities:
       summary: >-
         A limit on one resource for one owner, and what was spent against it in the current
         window. Spent never passes the limit; a budget at its limit is Exhausted, which a Total
-        budget stays and a windowed budget leaves when a reset opens its next window.
+        budget stays and a windowed budget leaves when a reset opens its next window. A cost
+        already paid past the limit is recorded as the budget's overrun, not as spent. A budget
+        may sit under a parent budget whose limit is not below its own. UNMAPPED: a child's spend
+        is not counted in its parent's spent, and the limits of a parent's children are not
+        summed against the parent's; either adds two stored values, which no guard states.
     identity:
       name: budget_id
       type: agentic.shared.BudgetId
@@ -173,6 +189,9 @@ entities:
         type: agentic.authority.BudgetOwnerKind
       - name: owner_id
         type: Uuid
+        summary: >-
+          The identifier of the owner, as owner_kind says: a PrincipalId, an AgentRevisionId, a
+          RunId, a RouteId or a ProcessId.
       - name: resource
         type: agentic.authority.BudgetResource
       - name: window
@@ -186,6 +205,28 @@ entities:
         type: Integer
       - name: spent
         type: Integer
+      - name: timezone
+        type: Optional<String>
+        summary: >-
+          The IANA zone name (Europe/Berlin) whose calendar a Day or Month window follows; absent,
+          UTC. UNMAPPED: nothing checks that it names a real zone; the meter that reads it does.
+      - name: parent
+        type: Optional<agentic.shared.BudgetId>
+        summary: The budget this one sits under; its limit is not below this budget's.
+      - name: enforced_by
+        type: Optional<agentic.shared.Name>
+        summary: The part that holds the cap, such as a gateway, by name.
+      - name: overrun_total
+        type: Optional<Integer>
+        summary: >-
+          The total the meter reported past the limit, for a cost already paid (RecordOverrun);
+          spent keeps the last total within the limit. A reset leaves it as the last overrun.
+    relations:
+      - name: parent_budget
+        kind: references
+        target: agentic.authority.Budget
+        cardinality: one
+        via: parent
     invariants:
       - spent >= 0
       - limit >= 0
@@ -204,6 +245,55 @@ entities:
         - name: reset
           from: [Open, Exhausted]
           to: Open
+
+  - name: agentic.authority.Reservation
+    naming:
+      summary: >-
+        Money, or another resource, reserved against a budget before a paid step runs, then booked
+        at what the step cost or released when it did not run. Amounts are in the budget's unit
+        (micro-USD for Money). The meter's RecordSpend still records the budget's total.
+        UNMAPPED: a reservation past the budget's headroom (spent plus the open reservations plus
+        the amount, over the limit) is not refused; that adds stored values, which no guard
+        states.
+    identity:
+      name: reservation_id
+      type: agentic.shared.ReservationId
+    fields:
+      - name: budget_id
+        type: agentic.shared.BudgetId
+      - name: step
+        type: String
+        summary: The paid step the amount is reserved for.
+      - name: reserved
+        type: Integer
+      - name: booked
+        type: Optional<Integer>
+        summary: The amount booked once the step ran; absent while reserved and once released.
+      - name: basis
+        type: Optional<agentic.authority.SpendBasis>
+        summary: What the booked amount rests on.
+      - name: reserved_at
+        type: Timestamp
+      - name: ended_at
+        type: Optional<Timestamp>
+        summary: When the reservation was booked or released.
+    relations:
+      - name: budget
+        kind: references
+        target: agentic.authority.Budget
+        cardinality: one
+        via: budget_id
+    lifecycle:
+      initial: Reserved
+      states: [Reserved, Booked, Released]
+      terminal: [Booked, Released]
+      transitions:
+        - name: book
+          from: [Reserved]
+          to: Booked
+        - name: release
+          from: [Reserved]
+          to: Released
 
   - name: agentic.authority.Decision
     naming:
@@ -323,6 +413,7 @@ actors:
       - agentic.authority.DenyRequest
       - agentic.authority.Grants
       - agentic.authority.Budgets
+      - agentic.authority.Reservations
       - agentic.authority.Decisions
       - agentic.authority.OpenApprovals
 
@@ -338,6 +429,7 @@ actors:
       - agentic.authority.RejectDecision
       - agentic.authority.Grants
       - agentic.authority.Budgets
+      - agentic.authority.Reservations
       - agentic.authority.Decisions
       - agentic.authority.OpenApprovals
 
@@ -347,8 +439,13 @@ actors:
       summary: What observes consumption and reports it against a budget.
     may:
       - agentic.authority.RecordSpend
+      - agentic.authority.RecordOverrun
       - agentic.authority.ResetBudget
+      - agentic.authority.ReserveSpend
+      - agentic.authority.BookReservation
+      - agentic.authority.ReleaseReservation
       - agentic.authority.Budgets
+      - agentic.authority.Reservations
 
 errors:
   - name: agentic.authority.GrantAlreadyExpired
@@ -411,6 +508,33 @@ errors:
         type: agentic.shared.BudgetId
       - name: window_start
         type: Timestamp
+
+  - name: agentic.authority.ChildOverParent
+    summary: A budget under a parent caps no more than its parent; the limit asked for is above the parent's.
+    fields:
+      - name: parent
+        type: agentic.shared.BudgetId
+      - name: limit
+        type: Integer
+
+  - name: agentic.authority.NoOverrun
+    summary: The reported total is not past the budget's limit, so it is spend (RecordSpend), not an overrun.
+    fields:
+      - name: budget_id
+        type: agentic.shared.BudgetId
+      - name: spent_total
+        type: Integer
+
+  - name: agentic.authority.ReservationNotFound
+    fields:
+      - name: reservation_id
+        type: agentic.shared.ReservationId
+
+  - name: agentic.authority.ReservationStateConflict
+    summary: The reservation is no longer Reserved; it was booked or released.
+    fields:
+      - name: state
+        type: agentic.authority.Reservation.State
 
   - name: agentic.authority.NoGrantCovers
     summary: >-
@@ -647,6 +771,15 @@ commands:
         type: agentic.authority.BudgetWindow
       - name: limit
         type: Integer
+      - name: timezone
+        type: Optional<String>
+        summary: The IANA zone name a Day or Month window follows; left out, UTC.
+      - name: parent
+        type: Optional<agentic.shared.BudgetId>
+        summary: The budget this one sits under, when it sits under one.
+      - name: enforced_by
+        type: Optional<agentic.shared.Name>
+        summary: The part that holds the cap, such as a gateway, when one does.
       - name: at
         type: Timestamp
     outcomes:
@@ -655,6 +788,22 @@ commands:
         error: agentic.authority.NegativeLimit
         payload:
           agentic.authority.NegativeLimit:
+            limit: input.limit
+      - name: no-such-parent
+        when_related: {via: input.parent, exists: false}
+        error: agentic.authority.BudgetNotFound
+        payload:
+          agentic.authority.BudgetNotFound:
+            budget_id: input.parent
+        summary: >-
+          A parent named and never opened is refused. A budget that names no parent meets neither
+          this refusal nor child-over-parent.
+      - name: child-over-parent
+        when_related: {via: input.parent, predicate: limit < input.limit}
+        error: agentic.authority.ChildOverParent
+        payload:
+          agentic.authority.ChildOverParent:
+            parent: input.parent
             limit: input.limit
       - name: opened
         creates: agentic.authority.Budget
@@ -667,6 +816,9 @@ commands:
           window_start: input.at
           limit: input.limit
           spent: 0
+          timezone: input.timezone
+          parent: input.parent
+          enforced_by: input.enforced_by
         emits:
           - agentic.authority.BudgetOpened
         payload:
@@ -678,6 +830,9 @@ commands:
             window: input.window
             window_start: input.at
             limit: input.limit
+            timezone: input.timezone
+            parent: input.parent
+            enforced_by: input.enforced_by
             at: input.at
 
   - name: agentic.authority.RecordSpend
@@ -754,6 +909,59 @@ commands:
           agentic.authority.BudgetStateConflict:
             state: {subject: state}
 
+  - name: agentic.authority.RecordOverrun
+    naming:
+      wire: record-overrun
+      display: Record an overrun
+      summary: >-
+        The meter reports a total past the limit of an Open budget, for a cost already paid, such
+        as a call admitted with 1 left that cost 10. The budget is Exhausted and records the total
+        as its overrun; spent keeps the last total within the limit. RecordSpend still refuses a
+        total past the limit before a call is admitted.
+    input:
+      - name: budget_id
+        type: agentic.shared.BudgetId
+      - name: spent_total
+        type: Integer
+      - name: at
+        type: Timestamp
+    outcomes:
+      - name: no-such-budget
+        unknown_instance: true
+        error: agentic.authority.BudgetNotFound
+        payload:
+          agentic.authority.BudgetNotFound:
+            budget_id: input.budget_id
+      - name: no-overrun
+        when_subject: {predicate: input.spent_total <= limit}
+        error: agentic.authority.NoOverrun
+        payload:
+          agentic.authority.NoOverrun:
+            budget_id: input.budget_id
+            spent_total: input.spent_total
+      - name: overran
+        moves: agentic.authority.Budget.exhaust
+        instance: budget_id
+        sets:
+          overrun_total: input.spent_total
+        emits:
+          - agentic.authority.BudgetOverran
+          - agentic.authority.BudgetExhausted
+        payload:
+          agentic.authority.BudgetOverran:
+            budget_id: input.budget_id
+            spent_total: input.spent_total
+            at: input.at
+          agentic.authority.BudgetExhausted:
+            budget_id: input.budget_id
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.authority.BudgetStateConflict
+        payload:
+          agentic.authority.BudgetStateConflict:
+            state: {subject: state}
+
   - name: agentic.authority.ResetBudget
     naming:
       wire: reset-budget
@@ -761,7 +969,7 @@ commands:
       summary: >-
         The meter opens the next window of a Call, Day or Month budget: the budget names the new
         window's start, its spent count is 0, and an Exhausted budget is Open again. Which instant
-        a window opens at is the meter's (the timezone of a day is not stated).
+        a window opens at is the meter's, by the budget's timezone (UTC when it names none).
     input:
       - name: budget_id
         type: agentic.shared.BudgetId
@@ -802,6 +1010,126 @@ commands:
             budget_id: input.budget_id
             window_start: input.window_start
             at: input.at
+
+  - name: agentic.authority.ReserveSpend
+    naming:
+      wire: reserve-spend
+      display: Reserve spend
+      summary: >-
+        The meter reserves an amount of a budget before a paid step runs. UNMAPPED: a reservation
+        past the budget's headroom is not refused (see Reservation).
+    input:
+      - name: budget_id
+        type: agentic.shared.BudgetId
+      - name: step
+        type: String
+      - name: amount
+        type: Integer
+      - name: at
+        type: Timestamp
+    outcomes:
+      - name: no-such-budget
+        when_related: {via: input.budget_id, exists: false}
+        error: agentic.authority.BudgetNotFound
+        payload:
+          agentic.authority.BudgetNotFound:
+            budget_id: input.budget_id
+      - name: reserved
+        creates: agentic.authority.Reservation
+        instance: reservation_id
+        sets:
+          budget_id: input.budget_id
+          step: input.step
+          reserved: input.amount
+          reserved_at: input.at
+        emits:
+          - agentic.authority.SpendReserved
+        payload:
+          agentic.authority.SpendReserved:
+            reservation_id: {generated: true}
+            budget_id: input.budget_id
+            reserved: input.amount
+            at: input.at
+
+  - name: agentic.authority.BookReservation
+    naming:
+      wire: book-reservation
+      display: Book a reservation
+      summary: >-
+        The step ran: the meter books what it cost, measured or, when nothing measured it, the
+        amount reserved. The meter's RecordSpend still records the budget's total.
+    input:
+      - name: reservation_id
+        type: agentic.shared.ReservationId
+      - name: booked
+        type: Integer
+      - name: basis
+        type: agentic.authority.SpendBasis
+      - name: at
+        type: Timestamp
+    outcomes:
+      - name: no-such-reservation
+        unknown_instance: true
+        error: agentic.authority.ReservationNotFound
+        payload:
+          agentic.authority.ReservationNotFound:
+            reservation_id: input.reservation_id
+      - name: booked
+        moves: agentic.authority.Reservation.book
+        instance: reservation_id
+        sets:
+          booked: input.booked
+          basis: input.basis
+          ended_at: input.at
+        emits:
+          - agentic.authority.ReservationBooked
+        payload:
+          agentic.authority.ReservationBooked:
+            reservation_id: input.reservation_id
+            booked: input.booked
+            basis: input.basis
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.authority.ReservationStateConflict
+        payload:
+          agentic.authority.ReservationStateConflict:
+            state: {subject: state}
+
+  - name: agentic.authority.ReleaseReservation
+    naming:
+      wire: release-reservation
+      display: Release a reservation
+      summary: The step did not run; the meter releases what was reserved for it.
+    input:
+      - name: reservation_id
+        type: agentic.shared.ReservationId
+      - name: at
+        type: Timestamp
+    outcomes:
+      - name: no-such-reservation
+        unknown_instance: true
+        error: agentic.authority.ReservationNotFound
+        payload:
+          agentic.authority.ReservationNotFound:
+            reservation_id: input.reservation_id
+      - name: released
+        moves: agentic.authority.Reservation.release
+        instance: reservation_id
+        sets:
+          ended_at: input.at
+        emits:
+          - agentic.authority.ReservationReleased
+        payload:
+          agentic.authority.ReservationReleased:
+            reservation_id: input.reservation_id
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.authority.ReservationStateConflict
+        payload:
+          agentic.authority.ReservationStateConflict:
+            state: {subject: state}
 
   - name: agentic.authority.DecideRequest
     naming:
@@ -1281,6 +1609,9 @@ events:
       - {name: window, type: agentic.authority.BudgetWindow}
       - {name: window_start, type: Timestamp}
       - {name: limit, type: Integer}
+      - {name: timezone, type: "Optional<String>"}
+      - {name: parent, type: "Optional<agentic.shared.BudgetId>"}
+      - {name: enforced_by, type: "Optional<agentic.shared.Name>"}
       - {name: at, type: Timestamp}
 
   - name: agentic.authority.BudgetReset
@@ -1298,6 +1629,31 @@ events:
   - name: agentic.authority.BudgetExhausted
     fields:
       - {name: budget_id, type: agentic.shared.BudgetId}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.authority.BudgetOverran
+    fields:
+      - {name: budget_id, type: agentic.shared.BudgetId}
+      - {name: spent_total, type: Integer}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.authority.SpendReserved
+    fields:
+      - {name: reservation_id, type: agentic.shared.ReservationId}
+      - {name: budget_id, type: agentic.shared.BudgetId}
+      - {name: reserved, type: Integer}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.authority.ReservationBooked
+    fields:
+      - {name: reservation_id, type: agentic.shared.ReservationId}
+      - {name: booked, type: Integer}
+      - {name: basis, type: agentic.authority.SpendBasis}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.authority.ReservationReleased
+    fields:
+      - {name: reservation_id, type: agentic.shared.ReservationId}
       - {name: at, type: Timestamp}
 
   - name: agentic.authority.DecisionRecorded
@@ -1373,10 +1729,31 @@ views:
       - {name: window_start, type: Timestamp}
       - {name: limit, type: Integer}
       - {name: spent, type: Integer}
+      - {name: timezone, type: "Optional<String>"}
+      - {name: parent, type: "Optional<agentic.shared.BudgetId>"}
+      - {name: enforced_by, type: "Optional<agentic.shared.Name>"}
+      - {name: overrun_total, type: "Optional<Integer>"}
       - {name: state, type: agentic.authority.Budget.State}
     naming:
       wire: budgets
       display: Budgets
+
+  - name: agentic.authority.Reservations
+    source: agentic.authority.Reservation
+    consistency: read_your_writes
+    fields:
+      - {name: reservation_id, type: agentic.shared.ReservationId}
+      - {name: budget_id, type: agentic.shared.BudgetId}
+      - {name: step, type: String}
+      - {name: reserved, type: Integer}
+      - {name: booked, type: "Optional<Integer>"}
+      - {name: basis, type: "Optional<agentic.authority.SpendBasis>"}
+      - {name: reserved_at, type: Timestamp}
+      - {name: ended_at, type: "Optional<Timestamp>"}
+      - {name: state, type: agentic.authority.Reservation.State}
+    naming:
+      wire: reservations
+      display: Reservations
 
   - name: agentic.authority.Decisions
     source: agentic.authority.Decision

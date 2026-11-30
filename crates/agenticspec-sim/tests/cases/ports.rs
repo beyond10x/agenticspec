@@ -141,7 +141,7 @@ fn the_committed_ports_carry_the_runtime_ui_interface_as_five_interface_ports() 
         ["NotFound", "Rows", "Unauthenticated", "ViewNotServed"]
     );
     assert_interface(&file.ports);
-    assert_eq!(file.ports.len(), 43);
+    assert_eq!(file.ports.len(), 44);
 }
 
 /// An event the runtime publishes on an event channel waits until one subscription of a queue
@@ -158,6 +158,26 @@ fn the_committed_ports_carry_the_event_post_of_an_event_channel() {
     assert_eq!(
         post.reports,
         ["agentic.channel.ExpireEvent", "agentic.channel.TakeEvent"]
+    );
+}
+
+/// Money reserved before a paid step waits in Reserved until the meter books or releases it: an
+/// Outbound port of the authority block, opened by the reservation.
+#[test]
+fn the_committed_ports_carry_the_reservation_of_a_budget() {
+    let file = committed();
+    let reservation = file.port("authority.reservation").unwrap();
+    assert_eq!(reservation.kind, Kind::Outbound);
+    assert_eq!(
+        reservation.protocol.to_string(),
+        "ReserveSpend (BookReservation | ReleaseReservation)"
+    );
+    assert_eq!(
+        reservation.reports,
+        [
+            "agentic.authority.BookReservation",
+            "agentic.authority.ReleaseReservation"
+        ]
     );
 }
 

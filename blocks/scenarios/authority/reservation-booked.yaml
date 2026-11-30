@@ -1,0 +1,63 @@
+# Before a paid step runs, the meter reserves 0.50 USD of a 10 USD budget for it. The step ran and
+# cost 0.62 USD as measured, so the reservation is booked at that amount.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: reservation-booked
+summary: Money reserved before a paid step is booked at the measured cost once the step ran.
+
+arrange:
+  - instance: budget
+    entity: agentic.authority.Budget
+  - instance: reservation
+    entity: agentic.authority.Reservation
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.authority.OpenBudget
+    actor: agentic.authority.Steward
+    input:
+      owner_kind: Process
+      owner_id: 00000000-0000-4000-8000-00000000b431
+      resource: Money
+      window: Total
+      limit: 10000000
+      at: 2026-11-28T09:00:00Z
+    outcome: opened
+    capture: {instance: budget, event: agentic.authority.BudgetOpened, field: budget_id}
+
+  - at: 2026-11-28T09:00:01Z
+    command: agentic.authority.ReserveSpend
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: budget}
+      step: summarize
+      amount: 500000
+      at: 2026-11-28T09:00:01Z
+    outcome: reserved
+    capture: {instance: reservation, event: agentic.authority.SpendReserved, field: reservation_id}
+    events:
+      - event: agentic.authority.SpendReserved
+        payload:
+          budget_id: {$instance: budget}
+          reserved: 500000
+          at: 2026-11-28T09:00:01Z
+
+  - at: 2026-11-28T09:00:05Z
+    command: agentic.authority.BookReservation
+    actor: agentic.authority.Meter
+    input:
+      reservation_id: {$instance: reservation}
+      booked: 620000
+      basis: Measured
+      at: 2026-11-28T09:00:05Z
+    outcome: booked
+
+assert:
+  - view: agentic.authority.Reservations
+    contains:
+      reservation_id: {$instance: reservation}
+      budget_id: {$instance: budget}
+      reserved: 500000
+      booked: 620000
+      basis: Measured
+      state: Booked

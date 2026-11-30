@@ -7,6 +7,7 @@ import AgenticAuthorityBudgets from '../widgets/AgenticAuthorityBudgets.vue';
 import AgenticAuthorityDecisions from '../widgets/AgenticAuthorityDecisions.vue';
 import AgenticAuthorityGrants from '../widgets/AgenticAuthorityGrants.vue';
 import AgenticAuthorityOpenApprovals from '../widgets/AgenticAuthorityOpenApprovals.vue';
+import AgenticAuthorityReservations from '../widgets/AgenticAuthorityReservations.vue';
 
 const shell = useShell();
 </script>
@@ -25,6 +26,9 @@ const shell = useShell();
       </KitPanel>
       <KitPanel name="open_approvals" title="Open approvals" collapsible>
         <AgenticAuthorityOpenApprovals :channel="'authority'" />
+      </KitPanel>
+      <KitPanel name="reservations" title="Reservations" collapsible>
+        <AgenticAuthorityReservations :channel="'authority'" />
       </KitPanel>
     </KitStack>
   </KitShell>
