@@ -1,0 +1,8 @@
+{
+  "view": "agentic.time_source.GuardReadings",
+  "rows": [
+    {"guard_reading_id": "00000000-0000-4000-8000-0bc071250000", "guard": "guard 1", "subject": "subject 1", "answer": "Yes", "read_failure": "read failure 1", "read_at": "2026-11-20T09:05:00Z", "state": "Recorded"},
+    {"guard_reading_id": "00000000-0000-4000-8000-0bc071250001", "guard": "guard 2", "subject": "subject 2", "answer": "No", "read_at": "2026-11-20T10:05:00Z", "state": "Recorded"},
+    {"guard_reading_id": "00000000-0000-4000-8000-0bc071250002", "guard": "guard 3", "subject": "subject 3", "answer": "Unreadable", "read_failure": "read failure 3", "read_at": "2026-11-20T11:05:00Z", "state": "Recorded"}
+  ]
+}

@@ -5,6 +5,7 @@ import { KitPanel, KitShell, KitStack } from '@kit';
 import { useShell } from '../runtime';
 import AgenticWorkAssignments from '../widgets/AgenticWorkAssignments.vue';
 import AgenticWorkDeliverables from '../widgets/AgenticWorkDeliverables.vue';
+import AgenticWorkModelHolds from '../widgets/AgenticWorkModelHolds.vue';
 import AgenticWorkRuns from '../widgets/AgenticWorkRuns.vue';
 import AgenticWorkSteps from '../widgets/AgenticWorkSteps.vue';
 import AgenticWorkTasks from '../widgets/AgenticWorkTasks.vue';
@@ -20,6 +21,9 @@ const shell = useShell();
       </KitPanel>
       <KitPanel name="deliverables" title="Deliverables" collapsible>
         <AgenticWorkDeliverables :channel="'work'" />
+      </KitPanel>
+      <KitPanel name="model_holds" title="Model holds" collapsible>
+        <AgenticWorkModelHolds :channel="'work'" />
       </KitPanel>
       <KitPanel name="runs" title="Runs" collapsible>
         <AgenticWorkRuns :channel="'work'" />

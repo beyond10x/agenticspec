@@ -32,6 +32,7 @@ import AgenticTriggerTriggers from '../widgets/AgenticTriggerTriggers.vue';
 import AgenticTriggerTriggersOfRevision from '../widgets/AgenticTriggerTriggersOfRevision.vue';
 import AgenticWorkAssignments from '../widgets/AgenticWorkAssignments.vue';
 import AgenticWorkDeliverables from '../widgets/AgenticWorkDeliverables.vue';
+import AgenticWorkModelHolds from '../widgets/AgenticWorkModelHolds.vue';
 import AgenticWorkRuns from '../widgets/AgenticWorkRuns.vue';
 import AgenticWorkSteps from '../widgets/AgenticWorkSteps.vue';
 import AgenticWorkTasks from '../widgets/AgenticWorkTasks.vue';
@@ -104,6 +105,9 @@ const shell = useShell();
           </KitPanel>
           <KitPanel name="work_deliverables" title="Deliverables" collapsible>
             <AgenticWorkDeliverables :architecture="'large-37'" :channel="'level'" :part="'night'" />
+          </KitPanel>
+          <KitPanel name="work_model_holds" title="Model holds" collapsible>
+            <AgenticWorkModelHolds :architecture="'large-37'" :channel="'level'" :part="'night'" />
           </KitPanel>
           <KitPanel name="work_runs" title="Runs" collapsible>
             <AgenticWorkRuns :architecture="'large-37'" :channel="'level'" :part="'night'" />

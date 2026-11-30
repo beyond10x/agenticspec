@@ -74,6 +74,7 @@ scenarios:
   - scenarios/deployment/record-unit-replicas.yaml
   - scenarios/deployment/observe-unit-by-host.yaml
   - scenarios/deployment/no-install-while-runs-open.yaml
+  - scenarios/deployment/guard-reading-install.yaml
   - scenarios/deployment/drain-then-orphan.yaml
   - scenarios/deployment/serial-key-waits.yaml
   - scenarios/deployment/run-names-its-origin.yaml
@@ -122,6 +123,7 @@ scenarios:
   - scenarios/work/run-records-steps.yaml
   - scenarios/work/person-step-needs-a-person.yaml
   - scenarios/work/run-ends-with-declared-outcome.yaml
+  - scenarios/work/model-hold.yaml
   - scenarios/work/run-failed-at-step.yaml
   - scenarios/work/run-stopped-at-spend-cap.yaml
   - scenarios/work/person-switch-never.yaml

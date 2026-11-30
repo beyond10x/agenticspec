@@ -7,7 +7,9 @@ summary: >-
   once; a deliverable is what a run hands back, a
   proposal or an artifact (a record of an artifact store, `agentic.store`), accepted only with
   evidence, which is a list of store records. The block holds no goal text, only its
-  digest. An assignment has at most one open run (StartRun refuses a second one).
+  digest. An assignment has at most one open run (StartRun refuses a second one). A model hold on
+  a process lets its runs go on with their model steps skipped: while it stands, an Agent step of
+  a run of the process is recorded only as Skipped, until the hold is lifted.
   UNMAPPED: ending an assignment does not end its runs here (EndAssignment leaves them to the
   runtime's EndRun, RunOutcome Stopped), and a task is completed without an accepted deliverable
   (TaskEnd leaves that to the process's evaluator). Open questions for the owner.
@@ -428,6 +430,43 @@ entities:
           from: [Proposed]
           to: Rejected
 
+  # A model step is a step of kind Agent, which a harness session carries out through model calls.
+  # A Program step that calls a model is not held, nor is one action of a process alone. Lifting a
+  # hold touches no budget (agentic.authority, a higher layer): nothing reopens a budget that ran
+  # out (R150).
+  - name: agentic.work.ModelHold
+    naming:
+      summary: >-
+        A hold on the model steps of a process: while it stands, the runs of the process go on and
+        each Agent step of them is recorded only as Skipped.
+    identity:
+      name: model_hold_id
+      type: agentic.shared.ModelHoldId
+    fields:
+      - name: process_id
+        type: agentic.shared.ProcessId
+        summary: The process whose Agent steps are held.
+      - name: reason
+        type: String
+        summary: Why the model steps are held, such as a provider's outage.
+      - name: placed_at
+        type: Timestamp
+        summary: When the hold was placed.
+    relations:
+      - name: process
+        kind: references
+        target: agentic.process.Process
+        cardinality: one
+        via: process_id
+    lifecycle:
+      initial: Standing
+      states: [Standing, Lifted]
+      terminal: [Lifted]
+      transitions:
+        - name: lift
+          from: [Standing]
+          to: Lifted
+
 actors:
   - name: agentic.work.Requester
     naming:
@@ -442,10 +481,13 @@ actors:
       - agentic.work.EndAssignment
       - agentic.work.AcceptDeliverable
       - agentic.work.RejectDeliverable
+      - agentic.work.PlaceModelHold
+      - agentic.work.LiftModelHold
       - agentic.work.Tasks
       - agentic.work.Assignments
       - agentic.work.Runs
       - agentic.work.Deliverables
+      - agentic.work.ModelHolds
 
   - name: agentic.work.Worker
     naming:
@@ -613,6 +655,38 @@ errors:
     fields:
       - name: assignment_id
         type: agentic.shared.AssignmentId
+
+  - name: agentic.work.StepProcessMismatch
+    summary: The run follows a process, and the step names no process or another one; nothing was recorded.
+    fields:
+      - name: run_id
+        type: agentic.shared.RunId
+
+  - name: agentic.work.ModelStepHeld
+    summary: A model hold on the run's process stands; an Agent step is recorded only as Skipped.
+    fields:
+      - name: step_id
+        type: agentic.shared.StepId
+      - name: action
+        type: agentic.shared.Name
+
+  - name: agentic.work.ModelHoldExists
+    summary: A model hold of this identity was placed; nothing changed.
+    fields:
+      - name: model_hold_id
+        type: agentic.shared.ModelHoldId
+
+  - name: agentic.work.ModelHoldNotFound
+    summary: No model hold has this identity; nothing changed.
+    fields:
+      - name: model_hold_id
+        type: agentic.shared.ModelHoldId
+
+  - name: agentic.work.ModelHoldStateConflict
+    summary: The model hold is not in a state this command acts from.
+    fields:
+      - name: state
+        type: agentic.work.ModelHold.State
 
 commands:
   - name: agentic.work.CreateTask
@@ -1181,6 +1255,11 @@ commands:
       - name: person_switched_off
         type: Optional<Boolean>
         summary: The submitter switched the step's person approval to none for this run.
+      - name: process_id
+        type: Optional<agentic.shared.ProcessId>
+        summary: >-
+          The process the run follows, stated again by the worker; a model hold on it is read by
+          it. A run that follows a process takes a step only when it names that process.
       - name: at
         type: Timestamp
     outcomes:
@@ -1224,6 +1303,39 @@ commands:
           agentic.work.RunStateConflict:
             state: {related: {via: input.run_id, field: state}}
         summary: A run that has ended takes no further step.
+      # The hold's key is the process on the input, so the step states the run's process and this
+      # outcome holds it to the run's (R150).
+      - name: wrong-process
+        when_related:
+          via: input.run_id
+          predicate:
+            all:
+              - defined(process_id)
+              - any:
+                  - not defined(input.process_id)
+                  - process_id != input.process_id
+        error: agentic.work.StepProcessMismatch
+        payload:
+          agentic.work.StepProcessMismatch:
+            run_id: input.run_id
+        summary: A step of a run that follows a process names that process.
+      - name: model-step-held
+        when_related:
+          entity: agentic.work.ModelHold
+          where:
+            all:
+              - defined(input.process_id)
+              - process_id == input.process_id
+              - state == Standing
+              - input.kind == Agent
+              - input.result != Skipped
+          exists: true
+        error: agentic.work.ModelStepHeld
+        payload:
+          agentic.work.ModelStepHeld:
+            step_id: input.step_id
+            action: input.action
+        summary: While a model hold on the run's process stands, an Agent step is recorded only as Skipped.
       - name: recorded
         creates: agentic.work.Step
         instance: step_id
@@ -1405,6 +1517,83 @@ commands:
           agentic.work.DeliverableStateConflict:
             state: {subject: state}
 
+  - name: agentic.work.PlaceModelHold
+    naming:
+      wire: place-model-hold
+      display: Place a model hold on a process
+      summary: >-
+        The runs of the process go on, and each Agent step of them is recorded only as Skipped
+        until the hold is lifted.
+    input:
+      - name: model_hold_id
+        type: agentic.shared.ModelHoldId
+        summary: The hold's identity, named by the requester; the lift names it.
+      - name: process_id
+        type: agentic.shared.ProcessId
+        summary: The process whose Agent steps are held.
+      - name: reason
+        type: String
+        summary: Why the model steps are held, such as a provider's outage.
+      - name: at
+        type: Timestamp
+        summary: When the hold is placed.
+    outcomes:
+      - name: already-placed
+        existing_instance: true
+        error: agentic.work.ModelHoldExists
+        payload:
+          agentic.work.ModelHoldExists:
+            model_hold_id: input.model_hold_id
+        summary: A hold is placed once; a lifted hold is not placed again under its identity.
+      - name: placed
+        creates: agentic.work.ModelHold
+        instance: model_hold_id
+        sets:
+          process_id: input.process_id
+          reason: input.reason
+          placed_at: input.at
+        emits:
+          - agentic.work.ModelHoldPlaced
+        payload:
+          agentic.work.ModelHoldPlaced:
+            model_hold_id: input.model_hold_id
+            process_id: input.process_id
+            reason: input.reason
+            at: input.at
+
+  - name: agentic.work.LiftModelHold
+    naming:
+      wire: lift-model-hold
+      display: Lift a model hold
+      summary: Agent steps of the process pass again; no budget that ran out is reopened.
+    input:
+      - name: model_hold_id
+        type: agentic.shared.ModelHoldId
+      - name: at
+        type: Timestamp
+    outcomes:
+      - name: unknown
+        unknown_instance: true
+        error: agentic.work.ModelHoldNotFound
+        payload:
+          agentic.work.ModelHoldNotFound:
+            model_hold_id: input.model_hold_id
+      - name: lifted
+        moves: agentic.work.ModelHold.lift
+        instance: model_hold_id
+        emits:
+          - agentic.work.ModelHoldLifted
+        payload:
+          agentic.work.ModelHoldLifted:
+            model_hold_id: input.model_hold_id
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.work.ModelHoldStateConflict
+        payload:
+          agentic.work.ModelHoldStateConflict:
+            state: {subject: state}
+
 events:
   - name: agentic.work.TaskCreated
     fields:
@@ -1510,6 +1699,18 @@ events:
       - {name: rejected_by, type: agentic.shared.PrincipalId}
       - {name: at, type: Timestamp}
 
+  - name: agentic.work.ModelHoldPlaced
+    fields:
+      - {name: model_hold_id, type: agentic.shared.ModelHoldId}
+      - {name: process_id, type: agentic.shared.ProcessId}
+      - {name: reason, type: String}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.work.ModelHoldLifted
+    fields:
+      - {name: model_hold_id, type: agentic.shared.ModelHoldId}
+      - {name: at, type: Timestamp}
+
 views:
   - name: agentic.work.Tasks
     source: agentic.work.Task
@@ -1599,3 +1800,16 @@ views:
     naming:
       wire: deliverables
       display: Deliverables
+
+  - name: agentic.work.ModelHolds
+    source: agentic.work.ModelHold
+    consistency: read_your_writes
+    fields:
+      - {name: model_hold_id, type: agentic.shared.ModelHoldId}
+      - {name: process_id, type: agentic.shared.ProcessId}
+      - {name: reason, type: String}
+      - {name: placed_at, type: Timestamp}
+      - {name: state, type: agentic.work.ModelHold.State}
+    naming:
+      wire: model-holds
+      display: Model holds

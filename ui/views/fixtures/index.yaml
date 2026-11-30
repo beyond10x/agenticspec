@@ -17,6 +17,7 @@ views:
   agentic.store.Reads: agentic.store.Reads.json
   agentic.store.Records: agentic.store.Records.json
   agentic.store.Stores: agentic.store.Stores.json
+  agentic.time_source.GuardReadings: agentic.time_source.GuardReadings.json
   agentic.time_source.TimeReadings: agentic.time_source.TimeReadings.json
   agentic.time_source.TimeSources: agentic.time_source.TimeSources.json
   agentic.tool.ToolProviders: agentic.tool.ToolProviders.json
@@ -33,6 +34,7 @@ views:
   agentic.process.Processes: agentic.process.Processes.json
   agentic.work.Assignments: agentic.work.Assignments.json
   agentic.work.Deliverables: agentic.work.Deliverables.json
+  agentic.work.ModelHolds: agentic.work.ModelHolds.json
   agentic.work.Runs: agentic.work.Runs.json
   agentic.work.Steps: agentic.work.Steps.json
   agentic.work.Tasks: agentic.work.Tasks.json
