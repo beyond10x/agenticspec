@@ -8,8 +8,9 @@ summary: >-
   block's own enum named by `enum`, in snake case, or the words of `values`), duration (`90s`,
   `15m`, `24h`, `1d`, or a number of seconds; `min` and `max` in seconds), string (`list: true`
   takes a non-empty list of texts), part (the name
-  of another part; `list: true` takes a list of names) and shares (a map from the name of a part
-  to a number of at least 0). `default` is the value a part takes without the setting; `required:
+  of another part; `list: true` takes a list of names), shares (a map from the name of a part
+  to a number of at least 0) and windows (a window of the run, `{from, until}`, durations from
+  its start, either left out, or a non-empty list of them). `default` is the value a part takes without the setting; `required:
   true` marks a setting its block cannot do without, which a part must name (the check refuses a
   part without it, `setting_invalid`) and which has no default; `narrows`
   names the contract ports it narrows, `all` every port the part uses. `notes` (type notes) is a
@@ -184,3 +185,5 @@ blocks:
     settings:
       - {name: ref, type: string, summary: "The path of the nested architecture document, relative to this one."}
       - {name: digest, type: string, summary: "The digest of the nested document's bytes, `sha256:<hex>`."}
+      - {name: active, type: windows, summary: "When the nested architecture works: one window of the run, `{from: 0s, until: 4h}`, or a list of them, `[{until: 4h}, {from: 8h}]`. Outside its windows it is off: its parts take no task, and what they hold or have queued, and each task sent to them, goes to `handback`. Without it, it works the whole run."}
+      - {name: handback, type: part, summary: "Where the tasks of the nested architecture go while it is off, beside `active`: a part of the architecture that nests it, outside the nested one, or a border part of another nested architecture, `<part>.<border part>`. A shared channel gets them as posts, an agent that takes tasks over an `order` link as handed tasks, any other part through the backlog."}

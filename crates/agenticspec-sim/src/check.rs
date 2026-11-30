@@ -645,8 +645,73 @@ fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
             .then_some("`part` on a store with `per` naming the part it is kept for"),
         ("store", "vectors") => (s(value(&p["kind"])) != Some("semantic"))
             .then_some("supplied or made, on a store of kind semantic"),
+        (crate::nest::BLOCK, "active") => value(&p["handback"]).is_null().then_some(
+            "windows of the run, beside a `handback` naming where its tasks go while it is off",
+        ),
+        (crate::nest::BLOCK, "handback") => value(&p["active"]).is_null().then_some(
+            "the part its tasks go to while it is off, beside `active` naming when it works",
+        ),
         _ => None,
     }
+}
+
+/// The settings of a nested architecture that works only in windows of the run (`active`) and
+/// hands its tasks back while it is off (`handback`). A flattened document keeps them in the
+/// architecture's entry of `nested` (`nest::flatten`), where they are typed and paired here as
+/// [`settings`] does for a part; a part not yet resolved is typed by [`settings`]. Either way the
+/// hand-back part is a part of this document outside the nested one, or an address
+/// `<part>.<name>` of a nested part not yet resolved (its border is `nest`'s to check).
+fn module_rules(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec<Refusal> {
+    let table = crate::settings::table();
+    let block = crate::nest::BLOCK;
+    let mut out = Vec::new();
+    let flat = architecture["nested"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|e| Some((s(&e["part"])?, e, true)));
+    let unresolved = parts
+        .iter()
+        .filter(|(_, p)| p["block"] == block)
+        .map(|(n, p)| (n.as_str(), p, false));
+    for (module, e, typed_here) in flat.chain(unresolved) {
+        let invalid = |setting: &str, v: &Value, expected: String| Refusal::SettingInvalid {
+            part: module.to_string(),
+            setting: setting.to_string(),
+            value: v.to_string(),
+            expected,
+        };
+        let mut typed = true;
+        for key in crate::nest::WINDOW.iter().filter(|_| typed_here) {
+            let v = value(&e[*key]);
+            let Some(setting) = table.setting(block, key).filter(|_| !v.is_null()) else {
+                continue;
+            };
+            if let Err(expected) = setting.ty.accepts(v) {
+                typed = false;
+                out.push(invalid(key, v, expected));
+            } else if let Some(expected) = beside(block, key, v, e) {
+                out.push(invalid(key, v, expected.to_string()));
+            }
+        }
+        let Some(to) = s(value(&e["handback"])).filter(|_| typed) else {
+            continue;
+        };
+        let inside = to == module || to.starts_with(&format!("{module}."));
+        let addressed = to
+            .split_once('.')
+            .is_some_and(|(head, _)| parts.get(head).is_some_and(|p| p["block"] == block));
+        if inside || !(parts.contains_key(to) || addressed) {
+            out.push(invalid(
+                "handback",
+                value(&e["handback"]),
+                format!(
+                    "a part of the architecture that nests `{module}`, outside `{module}`; `{to}` is none"
+                ),
+            ));
+        }
+    }
+    out
 }
 
 /// The setting of a store part that says how long a record is kept.
@@ -827,6 +892,7 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
         }
     }
     out.extend(settings(architecture, parts));
+    out.extend(module_rules(architecture, parts));
     for (key, make) in [
         (
             "per",
