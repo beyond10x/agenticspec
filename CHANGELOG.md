@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
 ### Added
 
 - A time source a runtime reads without being woken by it (R166). The new block `agentic.time_source` (layer 3, capability; page `blocks/3-capability/time-source`) holds a `TimeSource` (identifier `agentic.shared.TimeSourceId`) with the kind of time it gives (`Wall`, `Simulated`) and its resolution: `RegisterTimeSource` and `RetireTimeSource` (actor `Keeper`), and `ReadTime` (actor `Reader`), which records a `TimeReading` with the time it gave and changes nothing else, refused once the source is retired. `agentic.architecture.PartKind` and `agentic.kpi.Block` have the variant `TimeSource`; a part of block `time_source` takes `kind` (`wall` by default, or `simulated`) and `resolution` (a duration, `1s` by default) and uses no port of the contract. A runtime reads it over a link carrying `read`; `agenticspec sim` starts no run from it, and the event log of `sim run --events` writes the payload field `time_read` (seconds of simulated time, the line's `t_seconds`) on each `agentic.work.RunStarted` of a part that reads a time source, declared on that event and on `agentic.work.StartRun` as an optional timestamp. `agenticspec sim check` refuses a link carrying `trigger` from a time source under `trigger_source_not_trigger` with the message "a time source is read over a read link, not a trigger source; use an `on_schedule` trigger for timed starts". Two KPIs in the catalogue: `runs_started_by_time_source` (a gate, additive) and `time_reads_per_run`. A block's docs page is named as its file (`time-source.md`).
