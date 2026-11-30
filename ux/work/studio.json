@@ -37,8 +37,9 @@
           "tolerance": 0
         },
         "bytes": {
-          "value": 343703,
-          "tolerance": 1719
+          "value": 351782,
+          "tolerance": 1759,
+          "decision": "batch m adds the generated panels of the block derivation (R130: Derivations, DerivedFrom, DerivedFromDecision) and the Dry runs panel of trigger (R131), which the studio bundles; decision D-m1, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {

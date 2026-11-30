@@ -84,7 +84,7 @@ architecture:
   sha256: sha256:434ee4ca406f0bde030ae8ad1f892115a912b87f1579e1a23884021017afb36f
 nested: {}
 contract:
-  digest: sha256:c2131f694bfd0328f017fa00d9fd6cdb86fdfaa999f3045b34ef457a66b51e18
+  digest: sha256:0dead8b1a6e403a985911073fc2e8496c392753c7faf81c716b2b25d50a9328e
   document:
     architecture: orchestrator-workers
     border: []
@@ -260,6 +260,8 @@ contract:
       - kind: feed
         name: agentic.question.AnswerNotRead
       - kind: feed
+        name: agentic.question.AnswerRevised
+      - kind: feed
         name: agentic.question.DefaultTaken
       - kind: feed
         name: agentic.question.QuestionAnswered
@@ -355,7 +357,7 @@ contract:
     - instances: 1
       part: owner
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings:
         kind: human
     - instances: 8
@@ -384,14 +386,14 @@ contract:
     - instances: 8
       part: workers
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings: {}
     - instances: 8
       part: workers
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: a4da4bb6d721bb39d22d78fe2bb946cc625302d3a5748c165fced07f2f22e584
+    ports_digest: a5e051e43b823d1eb15030e5895cbf2fca9c8b18ff17fa19d0a0a7271301cb35
 binding:
   digest: sha256:887d55908dff77fdd9648945eadcb3b1237b965309997ce0c21b84fda9b5e72f
   document:
@@ -615,4 +617,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:939b153babdbdd95c10e73207fe7019108a66f6ec4a569e27338b8a71b053b9f
+digest: sha256:c297d2a1e4cbbf3f647a180a5ab4940d138f74c8f75b3ca34be15d4f6f8408e2

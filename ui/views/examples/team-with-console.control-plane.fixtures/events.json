@@ -283,6 +283,11 @@
     {
       "architecture": "team-with-console",
       "channel": "level",
+      "event": "agentic.question.AnswerRevised"
+    },
+    {
+      "architecture": "team-with-console",
+      "channel": "level",
       "event": "agentic.question.DefaultTaken"
     },
     {

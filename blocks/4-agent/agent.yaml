@@ -47,6 +47,12 @@ types:
       - name: target
         type: agentic.agent.ModelTarget
 
+  # max_cost is held by a budget of agentic.authority with owner kind AgentRevision, resource
+  # Money and window Total whose limit is max_cost: RecordSpend refuses a total over it, and every
+  # further spend once it is exhausted (blocks/scenarios/agent/max-cost-refuses-further-spend.yaml).
+  # UNMAPPED: OpenBudget does not read max_cost from the revision (its owner_id is a plain Uuid),
+  # and no guard of the harness compares the summed cost of a session's turns with max_cost. ESS
+  # limit (0.99.22): a guard compares a field with a field or a literal, never a sum.
   - name: agentic.agent.BudgetLimits
     kind: struct
     naming:

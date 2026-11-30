@@ -39,6 +39,7 @@ pub const TABLE: &[Kind] = &[
     kind("task_started", &["agentic.work.RunStarted"]),
     kind("task_reworked", &["agentic.work.RunStarted"]),
     kind("task_failed", &["agentic.work.RunEnded"]),
+    kind("run_capped", &["agentic.work.RunEnded"]),
     kind("task_claimed", &["agentic.work.DeliverableSubmitted"]),
     kind("task_handed", &["agentic.work.AssignmentOffered"]),
     trigger("task_done", &["agentic.work.TaskCompleted"]),

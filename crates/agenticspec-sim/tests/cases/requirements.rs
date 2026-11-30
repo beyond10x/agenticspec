@@ -5,9 +5,10 @@
 
 use super::common::{ARCH, PROFILE, experiment_yaml, repo_root, scratch, yaml};
 use agenticspec_sim::cli::{self, BundleOptions, CheckOptions};
+use agenticspec_sim::contract::ingress::Kpis;
 use agenticspec_sim::deploy::bundle;
 use agenticspec_sim::doc::{load_yaml, parse_yaml};
-use agenticspec_sim::requirements::{RULES, Stage, stage};
+use agenticspec_sim::requirements::{RULES, Stage, additive, stage};
 use agenticspec_sim::{Experiment, nest, run};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
@@ -314,4 +315,276 @@ fn optimize_all_leaves_a_requirements_target_out_of_the_search() {
         "{:?}",
         marked.iter().map(|m| &m.path).collect::<Vec<_>>()
     );
+}
+
+// A requirement on a nested module (R162): its `part` names a part of block `architecture`, and an
+// additive KPI is read as the sum over the module's flattened parts.
+
+/// The module `work`: two workers and their model, and with `verifier` a reviewer the workers
+/// hand their deliverables to.
+fn work_module(verifier: bool) -> String {
+    let mut parts = String::from(
+        "  workers:  { block: agent, harness: coding, count: 2 }\n  model:    { block: model, route: frontier }\n",
+    );
+    let mut links = String::from("  - { from: workers, to: model, carries: model_call }\n");
+    if verifier {
+        parts.push_str("  verifier: { block: agent, harness: coding, role: reviewer }\n");
+        links.push_str(
+            "  - { from: workers, to: verifier, carries: review }\n  - { from: verifier, to: model, carries: model_call }\n",
+        );
+    }
+    format!(
+        "format: agenticspec-architecture/1\narchitecture: work\nparts:\n{parts}links:\n{links}border: [workers]\n"
+    )
+}
+
+/// The operations setup: an owner and the module `work`, with one requirement on `work`.
+const OPS: &str = "format: agenticspec-architecture/1
+architecture: ops
+parts:
+  owner: { block: principal, kind: human }
+  work:  { block: architecture, ref: work.yaml, digest: DIGEST }
+links:
+  - { from: owner, to: work.workers, carries: prompt }
+requirements:
+  - { kpi: KPI, at_most: 150, part: PART }
+";
+
+const OPS_EXPERIMENT: &str = "format: agenticspec-experiment/1
+experiment: ops
+architecture: ops.yaml
+profile: profile.yaml
+horizon: 4h
+seeds: 1
+seed: 3
+search:
+  mode: fit
+  budget: 1
+  weights:
+    tasks_done: 1
+";
+
+/// The module `work` with its workers' model calls through a gateway that lets one call a minute
+/// pass, so the workers wait.
+const GATED: &str = "format: agenticspec-architecture/1
+architecture: work
+parts:
+  workers: { block: agent, harness: coding, count: 2 }
+  gateway: { block: gateway, rate_limit_per_minute: 1 }
+  model:   { block: model, route: frontier }
+links:
+  - { from: workers, to: gateway, carries: model_call }
+  - { from: gateway, to: model, carries: model_call }
+border: [workers]
+";
+
+/// Writes `work.yaml` (the module `work`), `ops.yaml` with the requirement on `kpi` for `part`,
+/// the profile and the experiment; returns the directory.
+fn ops(name: &str, work: &str, kpi: &str, part: &str) -> PathBuf {
+    let dir = scratch(&format!("module-requirement-{name}"));
+    std::fs::write(dir.join("work.yaml"), work).unwrap();
+    let outer = OPS
+        .replace("DIGEST", &nest::digest(&yaml(work)))
+        .replace("KPI", kpi)
+        .replace("PART", part);
+    std::fs::write(dir.join("ops.yaml"), outer).unwrap();
+    std::fs::write(dir.join("profile.yaml"), PROFILE).unwrap();
+    std::fs::write(dir.join("experiment.yaml"), OPS_EXPERIMENT).unwrap();
+    dir
+}
+
+/// The result of the experiment in `dir`: the requirement of the variant it shows, and that
+/// variant's `per_part`.
+fn module_requirement(dir: &Path) -> (Value, Value) {
+    let e = Experiment::load(&dir.join("experiment.yaml")).unwrap_or_else(|e| panic!("{e}"));
+    let result = run(&e, 1).unwrap();
+    let shown = if result["best"].is_null() {
+        &result["baseline"]
+    } else {
+        &result["best"]
+    };
+    (result["requirements"][0].clone(), shown["per_part"].clone())
+}
+
+/// The parts `work.<part>` of a `per_part`.
+fn work_parts(per_part: &Value) -> Vec<String> {
+    per_part
+        .as_object()
+        .unwrap()
+        .keys()
+        .filter(|p| p.starts_with("work."))
+        .cloned()
+        .collect()
+}
+
+/// The value of `kpi` for `part` in a `per_part`.
+fn of(per_part: &Value, part: &str, kpi: &str) -> f64 {
+    per_part[part][kpi]["value"]
+        .as_f64()
+        .unwrap_or_else(|| panic!("no {kpi} for {part}: {}", per_part[part]))
+}
+
+fn close(a: f64, b: f64) -> bool {
+    (a - b).abs() <= 1e-9 * a.abs().max(b.abs()).max(1.0)
+}
+
+fn assert_value(req: &Value, expected: f64) {
+    let v = req["value"]
+        .as_f64()
+        .unwrap_or_else(|| panic!("not decided: {req}"));
+    assert!(close(v, expected), "value {v}, expected {expected}: {req}");
+    assert!(expected > 0.0, "{req}");
+    assert_eq!(
+        (&req["part"], &req["stage"]),
+        (&json!("work"), &json!("evaluation"))
+    );
+    assert!(req["state"] == "met" || req["state"] == "missed", "{req}");
+}
+
+#[test]
+fn a_requirement_on_a_module_with_a_verifier_reads_the_sum_over_its_parts() {
+    let dir = ops("verifier", &work_module(true), "cost_usd", "work");
+    let (req, per_part) = module_requirement(&dir);
+    assert_eq!(
+        work_parts(&per_part),
+        ["work.model", "work.verifier", "work.workers"]
+    );
+    // The model books the cost of the calls its callers book: each call counts once.
+    let agents =
+        of(&per_part, "work.workers", "cost_usd") + of(&per_part, "work.verifier", "cost_usd");
+    assert!(close(agents, of(&per_part, "work.model", "cost_usd")));
+    assert_value(&req, agents);
+}
+
+#[test]
+fn a_requirement_on_a_module_without_a_verifier_is_evaluated_not_refused() {
+    let dir = ops("no-verifier", &work_module(false), "cost_usd", "work");
+    let checked =
+        check(&dir.join("ops.yaml")).unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+    let at_check = &checked["requirements"][0];
+    assert_eq!(
+        (&at_check["stage"], &at_check["state"]),
+        (&json!("evaluation"), &json!("undecided")),
+        "{at_check}"
+    );
+    let (req, per_part) = module_requirement(&dir);
+    assert_eq!(work_parts(&per_part), ["work.model", "work.workers"]);
+    assert_value(&req, of(&per_part, "work.workers", "cost_usd"));
+}
+
+#[test]
+fn the_cost_of_a_module_counts_each_model_call_once() {
+    let dir = ops("call-once", &work_module(false), "cost_usd", "work");
+    let (req, per_part) = module_requirement(&dir);
+    let agent = of(&per_part, "work.workers", "cost_usd");
+    let model = of(&per_part, "work.model", "cost_usd");
+    assert!(close(agent, model), "agent {agent}, model {model}");
+    assert_value(&req, agent);
+    assert_value(&req, model);
+    assert!(
+        !close(req["value"].as_f64().unwrap(), agent + model),
+        "{req}"
+    );
+}
+
+#[test]
+fn the_rate_limited_time_of_a_module_counts_each_wait_once() {
+    let dir = ops("wait-once", GATED, "rate_limited_seconds", "work");
+    let (req, per_part) = module_requirement(&dir);
+    assert_eq!(
+        work_parts(&per_part),
+        ["work.gateway", "work.model", "work.workers"]
+    );
+    let agent = of(&per_part, "work.workers", "rate_limited_seconds");
+    let gateway = of(&per_part, "work.gateway", "rate_limited_seconds");
+    assert!(close(agent, gateway), "agent {agent}, gateway {gateway}");
+    assert_value(&req, agent);
+}
+
+#[test]
+fn sim_check_refuses_a_kpi_that_is_not_additive_on_a_module() {
+    let dir = ops(
+        "not-additive",
+        &work_module(true),
+        "queue_wait_p50_seconds",
+        "work",
+    );
+    let r = check(&dir.join("ops.yaml")).unwrap_err();
+    assert_eq!(r.code, "architecture_refused", "{}", r.detail);
+    assert!(
+        r.detail
+            .starts_with("requirement_invalid: requirements[0]:"),
+        "{}",
+        r.detail
+    );
+    assert!(
+        r.detail.contains("`queue_wait_p50_seconds`"),
+        "{}",
+        r.detail
+    );
+    assert!(r.detail.contains("not additive"), "{}", r.detail);
+    // The search refuses it the same way.
+    let err = Experiment::load(&dir.join("experiment.yaml")).unwrap_err();
+    assert!(
+        err.starts_with("requirement_invalid: requirements[0]:") && err.contains("not additive"),
+        "{err}"
+    );
+    // On one part of the module the same KPI is read as that part's value.
+    let one = ops(
+        "not-additive-one-part",
+        &work_module(true),
+        "queue_wait_p50_seconds",
+        "work.verifier",
+    );
+    check(&one.join("ops.yaml")).unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+}
+
+#[test]
+fn every_count_is_additive_and_no_share_ratio_or_percentile_is() {
+    let root = repo_root();
+    let kpis = Kpis::load(&root.join("kpis/catalogue.yaml")).unwrap();
+    let counts = load_yaml(&root.join("kpis/counts.yaml")).unwrap();
+    for c in counts["counts"].as_array().unwrap() {
+        let id = c["id"].as_str().unwrap();
+        assert!(additive(id, &kpis), "{id} of kpis/counts.yaml");
+    }
+    for id in ["cost_usd", "tasks_done"] {
+        assert!(additive(id, &kpis), "{id}");
+    }
+    for id in [
+        "queue_wait_p50_seconds",
+        "task_completion",
+        "cost_per_task_usd",
+        "worker_busy_share",
+    ] {
+        assert!(!additive(id, &kpis), "{id}");
+    }
+    // An entry marked additive is a count or a sum: never a share, a ratio, points, a
+    // percentile or a median.
+    let doc = load_yaml(&root.join("kpis/catalogue.yaml")).unwrap();
+    for k in doc["kpis"].as_array().unwrap() {
+        let id = k["id"].as_str().unwrap();
+        if k["additive"] == true {
+            assert!(
+                matches!(
+                    k["unit"].as_str(),
+                    Some("count" | "usd" | "tokens" | "seconds")
+                ),
+                "{id}: unit {}",
+                k["unit"]
+            );
+            assert!(
+                !(id.contains("_p50")
+                    || id.contains("_p90")
+                    || id.contains("_share")
+                    || id.contains("_per_")),
+                "{id}"
+            );
+        } else {
+            assert!(
+                k["additive"].is_null(),
+                "{id}: additive is true or left out"
+            );
+        }
+    }
 }

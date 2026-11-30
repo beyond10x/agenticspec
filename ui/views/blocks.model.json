@@ -1435,6 +1435,60 @@
         "display": "Record that a run waits"
       }
     },
+    "agentic.derivation.MarkDecisionChanged": {
+      "input": [
+        {
+          "name": "question_id"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Mark what was derived from a changed decision"
+      }
+    },
+    "agentic.derivation.MarkDerivedFrom": {
+      "input": [
+        {
+          "name": "derivation_id"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Mark what was derived from a marked derivation"
+      }
+    },
+    "agentic.derivation.RecordDerivation": {
+      "input": [
+        {
+          "name": "artifact_kind"
+        },
+        {
+          "name": "record_id"
+        },
+        {
+          "name": "deliverable_id"
+        },
+        {
+          "name": "run_id"
+        },
+        {
+          "name": "question_id"
+        },
+        {
+          "name": "derived_from"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Record a derivation"
+      }
+    },
     "agentic.experiment.CompleteExperiment": {
       "input": [
         {
@@ -2336,6 +2390,22 @@
         "display": "Record that an answer could not be read"
       }
     },
+    "agentic.question.ReviseAnswer": {
+      "input": [
+        {
+          "name": "question_id"
+        },
+        {
+          "name": "option"
+        },
+        {
+          "name": "delegation_id"
+        }
+      ],
+      "naming": {
+        "display": "Revise an answer"
+      }
+    },
     "agentic.question.TakeDefault": {
       "input": [
         {
@@ -3048,6 +3118,19 @@
         "display": "Disable a trigger"
       }
     },
+    "agentic.trigger.DryRunTrigger": {
+      "input": [
+        {
+          "name": "trigger_id"
+        },
+        {
+          "name": "subject_keys"
+        }
+      ],
+      "naming": {
+        "display": "List the firings a trigger would make"
+      }
+    },
     "agentic.trigger.EnableSchedule": {
       "input": [
         {
@@ -3584,6 +3667,11 @@
         "display": "Deployment"
       }
     },
+    "agentic.derivation": {
+      "naming": {
+        "display": "Derivation"
+      }
+    },
     "agentic.experiment": {
       "naming": {
         "display": "Experiment"
@@ -3703,6 +3791,7 @@
     "agentic.deployment.Deployment": {},
     "agentic.deployment.DeploymentUnit": {},
     "agentic.deployment.Installation": {},
+    "agentic.derivation.Derivation": {},
     "agentic.experiment.Experiment": {},
     "agentic.experiment.Variant": {},
     "agentic.gateway.Call": {},
@@ -3739,6 +3828,7 @@
     "agentic.store.Store": {},
     "agentic.tool.Tool": {},
     "agentic.tool.ToolProvider": {},
+    "agentic.trigger.DryRun": {},
     "agentic.trigger.Firing": {},
     "agentic.trigger.Schedule": {},
     "agentic.trigger.Trigger": {},
@@ -4350,6 +4440,31 @@
         ]
       }
     },
+    "agentic.derivation.ArtifactKind": {
+      "body": {
+        "variants": [
+          "Record",
+          "Deliverable",
+          "Run"
+        ]
+      }
+    },
+    "agentic.derivation.Derivation.State": {
+      "body": {
+        "variants": [
+          "Current",
+          "MarkedForRevision"
+        ]
+      }
+    },
+    "agentic.derivation.RevisionCause": {
+      "body": {
+        "variants": [
+          "DecisionChanged",
+          "SourceMarked"
+        ]
+      }
+    },
     "agentic.experiment.Experiment.State": {
       "body": {
         "variants": [
@@ -4533,6 +4648,7 @@
           "Channel",
           "Question",
           "Trigger",
+          "Derivation",
           "Workspace",
           "Sandbox",
           "Runtime",
@@ -5020,6 +5136,13 @@
         ]
       }
     },
+    "agentic.trigger.DryRun.State": {
+      "body": {
+        "variants": [
+          "Listed"
+        ]
+      }
+    },
     "agentic.trigger.Firing.State": {
       "body": {
         "variants": [
@@ -5341,6 +5464,15 @@
     "agentic.deployment.Units": {
       "source": "agentic.deployment.DeploymentUnit"
     },
+    "agentic.derivation.Derivations": {
+      "source": "agentic.derivation.Derivation"
+    },
+    "agentic.derivation.DerivedFrom": {
+      "source": "agentic.derivation.Derivation"
+    },
+    "agentic.derivation.DerivedFromDecision": {
+      "source": "agentic.derivation.Derivation"
+    },
     "agentic.experiment.BestVariant": {
       "source": "agentic.experiment.Variant"
     },
@@ -5457,6 +5589,9 @@
     },
     "agentic.tool.Tools": {
       "source": "agentic.tool.Tool"
+    },
+    "agentic.trigger.DryRuns": {
+      "source": "agentic.trigger.DryRun"
     },
     "agentic.trigger.Firings": {
       "source": "agentic.trigger.Firing"

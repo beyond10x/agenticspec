@@ -115,6 +115,7 @@ channels:
         - agentic.principal.PrincipalRegistered
         - agentic.principal.PrincipalRetired
         - agentic.question.AnswerNotRead
+        - agentic.question.AnswerRevised
         - agentic.question.DefaultTaken
         - agentic.question.QuestionAnswered
         - agentic.question.QuestionAsked
@@ -166,6 +167,7 @@ channels:
         - agentic.trigger.ScheduleEnabled
         - agentic.trigger.TriggerCreated
         - agentic.trigger.TriggerDisabled
+        - agentic.trigger.TriggerDryRun
         - agentic.trigger.TriggerEnabled
         - agentic.trigger.TriggerFired
         - agentic.work.AssignmentActivated
@@ -1520,6 +1522,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.question.AnswerNotRead
+            - agentic.question.AnswerRevised
             - agentic.question.DefaultTaken
             - agentic.question.QuestionAnswered
             - agentic.question.QuestionAsked
@@ -1549,6 +1552,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.question.AnswerNotRead
+            - agentic.question.AnswerRevised
             - agentic.question.DefaultTaken
             - agentic.question.QuestionAnswered
             - agentic.question.QuestionAsked
@@ -1570,6 +1574,34 @@ widgets:
           - topic
           - run_id
           - read_failure
+          - {field: state, as: badge}
+  agentic.trigger.DryRuns:
+    summary: "Rows of the view agentic.trigger.DryRuns over DryRun, keyed by dry_run_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.trigger.DryRuns, key: dry_run_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.trigger.TriggerDryRun
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - dry_run_id
+          - trigger_id
+          - {field: reaction, as: badge}
+          - agent_revision_id
+          - command
+          - {field: subject_keys, as: list}
+          - {field: listed_at, as: timestamp}
           - {field: state, as: badge}
   agentic.trigger.Firings:
     summary: "Rows of the view agentic.trigger.Firings over Firing, keyed by firing_id."
@@ -2640,11 +2672,15 @@ pages:
         grid: [[area_instances], [area_trigger]]
         place:
           area_instances: [trigger_schedules]
-          area_trigger: {sections: [trigger_firings, trigger_recent_firings, trigger_triggers, trigger_triggers_of_revision], frame: shared, title: Trigger, collapsed: true}
+          area_trigger: {sections: [trigger_dry_runs, trigger_firings, trigger_recent_firings, trigger_triggers, trigger_triggers_of_revision], frame: shared, title: Trigger, collapsed: true}
     sections:
       - name: trigger_schedules
         title: Schedules
         component: agentic.trigger.Schedules
+        args: {architecture: "'large-37'", part: "'clock'", channel: level}
+      - name: trigger_dry_runs
+        title: Dry runs
+        component: agentic.trigger.DryRuns
         args: {architecture: "'large-37'", part: "'clock'", channel: level}
       - name: trigger_firings
         title: Firings
@@ -3025,7 +3061,7 @@ pages:
           area_work: {sections: [work_assignments, work_deliverables, work_runs, work_steps, work_tasks], frame: shared, title: Work, collapsed: true}
           area_authority: {sections: [authority_budgets, authority_decisions, authority_grants, authority_open_approvals], frame: shared, title: Authority, collapsed: true}
           area_question: {sections: [question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
-          area_trigger: {sections: [trigger_firings, trigger_recent_firings, trigger_schedules, trigger_triggers, trigger_triggers_of_revision], frame: shared, title: Trigger, collapsed: true}
+          area_trigger: {sections: [trigger_dry_runs, trigger_firings, trigger_recent_firings, trigger_schedules, trigger_triggers, trigger_triggers_of_revision], frame: shared, title: Trigger, collapsed: true}
     sections:
       - name: agent_agents
         title: Agents
@@ -3118,6 +3154,10 @@ pages:
       - name: question_questions
         title: Questions
         component: agentic.question.Questions
+        args: {architecture: "'large-37'", part: "'night'", channel: level}
+      - name: trigger_dry_runs
+        title: Dry runs
+        component: agentic.trigger.DryRuns
         args: {architecture: "'large-37'", part: "'night'", channel: level}
       - name: trigger_firings
         title: Firings

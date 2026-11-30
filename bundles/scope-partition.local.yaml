@@ -68,7 +68,7 @@ architecture:
   sha256: sha256:39c335debbd256f23afd3fc1a0398b7c728ee8a687156b5ba9ba9cfbd703d8ab
 nested: {}
 contract:
-  digest: sha256:5f44cd1629d62e57468dc80a85d3e8e8ad5dbff1ce2dcf3f37cf006095bac124
+  digest: sha256:6a5c5eb485fd8b0db6580a74eee4498b5a872b0dd49d1bd98b88e48095536c37
   document:
     architecture: scope-partition
     border: []
@@ -244,6 +244,8 @@ contract:
       - kind: feed
         name: agentic.question.AnswerNotRead
       - kind: feed
+        name: agentic.question.AnswerRevised
+      - kind: feed
         name: agentic.question.DefaultTaken
       - kind: feed
         name: agentic.question.QuestionAnswered
@@ -323,7 +325,7 @@ contract:
     - instances: 1
       part: owner
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings:
         kind: human
     - instances: 4
@@ -340,7 +342,7 @@ contract:
     - instances: 4
       part: team
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings: {}
     - instances: 4
       part: team
@@ -359,7 +361,7 @@ contract:
       protocol: Propose (MergeProposal | RejectProposal | SupersedeProposal)
       settings:
         sharing: exclusive
-    ports_digest: a4da4bb6d721bb39d22d78fe2bb946cc625302d3a5748c165fced07f2f22e584
+    ports_digest: a5e051e43b823d1eb15030e5895cbf2fca9c8b18ff17fa19d0a0a7271301cb35
 binding:
   digest: sha256:e99ff68f3307575c4a6ce1306538683c6a1006db68535eecf602bee00c0da6c1
   document:
@@ -570,4 +572,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:51c7e50a49bd30be69efdf676e2361b3e4c1dce196d8cf40d9144fc9358f58a9
+digest: sha256:67387ca0c69c52fa7b01c82046fc757b90addeee88f8b8c70e762cdcd478ec5b

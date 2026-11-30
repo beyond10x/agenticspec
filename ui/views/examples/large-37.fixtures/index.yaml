@@ -51,6 +51,7 @@ views:
   agentic.store.Stores: ../../fixtures/agentic.store.Stores.json
   agentic.tool.ToolProviders: ../../fixtures/agentic.tool.ToolProviders.json
   agentic.tool.Tools: ../../fixtures/agentic.tool.Tools.json
+  agentic.trigger.DryRuns: ../../fixtures/agentic.trigger.DryRuns.json
   agentic.trigger.Firings: ../../fixtures/agentic.trigger.Firings.json
   agentic.trigger.RecentFirings: ../../fixtures/agentic.trigger.RecentFirings.json
   agentic.trigger.Schedules: ../../fixtures/agentic.trigger.Schedules.json

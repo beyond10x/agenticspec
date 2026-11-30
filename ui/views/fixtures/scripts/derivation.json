@@ -1,0 +1,6 @@
+{
+  "channel": "derivation",
+  "events": [
+    {"at": "1s", "event": "agentic.derivation.DerivationRecorded", "payload": {"derivation_id": "00000000-0000-4000-8000-8fd7c7180000", "artifact_kind": "Record", "record_id": "00000000-0000-4000-8000-ad68d5e40000", "deliverable_id": "00000000-0000-4000-8000-a7b2287c0000", "run_id": "00000000-0000-4000-8000-1bc1b0c90000", "question_id": "00000000-0000-4000-8000-d74009500000", "derived_from": "00000000-0000-4000-8000-8fd7c7180000", "recorded_by": "00000000-0000-4000-8000-761908b00000", "at": "2026-11-20T09:08:00Z"}}
+  ]
+}

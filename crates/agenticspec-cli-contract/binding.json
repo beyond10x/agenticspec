@@ -3496,6 +3496,163 @@
         }
       }
     },
+    "sim_triggers": {
+      "target": {
+        "kind": "local",
+        "owner": "agenticspec.cli",
+        "action": "sim_triggers"
+      },
+      "input": {
+        "type_ref": "agenticspec.cli.SimTriggersInput",
+        "shape": {
+          "kind": "struct",
+          "fields": {
+            "architecture": {
+              "kind": "string"
+            },
+            "dry_run": {
+              "kind": "boolean"
+            },
+            "horizon": {
+              "kind": "optional",
+              "of": {
+                "kind": "string"
+              }
+            },
+            "profile": {
+              "kind": "string"
+            },
+            "seed": {
+              "kind": "optional",
+              "of": {
+                "kind": "integer"
+              }
+            }
+          }
+        }
+      },
+      "result": {
+        "type_ref": "agenticspec.cli.SimTriggersResult",
+        "shape": {
+          "kind": "struct",
+          "fields": {
+            "architecture": {
+              "kind": "string"
+            },
+            "firings": {
+              "kind": "list",
+              "of": {
+                "kind": "struct",
+                "fields": {
+                  "at_seconds": {
+                    "kind": "integer"
+                  },
+                  "reaction": {
+                    "kind": "string"
+                  },
+                  "subject": {
+                    "kind": "string"
+                  },
+                  "targets": {
+                    "kind": "list",
+                    "of": {
+                      "kind": "string"
+                    }
+                  },
+                  "trigger": {
+                    "kind": "string"
+                  }
+                }
+              }
+            },
+            "horizon_seconds": {
+              "kind": "integer"
+            },
+            "seed": {
+              "kind": "integer"
+            },
+            "started": {
+              "kind": "integer"
+            },
+            "triggers": {
+              "kind": "list",
+              "of": {
+                "kind": "struct",
+                "fields": {
+                  "firings": {
+                    "kind": "integer"
+                  },
+                  "reaction": {
+                    "kind": "string"
+                  },
+                  "source": {
+                    "kind": "string"
+                  },
+                  "started": {
+                    "kind": "integer"
+                  },
+                  "targets": {
+                    "kind": "list",
+                    "of": {
+                      "kind": "string"
+                    }
+                  },
+                  "trigger": {
+                    "kind": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "architecture_refused": {
+          "type_ref": "agenticspec.cli.Refusal",
+          "shape": {
+            "kind": "struct",
+            "fields": {
+              "detail": {
+                "kind": "string"
+              }
+            }
+          }
+        },
+        "document_unreadable": {
+          "type_ref": "agenticspec.cli.Refusal",
+          "shape": {
+            "kind": "struct",
+            "fields": {
+              "detail": {
+                "kind": "string"
+              }
+            }
+          }
+        },
+        "dry_run_required": {
+          "type_ref": "agenticspec.cli.Refusal",
+          "shape": {
+            "kind": "struct",
+            "fields": {
+              "detail": {
+                "kind": "string"
+              }
+            }
+          }
+        },
+        "simulation_refused": {
+          "type_ref": "agenticspec.cli.Refusal",
+          "shape": {
+            "kind": "struct",
+            "fields": {
+              "detail": {
+                "kind": "string"
+              }
+            }
+          }
+        }
+      }
+    },
     "sync": {
       "target": {
         "kind": "local",
@@ -5247,6 +5404,52 @@
     },
     {
       "path": [
+        "sim",
+        "triggers"
+      ],
+      "aliases": [],
+      "callable": "sim_triggers",
+      "about": "List the firings each trigger of an architecture would make over the generated inputs of a window, with their subject, reaction and target, and start none (--dry-run, required)",
+      "arguments": [
+        {
+          "field": "architecture",
+          "source": {
+            "kind": "positional",
+            "index": 1
+          }
+        },
+        {
+          "field": "profile",
+          "source": {
+            "kind": "option",
+            "long": "profile"
+          }
+        },
+        {
+          "field": "seed",
+          "source": {
+            "kind": "option",
+            "long": "seed"
+          }
+        },
+        {
+          "field": "horizon",
+          "source": {
+            "kind": "option",
+            "long": "horizon"
+          }
+        },
+        {
+          "field": "dry_run",
+          "source": {
+            "kind": "flag",
+            "long": "dry-run"
+          }
+        }
+      ]
+    },
+    {
+      "path": [
         "sync"
       ],
       "aliases": [],
@@ -5602,6 +5805,7 @@
     "handler:sim_scenario: implement the owner-qualified callable and its declared result/error contract",
     "handler:sim_score: implement the owner-qualified callable and its declared result/error contract",
     "handler:sim_trace: implement the owner-qualified callable and its declared result/error contract",
+    "handler:sim_triggers: implement the owner-qualified callable and its declared result/error contract",
     "handler:sync: implement the owner-qualified callable and its declared result/error contract",
     "handler:ui_build: implement the owner-qualified callable and its declared result/error contract",
     "handler:ui_conform: implement the owner-qualified callable and its declared result/error contract",

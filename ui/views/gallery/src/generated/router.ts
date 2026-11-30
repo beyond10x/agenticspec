@@ -10,6 +10,7 @@ import AuthorityPage from './pages/AuthorityPage.vue';
 import ChannelPage from './pages/ChannelPage.vue';
 import DelegationPage from './pages/DelegationPage.vue';
 import DeploymentPage from './pages/DeploymentPage.vue';
+import DerivationPage from './pages/DerivationPage.vue';
 import ExperimentPage from './pages/ExperimentPage.vue';
 import GatewayPage from './pages/GatewayPage.vue';
 import HarnessPage from './pages/HarnessPage.vue';
@@ -35,6 +36,7 @@ export const routes: RouteDef[] = [
   { name: 'channel', segments: ['channel'], params: [], component: ChannelPage },
   { name: 'delegation', segments: [], params: [], component: DelegationPage },
   { name: 'deployment', segments: ['deployment'], params: [], component: DeploymentPage },
+  { name: 'derivation', segments: ['derivation'], params: [], component: DerivationPage },
   { name: 'experiment', segments: ['experiment'], params: [], component: ExperimentPage },
   { name: 'gateway', segments: ['gateway'], params: [], component: GatewayPage },
   { name: 'harness', segments: ['harness'], params: [], component: HarnessPage },

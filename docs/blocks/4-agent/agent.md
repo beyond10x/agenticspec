@@ -28,7 +28,7 @@ The definition of an agent. An agent is a principal of kind Agent with a name. I
 
 - [harness](harness.md) · layer 4 · 11 references
 - [work](../5-work/work.md) · layer 5 · 7 references
-- [trigger](../7-collaboration/trigger.md) · layer 7 · 6 references
+- [trigger](../7-collaboration/trigger.md) · layer 7 · 11 references
 
 ## Entities
 
@@ -250,6 +250,7 @@ A part `agent`:
 | `false_reject` | number from 0 to 1 | share |  |  | The share of right results a reviewer agent sends back. |
 | `method` | string |  |  |  | The label of the method the agent follows, when an experiment compares methods. |
 | `model_share` | shares |  |  |  | The share of the agent's model calls each model part it reaches gets; without it, equal shares. |
+| `max_cost` | number of at least 0 | USD |  | `harness.session` | The spend cap of one run of the agent on a task, the max_cost of its revision's budget limits: a run that has spent it makes no further model call and ends; without it, no cap. |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |
 | `notes` | notes |  |  |  | Free notes on the part, a map with keys and values of any kind: what no setting of its block types. The check takes any map; the simulator, the search and the contract never read it. |

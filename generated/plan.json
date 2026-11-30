@@ -2,8 +2,8 @@
   "provenance": {
     "system": "agenticspec",
     "specification_version": "v1",
-    "source_digest": "0ce0451bd95a1b3b6d050210c9abf868b7b9eabf8ab66c02dd02917b29c355fc",
-    "contract_digest": "ccb8808b577e000f62b25eea26b56257870a4af7bcbda0f276d5b2bb26a8a862"
+    "source_digest": "6a340aaf4c57e19f9c20ad38bca9218ca7dc02bb6bc8d368e52b3d02c81c3199",
+    "contract_digest": "522e4b3329517295b9a0dead56bb361cdb442b65d25c77f20a0effce2e9db96b"
   },
   "scope": {
     "profile": "component-skeletons"
@@ -473,6 +473,13 @@
     },
     {
       "kind": "domain_type",
+      "source": "agenticspec.cli.SimDryFiring",
+      "disposition": {
+        "disposition": "generated"
+      }
+    },
+    {
+      "kind": "domain_type",
       "source": "agenticspec.cli.SimInvariantCheck",
       "disposition": {
         "disposition": "generated"
@@ -579,6 +586,27 @@
     {
       "kind": "domain_type",
       "source": "agenticspec.cli.SimTraceResult",
+      "disposition": {
+        "disposition": "generated"
+      }
+    },
+    {
+      "kind": "domain_type",
+      "source": "agenticspec.cli.SimTriggerDryRun",
+      "disposition": {
+        "disposition": "generated"
+      }
+    },
+    {
+      "kind": "domain_type",
+      "source": "agenticspec.cli.SimTriggersInput",
+      "disposition": {
+        "disposition": "generated"
+      }
+    },
+    {
+      "kind": "domain_type",
+      "source": "agenticspec.cli.SimTriggersResult",
       "disposition": {
         "disposition": "generated"
       }

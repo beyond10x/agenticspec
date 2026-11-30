@@ -3,6 +3,7 @@
 <script setup lang="ts">
 import { KitPanel, KitShell, KitStack } from '@kit';
 import { useShell } from '../runtime';
+import AgenticTriggerDryRuns from '../widgets/AgenticTriggerDryRuns.vue';
 import AgenticTriggerFirings from '../widgets/AgenticTriggerFirings.vue';
 import AgenticTriggerRecentFirings from '../widgets/AgenticTriggerRecentFirings.vue';
 import AgenticTriggerSchedules from '../widgets/AgenticTriggerSchedules.vue';
@@ -20,6 +21,9 @@ const shell = useShell();
       </KitPanel>
       <KitPanel name="area_trigger" title="Trigger" collapsible :collapsed="true">
         <KitStack :padded="false">
+          <KitPanel name="trigger_dry_runs" title="Dry runs" collapsible>
+            <AgenticTriggerDryRuns :architecture="'large-37'" :channel="'level'" :part="'clock'" />
+          </KitPanel>
           <KitPanel name="trigger_firings" title="Firings" collapsible>
             <AgenticTriggerFirings :architecture="'large-37'" :channel="'level'" :part="'clock'" />
           </KitPanel>

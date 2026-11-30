@@ -2303,7 +2303,7 @@ info:
     authenticated: true
     ingress: user
   x-ess-provenance:
-    contract_digest: slice-sha256/2:a4313fc23e0bb4ff8562fc234e47f6f1735f46b556149d4e56e9c0d7b98f60a5
+    contract_digest: slice-sha256/2:4f622a817aba8401d87047d2caee011c49b088ef0e1ad00c81b3704ad9f900ac
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -2898,5 +2898,5 @@ tags:
   name: harness
 - description: What a model is and how it is reached. A provider offers models; a model has capabilities, a context window and a price per token class; an endpoint is where one model is served; a route is a name that resolves to one endpoint and model. An inference is one request on a route with its usage, latency and outcome. A retired route accepts no new inference.
   name: model
-- description: 'A message that needs an answer. A question offers lettered options and names either the option it takes by default and a deadline, past which the default is taken, or neither: a question without a default never takes one and waits until it is answered. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject.'
+- description: 'A message that needs an answer. A question offers lettered options and names either the option it takes by default and a deadline, past which the default is taken, or neither: a question without a default never takes one and waits until it is answered. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject. A decision taken is changed by revising the answer to another offered option.'
   name: question

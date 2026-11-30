@@ -25,6 +25,7 @@ domains:
   - agentic.channel
   - agentic.question
   - agentic.trigger
+  - agentic.derivation
   - agentic.workspace
   - agentic.sandbox
   - agentic.runtime

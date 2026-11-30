@@ -1220,6 +1220,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "trigger_dry_runs",
+                  "part": "clock",
+                  "row_actions": [],
+                  "title": "Dry runs",
+                  "widget": "agentic.trigger.DryRuns"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "trigger_firings",
                   "part": "clock",
                   "row_actions": [],
@@ -2375,6 +2385,16 @@
             {
               "collapsed": true,
               "sections": [
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "trigger_dry_runs",
+                  "part": "night",
+                  "row_actions": [],
+                  "title": "Dry runs",
+                  "widget": "agentic.trigger.DryRuns"
+                },
                 {
                   "args": {
                     "channel": "level"

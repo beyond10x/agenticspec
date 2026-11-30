@@ -21,6 +21,7 @@ import AgenticHarnessTurns from '../widgets/AgenticHarnessTurns.vue';
 import AgenticQuestionOpenQuestions from '../widgets/AgenticQuestionOpenQuestions.vue';
 import AgenticQuestionQuestions from '../widgets/AgenticQuestionQuestions.vue';
 import AgenticSandboxSandboxes from '../widgets/AgenticSandboxSandboxes.vue';
+import AgenticTriggerDryRuns from '../widgets/AgenticTriggerDryRuns.vue';
 import AgenticTriggerFirings from '../widgets/AgenticTriggerFirings.vue';
 import AgenticTriggerRecentFirings from '../widgets/AgenticTriggerRecentFirings.vue';
 import AgenticTriggerSchedules from '../widgets/AgenticTriggerSchedules.vue';
@@ -137,6 +138,9 @@ const shell = useShell();
       </KitPanel>
       <KitPanel name="area_trigger" title="Trigger" collapsible :collapsed="true">
         <KitStack :padded="false">
+          <KitPanel name="trigger_dry_runs" title="Dry runs" collapsible>
+            <AgenticTriggerDryRuns :architecture="'large-37'" :channel="'level'" :part="'night'" />
+          </KitPanel>
           <KitPanel name="trigger_firings" title="Firings" collapsible>
             <AgenticTriggerFirings :architecture="'large-37'" :channel="'level'" :part="'night'" />
           </KitPanel>

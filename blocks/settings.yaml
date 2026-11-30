@@ -45,6 +45,7 @@ blocks:
       - {name: false_reject, type: number, unit: share, min: 0, max: 1, summary: "The share of right results a reviewer agent sends back."}
       - {name: method, type: string, summary: "The label of the method the agent follows, when an experiment compares methods."}
       - {name: model_share, type: shares, summary: "The share of the agent's model calls each model part it reaches gets; without it, equal shares."}
+      - {name: max_cost, type: number, unit: USD, min: 0, narrows: [harness.session], summary: "The spend cap of one run of the agent on a task, the max_cost of its revision's budget limits: a run that has spent it makes no further model call and ends; without it, no cap."}
 
   - kind: harness
     domain: agentic.harness
@@ -111,6 +112,7 @@ blocks:
       - {name: model_share, type: shares, summary: "The share of the runtime's model calls each model part it reaches gets; without it, equal shares."}
       - {name: per_day_usd, type: number, unit: USD, min: 0, summary: "The spend cap of the runtime's runs per calendar day; without it, no cap."}
       - {name: per_month_usd, type: number, unit: USD, min: 0, summary: "The spend cap of the runtime's runs per calendar month; without it, no cap."}
+      - {name: per_run_usd, type: number, unit: USD, min: 0, summary: "The spend cap of one run the runtime executes: a run that has spent it makes no further model call and ends; without it, no cap."}
       - {name: route, type: enum, values: [stop, ask, notify], default: stop, summary: "What happens at a spend cap: further spending stops (stop), a question goes to the principal the runtime acts for (ask), or spending goes on and a notification is sent (notify)."}
 
   - kind: pool
@@ -149,6 +151,7 @@ blocks:
       - {name: expires_after, type: duration, min: 0, summary: "How long a grant holds after it is issued."}
       - {name: per_day_usd, type: number, unit: USD, min: 0, summary: "The spend cap a budget holds per calendar day; without it, no cap."}
       - {name: per_month_usd, type: number, unit: USD, min: 0, summary: "The spend cap a budget holds per calendar month; without it, no cap."}
+      - {name: per_run_usd, type: number, unit: USD, min: 0, summary: "The spend cap a budget holds per run, for every run of a part its grant link ends at, or whose model calls pass the part it ends at (a gateway, a model): a run that has spent it makes no further model call and ends; without it, no cap."}
       - {name: route, type: enum, values: [stop, ask, notify], default: stop, summary: "What happens at a spend cap: further spending stops (stop), a question goes to a principal (ask), or spending goes on and a notification is sent (notify)."}
 
   - kind: work

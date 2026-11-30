@@ -9,6 +9,9 @@
 //! KPI, named `cloudspec:<id>`, by cloudspec. A requirement that is not decided where it is read is
 //! `undecided`. A missed requirement is reported, never refused: admission asks only for a known
 //! KPI and a well-formed target (K14), and the search treats requirements as constraints.
+//!
+//! A `part` that names a nested architecture (`work`) reads the sum of the KPI over its flattened
+//! parts, so it takes an [`additive`] KPI only.
 
 use crate::check::GATE_KPIS;
 use crate::contract::ingress::Kpis;
@@ -134,9 +137,10 @@ pub fn declares(doc: &Value) -> bool {
 }
 
 /// The requirements of `doc` whose form holds, and a refusal for each that does not. `doc` is
-/// read flattened: a `part` names a part of it, a nested one as `<part>.<inner part>`. The form:
-/// a list of maps, each with a `kpi`, exactly one bound of [`BOUNDS`] that is a number, an
-/// optional `part` the document has and an optional `window` that is a duration (`1h`).
+/// read flattened: a `part` names a part of it, a nested one as `<part>.<inner part>`, or a
+/// nested architecture as a whole by its part's name (`work`). The form: a list of maps, each
+/// with a `kpi`, exactly one bound of [`BOUNDS`] that is a number, an optional `part` the
+/// document has and an optional `window` that is a duration (`1h`).
 pub fn parse(doc: &Value) -> (Vec<Requirement>, Vec<Refusal>) {
     let mut reqs = Vec::new();
     let mut out = Vec::new();
@@ -195,7 +199,11 @@ pub fn parse(doc: &Value) -> (Vec<Requirement>, Vec<Refusal>) {
         };
         let part = match o.get("part") {
             None => None,
-            Some(Value::String(p)) if doc["parts"].get(p).is_some() => Some(p.clone()),
+            Some(Value::String(p))
+                if doc["parts"].get(p).is_some() || crate::nest::module_parts(doc, p).is_some() =>
+            {
+                Some(p.clone())
+            }
             Some(Value::String(p)) => {
                 problems.push(format!("`part` names `{p}`, which is no part"));
                 None
@@ -275,9 +283,73 @@ pub fn stage_in_run(kpi: &str) -> Stage {
     }
 }
 
+/// The KPI catalogue this crate was built with (`kpis/catalogue.yaml`).
+pub const CATALOGUE: &str = include_str!("../../../kpis/catalogue.yaml");
+
+/// The load and flow counts of `agenticspec sim score` (`kpis/counts.yaml`), every one additive.
+const COUNTS: &str = include_str!("../../../kpis/counts.yaml");
+
+/// The ids of `kpis/counts.yaml`.
+fn counts() -> Vec<String> {
+    crate::doc::parse_yaml(COUNTS)
+        .ok()
+        .and_then(|d| {
+            d["counts"].as_array().map(|xs| {
+                xs.iter()
+                    .filter_map(|c| c["id"].as_str().map(str::to_owned))
+                    .collect()
+            })
+        })
+        .unwrap_or_default()
+}
+
+/// Whether a KPI is additive, its value for a set of parts the sum of its values per part: an
+/// entry of `kpis/counts.yaml` (a count), or a KPI `kpis` marks `additive: true` (a count or a
+/// sum, `cost_usd`, `tasks_done`). A share, a ratio, a percentile is not.
+pub fn additive(kpi: &str, kpis: &Kpis) -> bool {
+    kpis.0.get(kpi).is_some_and(|k| k.additive) || counts().iter().any(|c| c == kpi)
+}
+
+/// Whether the requirement's `part` names a nested architecture of `flat` as a whole.
+fn on_module(flat: &Value, r: &Requirement) -> bool {
+    r.part
+        .as_deref()
+        .is_some_and(|p| crate::nest::module_parts(flat, p).is_some())
+}
+
+/// The refusal of a requirement on a nested architecture whose KPI is not [`additive`].
+fn not_additive(flat: &Value, r: &Requirement, kpis: &Kpis) -> Option<Refusal> {
+    (on_module(flat, r) && !additive(&r.kpi, kpis)).then(|| {
+        let part = r.part.as_deref().unwrap_or_default();
+        invalid(
+            format!("{KEY}[{}]", r.index),
+            format!(
+                "`{part}` is a nested architecture, read as the sum over its parts, and KPI `{}` is not additive (a share, a ratio or a percentile); name one of its parts, `{part}.<part>`",
+                r.kpi
+            ),
+        )
+    })
+}
+
+/// The refusals of the search for `reqs` of `flat` (flattened): a requirement on a nested
+/// architecture whose KPI the catalogue built in ([`CATALOGUE`]) does not mark additive. The
+/// catalogue is read only when a requirement names a nested architecture.
+pub fn not_additive_built_in(flat: &Value, reqs: &[Requirement]) -> Vec<Refusal> {
+    if !reqs.iter().any(|r| on_module(flat, r)) {
+        return Vec::new();
+    }
+    let kpis = crate::doc::parse_yaml(CATALOGUE)
+        .and_then(|d| Kpis::parse(&d))
+        .unwrap_or_default();
+    reqs.iter()
+        .filter_map(|r| not_additive(flat, r, &kpis))
+        .collect()
+}
+
 /// Every refusal of `requirements:` of `doc` (read flattened) against the KPI catalogue: its
-/// form ([`parse`]), an id no stage knows (`requirement_kpi_unknown`), and a `part` on a KPI of
-/// the architecture as a whole, which has no value per part.
+/// form ([`parse`]), an id no stage knows (`requirement_kpi_unknown`), a `part` on a KPI of the
+/// architecture as a whole, which has no value per part, and a nested architecture as `part` with
+/// a KPI that is not [`additive`].
 pub fn refusals(doc: &Value, kpis: &Kpis) -> Vec<Refusal> {
     let (reqs, mut out) = parse(doc);
     for r in &reqs {
@@ -298,7 +370,7 @@ pub fn refusals(doc: &Value, kpis: &Kpis) -> Vec<Refusal> {
                     r.kpi
                 ),
             )),
-            _ => {}
+            _ => out.extend(not_additive(doc, r, kpis)),
         }
     }
     out.sort_by(|a, b| (a.subject.as_str(), a.rule).cmp(&(b.subject.as_str(), b.rule)));
@@ -337,23 +409,65 @@ pub fn at_check(flat: &Value, kpis: &Kpis) -> Vec<Value> {
         .collect()
 }
 
-/// The value of a requirement's KPI in a variant's KPIs, or per part for one with a `part`; `None`
-/// when the simulator did not measure it.
+/// The KPIs the simulator books twice for one call, per part: on the agent that makes the call and
+/// again on the model or gateway part that serves it. The sum over a nested architecture's parts
+/// leaves out its parts of a block of [`CALLEE_BLOCKS`] for these, so each call counts once.
+///
+/// - `cost_usd`: on the caller at `sim.rs:2029` (worker) and `sim.rs:2047` (reviewer), and
+///   `sim/swarm.rs:873`; on the model at `sim.rs:2060` and `sim/swarm.rs:886`. Written per part
+///   at `sim.rs:2800`, `:2848` (callers) and `:2876` (model); the run's `cost_usd` adds the
+///   callers' cost, not the model's (`sim.rs:2957`).
+/// - `rate_limited_seconds`: on the caller at `sim.rs:2025` and `:2043`, on the gateway at
+///   `sim.rs:2000`. Written per part at `sim.rs:2806`, `:2850` (callers) and `:2871` (gateway);
+///   the run's value takes the callers only (`sim.rs:2998`).
+///
+/// Not listed: `tokens_<class>` is booked on the model only (`sim.rs:2878`), so the plain sum
+/// counts each call once; `calls`, booked on the gateway and the model (`sim.rs:2869`, `:2875`,
+/// `sim/swarm.rs:881`, `:885`) and on no agent, is in neither KPI catalogue, so no requirement
+/// names it. Every other per-part value is booked on one part only.
+pub const BOOKED_TWICE: &[&str] = &["cost_usd", "rate_limited_seconds"];
+
+/// The blocks of the parts that serve a call and book it a second time ([`BOOKED_TWICE`]).
+pub const CALLEE_BLOCKS: &[&str] = &["model", "gateway"];
+
+/// The value of a requirement's KPI in a variant (`flat`, the variant flattened): its KPIs, the
+/// part's value for one with a `part`, and for a `part` that is a nested architecture the sum
+/// over its flattened parts ([`crate::nest::module_parts`]) that have a value, each call counted
+/// once ([`BOOKED_TWICE`]); `None` when the simulator did not measure it.
 pub fn value_in(
     r: &Requirement,
+    flat: &Value,
     kpis: &BTreeMap<String, f64>,
     per_part: &BTreeMap<String, BTreeMap<String, f64>>,
 ) -> Option<f64> {
-    match &r.part {
-        Some(p) => per_part.get(p).and_then(|m| m.get(&r.kpi)).copied(),
-        None => kpis.get(&r.kpi).copied(),
+    let of = |p: &str| per_part.get(p).and_then(|m| m.get(&r.kpi)).copied();
+    let Some(p) = &r.part else {
+        return kpis.get(&r.kpi).copied();
+    };
+    match crate::nest::module_parts(flat, p) {
+        Some(parts) => {
+            let twice = BOOKED_TWICE.contains(&r.kpi.as_str());
+            let callee = |q: &str| {
+                flat["parts"][q]["block"]
+                    .as_str()
+                    .is_some_and(|b| CALLEE_BLOCKS.contains(&b))
+            };
+            let values: Vec<f64> = parts
+                .iter()
+                .filter(|q| !(twice && callee(q)))
+                .filter_map(|q| of(q))
+                .collect();
+            (!values.is_empty()).then(|| values.iter().sum())
+        }
+        None => of(p),
     }
 }
 
-/// The requirements of an evaluated variant: each as written with its state and value, how many
-/// were decided and how many of those were missed.
+/// The requirements of an evaluated variant (`flat`, flattened): each as written with its state
+/// and value, how many were decided and how many of those were missed.
 pub fn at_evaluation(
     reqs: &[Requirement],
+    flat: &Value,
     kpis: &BTreeMap<String, f64>,
     per_part: &BTreeMap<String, BTreeMap<String, f64>>,
 ) -> (Vec<Value>, usize, usize) {
@@ -362,7 +476,7 @@ pub fn at_evaluation(
     let entries = reqs
         .iter()
         .map(|r| {
-            let value = value_in(r, kpis, per_part);
+            let value = value_in(r, flat, kpis, per_part);
             if let Some(v) = value {
                 decided += 1;
                 if !r.met_by(v) {

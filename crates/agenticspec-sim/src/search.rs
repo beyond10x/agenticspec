@@ -142,8 +142,12 @@ impl Experiment {
             }
         };
         let marked = collect(&architecture, all)?;
-        let (requirements, refused) =
-            crate::requirements::parse(&crate::nest::flatten(&architecture));
+        let flat = crate::nest::flatten(&architecture);
+        let (requirements, mut refused) = crate::requirements::parse(&flat);
+        if refused.is_empty() {
+            // A requirement on a nested architecture reads the sum over its parts.
+            refused = crate::requirements::not_additive_built_in(&flat, &requirements);
+        }
         if !refused.is_empty() {
             let lines: Vec<String> = refused.iter().map(ToString::to_string).collect();
             return Err(lines.join("; "));
@@ -347,7 +351,7 @@ fn evaluate(e: &Experiment, points: &[Vec<usize>]) -> Result<Vec<Eval>, String> 
             .map(|(k, w)| w * kpis.get(k).copied().unwrap_or(0.0))
             .sum();
         let (requirements, decided, missed) =
-            crate::requirements::at_evaluation(&e.requirements, &kpis, &per_part);
+            crate::requirements::at_evaluation(&e.requirements, &arch, &kpis, &per_part);
         out.push(Eval {
             point: points[v].clone(),
             params,

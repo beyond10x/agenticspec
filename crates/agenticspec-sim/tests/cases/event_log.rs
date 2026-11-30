@@ -59,6 +59,14 @@ fn small() -> Experiment {
     Experiment::from_docs(y(&experiment_yaml("fit", 4, 256)), y(ARCH), y(PROFILE)).unwrap()
 }
 
+/// The small experiment with a spend cap per run of its workers, below what most runs cost.
+fn small_capped() -> Experiment {
+    let y = |t: &str| agenticspec_sim::doc::parse_yaml(t).unwrap();
+    let mut arch = y(ARCH);
+    arch["parts"]["worker"]["max_cost"] = Value::from(0.2);
+    Experiment::from_docs(y(&experiment_yaml("fit", 4, 256)), arch, y(PROFILE)).unwrap()
+}
+
 fn logged(e: &Experiment) -> (Vec<Stamp>, Vec<Event>) {
     let shown = e.baseline_shown().unwrap();
     let events = log(&shown.architecture, &shown.run.timeline).unwrap();
@@ -98,7 +106,7 @@ fn every_entry_names_a_block_event_and_one_of_its_fields() {
 fn every_event_written_is_declared_in_the_blocks() {
     let declared = block_events();
     let mut seen: BTreeSet<&str> = BTreeSet::new();
-    for e in experiments().iter().chain([&small()]) {
+    for e in experiments().iter().chain([&small(), &small_capped()]) {
         let (timeline, events) = logged(e);
         assert!(!events.is_empty(), "{}", e.doc["experiment"]);
         seen.extend(timeline.iter().map(|m| m.kind));
@@ -124,8 +132,8 @@ fn every_event_written_is_declared_in_the_blocks() {
         .map(|e| e.kind)
         .chain(SILENT.iter().map(|(k, _)| *k))
         .collect();
-    // The baselines of the catalog and the small experiment reach every other kind; a corpus
-    // entry and a scenario input occur only in a scenario run.
+    // The baselines of the catalog and the small experiment, with and without a spend cap, reach
+    // every other kind; a corpus entry and a scenario input occur only in a scenario run.
     const UNREACHED: &[&str] = &[
         "claim_conflict",
         "corpus_refused",

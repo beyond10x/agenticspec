@@ -152,7 +152,14 @@ parts:
 The typed settings include a channel of kind `screen` (a page of a user interface), a pool of kind
 `queue` with its `order`, a model's `hosting` and `billing` (where its price comes from), a spend
 cap on an authority or a runtime (`per_day_usd`, `per_month_usd`, and `route`, what happens at the
-cap), and a question part's `default` and `default_after`.
+cap), a spend cap per run (`per_run_usd` on a runtime or a budget, `max_cost` on an agent, in USD),
+and a question part's `default` and `default_after`.
+
+A run that has spent its cap makes no further model call and ends without its task. The result
+then reports `runs_capped`, the runs a cap ended, in its KPIs and for each capped part; a result
+of an architecture without such a cap has no `runs_capped`. A budget's `per_run_usd` holds for
+the runs of every part its `grant` link ends at, and of every part whose model calls pass the
+gateway or model it ends at. Where several caps hold for a run, the smallest one applies.
 
 A nested architecture can be off for part of a run. Its part names `active`, the windows of the
 run it works in, and `handback`, where its tasks go while it is off: a part of the architecture
@@ -279,3 +286,35 @@ tool:
 each KPI's entry, empty because each entry is the number itself. The batch's `args` replace the
 single `args` and are followed by every path of the batch; each entry under `/results` is read like
 the answer of one document.
+
+## Try a trigger before it starts anything
+
+`agenticspec sim triggers --dry-run` lists the firings each trigger of an architecture would make
+over the inputs the profile's load generates in a window, and starts none of them. Use it after you
+add or change a trigger, to see when it would fire, for what, and which agent it would wake.
+
+```console
+$ agenticspec sim triggers architectures/scheduled-loops.yaml --profile fields/coding/profiles/coding.yaml --horizon 3h --dry-run
+{"architecture":"scheduled-loops","firings":[{"at_seconds":0,"reaction":"wake","subject":"tick 1 of clock","targets":["triager"],"trigger":"triage"},…],"horizon_seconds":10800,"seed":1,"started":0,"triggers":[…]}
+```
+
+- `--profile <file>`: the behaviour profile whose load makes the inputs. Required.
+- `--dry-run`: list the firings and start none. Required; without it the command is refused
+  (`dry_run_required`).
+- `--seed <n>`: the seed of the run, 1 when absent.
+- `--horizon <duration>`: the window, from the start of the run; one day when absent.
+
+A trigger fires in the dry run as it would in a run: on each tick of its schedule, on each post
+its channel receives, or on each event it waits for. Its firing starts no run, so the agents it
+wakes do no work, and the events their work would make (a task done, a question asked) fire no
+other trigger. Work that no trigger starts goes on as usual.
+
+| pointer | what |
+|---|---|
+| `/firings` | each firing in the order it would happen: `trigger`, `at_seconds`, `subject` (`tick 2 of clock`, `post 0 on inbox`, `task_arrived 3`), `reaction` (`wake`) and `targets`, the agent parts it would wake |
+| `/triggers` | each trigger part: its `source`, `reaction`, `targets`, how many `firings` it would make and how many runs they `started`, 0 |
+| `/started` | the runs all firings started: 0 |
+
+The building blocks have the same dry run: `agentic.trigger.DryRunTrigger` records the firings a
+trigger would make for the subjects its condition holds for now, and the view
+`agentic.trigger.DryRuns` shows them; it records no firing and starts no run.

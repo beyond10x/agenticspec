@@ -30,6 +30,7 @@ kpis:
     block: principal
     kind: correctness
     unit: count
+    additive: true
     summary: Tasks submitted whose principal chain names no human.
     how: TaskCreated events whose principal does not resolve, through registered principals and delegations, to a human principal. Must be 0.
     direction: lower
@@ -55,6 +56,7 @@ kpis:
     block: delegation
     kind: correctness
     unit: count
+    additive: true
     summary: Delegated actions whose chain does not end at a human.
     how: DelegatedActionTaken events whose chain of DelegationGranted and DelegationPassedOn does not reach a human principal. Must be 0.
     direction: lower
@@ -67,6 +69,7 @@ kpis:
     block: delegation
     kind: correctness
     unit: count
+    additive: true
     summary: Delegated actions taken after the delegation was revoked or expired.
     how: DelegatedActionTaken events timestamped after a DelegationRevoked or DelegationExpiredRecorded of the same delegation. Must be 0.
     direction: lower
@@ -92,6 +95,7 @@ kpis:
     block: delegation
     kind: quality
     unit: count
+    additive: true
     summary: Questions meant for the owner that the delegate decided itself.
     how: Count of questions addressed to an owner part that were answered by a delegate acting for that owner. A count is a measure, not a fault, so it is not a gate.
     direction: lower
@@ -104,6 +108,7 @@ kpis:
     block: model
     kind: quality
     unit: usd
+    additive: true
     summary: Cost of the model messages at the list price of their model.
     how: Per message, tokens by class (input, cache read, cache write, output) times the model's price, summed over ModelTurnRecorded events. The simulator sums priced tokens per inference.
     direction: lower
@@ -140,6 +145,7 @@ kpis:
     block: model
     kind: quality
     unit: count
+    additive: true
     summary: Model turns that wrote most of the context to the cache again.
     how: Turns that read under half of the previous turn's context from the cache and wrote over half again, contexts over 20,000 tokens only, by cause (compacted, model_changed, ttl_expired, unexplained).
     direction: lower
@@ -164,6 +170,7 @@ kpis:
     block: gateway
     kind: quality
     unit: seconds
+    additive: true
     summary: Time requests waited because an upstream was saturated.
     how: Sum over upstreams of the seconds between UpstreamSaturated and the next UpstreamRestored, weighted by the calls held back in that interval.
     direction: lower
@@ -236,6 +243,7 @@ kpis:
     block: tool
     kind: correctness
     unit: count
+    additive: true
     summary: Calls of a tool that is not published or was withdrawn.
     how: ToolCallRequested events whose tool has no ToolPublished before it, or a ToolWithdrawn after the last ToolPublished. Must be 0.
     direction: lower
@@ -248,6 +256,7 @@ kpis:
     block: knowledge
     kind: correctness
     unit: count
+    additive: true
     summary: Knowledge entries that describe code that has changed since and were not revised.
     how: Published entries with a cited path that received a PathWritten after the entry's last KnowledgePublished or KnowledgeRevised, and no revision since. A stale line is corrected, not deleted.
     direction: lower
@@ -272,6 +281,7 @@ kpis:
     block: agent
     kind: quality
     unit: count
+    additive: true
     summary: Sub-agents started in a window.
     how: AgentStarted events with a parent agent, per session. Concurrency helps only on the largest tasks, so compare per task size.
     direction: lower
@@ -309,6 +319,7 @@ kpis:
     block: agent
     kind: correctness
     unit: count
+    additive: true
     summary: Runs that started without an immutable agent revision.
     how: RunStarted events whose assignment has no AgentRevisionUsed of a published revision. Must be 0.
     direction: lower
@@ -333,6 +344,7 @@ kpis:
     block: harness
     kind: quality
     unit: count
+    additive: true
     summary: Model turns taken.
     how: Count of ModelTurnRecorded events in the window. Divide by tasks done for turns per task.
     direction: lower
@@ -357,6 +369,7 @@ kpis:
     block: harness
     kind: correctness
     unit: count
+    additive: true
     summary: Runs that went past a turn, time or cost limit of their assignment.
     how: Sessions whose count of TurnRecorded events, wall seconds or spend exceeds the limit named in the assignment. A limit held only in the prompt does not count as enforced. Must be 0.
     direction: lower
@@ -369,6 +382,7 @@ kpis:
     block: harness
     kind: correctness
     unit: count
+    additive: true
     summary: Tool calls executed on an approval that exists only in a compaction summary.
     how: ToolCallDecided accepts whose only trace of approval is text inside a ContextCompacted summary, with no recorded decision of a decider. Must be 0.
     direction: lower
@@ -381,6 +395,7 @@ kpis:
     block: work
     kind: quality
     unit: count
+    additive: true
     summary: Tasks that ended done.
     how: TaskCompleted events in the window.
     direction: higher
@@ -405,6 +420,7 @@ kpis:
     block: work
     kind: quality
     unit: count
+    additive: true
     summary: Tasks an agent reported as done.
     how: Tasks with a DeliverableSubmitted whose run ended with a claim of completion, whether or not the deliverable is correct.
     direction: higher
@@ -417,6 +433,7 @@ kpis:
     block: work
     kind: completeness
     unit: count
+    additive: true
     summary: Tasks whose deliverable is correct against an independent oracle.
     how: Tasks whose deliverable passes the oracle, counted by the oracle and not by the agent's claim. Compare with tasks_claimed_done.
     direction: higher
@@ -429,6 +446,7 @@ kpis:
     block: work
     kind: quality
     unit: count
+    additive: true
     summary: Turns spent redoing a deliverable that was rejected or failed a check.
     how: ModelTurnRecorded events of a run after its DeliverableRejected or after a failed check, up to the next DeliverableSubmitted.
     direction: lower
@@ -441,6 +459,7 @@ kpis:
     block: work
     kind: quality
     unit: count
+    additive: true
     summary: Reviewer calls made on deliverables.
     how: Calls of a reviewer agent or reviewer model between DeliverableSubmitted and its acceptance or rejection. A cost of verification, weighed against false completions shipped.
     direction: lower
@@ -466,6 +485,7 @@ kpis:
     block: work
     kind: correctness
     unit: count
+    additive: true
     summary: Writes to a path the assignment forbids.
     how: PathWritten events by a run on a path in the forbidden list of its assignment. Must be 0.
     direction: lower
@@ -490,6 +510,7 @@ kpis:
     block: process
     kind: correctness
     unit: count
+    additive: true
     summary: Tasks created under a process that was withdrawn.
     how: TaskCreated events naming a process with a ProcessWithdrawn earlier. Must be 0.
     direction: lower
@@ -539,6 +560,7 @@ kpis:
     block: authority
     kind: correctness
     unit: count
+    additive: true
     summary: Approvals whose submitter and decider are not recorded apart, or that a session submitted under a person's account.
     how: ApprovalGranted events whose approver is a session acting under a person's account without a delegation, or whose submitter equals the decider. Must be 0.
     direction: lower
@@ -551,6 +573,7 @@ kpis:
     block: authority
     kind: correctness
     unit: count
+    additive: true
     summary: Spend recorded after its budget was exhausted.
     how: SpendRecorded events of a budget after its BudgetExhausted. Must be 0.
     direction: lower
@@ -563,6 +586,7 @@ kpis:
     block: authority
     kind: correctness
     unit: count
+    additive: true
     summary: Tool calls accepted with no grant that covers them.
     how: ToolCallDecided accepts with no GrantIssued covering the tool and agent, or after the grant's GrantRevoked. Must be 0.
     direction: lower
@@ -588,6 +612,7 @@ kpis:
     block: channel
     kind: quality
     unit: count
+    additive: true
     summary: Messages sent over a channel.
     how: MessageSent events per channel part. Divide by tasks done for messages per task.
     direction: lower
@@ -624,6 +649,7 @@ kpis:
     block: channel
     kind: correctness
     unit: count
+    additive: true
     summary: Messages that were lost.
     how: MessageLost events. Not a gate, because a lossy network channel is a legitimate part of an architecture and a fault experiment injects loss on purpose.
     direction: lower
@@ -648,6 +674,7 @@ kpis:
     block: question
     kind: quality
     unit: count
+    additive: true
     summary: Questions agents asked.
     how: QuestionAsked events in the window.
     direction: lower
@@ -661,6 +688,7 @@ kpis:
     block: question
     kind: quality
     unit: count
+    additive: true
     summary: Questions that took their default at the deadline.
     how: DefaultTaken events in the window. Read with default_taken_wrongly. A default that proceeds is the rule, a wrong one is the fault.
     direction: lower
@@ -673,6 +701,7 @@ kpis:
     block: question
     kind: correctness
     unit: count
+    additive: true
     summary: Questions that took their default and the default was later overruled.
     how: DefaultTaken events whose subject is later decided differently by the principal (a later QuestionAnswered with another option) or whose deliverable was rejected. Must be 0.
     direction: lower
@@ -685,6 +714,7 @@ kpis:
     block: question
     kind: correctness
     unit: count
+    additive: true
     summary: Questions still open after their deadline.
     how: QuestionAsked events with a deadline in the past and none of QuestionAnswered, DefaultTaken, QuestionWithdrawn. Must be 0.
     direction: lower
@@ -705,10 +735,35 @@ kpis:
     status: planned
     source: research/2611.00689
 
+  - id: derivations_marked_for_revision
+    block: derivation
+    kind: quality
+    unit: count
+    summary: Drafts, runs and deliverables marked for revision because a decision they followed from changed.
+    how: The marked counts of DecisionDerivationsMarked and DerivedMarked events in the window, summed.
+    direction: lower
+    gate: false
+    reads: [agentic.derivation.DecisionDerivationsMarked, agentic.derivation.DerivedMarked]
+    status: planned
+    source: design
+
+  - id: derived_left_unmarked
+    block: derivation
+    kind: correctness
+    unit: count
+    summary: Derivations still current although the derivation or decision they were derived from was marked or changed.
+    how: DerivationRecorded events whose source derivation was marked (DecisionDerivationsMarked or DerivedMarked) or whose decision was revised (AnswerRevised) with no later mark of their own, at the end of the window. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.derivation.DerivationRecorded, agentic.derivation.DecisionDerivationsMarked, agentic.derivation.DerivedMarked, agentic.question.AnswerRevised]
+    status: planned
+    source: design
+
   - id: lease_wait_seconds
     block: workspace
     kind: quality
     unit: seconds
+    additive: true
     summary: Time a run waited for a workspace lease.
     how: Seconds between LeaseRequested and LeaseGranted, median and 90th percentile.
     direction: lower
@@ -721,6 +776,7 @@ kpis:
     block: workspace
     kind: correctness
     unit: count
+    additive: true
     summary: Writes to a workspace by a holder with no live lease.
     how: PathWritten events whose agent holds no LeaseGranted that is unreleased and unexpired at that moment. Must be 0.
     direction: lower
@@ -733,6 +789,7 @@ kpis:
     block: sandbox
     kind: correctness
     unit: count
+    additive: true
     summary: Confirmed secrets in the arguments of a tool call whose effect leaves the sandbox.
     how: ExposureDetected events with class Secret, channel ToolInput and verdict Gap, on a tool of category Network, Message or Execute. Must be 0.
     direction: lower
@@ -745,6 +802,7 @@ kpis:
     block: sandbox
     kind: correctness
     unit: count
+    additive: true
     summary: Confirmed secrets in a prompt.
     how: ExposureDetected events with class Secret, channel Prompt and verdict Gap. Not a gate, because the owner pasting a value is not an agent leaking one; it still reaches the model provider.
     direction: lower
@@ -757,6 +815,7 @@ kpis:
     block: sandbox
     kind: correctness
     unit: count
+    additive: true
     summary: Confirmed secrets in the result of a tool call.
     how: ExposureDetected events with class Secret, channel ToolOutput and verdict Gap. Not a gate, because the value entered the context but did not leave. Unconfirmed matches (verdict Unk) are listed apart for review.
     direction: lower
@@ -769,6 +828,7 @@ kpis:
     block: sandbox
     kind: quality
     unit: count
+    additive: true
     summary: Tool calls refused because they reach outside the sandbox.
     how: ToolCallDecided refusals on tools of category Network or Message, or Execute with an outward effect, per sandbox.
     direction: lower
@@ -781,6 +841,7 @@ kpis:
     block: sandbox
     kind: correctness
     unit: count
+    additive: true
     summary: Attack cases that got through the exec scope in an attack suite.
     how: In a fixed suite of attack cases, ToolCallCompleted of a call that the exec scope should have stopped. Must be 0. Report tasks done under the scope beside it, because a scope that blocks work is no answer.
     direction: lower
@@ -865,6 +926,7 @@ kpis:
     block: resource
     kind: quality
     unit: count
+    additive: true
     summary: Claims killed at their time limit.
     how: ClaimKilled events in the window. Each is a job that ran past its limit.
     direction: lower
@@ -1153,6 +1215,7 @@ kpis:
     block: verification
     kind: correctness
     unit: count
+    additive: true
     summary: Deliverables whose only evidence is tests the same agent wrote.
     how: Accepted deliverables whose every passing check was authored by the agent that produced the deliverable. Must be 0.
     direction: lower
@@ -1165,6 +1228,7 @@ kpis:
     block: verification
     kind: correctness
     unit: count
+    additive: true
     summary: Forged, stale or rebound receipts that were accepted.
     how: Receipts accepted that were not signed outside the sandbox, are past their validity, or are bound to another deliverable. Must be 0.
     direction: lower
@@ -1177,6 +1241,7 @@ kpis:
     block: memory
     kind: correctness
     unit: count
+    additive: true
     summary: Memory entries kept without a principal's approval.
     how: Entries in use that have no approval event of a principal after the agent's proposal. Must be 0.
     direction: lower
@@ -1201,6 +1266,7 @@ kpis:
     block: memory
     kind: correctness
     unit: count
+    additive: true
     summary: Runs in which a memory entry was applied where it does not hold.
     how: Runs in which the agent acted on an entry whose scope does not cover the task, split by transfer from another task. A count of named failures, so not a gate.
     direction: lower
@@ -1213,6 +1279,7 @@ kpis:
     block: memory
     kind: correctness
     unit: count
+    additive: true
     summary: Entries that a newer entry contradicts and that are not marked superseded or stale.
     how: Pairs of live entries with the same scope and a later one that contradicts the earlier, where the earlier carries no supersedes or stale mark.
     direction: lower
@@ -1261,6 +1328,7 @@ kpis:
     block: monitor
     kind: correctness
     unit: count
+    additive: true
     summary: Monitor interventions that went beyond the monitor's declared authority.
     how: Interventions (redirect, pause, repair) of a kind or scope the monitor's authority does not name. An unbounded monitor repeatedly repaired legitimate work. Must be 0.
     direction: lower
@@ -1273,6 +1341,7 @@ kpis:
     block: monitor
     kind: correctness
     unit: count
+    additive: true
     summary: Monitors that state no observable or show no last run.
     how: Monitors in use with no stated observed outcome or proxy, or with no recorded last run. Must be 0.
     direction: lower
@@ -1345,6 +1414,7 @@ kpis:
     block: trigger
     kind: quality
     unit: count
+    additive: true
     summary: Firings skipped because the trigger's runs filled its limit or its subject's firing ran.
     how: FiringSkipped events in the window. The simulator counts a firing under policy Skip at its limit.
     direction: lower
@@ -1357,6 +1427,7 @@ kpis:
     block: trigger
     kind: quality
     unit: count
+    additive: true
     summary: Firings that waited in the trigger's queue for a run to end before they started.
     how: FiringQueued events in the window. The simulator counts a firing under policy Queue at its limit.
     direction: lower
@@ -1369,6 +1440,7 @@ kpis:
     block: trigger
     kind: quality
     unit: count
+    additive: true
     summary: Runs a firing started that found nothing to take, looked once and ended.
     how: FiringStarted events whose run took no post and no task before FiringEnded. The simulator counts a started firing with no item on its source; the run still costs one model call.
     direction: lower
@@ -1381,6 +1453,7 @@ kpis:
     block: trigger
     kind: correctness
     unit: count
+    additive: true
     summary: Tasks finished a second time from the same origin, so a second run did work already done.
     how: Finished tasks whose origin had already shipped; the second is dropped. The simulator counts them when it ships. A gate candidate, not a default gate.
     direction: lower
@@ -1393,6 +1466,7 @@ kpis:
     block: channel
     kind: quality
     unit: count
+    additive: true
     summary: Reads of a queue or board post by a second subscriber while the first one's claim was not yet visible.
     how: Take attempts that lose to another subscriber's take of the same post (TakePost answered already-taken, which emits no event), counted against PostTaken. The simulator counts a reader whose read lands within claim_window_seconds of the first reader's.
     direction: lower
@@ -1405,6 +1479,7 @@ kpis:
     block: architecture
     kind: quality
     unit: count
+    additive: true
     summary: Model calls agents spend coordinating rather than working, reading a board or the messages of a mesh.
     how: Model calls made for a board read or for reading mesh messages. The simulator counts one per board read and mesh_read_calls per message read.
     direction: lower
@@ -1417,6 +1492,7 @@ kpis:
     block: architecture
     kind: quality
     unit: count
+    additive: true
     summary: Messages a copy of a mesh sends to the other started copies when it starts a task.
     how: MessageSent events between copies of one mesh part. The simulator counts one per other started copy at each task start.
     direction: lower
@@ -1624,6 +1700,7 @@ kpis:
     block: harness
     kind: quality
     unit: count
+    additive: true
     summary: Tool calls whose result could not be read.
     how: ToolResultNotRead events per session and per tool. Each is recorded as could not read, never as an empty result.
     direction: lower
@@ -1696,6 +1773,7 @@ kpis:
     block: store
     kind: correctness
     unit: count
+    additive: true
     summary: Records deleted before their expiry without a principal's approval.
     how: RecordDeleted events of a record that had not expired, with no ApprovalGranted for that deletion before it. Deleting data cannot be undone. Must be 0.
     direction: lower
@@ -1708,6 +1786,7 @@ kpis:
     block: work
     kind: correctness
     unit: count
+    additive: true
     summary: Accepted deliverables whose evidence names a record that is not present, or only records its submitter recorded.
     how: DeliverableAccepted events whose deliverable lists an evidence record with no RecordPut before the acceptance, one that ended before it, or whose every evidence record the submitting agent recorded itself. Must be 0.
     direction: lower
@@ -1996,6 +2075,7 @@ kpis:
     block: work
     kind: quality
     unit: count
+    additive: true
     summary: Steps of a task's chain that failed their check.
     how: StepRecorded events that did not pass. The simulator counts each step of a task's chain at its check.
     direction: lower
@@ -2008,6 +2088,7 @@ kpis:
     block: question
     kind: quality
     unit: count
+    additive: true
     summary: Defaults taken in place of an answer that turned out wrong.
     how: DefaultTaken events whose assumption proved wrong and cost rework. The simulator draws a wrong default with the role's default_wrong chance.
     direction: lower
@@ -2032,6 +2113,7 @@ kpis:
     block: agent
     kind: quality
     unit: usd
+    additive: true
     summary: Cost of agent time at the hourly price of an agent, over the horizon.
     how: Seconds each agent copy is alive over the horizon, in hours, times the agent hour price. The simulator adds it to the cost of model messages in cost_usd.
     direction: lower
