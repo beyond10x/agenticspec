@@ -23,7 +23,7 @@ scope:
   path: docs/blocks/6-governance/authority.md
 - confidence: inferred
   path: ui/views
-revision: 6
+revision: 7
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:38Z", actor: "human:operator", revision: 2}
 ---
@@ -52,7 +52,8 @@ takes the rest.
 - `Budget.timezone: Optional<String>`, an IANA zone name; absent reads as UTC. `BudgetWindow` stays
   an enum: the timezone is a field of the budget, beside the window start M20 adds. `OpenBudget`
   takes it.
-- `BudgetOwnerKind.Process`; its `owner_id` is a `ProcessId`.
+- `BudgetOwnerKind.Process`. `Budget.owner_id` stays a plain `Uuid`, as for every owner kind
+  (`authority.yaml:128-129`); under `Process` it holds a process's identifier.
 - `Budget.parent: Optional<BudgetId>` and `Budget.enforced_by: Optional<Name>` (the part that holds
   the cap, such as a gateway), both taken by `OpenBudget`. `OpenBudget` refuses a child whose
   `limit` is above its parent's (`child-over-parent`, error `ChildOverParent`; a related-row guard
@@ -80,6 +81,12 @@ takes the rest.
 - View `Budgets` gains `timezone`, `parent`, `enforced_by`, `overrun_total`; new view
   `Reservations`.
 - Every guard compares a field with an input or a constant; no guard adds two stored values.
+
+To be measured first: `child-over-parent` reads the parent through `when_related` via
+`input.parent`, an optional input. An `OpenBudget` without `parent` (step 1 of every scenario
+below) must not meet that guard, nor a missing-row refusal. If ESS refuses a `when_related` via an absent
+optional input, or answers it as a missing row, `Budget.parent` and `ChildOverParent` move to a
+command of their own (`SetBudgetParent`) or to an ESS blocker, and this story is revised.
 
 ## Scope
 
@@ -111,32 +118,42 @@ there is no edge; whichever lands second rebases.
 
 ## Acceptance
 
-1. Scenario `budget-terms`, step 1: `OpenBudget` with `owner_kind: Process`, `window: Day`,
-   `timezone: Europe/Berlin`, `enforced_by: gateway-a`: outcome `opened`; event `BudgetOpened`
-   carries `owner_kind: Process`.
-2. Same step: the `Budgets` row has `timezone: Europe/Berlin`.
-3. Same step: the `Budgets` row has `enforced_by: gateway-a`.
-4. Scenario `budget-under-parent`, step 2: parent P (Money, Month, limit 10000000); `OpenBudget`
-   with `parent: P`, `limit: 3000000`: outcome `opened`, and the `Budgets` row has `parent: P`.
-5. Same scenario, step 3: `OpenBudget` with `parent: P`, `limit: 12000000`: refused
-   `ChildOverParent`; no `BudgetOpened`.
-6. Scenario `overrun-recorded`, step 2: budget Tokens, Total, limit 10, `RecordSpend`
-   `spent_total: 9` recorded; `RecordOverrun` with `spent_total: 10`: refused `NoOverrun`.
-7. Same scenario, step 3: `RecordOverrun` with `spent_total: 19` (admitted with 1 left, cost 10):
-   outcome `overran`, event `BudgetOverran` with `spent_total: 19`.
-8. After step 3: the `Budgets` row has `state: Exhausted`.
-9. After step 3: the `Budgets` row has `overrun_total: 19`.
-10. After step 3: the `Budgets` row has `spent: 9`.
-11. Scenario `reservation-booked`, step 2: budget Money, limit 10000000; `ReserveSpend` with
-    `amount: 500000`: outcome `reserved`, event `SpendReserved` with `reserved: 500000`.
-12. Same scenario, step 3: `BookReservation` with `booked: 620000`, `basis: Measured`: outcome
-    `booked`, event `ReservationBooked`.
-13. After step 3: the `Reservations` row has `booked: 620000`.
-14. After step 3: the `Reservations` row has `basis: Measured`.
-15. After step 3: the `Reservations` row has `state: Booked`.
-16. Scenario `reservation-released`, step 3: a reservation of 500000; `ReleaseReservation`:
-    outcome `released`, and the `Reservations` row has `state: Released`.
-17. Same scenario, step 4: `BookReservation` on the released reservation: refused
-    `ReservationStateConflict`.
-18. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`).
-19. The test step: no test over 60 s, the step within 120 s.
+ESS checks a scenario's views once, after its whole timeline. A step item below is that step's
+outcome, error or event; a view item holds at the end of its scenario. Each scenario ends in the
+state its view items name.
+
+1. Scenario `budget-terms` (step 1: `OpenBudget` with `owner_kind: Process`, `window: Day`,
+   `timezone: Europe/Berlin`, `enforced_by: gateway-a`, no `parent`), step 1: outcome `opened`.
+2. Same scenario, step 1: event `BudgetOpened` with `owner_kind: Process`.
+3. At the end of `budget-terms`: the `Budgets` row has `timezone: Europe/Berlin`.
+4. At the end of `budget-terms`: the `Budgets` row has `enforced_by: gateway-a`.
+5. Scenario `budget-under-parent` (steps: `OpenBudget` P, Money, Month, `limit: 10000000`;
+   `OpenBudget` C with `parent: P`, `limit: 3000000`; `OpenBudget` with `parent: P`,
+   `limit: 12000000`), step 2: outcome `opened`.
+6. Same scenario, step 3: refused `ChildOverParent`.
+7. At the end of `budget-under-parent`: C's `Budgets` row has `parent: P`.
+8. Scenario `overrun-recorded` (steps: `OpenBudget` Tokens, Total, `limit: 10`; `RecordSpend`
+   `spent_total: 9`; `RecordOverrun` `spent_total: 10`; `RecordOverrun` `spent_total: 19`, a call
+   admitted with 1 left that cost 10), step 2: outcome `recorded`.
+9. Same scenario, step 3: refused `NoOverrun`.
+10. Same scenario, step 4: outcome `overran`.
+11. Same scenario, step 4: event `BudgetOverran` with `spent_total: 19`.
+12. At the end of `overrun-recorded`: the `Budgets` row has `state: Exhausted`.
+13. At the end of `overrun-recorded`: the `Budgets` row has `overrun_total: 19`.
+14. At the end of `overrun-recorded`: the `Budgets` row has `spent: 9`.
+15. Scenario `reservation-booked` (steps: `OpenBudget` Money, Total, `limit: 10000000`;
+    `ReserveSpend` `amount: 500000`; `BookReservation` `booked: 620000`, `basis: Measured`),
+    step 2: outcome `reserved`.
+16. Same scenario, step 2: event `SpendReserved` with `reserved: 500000`.
+17. Same scenario, step 3: outcome `booked`.
+18. At the end of `reservation-booked`: the `Reservations` row has `booked: 620000`.
+19. At the end of `reservation-booked`: the `Reservations` row has `basis: Measured`.
+20. At the end of `reservation-booked`: the `Reservations` row has `state: Booked`.
+21. Scenario `reservation-released` (steps: `OpenBudget` Money, Total, `limit: 10000000`;
+    `ReserveSpend` `amount: 500000`; `ReleaseReservation`; `BookReservation` `booked: 620000`,
+    `basis: Measured`), step 3: outcome `released`.
+22. Same scenario, step 4: refused `ReservationStateConflict`.
+23. At the end of `reservation-released`: the `Reservations` row has `state: Released`.
+24. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`).
+25. The test step: no test over 60 s, the step within 120 s.
+

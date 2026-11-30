@@ -7,7 +7,7 @@ title: ESS guards add no two stored values, sum no rows and compare no now with 
 relations:
 - blocks: story:budget-reservations
 - blocks: story:claim-units-and-wait
-revision: 1
+revision: 2
 ---
 ## What is blocked
 
@@ -24,9 +24,11 @@ Stories it stops, in part:
     amount over `limit`);
   - counting a child budget's spend in its parent's `spent`, and refusing child limits whose sum
     passes the parent's limit.
-- `story:claim-units-and-wait` (R143): checking that a claim's `wait_until` is its `queued_at` plus
-  the wait limit the claimant asked for; the claimant sets the deadline, as the pool sets
-  `held_until` today.
+- `story:claim-units-and-wait` (R143):
+  - checking that a claim's `wait_until` is its `queued_at` plus the wait limit the claimant asked
+    for; the claimant sets the deadline, as the pool sets `held_until` today;
+  - the tie `held + free == capacity` of a pool, a sum of two stored values: no invariant or guard
+    states it; each command that changes one sets the other by the same `units`.
 
 Clears when an ESS release accepts a sum of two fields or of a row set in a guard, and `now`
 against a stored timestamp plus a stored integer; routed to ESS by the owner's operator.
