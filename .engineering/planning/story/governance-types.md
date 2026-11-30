@@ -22,7 +22,7 @@ scope:
   path: blocks/8-place/workspace.yaml
 - confidence: cited
   path: kpis/catalogue.yaml
-revision: 5
+revision: 6
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-27T23:44:08Z", actor: "human:operator", revision: 3}
 - {from: "proposed", to: "active", at: "2026-11-27T23:44:08Z", actor: "human:operator", revision: 4}
@@ -78,8 +78,7 @@ person actions and protocol cases. Not taken: importing Canon's `protocol/1` int
 
 ## Acceptance
 
-- Given an approval rule "not the author", a decision by the author of the subject is refused with
-  a named error, where before no rule could say it.
+- Gap 1 (the approver as a principal, "not the author") moved to `story:approver-rule`.
 - Given a grant recorded by a principal that holds no right to grant it, recording is refused.
 - Given a decision whose relied-on grant does not cover the request, the decision is refused.
 - Given a prohibition on a scope, a request in that scope that does not name it is still refused
@@ -88,8 +87,7 @@ person actions and protocol cases. Not taken: importing Canon's `protocol/1` int
   `group-a/x` naming the Allow is refused).
 - Given an approval of head digest D, `MergeProposal` of a proposal at head D' ≠ D is refused, and
   with no approval at all it is refused; a post whose pick bound digest D is refused for D'.
-- Given a question of the never-default kind, it has no default and no deadline, `TakeDefault` is
-  refused on it, and it stays open until `Answer` or `Withdraw`.
+- Gap 6 (a question kind that never defaults) moved to `story:decision-kinds`.
 - Given a message whose provenance no verifier attested, a command that requires attested
   provenance refuses it.
 - `task check:blocks` passes with every new refusal witnessed by synthesis or an authored scenario.
