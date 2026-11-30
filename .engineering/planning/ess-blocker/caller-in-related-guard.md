@@ -7,6 +7,7 @@ title: ESS reads no caller attribute in a related-row guard and compares no two 
 relations:
 - blocks: story:message-origin-checks
 - blocks: story:posting-rules
+- blocks: story:caller-checks-for-session-control-and-grants
 revision: 3
 ---
 ## What is blocked

@@ -50,6 +50,10 @@ scope:
 - confidence: inferred
   path: docs/catalog
 - confidence: cited
+  path: docs/packs/source-control/change.md
+- confidence: cited
+  path: docs/packs/tracking/queue.md
+- confidence: cited
   path: packs/source-control/blocks/change.yaml
 - confidence: inferred
   path: packs/source-control/scenarios
@@ -69,7 +73,7 @@ scope:
   path: website/src/generated
 - confidence: inferred
   path: website/static
-revision: 3
+revision: 5
 ---
 ## Problem
 
@@ -88,7 +92,8 @@ a row set's `where:`, compare `caller.<attribute>` with `==` or `!=` against a f
 declared type (ess `website/docs/reference/predicates.md:29-30`,
 `website/docs/reference/spec-versions.md:82`, `website/docs/guides/specify/values-and-views.md:311-336`,
 `docs/design/caller-values.md:46`, `:74-98`, `docs/design/language-grids.md:25-26`). A refusal
-such a guard decides answers `403` in the generated contract (`caller-values.md:94-95`).
+such a guard decides answers `403` in the generated contract (`caller-values.md:134`,
+`spec-versions.md:82`; ess tag 0.99.25).
 
 It does not compare two identifier types: a caller attribute is compared with a field of its own
 type only (`caller-values.md:56-64`, `values-and-views.md:306`). Checked on 0.99.25:
@@ -229,6 +234,13 @@ Breaking, for a caller of the channel block (each a `**Breaking:**` entry in `CH
 - An Operator channel opens only for its owner or its delegate, and takes messages only from them,
   the peer as the one the opener is not.
 - A guard of the format raise whose answer moves for a row with the field absent, each named.
+  `RequestDeployment` `promotion-changes-revision` (`blocks/9-composition/deployment.yaml:1029`)
+  is one: a deployment's `revision_id` is `Optional` (an in-process draft has none), and a
+  promotion from such a deployment is refused `PromotionChangesRevision` under the presence test.
+  `ExpireDelegation`, `ExpireRecord` and `ExpireClaim` are not: an earlier outcome answers the
+  absent case (`no-expiry` at `blocks/1-principals/delegation.yaml:474` and
+  `blocks/3-capability/store.yaml:782-786`; for a claim `not-held`, as a held claim has
+  `held_until` from its grant, `blocks/8-place/resource.yaml:513`).
 
 ## Scope
 
@@ -250,7 +262,9 @@ Breaking, for a caller of the channel block (each a `**Breaking:**` entry in `CH
   `task docs:generate`): `blocks/ports.json`, `ui/views/`, `ui/operator/built/` and
   `ui/operator/built.sources.sha256`, `crates/agenticstudio/src/generated/architecture/`,
   `architectures/projections/` (the `403` answers and `x-ess-caller`), `bundles/`, `docs/blocks/`,
-  `docs/architectures/`, `docs/catalog/`, `website/src/generated/`, `website/static/`. The
+  `docs/architectures/`, `docs/catalog/`, `docs/packs/` (`docs/packs/tracking/queue.md`,
+  `docs/packs/source-control/change.md`; written by `task docs:generate`, held by
+  `task check:docs`), `website/src/generated/`, `website/static/`. The
   channel protocol does not change (no new command).
 
 ## Not in this story
@@ -264,7 +278,8 @@ Breaking, for a caller of the channel block (each a `**Breaking:**` entry in `CH
   that may invoke those commands has a credential attribute (`EndSession`, `RecordRestart` and
   `GrantDelegation` are named by no actor's `may`; `agentic.authority.Steward` declares none), so
   each needs an actor first. The guard form exists (`delegate != caller.principal` in a related
-  row from `ess/39`, `when_subject` from `ess/16`); a story of its own on
+  row from `ess/39`, `when_subject` from `ess/16`). They are
+  `story:caller-checks-for-session-control-and-grants` (draft), on
   `blocks/4-agent/harness.yaml`, `blocks/1-principals/delegation.yaml` and
   `blocks/6-governance/authority.yaml`.
 - Replacing R140's `sender_principal` by `delegate != caller.principal`: the input stays, so no
@@ -326,7 +341,11 @@ error or event; a view item holds at the end of its scenario. Each `Participant`
 20. The 36 authored sends and posts (all by principal parties) and the other channel scenarios
     pass unchanged.
 21. Each presence test of the format raise: the scenario that walks its absent case, where the
-    answer moved, names the outcome; every block scenario passes.
+    answer moved, names the outcome; every block scenario passes. `RequestDeployment`
+    `promotion-changes-revision` (`deployment.yaml:1029`) is named: a promotion from a deployment
+    with no `revision_id` is refused `PromotionChangesRevision`. `ExpireDelegation`, `ExpireRecord`
+    and `ExpireClaim` keep their answers, the absent case answered by an earlier outcome
+    (`delegation.yaml:474`, `store.yaml:782-786`, `resource.yaml:513`).
 22. The UNMAPPED notes name what `ess/39` does not cover (two identifier types) and no longer
     name ESS-COMMAND-003 for a caller read in a related row.
 23. `CHANGELOG.md`, `## [Unreleased]`: an Added line naming R140 and R141 and the `**Breaking:**`
@@ -337,3 +356,9 @@ error or event; a view item holds at the end of its scenario. Each `Participant`
     `check:blocks` and `check:fields` on a cold cache is written here beside the times of
     `story:ess-pin-and-synthesis-time`.
 25. The test step: no test over 60 s, the step within 120 s.
+26. The block suite counts no fewer scenarios than `story:ess-pin-and-synthesis-time` reaches on
+    0.99.26 (its Acceptance 4, the count written there), and every synthesized
+    `MarkDelivered`, `MarkRead`, `MarkReadInTurn` and `MarkLost` scenario of that story is still
+    synthesized and passes, none refused ESS-SYNTH-004. The new `session-unnamed` presence test
+    sits just before `not-the-delegate`; `channel.yaml:1330-1334` records that such a presence
+    test made synthesis arrange those scenarios so that they fail (R140).
