@@ -1,0 +1,275 @@
+# A draft is derived from a decision, and a run from the draft (agentic.derivation,
+# RecordDerivation). The decision is revised (agentic.question, ReviseAnswer). Marking what
+# followed from the decision marks the draft (MarkDecisionChanged, one derivation); the run is
+# marked in the second step, from the draft's derivation (MarkDerivedFrom, one derivation). A step
+# from a derivation that is not marked yet is refused, and nothing new derives from a marked one.
+# Synthesis arranges none of these steps (the refusals listed under `covers:`): a derivation's
+# rows are read through `when_related:`, which the families of these outcomes do not arrange.
+type: ess-scenario/7
+covers:
+  - agentic.derivation.RecordDerivation/outcome/recorded
+  - agentic.derivation.RecordDerivation/outcome/decision-not-taken
+  - agentic.derivation.RecordDerivation/outcome/source-marked
+  - agentic.derivation.MarkDecisionChanged/outcome/marked
+  - agentic.derivation.MarkDerivedFrom/outcome/source-not-marked
+  - agentic.derivation.MarkDerivedFrom/outcome/marked
+  - agentic.question.ReviseAnswer/outcome/revised
+  - agentic.question.Question/transition/revise/by/agentic.question.ReviseAnswer/revised
+domain: agentic.derivation
+scenario: revised-decision-marks-two-steps
+summary: A revised decision marks the draft derived from it, and the run derived from the draft in a second step; both are marked for revision.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: artifacts
+    entity: agentic.store.Store
+  - instance: draft
+    entity: agentic.store.Record
+  - instance: run
+    entity: agentic.work.Run
+  - instance: decision
+    entity: agentic.question.Question
+  - instance: draft-derivation
+    entity: agentic.derivation.Derivation
+  - instance: run-derivation
+    entity: agentic.derivation.Derivation
+
+timeline:
+  # An agent assigned to a task, with an artifact store.
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000013a1, kind: Agent, name: writer, at: 2026-11-30T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000013a2, principal_id: 00000000-0000-4000-8000-0000000013a1, name: writer, at: 2026-11-30T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-30T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000013a3
+      agent_id: 00000000-0000-4000-8000-0000000013a2
+      number: 1
+      role: writer
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000013a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-30T09:00:02Z
+    outcome: published
+  - at: 2026-11-30T09:00:03Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-0000000013c1
+      name: design-note
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-11-30T09:00:03Z
+    outcome: published
+  - at: 2026-11-30T09:00:04Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000013b1
+      process_id: 00000000-0000-4000-8000-0000000013c1
+      at: 2026-11-30T09:00:04Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+  - at: 2026-11-30T09:00:05Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-0000000013d1
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-0000000013a3
+      on_behalf_of: 00000000-0000-4000-8000-0000000013b1
+      at: 2026-11-30T09:00:05Z
+    outcome: offered
+  - at: 2026-11-30T09:00:06Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input: {assignment_id: 00000000-0000-4000-8000-0000000013d1, at: 2026-11-30T09:00:06Z}
+    outcome: activated
+  - at: 2026-11-30T09:00:07Z
+    command: agentic.store.CreateStore
+    actor: agentic.store.StoreOwner
+    input: {name: drafts, kind: Artifact, scope: Architecture, retention: Forever}
+    outcome: created
+    capture: {instance: artifacts, event: agentic.store.StoreCreated, field: store_id}
+
+  # The draft.
+  - at: 2026-11-30T09:00:08Z
+    command: agentic.store.PutRecord
+    actor: agentic.store.Writer
+    input:
+      store_id: {$instance: artifacts}
+      key: sha256-draft-1
+      content: {digest: sha256-draft-1, length: 900, class: report}
+      recorded_by: 00000000-0000-4000-8000-0000000013a1
+      derived_from: []
+      at: 2026-11-30T09:00:08Z
+    outcome: requested
+    capture: {instance: draft, event: agentic.store.PutRequested, field: record_id}
+  - at: 2026-11-30T09:00:09Z
+    command: agentic.store.ConfirmPut
+    actor: agentic.store.StoreService
+    input: {record_id: {$instance: draft}, at: 2026-11-30T09:00:09Z}
+    outcome: confirmed
+
+  # The decision the draft follows.
+  - at: 2026-11-30T09:00:10Z
+    command: agentic.question.Ask
+    actor: agentic.question.Asker
+    caller: {party: 00000000-0000-4000-8000-0000000013e1}
+    input:
+      addressee: 00000000-0000-4000-8000-0000000013b1
+      kind: Choice
+      text: {digest: sha256-which-layout, length: 60, class: prompt}
+      options:
+        - {letter: A, label: one page, meaning: Choice}
+        - {letter: B, label: two pages, meaning: Choice}
+      default_option: A
+      deadline: 2999-12-31T00:00:00Z
+    outcome: asked
+    capture: {instance: decision, event: agentic.question.QuestionAsked, field: question_id}
+
+  # Nothing derives from a decision that has not been taken.
+  - at: 2026-11-30T09:00:11Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000013e1}
+    input:
+      artifact_kind: Record
+      record_id: {$instance: draft}
+      question_id: {$instance: decision}
+      at: 2026-11-30T09:00:11Z
+    outcome: decision-not-taken
+    error:
+      name: agentic.derivation.DecisionNotTaken
+    no_events: [agentic.derivation.DerivationRecorded]
+
+  # The owner chooses option A, and the draft is recorded as derived from that decision.
+  - at: 2026-11-30T09:00:12Z
+    command: agentic.question.Answer
+    actor: agentic.question.Answerer
+    caller: {party: 00000000-0000-4000-8000-0000000013b1}
+    input: {question_id: {$instance: decision}, option: A}
+    outcome: answered
+  - at: 2026-11-30T09:00:13Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000013e1}
+    input:
+      artifact_kind: Record
+      record_id: {$instance: draft}
+      question_id: {$instance: decision}
+      at: 2026-11-30T09:00:13Z
+    outcome: recorded
+    capture: {instance: draft-derivation, event: agentic.derivation.DerivationRecorded, field: derivation_id}
+
+  # A run started from the draft, and its derivation from the draft's derivation.
+  - at: 2026-11-30T09:00:14Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-0000000013d1
+      harness_session_id: 00000000-0000-4000-8000-0000000013f1
+      at: 2026-11-30T09:00:14Z
+    outcome: started
+    capture: {instance: run, event: agentic.work.RunStarted, field: run_id}
+  - at: 2026-11-30T09:00:15Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000013e1}
+    input:
+      artifact_kind: Run
+      run_id: {$instance: run}
+      derived_from: {$instance: draft-derivation}
+      at: 2026-11-30T09:00:15Z
+    outcome: recorded
+    capture: {instance: run-derivation, event: agentic.derivation.DerivationRecorded, field: derivation_id}
+
+  # The decision is changed: the owner revises it to option B.
+  - at: 2026-11-30T09:00:16Z
+    command: agentic.question.ReviseAnswer
+    actor: agentic.question.Answerer
+    caller: {party: 00000000-0000-4000-8000-0000000013b1}
+    input: {question_id: {$instance: decision}, option: B}
+    outcome: revised
+    events:
+      - event: agentic.question.AnswerRevised
+        payload: {question_id: {$instance: decision}, option: B, previous: A}
+
+  # The second step waits for the first: the draft's derivation is not marked yet.
+  - at: 2026-11-30T09:00:17Z
+    command: agentic.derivation.MarkDerivedFrom
+    actor: agentic.derivation.Reviser
+    input: {derivation_id: {$instance: draft-derivation}, at: 2026-11-30T09:00:17Z}
+    outcome: source-not-marked
+    error:
+      name: agentic.derivation.SourceNotMarked
+    no_events: [agentic.derivation.DerivedMarked]
+
+  # Step one: what was derived from the decision, the draft.
+  - at: 2026-11-30T09:00:18Z
+    command: agentic.derivation.MarkDecisionChanged
+    actor: agentic.derivation.Reviser
+    input: {question_id: {$instance: decision}, at: 2026-11-30T09:00:18Z}
+    outcome: marked
+    events:
+      - event: agentic.derivation.DecisionDerivationsMarked
+        payload: {question_id: {$instance: decision}, marked: 1}
+
+  # Step two: what was derived from the draft, the run.
+  - at: 2026-11-30T09:00:19Z
+    command: agentic.derivation.MarkDerivedFrom
+    actor: agentic.derivation.Reviser
+    input: {derivation_id: {$instance: draft-derivation}, at: 2026-11-30T09:00:19Z}
+    outcome: marked
+    events:
+      - event: agentic.derivation.DerivedMarked
+        payload: {derivation_id: {$instance: draft-derivation}, marked: 1}
+
+  # Nothing new derives from a derivation marked for revision.
+  - at: 2026-11-30T09:00:20Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000013e1}
+    input:
+      artifact_kind: Run
+      run_id: {$instance: run}
+      derived_from: {$instance: draft-derivation}
+      at: 2026-11-30T09:00:20Z
+    outcome: source-marked
+    error:
+      name: agentic.derivation.SourceMarkedForRevision
+    no_events: [agentic.derivation.DerivationRecorded]
+
+assert:
+  - view: agentic.question.Questions
+    contains:
+      question_id: {$instance: decision}
+      chosen: B
+      state: Answered
+  - view: agentic.derivation.Derivations
+    contains:
+      derivation_id: {$instance: draft-derivation}
+      artifact_kind: Record
+      record_id: {$instance: draft}
+      question_id: {$instance: decision}
+      decided_option: A
+      cause: DecisionChanged
+      marked_at: 2026-11-30T09:00:18Z
+      state: MarkedForRevision
+  - view: agentic.derivation.Derivations
+    contains:
+      derivation_id: {$instance: run-derivation}
+      artifact_kind: Run
+      run_id: {$instance: run}
+      derived_from: {$instance: draft-derivation}
+      cause: SourceMarked
+      marked_at: 2026-11-30T09:00:19Z
+      state: MarkedForRevision

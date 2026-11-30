@@ -1335,6 +1335,50 @@
       "unit": "seconds"
     },
     {
+      "block": "derivation",
+      "direction": "lower",
+      "family": "other",
+      "gate": false,
+      "how": "The marked counts of DecisionDerivationsMarked and DerivedMarked events in the window, summed.",
+      "id": "derivations_marked_for_revision",
+      "kind": "quality",
+      "layer": 7,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.derivation.DecisionDerivationsMarked",
+        "agentic.derivation.DerivedMarked"
+      ],
+      "route": "/docs/blocks/7-collaboration/derivation#kpis",
+      "source": "design",
+      "status": "planned",
+      "summary": "Drafts, runs and deliverables marked for revision because a decision they followed from changed.",
+      "unit": "count"
+    },
+    {
+      "block": "derivation",
+      "direction": "lower",
+      "family": "other",
+      "gate": true,
+      "how": "DerivationRecorded events whose source derivation was marked (DecisionDerivationsMarked or DerivedMarked) or whose decision was revised (AnswerRevised) with no later mark of their own, at the end of the window. Must be 0.",
+      "id": "derived_left_unmarked",
+      "kind": "correctness",
+      "layer": 7,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.derivation.DerivationRecorded",
+        "agentic.derivation.DecisionDerivationsMarked",
+        "agentic.derivation.DerivedMarked",
+        "agentic.question.AnswerRevised"
+      ],
+      "route": "/docs/blocks/7-collaboration/derivation#kpis",
+      "source": "design",
+      "status": "planned",
+      "summary": "Derivations still current although the derivation or decision they were derived from was marked or changed.",
+      "unit": "count"
+    },
+    {
       "block": "workspace",
       "direction": "lower",
       "family": "place",

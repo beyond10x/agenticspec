@@ -37,7 +37,7 @@ export function createGeneratedApp(options: GeneratedAppOptions) {
       { label: 'Layer 4: agent', pages: [{ name: 'agent', label: 'Agent' }, { name: 'harness', label: 'Harness' }] },
       { label: 'Layer 5: work', pages: [{ name: 'process', label: 'Process' }, { name: 'work', label: 'Work' }] },
       { label: 'Layer 6: governance', pages: [{ name: 'authority', label: 'Authority' }] },
-      { label: 'Layer 7: collaboration', pages: [{ name: 'channel', label: 'Channel' }, { name: 'question', label: 'Question' }, { name: 'trigger', label: 'Trigger' }] },
+      { label: 'Layer 7: collaboration', pages: [{ name: 'channel', label: 'Channel' }, { name: 'derivation', label: 'Derivation' }, { name: 'question', label: 'Question' }, { name: 'trigger', label: 'Trigger' }] },
       { label: 'Layer 8: place', pages: [{ name: 'resource', label: 'Resource' }, { name: 'runtime', label: 'Runtime' }, { name: 'sandbox', label: 'Sandbox' }, { name: 'workspace', label: 'Workspace' }] },
       { label: 'Layer 9: composition', pages: [{ name: 'architecture', label: 'Architecture' }, { name: 'deployment', label: 'Deployment' }] },
       { label: 'Layer 10: evaluation', pages: [{ name: 'experiment', label: 'Experiment' }, { name: 'kpi', label: 'KPI' }] },

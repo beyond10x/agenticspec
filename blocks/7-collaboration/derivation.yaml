@@ -1,0 +1,432 @@
+domain: agentic.derivation
+
+summary: >-
+  What a draft, a run or a deliverable was derived from: a decision (an answered question), or
+  another derivation. A derivation is Current until its source changes; then it is marked for
+  revision, and what followed from it is redone under a new derivation. Marking goes one step at a
+  time: a revised decision marks the derivations made from it (MarkDecisionChanged), and each
+  marked derivation marks the derivations made from it (MarkDerivedFrom), so a mark reaches every
+  artifact that followed from the decision, directly or through other derivations. Nothing new is
+  derived from a derivation marked for revision.
+
+naming:
+  wire: derivation
+  display: Derivation
+
+types:
+  - name: agentic.derivation.ArtifactKind
+    kind: enum
+    variants: [Record, Deliverable, Run]
+    naming:
+      summary: >-
+        What was derived: a record of a store (a draft, a note, an artifact), a deliverable a run
+        handed back, or a run.
+
+  - name: agentic.derivation.RevisionCause
+    kind: enum
+    variants: [DecisionChanged, SourceMarked]
+    naming:
+      summary: >-
+        Why a derivation was marked for revision: its decision was changed, or the derivation it
+        was derived from was marked.
+
+entities:
+  - name: agentic.derivation.Derivation
+    naming:
+      summary: One artifact and the one source it was derived from.
+    identity:
+      name: derivation_id
+      type: agentic.shared.DerivationId
+    fields:
+      - name: artifact_kind
+        type: agentic.derivation.ArtifactKind
+      - name: record_id
+        type: Optional<agentic.shared.RecordId>
+        summary: The record derived, present exactly when the kind is Record.
+      - name: deliverable_id
+        type: Optional<agentic.shared.DeliverableId>
+        summary: The deliverable derived, present exactly when the kind is Deliverable.
+      - name: run_id
+        type: Optional<agentic.shared.RunId>
+        summary: The run derived, present exactly when the kind is Run.
+      - name: question_id
+        type: Optional<agentic.shared.QuestionId>
+        summary: The decision it was derived from, an answered question; absent when the source is a derivation.
+      - name: decided_option
+        type: Optional<agentic.question.OptionLetter>
+        summary: The option the decision held when the artifact was derived from it.
+      - name: derived_from
+        type: Optional<agentic.shared.DerivationId>
+        summary: The derivation it was derived from; absent when the source is a decision.
+      - name: recorded_by
+        type: agentic.channel.PartyId
+      - name: recorded_at
+        type: Timestamp
+      - name: cause
+        type: Optional<agentic.derivation.RevisionCause>
+        summary: Why it was marked for revision, once it is.
+      - name: marked_at
+        type: Optional<Timestamp>
+    relations:
+      - name: record
+        kind: references
+        target: agentic.store.Record
+        cardinality: one
+        via: record_id
+      - name: deliverable
+        kind: references
+        target: agentic.work.Deliverable
+        cardinality: one
+        via: deliverable_id
+      - name: run
+        kind: references
+        target: agentic.work.Run
+        cardinality: one
+        via: run_id
+      - name: decision
+        kind: references
+        target: agentic.question.Question
+        cardinality: one
+        via: question_id
+      - name: source
+        kind: references
+        target: agentic.derivation.Derivation
+        cardinality: one
+        via: derived_from
+    lifecycle:
+      initial: Current
+      states: [Current, MarkedForRevision]
+      terminal: [MarkedForRevision]
+      transitions:
+        - name: mark
+          from: [Current]
+          to: MarkedForRevision
+
+actors:
+  - name: agentic.derivation.Author
+    naming:
+      display: Author
+      summary: The party that made the artifact and records what it was derived from.
+    attributes:
+      - {name: party, type: agentic.channel.PartyId}
+    may:
+      - agentic.derivation.RecordDerivation
+      - agentic.derivation.Derivations
+      - agentic.derivation.DerivedFromDecision
+      - agentic.derivation.DerivedFrom
+
+  - name: agentic.derivation.Reviser
+    naming:
+      display: Reviser
+      summary: >-
+        What follows a changed decision: once a decision is revised it marks what was derived from
+        it, then, for each derivation marked, what was derived from that, one step at a time.
+    may:
+      - agentic.derivation.MarkDecisionChanged
+      - agentic.derivation.MarkDerivedFrom
+      - agentic.derivation.Derivations
+      - agentic.derivation.DerivedFromDecision
+      - agentic.derivation.DerivedFrom
+
+errors:
+  - name: agentic.derivation.NoSource
+    summary: The derivation names neither a decision nor a derivation it was derived from.
+
+  - name: agentic.derivation.TwoSources
+    summary: The derivation names both a decision and a derivation; it has one source.
+
+  - name: agentic.derivation.ArtifactNotNamed
+    summary: >-
+      The derivation does not name exactly the artifact its kind says: a record for Record, a
+      deliverable for Deliverable, a run for Run, and no other.
+
+  - name: agentic.derivation.UnknownQuestion
+    summary: No question has this identity; nothing was recorded.
+    fields:
+      - name: question_id
+        type: Optional<agentic.shared.QuestionId>
+
+  - name: agentic.derivation.DecisionNotTaken
+    summary: The question has no chosen option (it is not Answered and took no default).
+
+  - name: agentic.derivation.UnknownDerivation
+    summary: No derivation has this identity; nothing was recorded.
+    fields:
+      - name: derivation_id
+        type: Optional<agentic.shared.DerivationId>
+
+  - name: agentic.derivation.SourceMarkedForRevision
+    summary: The derivation it would be derived from is marked for revision; derive from its revision.
+
+  - name: agentic.derivation.SourceNotMarked
+    summary: The derivation is not marked for revision, so what was derived from it is not marked either.
+
+  - name: agentic.derivation.UnknownArtifact
+    summary: No record, deliverable or run has the identity named; nothing was recorded.
+
+commands:
+  - name: agentic.derivation.RecordDerivation
+    naming:
+      wire: record-derivation
+      display: Record a derivation
+      summary: >-
+        The caller records that an artifact (a record, a deliverable or a run) was derived from a
+        decision that was taken, or from a derivation that is Current.
+    input:
+      - name: artifact_kind
+        type: agentic.derivation.ArtifactKind
+      - name: record_id
+        type: Optional<agentic.shared.RecordId>
+      - name: deliverable_id
+        type: Optional<agentic.shared.DeliverableId>
+      - name: run_id
+        type: Optional<agentic.shared.RunId>
+      - name: question_id
+        type: Optional<agentic.shared.QuestionId>
+      - name: derived_from
+        type: Optional<agentic.shared.DerivationId>
+      - name: at
+        type: Timestamp
+    outcomes:
+      - name: no-source
+        when: {all: [not defined(question_id), not defined(derived_from)]}
+        error: agentic.derivation.NoSource
+      - name: two-sources
+        when: {all: [defined(question_id), defined(derived_from)]}
+        error: agentic.derivation.TwoSources
+      - name: artifact-not-named
+        when:
+          any:
+            - all:
+                - artifact_kind == Record
+                - {any: [not defined(record_id), defined(deliverable_id), defined(run_id)]}
+            - all:
+                - artifact_kind == Deliverable
+                - {any: [not defined(deliverable_id), defined(record_id), defined(run_id)]}
+            - all:
+                - artifact_kind == Run
+                - {any: [not defined(run_id), defined(record_id), defined(deliverable_id)]}
+        error: agentic.derivation.ArtifactNotNamed
+      - name: unknown-record
+        when_related: {via: input.record_id, exists: false}
+        error: agentic.derivation.UnknownArtifact
+      - name: unknown-deliverable
+        when_related: {via: input.deliverable_id, exists: false}
+        error: agentic.derivation.UnknownArtifact
+      - name: unknown-run
+        when_related: {via: input.run_id, exists: false}
+        error: agentic.derivation.UnknownArtifact
+      - name: unknown-question
+        when_related: {via: input.question_id, exists: false}
+        error: agentic.derivation.UnknownQuestion
+        payload:
+          agentic.derivation.UnknownQuestion:
+            question_id: input.question_id
+      - name: unknown-source
+        when_related: {via: input.derived_from, exists: false}
+        error: agentic.derivation.UnknownDerivation
+        payload:
+          agentic.derivation.UnknownDerivation:
+            derivation_id: input.derived_from
+      - name: decision-not-taken
+        when_related:
+          via: input.question_id
+          predicate: {all: [state != Answered, state != DefaultTaken]}
+        error: agentic.derivation.DecisionNotTaken
+      - name: source-marked
+        when_related:
+          via: input.derived_from
+          predicate: state == MarkedForRevision
+        error: agentic.derivation.SourceMarkedForRevision
+      - name: recorded
+        creates: agentic.derivation.Derivation
+        instance: derivation_id
+        sets:
+          artifact_kind: input.artifact_kind
+          record_id: input.record_id
+          deliverable_id: input.deliverable_id
+          run_id: input.run_id
+          question_id: input.question_id
+          decided_option: {related: {via: input.question_id, field: chosen}}
+          derived_from: input.derived_from
+          recorded_by: {caller: party}
+          recorded_at: input.at
+        emits: [agentic.derivation.DerivationRecorded]
+        payload:
+          agentic.derivation.DerivationRecorded:
+            derivation_id: {generated: true}
+            artifact_kind: input.artifact_kind
+            record_id: input.record_id
+            deliverable_id: input.deliverable_id
+            run_id: input.run_id
+            question_id: input.question_id
+            derived_from: input.derived_from
+            recorded_by: {caller: party}
+            at: input.at
+        summary: The derivation is Current until its source changes.
+
+  # Step one of marking. A decision that was revised (agentic.question, ReviseAnswer) marks every
+  # Current derivation made from it. The derivations made from those are marked by
+  # MarkDerivedFrom, one level per call: a command moves the rows one filter selects, and the rows
+  # a second level selects are named by the first level's rows, not by the input.
+  # UNMAPPED: that the decision changed after the derivation was recorded is not refused: the
+  # Reviser issues this command once a decision is revised. A question names no revision count
+  # this command could compare with the one the derivation recorded.
+  - name: agentic.derivation.MarkDecisionChanged
+    naming:
+      wire: mark-decision-changed
+      display: Mark what was derived from a changed decision
+      summary: Every Current derivation made from the decision is marked for revision.
+    input:
+      - name: question_id
+        type: agentic.shared.QuestionId
+      - name: at
+        type: Timestamp
+    outcomes:
+      - name: unknown-question
+        when_related: {via: input.question_id, exists: false}
+        error: agentic.derivation.UnknownQuestion
+        payload:
+          agentic.derivation.UnknownQuestion:
+            question_id: input.question_id
+      - name: decision-not-taken
+        when_related:
+          via: input.question_id
+          predicate: {all: [state != Answered, state != DefaultTaken]}
+        error: agentic.derivation.DecisionNotTaken
+      - name: marked
+        moves: agentic.derivation.Derivation.mark
+        instances:
+          where: {all: [defined(question_id), question_id == input.question_id]}
+        sets:
+          cause: DecisionChanged
+          marked_at: input.at
+        emits: [agentic.derivation.DecisionDerivationsMarked]
+        payload:
+          agentic.derivation.DecisionDerivationsMarked:
+            question_id: input.question_id
+            marked: {count: changed}
+            at: input.at
+
+  # Step two and every step after it: a derivation marked for revision marks every Current
+  # derivation made from it. The Reviser issues it for each derivation the step before marked
+  # (view DerivedFromDecision, then DerivedFrom), until a step marks none.
+  - name: agentic.derivation.MarkDerivedFrom
+    naming:
+      wire: mark-derived-from
+      display: Mark what was derived from a marked derivation
+      summary: Every Current derivation made from a derivation marked for revision is marked too.
+    input:
+      - name: derivation_id
+        type: agentic.shared.DerivationId
+      - name: at
+        type: Timestamp
+    outcomes:
+      - name: unknown-derivation
+        when_related: {via: input.derivation_id, exists: false}
+        error: agentic.derivation.UnknownDerivation
+        payload:
+          agentic.derivation.UnknownDerivation:
+            derivation_id: input.derivation_id
+      - name: source-not-marked
+        when_related:
+          via: input.derivation_id
+          predicate: state != MarkedForRevision
+        error: agentic.derivation.SourceNotMarked
+      - name: marked
+        moves: agentic.derivation.Derivation.mark
+        instances:
+          where: {all: [defined(derived_from), derived_from == input.derivation_id]}
+        sets:
+          cause: SourceMarked
+          marked_at: input.at
+        emits: [agentic.derivation.DerivedMarked]
+        payload:
+          agentic.derivation.DerivedMarked:
+            derivation_id: input.derivation_id
+            marked: {count: changed}
+            at: input.at
+
+events:
+  - name: agentic.derivation.DerivationRecorded
+    fields:
+      - {name: derivation_id, type: agentic.shared.DerivationId}
+      - {name: artifact_kind, type: agentic.derivation.ArtifactKind}
+      - {name: record_id, type: Optional<agentic.shared.RecordId>}
+      - {name: deliverable_id, type: Optional<agentic.shared.DeliverableId>}
+      - {name: run_id, type: Optional<agentic.shared.RunId>}
+      - {name: question_id, type: Optional<agentic.shared.QuestionId>}
+      - {name: derived_from, type: Optional<agentic.shared.DerivationId>}
+      - {name: recorded_by, type: agentic.channel.PartyId}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.derivation.DecisionDerivationsMarked
+    fields:
+      - {name: question_id, type: agentic.shared.QuestionId}
+      - name: marked
+        type: Integer
+        summary: How many derivations were marked in this step.
+      - {name: at, type: Timestamp}
+
+  - name: agentic.derivation.DerivedMarked
+    fields:
+      - name: derivation_id
+        type: agentic.shared.DerivationId
+        summary: The marked derivation the marked ones were derived from.
+      - name: marked
+        type: Integer
+        summary: How many derivations were marked in this step.
+      - {name: at, type: Timestamp}
+
+views:
+  - name: agentic.derivation.Derivations
+    source: agentic.derivation.Derivation
+    consistency: read_your_writes
+    fields:
+      - {name: derivation_id, type: agentic.shared.DerivationId}
+      - {name: artifact_kind, type: agentic.derivation.ArtifactKind}
+      - {name: record_id, type: Optional<agentic.shared.RecordId>}
+      - {name: deliverable_id, type: Optional<agentic.shared.DeliverableId>}
+      - {name: run_id, type: Optional<agentic.shared.RunId>}
+      - {name: question_id, type: Optional<agentic.shared.QuestionId>}
+      - {name: decided_option, type: Optional<agentic.question.OptionLetter>}
+      - {name: derived_from, type: Optional<agentic.shared.DerivationId>}
+      - {name: recorded_by, type: agentic.channel.PartyId}
+      - {name: recorded_at, type: Timestamp}
+      - {name: cause, type: Optional<agentic.derivation.RevisionCause>}
+      - {name: marked_at, type: Optional<Timestamp>}
+      - {name: state, type: agentic.derivation.Derivation.State}
+    naming:
+      wire: derivations
+      display: Derivations
+
+  - name: agentic.derivation.DerivedFromDecision
+    source: agentic.derivation.Derivation
+    consistency: read_your_writes
+    params:
+      - {name: question_id, type: agentic.shared.QuestionId}
+    filter:
+      all: [defined(question_id), question_id == param.question_id]
+    fields:
+      - {name: derivation_id, type: agentic.shared.DerivationId}
+      - {name: artifact_kind, type: agentic.derivation.ArtifactKind}
+      - {name: decided_option, type: Optional<agentic.question.OptionLetter>}
+      - {name: state, type: agentic.derivation.Derivation.State}
+    naming:
+      wire: derived-from-decision
+      display: Derived from a decision
+
+  - name: agentic.derivation.DerivedFrom
+    source: agentic.derivation.Derivation
+    consistency: read_your_writes
+    params:
+      - {name: derived_from, type: agentic.shared.DerivationId}
+    filter:
+      all: [defined(derived_from), derived_from == param.derived_from]
+    fields:
+      - {name: derivation_id, type: agentic.shared.DerivationId}
+      - {name: artifact_kind, type: agentic.derivation.ArtifactKind}
+      - {name: state, type: agentic.derivation.Derivation.State}
+    naming:
+      wire: derived-from
+      display: Derived from a derivation

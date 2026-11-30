@@ -735,6 +735,30 @@ kpis:
     status: planned
     source: research/2611.00689
 
+  - id: derivations_marked_for_revision
+    block: derivation
+    kind: quality
+    unit: count
+    summary: Drafts, runs and deliverables marked for revision because a decision they followed from changed.
+    how: The marked counts of DecisionDerivationsMarked and DerivedMarked events in the window, summed.
+    direction: lower
+    gate: false
+    reads: [agentic.derivation.DecisionDerivationsMarked, agentic.derivation.DerivedMarked]
+    status: planned
+    source: design
+
+  - id: derived_left_unmarked
+    block: derivation
+    kind: correctness
+    unit: count
+    summary: Derivations still current although the derivation or decision they were derived from was marked or changed.
+    how: DerivationRecorded events whose source derivation was marked (DecisionDerivationsMarked or DerivedMarked) or whose decision was revised (AnswerRevised) with no later mark of their own, at the end of the window. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.derivation.DerivationRecorded, agentic.derivation.DecisionDerivationsMarked, agentic.derivation.DerivedMarked, agentic.question.AnswerRevised]
+    status: planned
+    source: design
+
   - id: lease_wait_seconds
     block: workspace
     kind: quality

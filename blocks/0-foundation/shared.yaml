@@ -65,6 +65,7 @@ types:
   - {name: agentic.shared.ScheduleId, kind: newtype, of: Uuid}
   - {name: agentic.shared.FiringId, kind: newtype, of: Uuid}
   - {name: agentic.shared.DryRunId, kind: newtype, of: Uuid}
+  - {name: agentic.shared.DerivationId, kind: newtype, of: Uuid}
 
   # 8 place
   - {name: agentic.shared.WorkspaceId, kind: newtype, of: Uuid}

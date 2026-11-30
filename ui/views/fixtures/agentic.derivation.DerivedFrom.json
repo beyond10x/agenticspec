@@ -1,0 +1,8 @@
+{
+  "view": "agentic.derivation.DerivedFrom",
+  "rows": [
+    {"derivation_id": "00000000-0000-4000-8000-8fd7c7180000", "artifact_kind": "Record", "state": "Current"},
+    {"derivation_id": "00000000-0000-4000-8000-8fd7c7180001", "artifact_kind": "Deliverable", "state": "MarkedForRevision"},
+    {"derivation_id": "00000000-0000-4000-8000-8fd7c7180002", "artifact_kind": "Run", "state": "Current"}
+  ]
+}
