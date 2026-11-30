@@ -131,11 +131,11 @@ fn a_minimal_page_renders_every_node_edge_mark_and_panel_cell() {
     assert_eq!(html, render(&page), "deterministic");
 }
 
-/// The page and the architecture page share one viewer: its view asks to open at Fit, and its
-/// script fits a graph larger than the view (wider than its card or taller than its highest)
-/// and leaves one that fits at its natural size.
+/// The page and the architecture page share one viewer: its view asks to open at Fit with a floor
+/// of 0.75, and its script opens a graph larger than the view (wider than its card or taller than
+/// its highest) at the larger of Fit and that floor, and leaves one that fits at its natural size.
 #[test]
-fn the_graph_opens_fitted_when_larger_than_its_view() {
+fn the_graph_opens_readable_when_larger_than_its_view() {
     let arch = serde_json::from_str::<Value>(
         r#"{"architecture":"a","parts":{"x":{"block":"agent"}},"links":[]}"#,
     )
@@ -145,17 +145,19 @@ fn the_graph_opens_fitted_when_larger_than_its_view() {
         agenticspec_render::architecture::page(&arch, None),
     ] {
         assert_eq!(
-            html.matches("<div class=\"graph-view\" data-initial=\"fit\"")
+            html.matches("<div class=\"graph-view\" data-initial=\"fit\" data-open-min=\"0.75\"")
                 .count(),
             1,
-            "the view asks to open at Fit"
+            "the view asks to open at Fit, at 0.75 or more"
         );
+        assert_eq!(html.matches("data-open-min=").count(), 1, "one floor");
         let script = &html[html.rfind("<script>").expect("the viewer script")..];
         for rule in [
             "var initial = view ? view.getAttribute(\"data-initial\") : null;",
+            "var floor = (view && parseFloat(view.getAttribute(\"data-open-min\"))) || 0;",
             "return r.w > 0 && (natural.width > r.w || natural.height > r.h);",
             "return Math.min(1, r.w / natural.width, r.h / natural.height);",
-            "if (initial === \"fit\" && natural && larger()) setZoom(fitZoom());",
+            "if (initial === \"fit\" && natural && larger()) setZoom(Math.max(fitZoom(), floor));",
             "else if (initial === \"fit\" && zoom !== 1) setZoom(1);",
             "new ResizeObserver(opening).observe(view);",
         ] {
