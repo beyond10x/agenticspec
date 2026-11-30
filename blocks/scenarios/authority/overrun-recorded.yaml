@@ -1,0 +1,82 @@
+# A budget of 10 tokens has 9 spent. A report of 10 is not past the limit, so it is no overrun and is
+# refused. A call admitted with 1 token left cost 10, so the meter reports a total of 19: the budget
+# is exhausted, keeps 9 spent and records the overrun of 19. A later overrun on the exhausted budget
+# is refused.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: overrun-recorded
+summary: A cost already paid past the limit is recorded as an overrun, exhausts the budget and leaves spent within the limit.
+
+arrange:
+  - instance: budget
+    entity: agentic.authority.Budget
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.authority.OpenBudget
+    actor: agentic.authority.Steward
+    input:
+      owner_kind: Run
+      owner_id: 00000000-0000-4000-8000-00000000b421
+      resource: Tokens
+      window: Total
+      limit: 10
+      at: 2026-11-28T09:00:00Z
+    outcome: opened
+    capture: {instance: budget, event: agentic.authority.BudgetOpened, field: budget_id}
+
+  - at: 2026-11-28T09:00:01Z
+    command: agentic.authority.RecordSpend
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: budget}
+      spent_total: 9
+      at: 2026-11-28T09:00:01Z
+    outcome: recorded
+
+  - at: 2026-11-28T09:00:02Z
+    command: agentic.authority.RecordOverrun
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: budget}
+      spent_total: 10
+      at: 2026-11-28T09:00:02Z
+    outcome: no-overrun
+    error:
+      name: agentic.authority.NoOverrun
+    no_events: [agentic.authority.BudgetOverran]
+
+  - at: 2026-11-28T09:00:03Z
+    command: agentic.authority.RecordOverrun
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: budget}
+      spent_total: 19
+      at: 2026-11-28T09:00:03Z
+    outcome: overran
+    events:
+      - event: agentic.authority.BudgetOverran
+        payload:
+          budget_id: {$instance: budget}
+          spent_total: 19
+          at: 2026-11-28T09:00:03Z
+
+  - at: 2026-11-28T09:00:04Z
+    command: agentic.authority.RecordOverrun
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: budget}
+      spent_total: 20
+      at: 2026-11-28T09:00:04Z
+    outcome: wrong-state
+    error:
+      name: agentic.authority.BudgetStateConflict
+    no_events: [agentic.authority.BudgetOverran]
+
+assert:
+  - view: agentic.authority.Budgets
+    contains:
+      budget_id: {$instance: budget}
+      spent: 9
+      overrun_total: 19
+      state: Exhausted

@@ -351,9 +351,9 @@
       "y": 716.0
     },
     {
-      "commands": 9,
-      "entities": 3,
-      "events": 9,
+      "commands": 13,
+      "entities": 4,
+      "events": 13,
       "family": "work",
       "h": 92.0,
       "kpis": 7,
@@ -372,7 +372,7 @@
         "principal",
         "shared"
       ],
-      "views": 4,
+      "views": 5,
       "w": 181.5,
       "x": 557.0,
       "y": 574.0

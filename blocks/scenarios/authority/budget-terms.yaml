@@ -1,0 +1,44 @@
+# A process has a budget of its own: a daily cap on money whose day is the day in Europe/Berlin,
+# held by a gateway. The budget names no parent. The budget opens with the owner kind Process, and
+# the Budgets view shows its timezone and the part that enforces it.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: budget-terms
+summary: A process's daily budget names its timezone and the part that enforces it.
+
+arrange:
+  - instance: budget
+    entity: agentic.authority.Budget
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.authority.OpenBudget
+    actor: agentic.authority.Steward
+    input:
+      owner_kind: Process
+      owner_id: 00000000-0000-4000-8000-00000000b401
+      resource: Money
+      window: Day
+      limit: 5000000
+      timezone: Europe/Berlin
+      enforced_by: gateway-a
+      at: 2026-11-28T09:00:00Z
+    outcome: opened
+    capture: {instance: budget, event: agentic.authority.BudgetOpened, field: budget_id}
+    events:
+      - event: agentic.authority.BudgetOpened
+        payload:
+          owner_kind: Process
+          owner_id: 00000000-0000-4000-8000-00000000b401
+          timezone: Europe/Berlin
+          enforced_by: gateway-a
+
+assert:
+  - view: agentic.authority.Budgets
+    contains:
+      budget_id: {$instance: budget}
+      owner_kind: Process
+      window: Day
+      timezone: Europe/Berlin
+      enforced_by: gateway-a
+      state: Open

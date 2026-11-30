@@ -161,6 +161,26 @@ fn the_committed_ports_carry_the_event_post_of_an_event_channel() {
     );
 }
 
+/// Money reserved before a paid step waits in Reserved until the meter books or releases it: an
+/// Outbound port of the authority block, opened by the reservation.
+#[test]
+fn the_committed_ports_carry_the_reservation_of_a_budget() {
+    let file = committed();
+    let reservation = file.port("authority.reservation").unwrap();
+    assert_eq!(reservation.kind, Kind::Outbound);
+    assert_eq!(
+        reservation.protocol.to_string(),
+        "ReserveSpend (BookReservation | ReleaseReservation)"
+    );
+    assert_eq!(
+        reservation.reports,
+        [
+            "agentic.authority.BookReservation",
+            "agentic.authority.ReleaseReservation"
+        ]
+    );
+}
+
 /// An answer of an Interface port is a wire name, never a command of the blocks: no command
 /// takes the role of a report from it and no actor's `may:` names it, under its own name or
 /// qualified in the domain of its block.
