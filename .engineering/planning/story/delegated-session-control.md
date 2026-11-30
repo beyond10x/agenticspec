@@ -16,7 +16,7 @@ scope:
   path: blocks/scenarios/delegation
 - confidence: cited
   path: blocks/scenarios/harness
-revision: 4
+revision: 5
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:35Z", actor: "human:operator", revision: 2}
 ---
@@ -33,9 +33,9 @@ with a written brief. `DelegatedAction` is `[AnswerQuestions, Approve, Merge, Pu
 ## Outcome
 
 - `DelegatedAction` gains `ControlSession`, `Commit`, `Push`.
-- `DelegatedActionTaken` gains `subject` (kind and id).
+- `ActUnderDelegation` takes `subject` (kind and id), and `DelegatedActionTaken` carries it.
 - `EndSession` and `RecordRestart` take `requested_by: PrincipalId`, the principal that asks;
-  `HarnessSessionEnded` and the restart row carry it.
+  `agentic.harness.SessionEnded` and the restart row carry it.
 - `RecordRestart` takes `brief: Content` and `ordered_by: PrincipalId`.
 
 Not in this story: refusing a `requested_by` that is neither the session's own principal nor the
@@ -48,8 +48,9 @@ by the owner's operator.
 
 1. Scenario `control-session-under-delegation`, step 1: owner O grants delegate D
    `ControlSession`; D (`requested_by: D`) ends O's session S2: the session is `ended` and
-   `HarnessSessionEnded.requested_by` is D.
-2. Same scenario, step 2: `DelegatedActionTaken` for that end names subject S2 (kind
+   `agentic.harness.SessionEnded.requested_by` is D.
+2. Same scenario, step 2: D records the act with `ActUnderDelegation` (action `ControlSession`,
+   subject S2 of kind `harness_session`): `DelegatedActionTaken` names subject S2 (kind
    `harness_session`).
 3. Same scenario, step 3: D records a restart of S2 with a brief and `ordered_by: O`: the restart row
    holds the brief, `ordered_by = O` and `requested_by = D`.

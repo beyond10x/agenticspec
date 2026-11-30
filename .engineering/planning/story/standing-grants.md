@@ -9,7 +9,11 @@ relations:
 - informed_by: story:governance-types
 scope:
 - confidence: cited
+  path: blocks/0-foundation/shared.yaml
+- confidence: cited
   path: blocks/6-governance/authority.yaml
+- confidence: cited
+  path: blocks/7-collaboration/trigger.yaml
 - confidence: cited
   path: blocks/scenarios/authority
 - confidence: cited
@@ -18,7 +22,7 @@ scope:
   path: crates/agenticspec-sim/src/settings.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 4
+revision: 6
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:36Z", actor: "human:operator", revision: 2}
 ---
@@ -49,7 +53,8 @@ A Deny that applies whatever grant the caller names is `story:governance-types` 
   (`scripts/check-layers.sh`), so `Condition`, `Comparison` and `ComparisonOp` move from
   `agentic.trigger` to `agentic.shared` (`blocks/0-foundation/shared.yaml`); `trigger.yaml` and the
   simulator's `condition` setting type read them there.
-- `excludes`: a list of scopes and flags the grant does not cover.
+- `excludes`: a list of scopes and flags the grant does not cover; `grant-does-not-cover` refuses
+  a request in an excluded scope.
 - Authority part settings `act`, `condition`, `excludes` and `open_ended` (new in
   `blocks/settings.yaml`; none exists in `crates/agenticspec-sim/src/settings.rs` today), checked by
   `sim check` as the block checks them.
@@ -62,8 +67,8 @@ Not in this story: a Deny that applies whatever grant the caller names (`deny-do
 1. Scenario `open-ended-grant`: `GrantAuthority` at T0 with no `expires_at` is `granted`; a
    `DecideRequest` naming it at T0 + 3650 days is not refused `grant-not-active`.
 2. Scenario `grant-act-and-excludes`: a grant with `act: Merge` and `excludes: [group-a/x]`; a
-   `DecideRequest` for merge on `group-a/x` naming it is refused (the existing refusal for a scope
-   the grant does not cover), and for merge on `group-a/y` is decided.
+   `DecideRequest` for merge on `group-a/x` naming it is refused `NoGrantCovers`,
+   and one for merge on `group-a/y` is decided.
 3. `scripts/check-layers.sh` passes with `Condition` in `agentic.shared`, and the trigger scenarios
    and the simulator's trigger-condition tests pass unchanged.
 4. `sim check` accepts an authority part with `open_ended: true` and a typed `condition`.
