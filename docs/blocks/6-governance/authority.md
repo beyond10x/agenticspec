@@ -61,6 +61,7 @@ Identified by `decision_id` ([`DecisionId`](../0-foundation/shared.md#type-decis
 | `requester_kind` | [`SubjectKind`](#type-subjectkind) |  |
 | `requester_id` | `uuid` |  |
 | `action_class` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |  |
+| `act` | `optional` [`Act`](#type-act) |  |
 | `scope` | `string` |  |
 | `verdict` | [`Verdict`](../0-foundation/shared.md#type-verdict) |  |
 | `decider` | [`Decider`](../0-foundation/shared.md#type-decider) |  |
@@ -84,7 +85,7 @@ Relations:
 
 ### Grant
 
-A principal or an agent revision may perform an action class on a scope until the grant expires or is revoked. **Not specified yet:** a scope is matched by equality of its text; prefix, glob or path-tree matching belongs to the evaluator that mints scopes.
+A principal or an agent revision may perform an action class, or one act of it, on a scope until the grant expires or is revoked; a grant with no expiry stands until it is revoked. **Not specified yet:** a scope is matched by equality of its text; prefix, glob or path-tree matching belongs to the evaluator that mints scopes, and a request names the grant's scope it falls in and, as its cases, the narrower item it acts on.
 
 Identified by `grant_id` ([`GrantId`](../0-foundation/shared.md#type-grantid)).
 
@@ -93,13 +94,14 @@ Identified by `grant_id` ([`GrantId`](../0-foundation/shared.md#type-grantid)).
 | `grantee_kind` | [`SubjectKind`](#type-subjectkind) |  |
 | `grantee_id` | `uuid` | A PrincipalId or an AgentRevisionId, as grantee_kind says. |
 | `action_class` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |  |
+| `act` | `optional` [`Act`](#type-act) | The one act of the action class the grant covers; absent, it covers every act of it. |
 | `scope` | `string` |  |
-| `expires_at` | `timestamp` |  |
+| `expires_at` | `optional timestamp` | When the grant ends; absent, it is open-ended and stands until it is revoked. |
 | `granted_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |  |
 | `granted_at` | `timestamp` |  |
 | `effect` | [`Verdict`](../0-foundation/shared.md#type-verdict) | Allow lets the action happen without asking; ApprovalRequired lets it happen once approved; Deny is a standing prohibition, under which no Allow or ApprovalRequired decision is recorded. |
-| `condition` | `optional string` | A condition over state outside the request under which the grant applies, such as no pipeline running. **Not specified yet:** its grammar and who evaluates it are not stated; the evaluator that names the grant checks it. |
-| `excludes` | `list of` [`Name`](../0-foundation/shared.md#type-name) | The cases the grant does not cover, by name, though they fall in its action class and scope. |
+| `condition` | `optional` [`Condition`](../0-foundation/shared.md#type-condition) | A condition over state outside the request under which the grant applies, such as the pipeline running, pending or succeeded, in the form a trigger's condition has. **Not specified yet:** DecideRequest does not evaluate it, since it reads state the request does not carry; the evaluator that names the grant checks it. |
+| `excludes` | `list of` [`Name`](../0-foundation/shared.md#type-name) | The cases the grant does not cover, by name, though they fall in its action class and scope: narrower scopes and flags of a subject. A request that names one of them among its cases is not covered. |
 | `supersedes` | `optional` [`GrantId`](../0-foundation/shared.md#type-grantid) | The earlier grant this one replaces; revoking that one is a separate command. |
 
 Relations:
@@ -140,7 +142,7 @@ Called by: Steward.
 
 ### DecideRequest
 
-**Decide a request.** Records an Allow or an ApprovalRequired verdict for one request, under the grant that covers it. Without an active grant the command is refused: default deny. A Deny is recorded by DenyRequest, which needs no grant. An ApprovalRequired decision awaits approval until approved or rejected; under a grant whose effect is ApprovalRequired an Allow is refused. A grant covers the request only when its grantee, action class and scope equal the request's and it has not expired at the request's instant; any other grant is refused as no grant covering it. A request to delete a store record names the record and has action class Delete; it is recorded only as ApprovalRequired, and its approval deletes the record. **Not specified yet:** the grant's condition and exclusions are not evaluated here; the evaluator that names the grant checks them.
+**Decide a request.** Records an Allow or an ApprovalRequired verdict for one request, under the grant that covers it. Without an active grant the command is refused: default deny. A Deny is recorded by DenyRequest, which needs no grant. An ApprovalRequired decision awaits approval until approved or rejected; under a grant whose effect is ApprovalRequired an Allow is refused. A grant covers the request only when its grantee, action class and scope equal the request's, its act (when it names one) is the request's, none of the request's cases is among its exclusions, and it has not expired at the request's instant (a grant with no expiry never does); any other grant is refused as no grant covering it. A request to delete a store record names the record and has action class Delete; it is recorded only as ApprovalRequired, and its approval deletes the record. **Not specified yet:** the grant's condition is not evaluated here, since it reads state the request does not carry; the evaluator that names the grant checks it.
 
 Called by: Authority.
 
@@ -150,7 +152,9 @@ Called by: Authority.
 | `requester_kind` | [`SubjectKind`](#type-subjectkind) |  |
 | `requester_id` | `uuid` |  |
 | `action_class` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |  |
+| `act` | `optional` [`Act`](#type-act) | The act the request asks for, when its action class has acts a grant tells apart. |
 | `scope` | `string` |  |
+| `cases` | `list of` [`Name`](../0-foundation/shared.md#type-name) | What the request is on, narrower than its scope, by name: the item it acts on and the flags of its subject (group-a/x, draft). A grant whose exclusions name one of them does not cover the request. |
 | `verdict` | [`Verdict`](../0-foundation/shared.md#type-verdict) |  |
 | `decider` | [`Decider`](../0-foundation/shared.md#type-decider) |  |
 | `attribution` | [`Attribution`](../0-foundation/shared.md#type-attribution) |  |
@@ -167,7 +171,7 @@ Called by: Authority.
 | `delete-allowed` <span className="as-tag as-tag--refused">refused</span> | `defined(record_id) and verdict == Allow` | `DeleteNeedsApproval`: A request to delete a store record is never allowed outright: it is recorded as ApprovalRequired, and only its approval deletes the record. |
 | `no-such-grant` <span className="as-tag as-tag--refused">refused</span> | no Grant for `grant_id` | `NoGrantCovers`: No active, unexpired grant covers the requester, the action class and the scope. Default deny: an Allow or an ApprovalRequired verdict needs a grant under it. |
 | `grant-not-active` <span className="as-tag as-tag--refused">refused</span> | the Grant of `grant_id` has `state != Active` | `NoGrantCovers`: No active, unexpired grant covers the requester, the action class and the scope. Default deny: an Allow or an ApprovalRequired verdict needs a grant under it. |
-| `grant-does-not-cover` <span className="as-tag as-tag--refused">refused</span> | the Grant of `grant_id` has `(grantee_kind != input.requester_kind or grantee_id != input.requester_id or action_class != input.action_class or scope != input.scope or expires_at <= input.at)` | `NoGrantCovers`: No active, unexpired grant covers the requester, the action class and the scope. Default deny: an Allow or an ApprovalRequired verdict needs a grant under it. |
+| `grant-does-not-cover` <span className="as-tag as-tag--refused">refused</span> | the Grant of `grant_id` has `(grantee_kind != input.requester_kind or grantee_id != input.requester_id or action_class != input.action_class or scope != input.scope or defined(expires_at) and expires_at <= input.at or defined(act) and act != input.act or some excluded in excludes with some case in input.cases with excluded == case)` | `NoGrantCovers`: No active, unexpired grant covers the requester, the action class and the scope. Default deny: an Allow or an ApprovalRequired verdict needs a grant under it. |
 | `grant-forbids` <span className="as-tag as-tag--refused">refused</span> | the Grant of `grant_id` has `effect == Deny` | `GrantForbids`: The grant named is a standing prohibition (effect Deny); nothing is allowed under it. |
 | `grant-requires-approval` <span className="as-tag as-tag--refused">refused</span> | the Grant of `grant_id` has `effect == ApprovalRequired` | `GrantRequiresApproval`: The grant named lets the action happen only once approved (effect ApprovalRequired); an Allow is not recorded under it, an ApprovalRequired verdict is. |
 | `recorded` | otherwise | creates a **Decision** in `Recorded`; emits `DecisionRecorded` |
@@ -183,6 +187,7 @@ Called by: Authority.
 | `requester_kind` | [`SubjectKind`](#type-subjectkind) |  |
 | `requester_id` | `uuid` |  |
 | `action_class` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |  |
+| `act` | `optional` [`Act`](#type-act) |  |
 | `scope` | `string` |  |
 | `decider` | [`Decider`](../0-foundation/shared.md#type-decider) |  |
 | `attribution` | [`Attribution`](../0-foundation/shared.md#type-attribution) |  |
@@ -203,23 +208,24 @@ Called by: Authority.
 
 Called by: Steward.
 
-| field | type |
-|---|---|
-| `grantee_kind` | [`SubjectKind`](#type-subjectkind) |
-| `grantee_id` | `uuid` |
-| `action_class` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |
-| `scope` | `string` |
-| `expires_at` | `timestamp` |
-| `granted_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
-| `effect` | [`Verdict`](../0-foundation/shared.md#type-verdict) |
-| `condition` | `optional string` |
-| `excludes` | `list of` [`Name`](../0-foundation/shared.md#type-name) |
-| `supersedes` | `optional` [`GrantId`](../0-foundation/shared.md#type-grantid) |
-| `at` | `timestamp` |
+| field | type | meaning |
+|---|---|---|
+| `grantee_kind` | [`SubjectKind`](#type-subjectkind) |  |
+| `grantee_id` | `uuid` |  |
+| `action_class` | [`ToolCategory`](../0-foundation/shared.md#type-toolcategory) |  |
+| `act` | `optional` [`Act`](#type-act) |  |
+| `scope` | `string` |  |
+| `expires_at` | `optional timestamp` | When the grant ends; left out, the grant is open-ended and stands until revoked. |
+| `granted_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |  |
+| `effect` | [`Verdict`](../0-foundation/shared.md#type-verdict) |  |
+| `condition` | `optional` [`Condition`](../0-foundation/shared.md#type-condition) |  |
+| `excludes` | `list of` [`Name`](../0-foundation/shared.md#type-name) |  |
+| `supersedes` | `optional` [`GrantId`](../0-foundation/shared.md#type-grantid) |  |
+| `at` | `timestamp` |  |
 
 | outcome | when | result |
 |---|---|---|
-| `already-expired` <span className="as-tag as-tag--refused">refused</span> | `expires_at <= at` | `GrantAlreadyExpired`: A grant must expire after the instant it is made. |
+| `already-expired` <span className="as-tag as-tag--refused">refused</span> | `defined(expires_at) and expires_at <= at` | `GrantAlreadyExpired`: A grant must expire after the instant it is made. |
 | `granted` | otherwise | creates a **Grant** in `Active`; emits `GrantIssued` |
 
 ### OpenBudget
@@ -309,8 +315,8 @@ Called by: Steward.
 | `ApprovalRejected` | `decision_id` [DecisionId](../0-foundation/shared.md#type-decisionid), `rejecter` [Decider](../0-foundation/shared.md#type-decider), `tool_call_id` optional [ToolCallId](../0-foundation/shared.md#type-toolcallid), `at` timestamp | `RejectDecision` |
 | `BudgetExhausted` | `budget_id` [BudgetId](../0-foundation/shared.md#type-budgetid), `at` timestamp | `RecordSpend` |
 | `BudgetOpened` | `budget_id` [BudgetId](../0-foundation/shared.md#type-budgetid), `owner_kind` [BudgetOwnerKind](#type-budgetownerkind), `owner_id` uuid, `resource` [BudgetResource](#type-budgetresource), `window` [BudgetWindow](#type-budgetwindow), `limit` integer, `at` timestamp | `OpenBudget` |
-| `DecisionRecorded` | `decision_id` [DecisionId](../0-foundation/shared.md#type-decisionid), `requester_kind` [SubjectKind](#type-subjectkind), `requester_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `scope` string, `verdict` [Verdict](../0-foundation/shared.md#type-verdict), `decider` [Decider](../0-foundation/shared.md#type-decider), `attribution` [Attribution](../0-foundation/shared.md#type-attribution), `delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `grant_id` optional [GrantId](../0-foundation/shared.md#type-grantid), `tool_call_id` optional [ToolCallId](../0-foundation/shared.md#type-toolcallid), `record_id` optional [RecordId](../0-foundation/shared.md#type-recordid), `at` timestamp | `DecideRequest`, `DenyRequest` |
-| `GrantIssued` | `grant_id` [GrantId](../0-foundation/shared.md#type-grantid), `grantee_kind` [SubjectKind](#type-subjectkind), `grantee_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `scope` string, `expires_at` timestamp, `granted_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `effect` [Verdict](../0-foundation/shared.md#type-verdict), `supersedes` optional [GrantId](../0-foundation/shared.md#type-grantid), `at` timestamp | `GrantAuthority` |
+| `DecisionRecorded` | `decision_id` [DecisionId](../0-foundation/shared.md#type-decisionid), `requester_kind` [SubjectKind](#type-subjectkind), `requester_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `act` optional [Act](#type-act), `scope` string, `verdict` [Verdict](../0-foundation/shared.md#type-verdict), `decider` [Decider](../0-foundation/shared.md#type-decider), `attribution` [Attribution](../0-foundation/shared.md#type-attribution), `delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `grant_id` optional [GrantId](../0-foundation/shared.md#type-grantid), `tool_call_id` optional [ToolCallId](../0-foundation/shared.md#type-toolcallid), `record_id` optional [RecordId](../0-foundation/shared.md#type-recordid), `at` timestamp | `DecideRequest`, `DenyRequest` |
+| `GrantIssued` | `grant_id` [GrantId](../0-foundation/shared.md#type-grantid), `grantee_kind` [SubjectKind](#type-subjectkind), `grantee_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `act` optional [Act](#type-act), `scope` string, `expires_at` optional timestamp, `granted_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `effect` [Verdict](../0-foundation/shared.md#type-verdict), `supersedes` optional [GrantId](../0-foundation/shared.md#type-grantid), `at` timestamp | `GrantAuthority` |
 | `GrantRevoked` | `grant_id` [GrantId](../0-foundation/shared.md#type-grantid), `revoked_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `RevokeGrant` |
 | `SpendRecorded` | `budget_id` [BudgetId](../0-foundation/shared.md#type-budgetid), `spent_total` integer, `at` timestamp | `RecordSpend` |
 
@@ -319,14 +325,15 @@ Called by: Steward.
 | view | rows | fields |
 |---|---|---|
 | `Budgets`<br/>Budgets | each **Budget** | `budget_id` [BudgetId](../0-foundation/shared.md#type-budgetid), `owner_kind` [BudgetOwnerKind](#type-budgetownerkind), `owner_id` uuid, `resource` [BudgetResource](#type-budgetresource), `window` [BudgetWindow](#type-budgetwindow), `limit` integer, `spent` integer, `state` State |
-| `Decisions`<br/>Decisions | each **Decision** | `decision_id` [DecisionId](../0-foundation/shared.md#type-decisionid), `requester_kind` [SubjectKind](#type-subjectkind), `requester_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `scope` string, `verdict` [Verdict](../0-foundation/shared.md#type-verdict), `decider` [Decider](../0-foundation/shared.md#type-decider), `attribution` [Attribution](../0-foundation/shared.md#type-attribution), `delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `decided_at` timestamp, `approved_by` optional [Decider](../0-foundation/shared.md#type-decider), `approval_delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `resolved_at` optional timestamp, `grant_id` optional [GrantId](../0-foundation/shared.md#type-grantid), `record_id` optional [RecordId](../0-foundation/shared.md#type-recordid), `state` State |
-| `Grants`<br/>Grants | each **Grant** | `grant_id` [GrantId](../0-foundation/shared.md#type-grantid), `grantee_kind` [SubjectKind](#type-subjectkind), `grantee_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `scope` string, `expires_at` timestamp, `granted_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `granted_at` timestamp, `effect` [Verdict](../0-foundation/shared.md#type-verdict), `condition` optional string, `excludes` list of [Name](../0-foundation/shared.md#type-name), `supersedes` optional [GrantId](../0-foundation/shared.md#type-grantid), `state` State |
+| `Decisions`<br/>Decisions | each **Decision** | `decision_id` [DecisionId](../0-foundation/shared.md#type-decisionid), `requester_kind` [SubjectKind](#type-subjectkind), `requester_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `act` optional [Act](#type-act), `scope` string, `verdict` [Verdict](../0-foundation/shared.md#type-verdict), `decider` [Decider](../0-foundation/shared.md#type-decider), `attribution` [Attribution](../0-foundation/shared.md#type-attribution), `delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `decided_at` timestamp, `approved_by` optional [Decider](../0-foundation/shared.md#type-decider), `approval_delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `resolved_at` optional timestamp, `grant_id` optional [GrantId](../0-foundation/shared.md#type-grantid), `record_id` optional [RecordId](../0-foundation/shared.md#type-recordid), `state` State |
+| `Grants`<br/>Grants | each **Grant** | `grant_id` [GrantId](../0-foundation/shared.md#type-grantid), `grantee_kind` [SubjectKind](#type-subjectkind), `grantee_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `act` optional [Act](#type-act), `scope` string, `expires_at` optional timestamp, `granted_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `granted_at` timestamp, `effect` [Verdict](../0-foundation/shared.md#type-verdict), `condition` optional [Condition](../0-foundation/shared.md#type-condition), `excludes` list of [Name](../0-foundation/shared.md#type-name), `supersedes` optional [GrantId](../0-foundation/shared.md#type-grantid), `state` State |
 | `OpenApprovals`<br/>Open approvals | each **Decision** with `state == Recorded and verdict == ApprovalRequired` | `decision_id` [DecisionId](../0-foundation/shared.md#type-decisionid), `requester_kind` [SubjectKind](#type-subjectkind), `requester_id` uuid, `action_class` [ToolCategory](../0-foundation/shared.md#type-toolcategory), `scope` string, `decider` [Decider](../0-foundation/shared.md#type-decider), `delegation` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `decided_at` timestamp, `record_id` optional [RecordId](../0-foundation/shared.md#type-recordid) |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
+| <Anchor id="type-act" />`Act`<br/>The act a grant permits within its action class, and the act a request asks for: record a change, publish it to a shared copy, merge it, tag a revision, release it, post a message, or another act. A grant without an act covers every act of its action class. | one of | `Commit`, `Push`, `Merge`, `Tag`, `Release`, `Post`, `Other` |
 | <Anchor id="type-budgetownerkind" />`BudgetOwnerKind`<br/>What a budget caps: everything a principal or an agent revision spends, one run of agentic.work, or one route of agentic.model (the starts of a Managed server behind it included). The identifier is a plain Uuid beside this kind, as for SubjectKind. | one of | `Principal`, `AgentRevision`, `Run`, `Route` |
 | <Anchor id="type-budgetresource" />`BudgetResource`<br/>What a budget counts. Tokens in tokens, Money in micro-USD (agentic.shared.Money), WallTime in milliseconds, ToolCalls in calls. **Not specified yet:** the unit per resource is a convention of this description; no type carries it. | one of | `Tokens`, `Money`, `WallTime`, `ToolCalls` |
 | <Anchor id="type-budgetwindow" />`BudgetWindow`<br/>The period a budget's limit holds for: the whole life of its owner, one call, one calendar day or one calendar month. **Not specified yet:** a windowed budget is read as one budget per window, opened by the meter when the window starts; no command resets what was spent, and the timezone of a day is not stated. | one of | `Total`, `Call`, `Day`, `Month` |
@@ -369,8 +376,12 @@ A part `authority`:
 |---|---|---|---|---|---|
 | `kind` | string |  |  | every port | What the authority is; a budget uses the budget port. |
 | `action_class` | enum `ToolCategory`: `read`, `search`, `edit`, `execute`, `network`, `spawn`, `message`, `plan`, `delete`, `other` |  |  |  | The category of actions a grant permits. |
+| `act` | enum `Act`: `commit`, `push`, `merge`, `tag`, `release`, `post`, `other` |  |  |  | The one act of its action class a grant permits; without it, every act of the class. |
 | `scope` | string |  |  |  | What a grant covers. |
 | `expires_after` | duration of at least 0s |  |  |  | How long a grant holds after it is issued. |
+| `open_ended` | boolean |  | `false` |  | A standing grant: it has no expiry and holds until it is revoked, so it names no `expires_after`. |
+| `condition` | condition |  |  |  | The condition over state outside the request under which a grant applies, as agentic.shared.Condition writes it: `all` and `any`, each a list of comparisons `{field, op, value}`. The evaluator that names the grant checks it; the simulator does not read it. |
+| `excludes` | string list |  |  |  | The cases a grant does not cover though they fall in its action class and scope: narrower scopes and flags of a subject, by name. |
 | `per_day_usd` | number of at least 0 | USD |  |  | The spend cap a budget holds per calendar day; without it, no cap. |
 | `per_month_usd` | number of at least 0 | USD |  |  | The spend cap a budget holds per calendar month; without it, no cap. |
 | `per_run_usd` | number of at least 0 | USD |  |  | The spend cap a budget holds per run, for every run of a part its grant link ends at, or whose model calls pass the part it ends at (a gateway, a model): a run that has spent it makes no further model call and ends; without it, no cap. |

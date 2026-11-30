@@ -1,4 +1,4 @@
-//! The condition of an `on_event` trigger (`agentic.trigger.Condition`): the simulator evaluates
+//! The condition of an `on_event` trigger (`agentic.shared.Condition`): the simulator evaluates
 //! a comparison on a field its events carry (`part`), takes a declared share
 //! (`condition_share`) of the events that match for a comparison on a field they do not carry,
 //! and `sim check` refuses what the simulator cannot evaluate.
@@ -346,7 +346,7 @@ fn the_operators_are_those_of_the_block_and_the_carried_ones_among_them() {
         .map(|(w, _)| *w)
         .collect();
     assert_eq!(
-        agenticspec_sim::settings::enum_variants("agentic.trigger.ComparisonOp").unwrap(),
+        agenticspec_sim::settings::enum_variants("agentic.shared.ComparisonOp").unwrap(),
         ops
     );
     for f in agenticspec_sim::events::CARRIED {

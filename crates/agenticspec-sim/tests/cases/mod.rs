@@ -51,6 +51,7 @@ mod settings;
 mod shares_check;
 mod sim;
 mod spend_caps;
+mod standing_grants;
 mod store_and_bus;
 mod suite;
 mod swarm;

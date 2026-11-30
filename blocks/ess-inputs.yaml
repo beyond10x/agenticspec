@@ -104,6 +104,8 @@ scenarios:
   - scenarios/authority/deny-by-delegate-without-delegation.yaml
   - scenarios/authority/record-spend-refusals.yaml
   - scenarios/authority/record-spend-stores-total.yaml
+  - scenarios/authority/open-ended-grant.yaml
+  - scenarios/authority/grant-act-and-excludes.yaml
   - scenarios/agent/max-cost-refuses-further-spend.yaml
   - scenarios/work/run-capped-by-budget.yaml
   - scenarios/harness/tool-call-for-retired-revision.yaml

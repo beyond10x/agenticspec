@@ -1,4 +1,4 @@
-//! The condition of an `on_event` trigger (`agentic.trigger.Condition`) in a run: a comparison on
+//! The condition of an `on_event` trigger (`agentic.shared.Condition`) in a run: a comparison on
 //! a field the simulated events carry (`events::CARRIED`) is evaluated on the event; a comparison
 //! on any other field holds in the declared share `condition_share` of the events, drawn from a
 //! stream of the trigger's own.

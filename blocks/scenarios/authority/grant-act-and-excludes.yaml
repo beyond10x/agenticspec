@@ -1,0 +1,127 @@
+# A standing rule as one grant (authority.yaml, Grant.act, Grant.condition, Grant.excludes): merge
+# your own changes in group-a without asking while the pipeline is running, pending or succeeded,
+# never group-a/x and never a draft, with no end date. The request names its act and the cases it
+# falls in (the item it acts on and the flags of its subject). A request whose cases the grant
+# excludes, or whose act is another, is refused as by no grant (`grant-does-not-cover`); a merge
+# on group-a/y is decided under it. The condition is recorded with the grant; the evaluator that
+# names the grant checks it, since it reads state outside the request.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: grant-act-and-excludes
+summary: A grant for merges in group-a that excludes group-a/x refuses a merge on group-a/x and a push with NoGrantCovers, and decides a merge on group-a/y.
+
+arrange:
+  - instance: grant
+    entity: agentic.authority.Grant
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.authority.GrantAuthority
+    actor: agentic.authority.Steward
+    input:
+      grantee_kind: AgentRevision
+      grantee_id: 00000000-0000-4000-8000-00000000f301
+      action_class: Execute
+      act: Merge
+      scope: group-a/*
+      granted_by: 00000000-0000-4000-8000-00000000a301
+      effect: Allow
+      condition:
+        all: []
+        any:
+          - {field: pipeline, op: Equal, value: running}
+          - {field: pipeline, op: Equal, value: pending}
+          - {field: pipeline, op: Equal, value: succeeded}
+      excludes: [group-a/x, draft, review-requested]
+      at: 2026-11-29T09:00:00Z
+    outcome: granted
+    capture: {instance: grant, event: agentic.authority.GrantIssued, field: grant_id}
+
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: AgentRevision
+      requester_id: 00000000-0000-4000-8000-00000000f301
+      action_class: Execute
+      act: Merge
+      scope: group-a/*
+      cases: [group-a/x]
+      verdict: Allow
+      decider: Rule
+      attribution: Known
+      at: 2026-11-29T09:00:01Z
+    outcome: grant-does-not-cover
+    error:
+      name: agentic.authority.NoGrantCovers
+    no_events: [agentic.authority.DecisionRecorded]
+
+  - at: 2026-11-29T09:00:02Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: AgentRevision
+      requester_id: 00000000-0000-4000-8000-00000000f301
+      action_class: Execute
+      act: Merge
+      scope: group-a/*
+      cases: [group-a/y, draft]
+      verdict: Allow
+      decider: Rule
+      attribution: Known
+      at: 2026-11-29T09:00:02Z
+    outcome: grant-does-not-cover
+    error:
+      name: agentic.authority.NoGrantCovers
+    no_events: [agentic.authority.DecisionRecorded]
+
+  - at: 2026-11-29T09:00:03Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: AgentRevision
+      requester_id: 00000000-0000-4000-8000-00000000f301
+      action_class: Execute
+      act: Push
+      scope: group-a/*
+      cases: [group-a/y]
+      verdict: Allow
+      decider: Rule
+      attribution: Known
+      at: 2026-11-29T09:00:03Z
+    outcome: grant-does-not-cover
+    error:
+      name: agentic.authority.NoGrantCovers
+    no_events: [agentic.authority.DecisionRecorded]
+
+  - at: 2026-11-29T09:00:04Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: AgentRevision
+      requester_id: 00000000-0000-4000-8000-00000000f301
+      action_class: Execute
+      act: Merge
+      scope: group-a/*
+      cases: [group-a/y]
+      verdict: Allow
+      decider: Rule
+      attribution: Known
+      at: 2026-11-29T09:00:04Z
+    outcome: recorded
+
+assert:
+  - view: agentic.authority.Decisions
+    contains:
+      grant_id: {$instance: grant}
+      act: Merge
+      verdict: Allow
+      decided_at: 2026-11-29T09:00:04Z
+  - view: agentic.authority.Decisions
+    counts:
+      at_least: 1
+      at_most: 1

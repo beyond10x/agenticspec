@@ -68,31 +68,8 @@ types:
         Wake starts a run of the trigger's agent revision; Command issues the trigger's command, a
         named command of the blocks, with its input taken from the event's fields by the intake.
 
-  # How one comparison of a condition tests one field of the event, as a guard of the blocks does:
-  # `==`, `!=`, `<`, `<=`, `>`, `>=`, `defined(...)` and `not defined(...)`.
-  - name: agentic.trigger.ComparisonOp
-    kind: enum
-    variants: [Equal, NotEqual, Less, LessOrEqual, Greater, GreaterOrEqual, Defined, NotDefined]
-
-  # One comparison of a field of the event with a literal, such as `kind == Artifact`. The field is
-  # named as in the event, a member of a struct field as `field.member`. The value is the literal in
-  # the field's wire form; Defined and NotDefined take none. Less to GreaterOrEqual order integers,
-  # decimals, durations and timestamps.
-  - name: agentic.trigger.Comparison
-    kind: struct
-    fields:
-      - {name: field, type: String}
-      - {name: op, type: agentic.trigger.ComparisonOp}
-      - {name: value, type: Optional<String>}
-
-  # The condition of a trigger, in the form of a guard of the blocks: `all: [c1, c2, any: [c3,
-  # c4]]`. It holds when every comparison of `all` holds and, when `any` names comparisons, at
-  # least one of them holds. It reads the event's fields only, no other state.
-  - name: agentic.trigger.Condition
-    kind: struct
-    fields:
-      - {name: all, type: List<agentic.trigger.Comparison>}
-      - {name: any, type: List<agentic.trigger.Comparison>}
+  # The condition of a trigger is an agentic.shared.Condition over the event's fields only, no
+  # other state: each comparison names a field of the event.
 
   # One input of a Command reaction's command, taken from one field of the event: `input` names the
   # command's input, `field` the event's field (a member of a struct field as `field.member`).
@@ -186,7 +163,7 @@ entities:
         type: Integer
         summary: Its firings started and not yet ended.
       - name: condition
-        type: Optional<agentic.trigger.Condition>
+        type: Optional<agentic.shared.Condition>
         summary: >-
           A predicate over the fields of the event an OnEvent trigger waits for; the trigger fires
           for an event only when it holds. The scheduler evaluates it on the event alone.
@@ -577,7 +554,7 @@ commands:
       - {name: task_template, type: Optional<String>}
       - {name: policy, type: agentic.trigger.ConcurrencyPolicy}
       - {name: max_parallel, type: Integer}
-      - {name: condition, type: Optional<agentic.trigger.Condition>}
+      - {name: condition, type: Optional<agentic.shared.Condition>}
       - {name: process_id, type: Optional<agentic.shared.ProcessId>}
       - {name: intake, type: Optional<List<agentic.trigger.IntakeField>>}
       - {name: start_mode, type: Optional<agentic.trigger.StartMode>}
@@ -1155,7 +1132,7 @@ views:
       - {name: policy, type: agentic.trigger.ConcurrencyPolicy}
       - {name: max_parallel, type: Integer}
       - {name: running, type: Integer}
-      - {name: condition, type: Optional<agentic.trigger.Condition>}
+      - {name: condition, type: Optional<agentic.shared.Condition>}
       - {name: process_id, type: Optional<agentic.shared.ProcessId>}
       - {name: intake, type: Optional<List<agentic.trigger.IntakeField>>}
       - {name: start_mode, type: Optional<agentic.trigger.StartMode>}

@@ -14,6 +14,7 @@ const fields_rows: FieldDef[] = [
   { field: 'requester_kind', label: 'Requester kind', as: 'badge' },
   { field: 'requester_id', label: 'Requester id', as: 'text' },
   { field: 'action_class', label: 'Action class', as: 'badge' },
+  { field: 'act', label: 'Act', as: 'badge' },
   { field: 'scope', label: 'Scope', as: 'text' },
   { field: 'verdict', label: 'Verdict', as: 'badge' },
   { field: 'decider', label: 'Decider', as: 'badge' },

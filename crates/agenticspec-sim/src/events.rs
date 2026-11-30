@@ -80,7 +80,7 @@ pub const TABLE: &[Kind] = &[
 ];
 
 /// A field every simulated event carries, where its value comes from, and the operators a
-/// trigger's condition may compare it by (`agentic.trigger.ComparisonOp`, as words). A trigger
+/// trigger's condition may compare it by (`agentic.shared.ComparisonOp`, as words). A trigger
 /// fires only on its `event_name`, so the event's kind is no field here.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Carried {

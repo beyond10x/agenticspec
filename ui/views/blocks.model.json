@@ -469,7 +469,13 @@
           "name": "action_class"
         },
         {
+          "name": "act"
+        },
+        {
           "name": "scope"
+        },
+        {
+          "name": "cases"
         },
         {
           "name": "verdict"
@@ -507,6 +513,9 @@
         },
         {
           "name": "action_class"
+        },
+        {
+          "name": "act"
         },
         {
           "name": "scope"
@@ -547,6 +556,9 @@
         },
         {
           "name": "action_class"
+        },
+        {
+          "name": "act"
         },
         {
           "name": "scope"
@@ -4166,6 +4178,19 @@
         ]
       }
     },
+    "agentic.authority.Act": {
+      "body": {
+        "variants": [
+          "Commit",
+          "Push",
+          "Merge",
+          "Tag",
+          "Release",
+          "Post",
+          "Other"
+        ]
+      }
+    },
     "agentic.authority.Budget.State": {
       "body": {
         "variants": [
@@ -5015,6 +5040,20 @@
         ]
       }
     },
+    "agentic.shared.ComparisonOp": {
+      "body": {
+        "variants": [
+          "Equal",
+          "NotEqual",
+          "Less",
+          "LessOrEqual",
+          "Greater",
+          "GreaterOrEqual",
+          "Defined",
+          "NotDefined"
+        ]
+      }
+    },
     "agentic.shared.Decider": {
       "body": {
         "variants": [
@@ -5208,20 +5247,6 @@
           "Shell",
           "Connector",
           "Agent"
-        ]
-      }
-    },
-    "agentic.trigger.ComparisonOp": {
-      "body": {
-        "variants": [
-          "Equal",
-          "NotEqual",
-          "Less",
-          "LessOrEqual",
-          "Greater",
-          "GreaterOrEqual",
-          "Defined",
-          "NotDefined"
         ]
       }
     },

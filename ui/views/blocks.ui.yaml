@@ -1514,6 +1514,7 @@ widgets:
           - {field: requester_kind, as: badge}
           - requester_id
           - {field: action_class, as: badge}
+          - {field: act, as: badge}
           - scope
           - {field: verdict, as: badge}
           - {field: decider, as: badge}
@@ -1551,12 +1552,13 @@ widgets:
           - {field: grantee_kind, as: badge}
           - grantee_id
           - {field: action_class, as: badge}
+          - {field: act, as: badge}
           - scope
           - {field: expires_at, as: timestamp}
           - granted_by
           - {field: granted_at, as: timestamp}
           - {field: effect, as: badge}
-          - condition
+          - {field: condition, as: json}
           - {field: excludes, as: list}
           - supersedes
           - {field: state, as: badge}

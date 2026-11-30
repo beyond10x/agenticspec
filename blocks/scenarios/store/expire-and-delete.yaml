@@ -192,6 +192,7 @@ timeline:
       requester_id: 00000000-0000-4000-8000-0000000000d1
       action_class: Delete
       scope: cache
+      cases: []
       verdict: ApprovalRequired
       decider: Rule
       attribution: Known
@@ -216,6 +217,7 @@ timeline:
       requester_id: 00000000-0000-4000-8000-0000000000d1
       action_class: Delete
       scope: cache
+      cases: []
       verdict: ApprovalRequired
       decider: Rule
       attribution: Known

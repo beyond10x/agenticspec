@@ -55,10 +55,10 @@ export type AgenticArchitectureRevisionsRow = { architecture_id?: Value; digest?
 export type AgenticAuthorityBudgetsRow = { budget_id?: Value; limit?: Value; owner_id?: Value; owner_kind?: Value; resource?: Value; spent?: Value; state?: Value; window?: Value };
 
 /** The rows of `agentic.authority.Decisions`, by the fields the document reads. */
-export type AgenticAuthorityDecisionsRow = { action_class?: Value; approval_delegation?: Value; approved_by?: Value; attribution?: Value; decided_at?: Value; decider?: Value; decision_id?: Value; delegation?: Value; grant_id?: Value; record_id?: Value; requester_id?: Value; requester_kind?: Value; resolved_at?: Value; scope?: Value; state?: Value; verdict?: Value };
+export type AgenticAuthorityDecisionsRow = { act?: Value; action_class?: Value; approval_delegation?: Value; approved_by?: Value; attribution?: Value; decided_at?: Value; decider?: Value; decision_id?: Value; delegation?: Value; grant_id?: Value; record_id?: Value; requester_id?: Value; requester_kind?: Value; resolved_at?: Value; scope?: Value; state?: Value; verdict?: Value };
 
 /** The rows of `agentic.authority.Grants`, by the fields the document reads. */
-export type AgenticAuthorityGrantsRow = { action_class?: Value; condition?: Value; effect?: Value; excludes?: Value; expires_at?: Value; grant_id?: Value; granted_at?: Value; granted_by?: Value; grantee_id?: Value; grantee_kind?: Value; scope?: Value; state?: Value; supersedes?: Value };
+export type AgenticAuthorityGrantsRow = { act?: Value; action_class?: Value; condition?: Value; effect?: Value; excludes?: Value; expires_at?: Value; grant_id?: Value; granted_at?: Value; granted_by?: Value; grantee_id?: Value; grantee_kind?: Value; scope?: Value; state?: Value; supersedes?: Value };
 
 /** The rows of `agentic.authority.OpenApprovals`, by the fields the document reads. */
 export type AgenticAuthorityOpenApprovalsRow = { action_class?: Value; decided_at?: Value; decider?: Value; decision_id?: Value; delegation?: Value; record_id?: Value; requester_id?: Value; requester_kind?: Value; scope?: Value };
