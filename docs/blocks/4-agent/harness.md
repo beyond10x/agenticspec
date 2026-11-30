@@ -21,8 +21,8 @@ The loop that turns a model into an agent: it sends the context to a model, take
 - [agent](agent.md) · layer 4 · 11 references
 - [tool](../3-capability/tool.md) · layer 3 · 8 references
 - [model](../2-intelligence/model.md) · layer 2 · 10 references
-- [principal](../1-principals/principal.md) · layer 1 · 8 references
-- [shared](../0-foundation/shared.md) · layer 0 · 26 references
+- [principal](../1-principals/principal.md) · layer 1 · 14 references
+- [shared](../0-foundation/shared.md) · layer 0 · 28 references
 
 ## Used by
 
@@ -90,6 +90,9 @@ Identified by `harness_session_id` ([`HarnessSessionId`](../0-foundation/shared.
 | `requested_route` | `optional` [`RouteId`](../0-foundation/shared.md#type-routeid) | The route the spawning session asked for a sub-agent; absent, the agent revision's Primary model binding applies. Which model its turns used is read from their inferences. |
 | `replaces` | `optional` [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) | The ended session of the same principal that this one restarts; its history and KPIs go on in this one. Recorded by RecordRestart, once per session. |
 | `lineage` | `optional` [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) | The first session of the chain of restarts this one belongs to, read from the session it replaces; absent for a session that restarts none, which is the first of its own chain. History and KPIs of a restarted session group by it. |
+| `brief` | `optional` [`Content`](../0-foundation/shared.md#type-content) | The written brief this session starts from when it restarts an ended one. Recorded by RecordRestart; absent for a session that restarts none. |
+| `ordered_by` | `optional` [`PrincipalId`](../0-foundation/shared.md#type-principalid) | The principal that ordered the restart, such as the owner a delegate acts for. Recorded by RecordRestart. |
+| `requested_by` | `optional` [`PrincipalId`](../0-foundation/shared.md#type-principalid) | The principal that asked for the restart to be recorded: the session's own principal, or a delegate that controls its sessions. Recorded by RecordRestart. |
 
 Relations:
 
@@ -99,6 +102,8 @@ Relations:
 - `harness` references **Harness** (one, by `harness_id`)
 - `agent_revision` references **AgentRevision** of [agent](agent.md) (one, by `agent_revision_id`)
 - `principal` references **Principal** of [principal](../1-principals/principal.md) (one, by `principal_id`)
+- `restart_orderer` references **Principal** of [principal](../1-principals/principal.md) (one, by `ordered_by`)
+- `restart_requester` references **Principal** of [principal](../1-principals/principal.md) (one, by `requested_by`)
 - `parent` references **HarnessSession** (one, by `parent_session_id`)
 - `mode` references **PermissionMode** (one, by `permission_mode`)
 
@@ -224,11 +229,12 @@ Called by: Calling harness.
 
 ### EndSession
 
-**End a session.**
+**End a session.** The session ends. The principal that asks is recorded: the session's own, or a delegate that controls its sessions.
 
 | field | type |
 |---|---|
 | `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
+| `requested_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -270,12 +276,15 @@ Called by: Calling harness.
 
 ### RecordRestart
 
-**Record that a session restarts an ended one.**
+**Record that a session restarts an ended one.** The session restarts an ended one from a written brief. The restart records who ordered it and which principal asked: the session's own, or a delegate that controls its sessions.
 
 | field | type |
 |---|---|
 | `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
 | `replaces` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
+| `brief` | [`Content`](../0-foundation/shared.md#type-content) |
+| `ordered_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
+| `requested_by` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 
 | outcome | when | result |
 |---|---|---|
@@ -444,9 +453,9 @@ Called by: Calling harness.
 | `HarnessRetired` | `harness_id` [HarnessId](../0-foundation/shared.md#type-harnessid), `at` timestamp | `RetireHarness` |
 | `PermissionModeRegistered` | `permission_mode_id` [PermissionModeId](../0-foundation/shared.md#type-permissionmodeid), `name` [Name](../0-foundation/shared.md#type-name), `at` timestamp | `RegisterPermissionMode` |
 | `PermissionModeRetired` | `permission_mode_id` [PermissionModeId](../0-foundation/shared.md#type-permissionmodeid), `at` timestamp | `RetirePermissionMode` |
-| `SessionEnded` | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `at` timestamp | `EndSession` |
+| `SessionEnded` | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `requested_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `at` timestamp | `EndSession` |
 | `SessionOpened` | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `harness_id` [HarnessId](../0-foundation/shared.md#type-harnessid), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `principal_id` [PrincipalId](../0-foundation/shared.md#type-principalid), `permission_mode` [PermissionModeId](../0-foundation/shared.md#type-permissionmodeid), `name` optional [Name](../0-foundation/shared.md#type-name), `at` timestamp | `OpenSession` |
-| `SessionRestarted` | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `replaces` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `lineage` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid) | `RecordRestart` |
+| `SessionRestarted` | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `replaces` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `lineage` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `brief` [Content](../0-foundation/shared.md#type-content), `ordered_by` [PrincipalId](../0-foundation/shared.md#type-principalid), `requested_by` [PrincipalId](../0-foundation/shared.md#type-principalid) | `RecordRestart` |
 | `SubAgentSpawned` | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `parent_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `depth` integer, `name` optional [Name](../0-foundation/shared.md#type-name), `requested_route` optional [RouteId](../0-foundation/shared.md#type-routeid), `at` timestamp | `SpawnSubAgent` |
 | `ToolCallCompleted` | `tool_call_id` [ToolCallId](../0-foundation/shared.md#type-toolcallid), `ok` boolean, `output` [Content](../0-foundation/shared.md#type-content) | `CompleteToolCall` |
 | `ToolCallDecided` | `tool_call_id` [ToolCallId](../0-foundation/shared.md#type-toolcallid), `verdict` [Verdict](../0-foundation/shared.md#type-verdict), `decider` [Decider](../0-foundation/shared.md#type-decider), `attribution` [Attribution](../0-foundation/shared.md#type-attribution) | `DecideToolCall` |
@@ -458,7 +467,7 @@ Called by: Calling harness.
 
 | view | rows | fields |
 |---|---|---|
-| `HarnessSessions`<br/>Harness sessions | each **HarnessSession** | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `harness_id` [HarnessId](../0-foundation/shared.md#type-harnessid), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `principal_id` [PrincipalId](../0-foundation/shared.md#type-principalid), `parent_session_id` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `role` [SessionRole](#type-sessionrole), `depth` integer, `max_depth` integer, `context_window` integer, `permission_mode` [PermissionModeId](../0-foundation/shared.md#type-permissionmodeid), `opened_at` timestamp, `name` optional [Name](../0-foundation/shared.md#type-name), `requested_route` optional [RouteId](../0-foundation/shared.md#type-routeid), `replaces` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `lineage` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `state` State |
+| `HarnessSessions`<br/>Harness sessions | each **HarnessSession** | `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `harness_id` [HarnessId](../0-foundation/shared.md#type-harnessid), `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `principal_id` [PrincipalId](../0-foundation/shared.md#type-principalid), `parent_session_id` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `role` [SessionRole](#type-sessionrole), `depth` integer, `max_depth` integer, `context_window` integer, `permission_mode` [PermissionModeId](../0-foundation/shared.md#type-permissionmodeid), `opened_at` timestamp, `name` optional [Name](../0-foundation/shared.md#type-name), `requested_route` optional [RouteId](../0-foundation/shared.md#type-routeid), `replaces` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `lineage` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `brief` optional [Content](../0-foundation/shared.md#type-content), `ordered_by` optional [PrincipalId](../0-foundation/shared.md#type-principalid), `requested_by` optional [PrincipalId](../0-foundation/shared.md#type-principalid), `state` State |
 | `Harnesses`<br/>Harnesses | each **Harness** | `harness_id` [HarnessId](../0-foundation/shared.md#type-harnessid), `kind` [HarnessKind](#type-harnesskind), `name` [Name](../0-foundation/shared.md#type-name), `context_window` integer, `max_depth` integer, `registered_at` timestamp, `state` State |
 | `PermissionModes`<br/>Permission modes | each **PermissionMode** | `permission_mode_id` [PermissionModeId](../0-foundation/shared.md#type-permissionmodeid), `name` [Name](../0-foundation/shared.md#type-name), `summary` string, `registered_at` timestamp, `state` State |
 | `ToolCalls`<br/>Tool calls | each **ToolCall** | `tool_call_id` [ToolCallId](../0-foundation/shared.md#type-toolcallid), `tool_id` [ToolId](../0-foundation/shared.md#type-toolid), `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `input` [Content](../0-foundation/shared.md#type-content), `verdict` optional [Verdict](../0-foundation/shared.md#type-verdict), `decider` optional [Decider](../0-foundation/shared.md#type-decider), `attribution` optional [Attribution](../0-foundation/shared.md#type-attribution), `output` optional [Content](../0-foundation/shared.md#type-content), `read_failure` optional string, `state` State |

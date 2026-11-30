@@ -1,0 +1,171 @@
+# An owner delegates control of its sessions to an operator. The operator ends the owner's session
+# and names itself as the principal that asked; it records the act under the delegation, naming the
+# session it acted on; it records the restart of that session with a written brief the owner
+# ordered. Who may ask to end or restart a session is not checked here (see the note above
+# agentic.harness.RecordRestart).
+type: ess-scenario/7
+domain: agentic.delegation
+scenario: control-session-under-delegation
+summary: A delegate that holds ControlSession ends a session of its owner, records the act with the session as its subject, and records the restart with a brief the owner ordered.
+
+timeline:
+  # owner O (a human) and delegate D (an agent)
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    actor: agentic.architecture.Deployer
+    caller: {party: 00000000-0000-4000-8000-0000000000d1, party_kind: Principal}
+    input: {principal_id: 00000000-0000-4000-8000-000000136a01, kind: Human, name: owner, at: 2026-11-30T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.principal.RegisterPrincipal
+    actor: agentic.architecture.Deployer
+    caller: {party: 00000000-0000-4000-8000-0000000000d1, party_kind: Principal}
+    input: {principal_id: 00000000-0000-4000-8000-000000136a02, kind: Agent, name: operator, at: 2026-11-30T09:00:01Z}
+    outcome: registered
+
+  # the agent that runs O's sessions, its revision, a harness and a permission mode
+  - at: 2026-11-30T09:00:02Z
+    command: agentic.principal.RegisterPrincipal
+    actor: agentic.architecture.Deployer
+    caller: {party: 00000000-0000-4000-8000-0000000000d1, party_kind: Principal}
+    input: {principal_id: 00000000-0000-4000-8000-000000136a03, kind: Agent, name: worker, at: 2026-11-30T09:00:02Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:03Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-000000136b01, principal_id: 00000000-0000-4000-8000-000000136a03, name: worker, at: 2026-11-30T09:00:03Z}
+    outcome: defined
+  - at: 2026-11-30T09:00:04Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-000000136b02
+      agent_id: 00000000-0000-4000-8000-000000136b01
+      number: 1
+      role: worker
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-000000136b03}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-30T09:00:04Z
+    outcome: published
+  - at: 2026-11-30T09:00:05Z
+    command: agentic.harness.RegisterHarness
+    input: {harness_id: 00000000-0000-4000-8000-000000136c01, kind: Vendor, name: loop, context_window: 200000, max_depth: 2, at: 2026-11-30T09:00:05Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:06Z
+    command: agentic.harness.RegisterPermissionMode
+    input: {permission_mode_id: 00000000-0000-4000-8000-000000136c02, name: ask, summary: Asks before every action., at: 2026-11-30T09:00:06Z}
+    outcome: registered
+
+  # O's session S2 opens
+  - at: 2026-11-30T10:00:00Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-000000136d02
+      harness_id: 00000000-0000-4000-8000-000000136c01
+      agent_revision_id: 00000000-0000-4000-8000-000000136b02
+      principal_id: 00000000-0000-4000-8000-000000136a01
+      permission_mode: 00000000-0000-4000-8000-000000136c02
+      context_window: 100000
+      max_depth: 1
+      at: 2026-11-30T10:00:00Z
+    outcome: opened
+
+  # O grants D ControlSession. The expiry is far ahead: the interpreter cannot decide the
+  # `past-expiry` guard of ActUnderDelegation over a delegation with no expiry.
+  - at: 2026-11-30T10:00:01Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-000000136e01
+      delegator: 00000000-0000-4000-8000-000000136a01
+      delegate: 00000000-0000-4000-8000-000000136a02
+      action: ControlSession
+      expires_at: 2999-01-01T00:00:00Z
+      excludes: []
+      at: 2026-11-30T10:00:01Z
+    outcome: granted
+
+  # step 1: D ends S2 and names itself as the principal that asked
+  - at: 2026-11-30T10:30:00Z
+    command: agentic.harness.EndSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-000000136d02
+      requested_by: 00000000-0000-4000-8000-000000136a02
+      at: 2026-11-30T10:30:00Z
+    outcome: ended
+    events:
+      - event: agentic.harness.SessionEnded
+        payload:
+          harness_session_id: 00000000-0000-4000-8000-000000136d02
+          requested_by: 00000000-0000-4000-8000-000000136a02
+          at: 2026-11-30T10:30:00Z
+
+  # step 2: D records the act under the delegation, naming S2 as its subject
+  - at: 2026-11-30T10:30:01Z
+    command: agentic.delegation.ActUnderDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-000000136e01
+      principal_id: 00000000-0000-4000-8000-000000136a02
+      action: ControlSession
+      subject: {kind: harness_session, id: 00000000-0000-4000-8000-000000136d02}
+      at: 2026-11-30T10:30:01Z
+    outcome: acted
+    events:
+      - event: agentic.delegation.DelegatedActionTaken
+        payload:
+          delegation_id: 00000000-0000-4000-8000-000000136e01
+          delegate: 00000000-0000-4000-8000-000000136a02
+          action: ControlSession
+          subject: {kind: harness_session, id: 00000000-0000-4000-8000-000000136d02}
+          at: 2026-11-30T10:30:01Z
+
+  # step 3: S3 opens and D records that it restarts S2, with the brief O ordered
+  - at: 2026-11-30T10:31:00Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-000000136d03
+      harness_id: 00000000-0000-4000-8000-000000136c01
+      agent_revision_id: 00000000-0000-4000-8000-000000136b02
+      principal_id: 00000000-0000-4000-8000-000000136a01
+      permission_mode: 00000000-0000-4000-8000-000000136c02
+      context_window: 100000
+      max_depth: 1
+      at: 2026-11-30T10:31:00Z
+    outcome: opened
+  - at: 2026-11-30T10:31:01Z
+    command: agentic.harness.RecordRestart
+    input:
+      harness_session_id: 00000000-0000-4000-8000-000000136d03
+      replaces: 00000000-0000-4000-8000-000000136d02
+      brief: {digest: sha256-brief, length: 1200, class: prompt}
+      ordered_by: 00000000-0000-4000-8000-000000136a01
+      requested_by: 00000000-0000-4000-8000-000000136a02
+    outcome: restarted
+    events:
+      - event: agentic.harness.SessionRestarted
+        payload:
+          harness_session_id: 00000000-0000-4000-8000-000000136d03
+          replaces: 00000000-0000-4000-8000-000000136d02
+          lineage: 00000000-0000-4000-8000-000000136d02
+          brief: {digest: sha256-brief, length: 1200, class: prompt}
+          ordered_by: 00000000-0000-4000-8000-000000136a01
+          requested_by: 00000000-0000-4000-8000-000000136a02
+
+assert:
+  - view: agentic.harness.HarnessSessions
+    contains:
+      harness_session_id: 00000000-0000-4000-8000-000000136d02
+      state: Ended
+  - view: agentic.harness.HarnessSessions
+    contains:
+      harness_session_id: 00000000-0000-4000-8000-000000136d03
+      replaces: 00000000-0000-4000-8000-000000136d02
+      brief: {digest: sha256-brief, length: 1200, class: prompt}
+      ordered_by: 00000000-0000-4000-8000-000000136a01
+      requested_by: 00000000-0000-4000-8000-000000136a02
+      state: Open
+  - view: agentic.delegation.Delegations
+    contains:
+      delegation_id: 00000000-0000-4000-8000-000000136e01
+      action: ControlSession
+      last_acted_at: 2026-11-30T10:30:01Z

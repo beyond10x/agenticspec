@@ -56,6 +56,8 @@ scenarios:
   - scenarios/channel/close-channel-refusals.yaml
   - scenarios/delegation/onward-refusal-order.yaml
   - scenarios/delegation/grant-to-itself.yaml
+  - scenarios/delegation/control-session-under-delegation.yaml
+  - scenarios/delegation/delegated-actions-listed.yaml
   - scenarios/experiment/best-variant-order.yaml
   - scenarios/deployment/install-drain-roll-back.yaml
   - scenarios/deployment/install-refusals.yaml

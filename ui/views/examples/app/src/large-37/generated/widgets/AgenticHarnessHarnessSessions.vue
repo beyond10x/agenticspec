@@ -25,6 +25,9 @@ const fields_rows: FieldDef[] = [
   { field: 'requested_route', label: 'Requested route', as: 'text' },
   { field: 'replaces', label: 'Replaces', as: 'text' },
   { field: 'lineage', label: 'Lineage', as: 'text' },
+  { field: 'brief', label: 'Brief', as: 'json' },
+  { field: 'ordered_by', label: 'Ordered by', as: 'text' },
+  { field: 'requested_by', label: 'Requested by', as: 'text' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

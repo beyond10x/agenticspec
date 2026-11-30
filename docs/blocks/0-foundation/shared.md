@@ -22,7 +22,7 @@ Nothing: this block is the foundation.
 
 ## Used by
 
-- [delegation](../1-principals/delegation.md) · layer 1 · 5 references
+- [delegation](../1-principals/delegation.md) · layer 1 · 8 references
 - [principal](../1-principals/principal.md) · layer 1 · 4 references
 - [gateway](../2-intelligence/gateway.md) · layer 2 · 10 references
 - [model](../2-intelligence/model.md) · layer 2 · 18 references
@@ -31,7 +31,7 @@ Nothing: this block is the foundation.
 - [time_source](../3-capability/time-source.md) · layer 3 · 4 references
 - [tool](../3-capability/tool.md) · layer 3 · 8 references
 - [agent](../4-agent/agent.md) · layer 4 · 9 references
-- [harness](../4-agent/harness.md) · layer 4 · 26 references
+- [harness](../4-agent/harness.md) · layer 4 · 28 references
 - [process](../5-work/process.md) · layer 5 · 4 references
 - [work](../5-work/work.md) · layer 5 · 11 references
 - [authority](../6-governance/authority.md) · layer 6 · 17 references

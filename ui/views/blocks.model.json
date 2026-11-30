@@ -1007,6 +1007,9 @@
           "name": "action"
         },
         {
+          "name": "subject"
+        },
+        {
           "name": "at"
         }
       ],
@@ -1764,6 +1767,9 @@
           "name": "harness_session_id"
         },
         {
+          "name": "requested_by"
+        },
+        {
           "name": "at"
         }
       ],
@@ -1812,6 +1818,15 @@
         },
         {
           "name": "replaces"
+        },
+        {
+          "name": "brief"
+        },
+        {
+          "name": "ordered_by"
+        },
+        {
+          "name": "requested_by"
         }
       ],
       "naming": {
@@ -4335,7 +4350,10 @@
           "AnswerQuestions",
           "Approve",
           "Merge",
-          "Publish"
+          "Publish",
+          "ControlSession",
+          "Commit",
+          "Push"
         ]
       }
     },

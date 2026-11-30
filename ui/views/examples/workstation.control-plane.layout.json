@@ -526,6 +526,21 @@
                     "label": "Lineage"
                   },
                   {
+                    "as": "json",
+                    "field": "brief",
+                    "label": "Brief"
+                  },
+                  {
+                    "as": "text",
+                    "field": "ordered_by",
+                    "label": "Ordered by"
+                  },
+                  {
+                    "as": "text",
+                    "field": "requested_by",
+                    "label": "Requested by"
+                  },
+                  {
                     "as": "badge",
                     "field": "state",
                     "label": "State"

@@ -1229,6 +1229,8 @@ components:
       properties:
         agent_revision_id:
           $ref: '#/components/schemas/agentic.shared.AgentRevisionId'
+        brief:
+          $ref: '#/components/schemas/agentic.shared.Content'
         context_window:
           type: integer
         depth:
@@ -1246,6 +1248,8 @@ components:
         opened_at:
           format: date-time
           type: string
+        ordered_by:
+          $ref: '#/components/schemas/agentic.shared.PrincipalId'
         parent_session_id:
           $ref: '#/components/schemas/agentic.shared.HarnessSessionId'
         permission_mode:
@@ -1254,6 +1258,8 @@ components:
           $ref: '#/components/schemas/agentic.shared.PrincipalId'
         replaces:
           $ref: '#/components/schemas/agentic.shared.HarnessSessionId'
+        requested_by:
+          $ref: '#/components/schemas/agentic.shared.PrincipalId'
         requested_route:
           $ref: '#/components/schemas/agentic.shared.RouteId'
         role:
@@ -2716,7 +2722,7 @@ info:
     authenticated: true
     ingress: operator
   x-ess-provenance:
-    contract_digest: slice-sha256/2:25451d05c359e0a9d680c34698ea5c9679dfb4be049cd6eb129303afbfe53043
+    contract_digest: slice-sha256/2:13cde5fb99a3654b70f75c825e955ac0274b31292c1362050f706f1eba719a52
     specification_version: v1
     system: agentic
   x-ess-reached-by: network

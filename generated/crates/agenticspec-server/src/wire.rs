@@ -1,5 +1,5 @@
 // generated from agenticspec v1
-// contract digest 522e4b3329517295b9a0dead56bb361cdb442b65d25c77f20a0effce2e9db96b
+// contract digest 23163c154fb0469134ec403357429e17fdb12df2e5534bc33b56704a8c2405f9
 // do not edit: regenerate with `ess synthesize`
 //! Every generated declaration, as JSON, in the renderings the published wire contracts fix.
 //!
@@ -4346,6 +4346,16 @@ pub fn encode_agenticspec_cli_sim_run_input(value: &agenticspec_types::cli::SimR
     }
     json::member(out, "events");
     json::push_bool(out, value.events);
+    json::member(out, "live");
+    json::push_bool(out, value.live);
+    if let Some(held0) = &value.pace {
+        json::member(out, "pace");
+        json::push_integer(out, *held0);
+    }
+    if let Some(held0) = &value.linger {
+        json::member(out, "linger");
+        json::push_integer(out, *held0);
+    }
     out.push('}');
 }
 
@@ -4355,7 +4365,7 @@ pub fn encode_agenticspec_cli_sim_run_input(value: &agenticspec_types::cli::SimR
 ///
 /// [`json::DecodeError`] naming the path and what the declaration says belongs there.
 pub fn decode_agenticspec_cli_sim_run_input(value: &json::Value, at: &str) -> Result<agenticspec_types::cli::SimRunInput, json::DecodeError> {
-    json::closed_at(value, at, &["experiment", "out", "threads", "events"])?;
+    json::closed_at(value, at, &["experiment", "out", "threads", "events", "live", "pace", "linger"])?;
     Ok(agenticspec_types::cli::SimRunInput {
         experiment: {
             let at0 = json::nested(at, "experiment");
@@ -4378,6 +4388,25 @@ pub fn decode_agenticspec_cli_sim_run_input(value: &json::Value, at: &str) -> Re
             let at3 = json::nested(at, "events");
             let member3 = json::member_at(value, at, "events")?;
             json::bool_at(member3, &at3, "a boolean")?
+        },
+        live: {
+            let at4 = json::nested(at, "live");
+            let member4 = json::member_at(value, at, "live")?;
+            json::bool_at(member4, &at4, "a boolean")?
+        },
+        pace: match value.member("pace") {
+            None | Some(json::Value::Null) => None,
+            Some(member5) => {
+                let at5 = json::nested(at, "pace");
+                Some(json::integer_at(member5, &at5, "an integer")?)
+            }
+        },
+        linger: match value.member("linger") {
+            None | Some(json::Value::Null) => None,
+            Some(member6) => {
+                let at6 = json::nested(at, "linger");
+                Some(json::integer_at(member6, &at6, "an integer")?)
+            }
         },
     })
 }
