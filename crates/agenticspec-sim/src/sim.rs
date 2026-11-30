@@ -16,6 +16,7 @@ use serde_json::Value;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap, VecDeque};
 
+pub(crate) mod condition;
 mod record;
 mod script;
 mod swarm;
@@ -472,6 +473,8 @@ pub const PART_READS: &[(&str, &[&str])] = &[
             "max_parallel",
             "task_template",
             "takes",
+            "condition",
+            "condition_share",
         ],
     ),
     ("schedule", &["every", "next_fire_at"]),
@@ -1609,7 +1612,7 @@ impl<'a> Sim<'a> {
         }
         let m = self.m;
         for &tr in &m.on_event {
-            if let Some(delay) = m.triggers[tr].fires_on(kind, part) {
+            if let Some(delay) = m.triggers[tr].fires_on(kind, part, &mut self.trig[tr].draws) {
                 self.at(t + delay, Ev::Fire(tr));
             }
         }
@@ -2559,7 +2562,12 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
         handed: vec![VecDeque::new(); m.workers.len()],
         posts: vec![VecDeque::new(); m.channels.len()],
         posted: vec![0.0; m.channels.len()],
-        trig: vec![TrigAcc::default(); m.triggers.len()],
+        trig: m
+            .triggers
+            .iter()
+            .enumerate()
+            .map(|(i, t)| t.acc(seed, i))
+            .collect(),
         ticks: vec![0.0; m.schedules.len()],
         last_merge: m
             .workers

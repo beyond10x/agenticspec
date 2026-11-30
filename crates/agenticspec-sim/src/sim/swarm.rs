@@ -2,6 +2,7 @@
 //! their concurrency policies, shared channels (topic, queue, board), an orchestrator, mesh
 //! messages, a scope partition with its merges, and a start stagger.
 
+use super::condition::{self, Rule};
 use super::{PortUse, Sim, Task, TaskScript, Who, WorkerKind, next, position, span};
 use crate::check;
 use crate::corpus::Class;
@@ -96,6 +97,8 @@ pub(super) struct Trigger {
     pub(super) on: Option<String>,
     /// For an `on_event` trigger whose `source` is an event bus: the bus.
     pub(super) bus: Option<Bus>,
+    /// For an `on_event` trigger, the condition an event must meet to fire it.
+    pub(super) condition: Option<Rule>,
 }
 
 /// An event bus an `on_event` trigger listens on: a channel part of kind `event`.
@@ -109,9 +112,10 @@ pub(super) struct Bus {
 
 impl Trigger {
     /// When an event of timeline kind `kind` at part `part` fires this trigger: after the delay
-    /// of the bus it is delivered over, 0 without a bus; `None` when it does not fire it.
-    pub(super) fn fires_on(&self, kind: &str, part: &str) -> Option<f64> {
-        match (self.source, &self.bus) {
+    /// of the bus it is delivered over, 0 without a bus; `None` when it does not fire it or its
+    /// condition does not let it (`draws`, the trigger's stream under its share).
+    pub(super) fn fires_on(&self, kind: &str, part: &str, draws: &mut Option<Rng>) -> Option<f64> {
+        let delay = match (self.source, &self.bus) {
             (Source::Event(e), _) if e != kind => None,
             (Source::Event(_), Some(b)) => b.emitters.iter().any(|p| p == part).then_some(b.delay),
             (Source::Event(_), None) => self
@@ -120,6 +124,15 @@ impl Trigger {
                 .is_none_or(|on| on == part)
                 .then_some(0.0),
             _ => None,
+        };
+        delay.filter(|_| condition::holds(self.condition.as_ref(), part, draws))
+    }
+
+    /// The counts of the trigger at the start of a run of `seed`, `index` its number.
+    pub(super) fn acc(&self, seed: u64, index: usize) -> TrigAcc {
+        TrigAcc {
+            draws: condition::draws(self.condition.as_ref(), seed, index),
+            ..TrigAcc::default()
         }
     }
 }
@@ -160,6 +173,8 @@ pub(super) struct TrigAcc {
     pub(super) queued_n: f64,
     pub(super) empty: f64,
     pub(super) failed: f64,
+    /// The draws under the trigger's `condition_share`; none without one.
+    pub(super) draws: Option<Rng>,
 }
 
 pub(super) fn stagger_of(p: &Value) -> f64 {
@@ -300,6 +315,7 @@ pub(super) fn wire(
         let bus = on
             .filter(|b| check::is_bus(arch, b))
             .map(|b| bus_of(arch, b));
+        let condition = Rule::of(name, p)?;
         triggers.push(Trigger {
             part: name.clone(),
             source,
@@ -310,6 +326,7 @@ pub(super) fn wire(
             wakes: Vec::new(),
             on: on.map(str::to_string),
             bus,
+            condition,
         });
     }
     for l in links(arch).filter(|l| l["carries"] == "trigger") {
@@ -334,6 +351,7 @@ pub(super) fn wire(
                         wakes: Vec::new(),
                         on: None,
                         bus: None,
+                        condition: None,
                     });
                     triggers.len() - 1
                 }

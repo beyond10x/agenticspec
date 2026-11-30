@@ -804,7 +804,12 @@ A `question` link to a principal adds person steps, answered with the principal'
 - **Triggers.** A trigger fires on its schedule, on a post to a shared channel, or on an event of the simulation: {}. \
 An `on_event` trigger fires on that event at any part, or only at the part its `source` names; \
 when its `source` is an event bus, on that event at every part that emits onto the bus, after the bus's `delivery_delay` (default 0). \
-It may wake an agent or a runtime.\n",
+It may wake an agent or a runtime. Its `condition` (`all` and `any`, each a list of comparisons `{{field, op, value}}`) is evaluated on each event: \
+the simulated events carry `part`, the part the event is at, compared by `equal`, `not_equal`, `defined` and `not_defined`; \
+a comparison on another field holds in the share `condition_share` (from 0 to 1) of the events, drawn for each event that meets the rest of the condition. \
+`agenticspec sim check` refuses an `event_name` no block declares (`event_unknown`), another operator on `part` (`op_unsupported`), \
+a comparison on another field without a `condition_share` (`condition_unmodelled`), a share outside 0 to 1 (`share_invalid`) \
+and a share beside no such comparison (`share_unused`).\n",
         events.join(", ")
     );
     s.push('\n');

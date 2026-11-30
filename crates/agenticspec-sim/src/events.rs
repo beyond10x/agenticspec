@@ -78,6 +78,30 @@ pub const TABLE: &[Kind] = &[
     kind("input_refused", &[REFUSAL]),
 ];
 
+/// A field every simulated event carries, where its value comes from, and the operators a
+/// trigger's condition may compare it by (`agentic.trigger.ComparisonOp`, as words). A trigger
+/// fires only on its `event_name`, so the event's kind is no field here.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Carried {
+    pub field: &'static str,
+    pub from: &'static str,
+    pub ops: &'static [&'static str],
+}
+
+/// The fields a simulated event carries, at every event kind of [`TABLE`]. A comparison on any
+/// other field is not evaluated: it holds in a declared share of the events
+/// (`condition_share`).
+pub const CARRIED: &[Carried] = &[Carried {
+    field: "part",
+    from: "the path of the part the event is recorded at",
+    ops: &["equal", "not_equal", "defined", "not_defined"],
+}];
+
+/// The entry of [`CARRIED`] for `field`, if the simulated events carry it.
+pub fn carried(field: &str) -> Option<&'static Carried> {
+    CARRIED.iter().find(|c| c.field == field)
+}
+
 /// The block command an input stands for: every input is a message to its border part
 /// (`input_delivered` records `agentic.channel.MessageSent`), so a refused input is a refusal of
 /// this command.

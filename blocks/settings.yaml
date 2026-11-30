@@ -133,6 +133,8 @@ blocks:
       - {name: max_parallel, type: integer, default: 1, narrows: [trigger.firing], summary: "How many runs may go at once under the parallel policy."}
       - {name: takes, type: enum, values: [all], summary: "`all`: one run takes every waiting task, not one."}
       - {name: task_template, type: string, summary: "The template of the task each firing starts."}
+      - {name: condition, type: condition, summary: "What an event must meet to fire an on_event trigger, as agentic.trigger.Condition writes it: `all` and `any`, each a list of comparisons `{field, op, value}`. The simulated events carry the field `part`, the part the event is at, compared by equal, not_equal, defined and not_defined; a comparison on any other field holds in the share `condition_share` of the events."}
+      - {name: condition_share, type: number, summary: "The share of the events, from 0 to 1, on which the comparisons of the condition on fields the simulated events do not carry hold; a simulator parameter, beside such a comparison only."}
 
   - kind: schedule
     domain: agentic.trigger

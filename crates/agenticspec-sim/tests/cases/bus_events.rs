@@ -10,7 +10,7 @@ use agenticspec_sim::sim::{Model, RunOut, simulate};
 use serde_json::{Value, json};
 
 /// The worker emits onto the bus; the trigger listens on the bus and wakes a notifier runtime.
-const BUS: &str = r#"
+pub(super) const BUS: &str = r#"
 format: agenticspec-architecture/1
 architecture: bus-events
 parts:

@@ -50,6 +50,7 @@ mod suite;
 mod swarm;
 mod table_refusals;
 mod trace;
+mod trigger_conditions;
 mod unavailable;
 mod view_groups;
 mod whole;

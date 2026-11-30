@@ -49,6 +49,145 @@ pub enum Kind {
     /// A window of the run, `{from, until}` (durations from its start, either left out), or a
     /// non-empty list of them.
     Windows,
+    /// A trigger's condition (`agentic.trigger.Condition`): `all` and `any`, each a list of
+    /// comparisons `{field, op, value}` ([`condition`]).
+    Condition,
+}
+
+/// How one comparison of a condition tests a field (`agentic.trigger.ComparisonOp`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Op {
+    Equal,
+    NotEqual,
+    Less,
+    LessOrEqual,
+    Greater,
+    GreaterOrEqual,
+    Defined,
+    NotDefined,
+}
+
+/// Each comparison operator by its word.
+pub const OPS: &[(&str, Op)] = &[
+    ("equal", Op::Equal),
+    ("not_equal", Op::NotEqual),
+    ("less", Op::Less),
+    ("less_or_equal", Op::LessOrEqual),
+    ("greater", Op::Greater),
+    ("greater_or_equal", Op::GreaterOrEqual),
+    ("defined", Op::Defined),
+    ("not_defined", Op::NotDefined),
+];
+
+impl Op {
+    pub fn word(self) -> &'static str {
+        OPS.iter().find(|(_, o)| *o == self).map_or("", |(w, _)| *w)
+    }
+
+    /// The operator a condition writes, as the word or as the block's variant (`NotEqual`).
+    pub fn of(w: &str) -> Option<Op> {
+        let w = if is_variant(w) {
+            snake(w)
+        } else {
+            w.to_string()
+        };
+        OPS.iter().find(|(x, _)| *x == w).map(|(_, o)| *o)
+    }
+
+    /// Whether the comparison takes a value: every operator but defined and not_defined.
+    pub fn takes_value(self) -> bool {
+        !matches!(self, Op::Defined | Op::NotDefined)
+    }
+}
+
+/// One comparison of a field of the event with a literal (`agentic.trigger.Comparison`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Comparison {
+    pub field: String,
+    pub op: Op,
+    /// The literal in its wire form; none for defined and not_defined.
+    pub value: Option<String>,
+}
+
+/// A trigger's condition (`agentic.trigger.Condition`): it holds when every comparison of `all`
+/// holds and, when `any` names comparisons, one of them holds.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Condition {
+    pub all: Vec<Comparison>,
+    pub any: Vec<Comparison>,
+}
+
+impl Condition {
+    pub fn comparisons(&self) -> impl Iterator<Item = &Comparison> {
+        self.all.iter().chain(&self.any)
+    }
+}
+
+/// The condition `v` writes, or why it is none: a map of `all` and `any`, each a list of
+/// comparisons `{field, op, value}` with a non-empty field, an operator of
+/// `agentic.trigger.ComparisonOp` and a value (a text, number or boolean) exactly when the
+/// operator takes one.
+pub fn condition(v: &Value) -> Result<Condition, String> {
+    let o = v
+        .as_object()
+        .ok_or_else(|| "a map of `all` and `any`".to_string())?;
+    if let Some(k) = o.keys().find(|k| *k != "all" && *k != "any") {
+        return Err(format!("a map of `all` and `any`, not `{k}`"));
+    }
+    let list = |key: &str| -> Result<Vec<Comparison>, String> {
+        let Some(xs) = o.get(key) else {
+            return Ok(Vec::new());
+        };
+        let xs = xs
+            .as_array()
+            .ok_or_else(|| format!("`{key}`: a list of comparisons"))?;
+        xs.iter()
+            .enumerate()
+            .map(|(i, c)| comparison(c).map_err(|e| format!("`{key}.{i}`: {e}")))
+            .collect()
+    };
+    let c = Condition {
+        all: list("all")?,
+        any: list("any")?,
+    };
+    if c.comparisons().next().is_none() {
+        return Err("a condition with at least one comparison".to_string());
+    }
+    Ok(c)
+}
+
+fn comparison(c: &Value) -> Result<Comparison, String> {
+    let o = c
+        .as_object()
+        .ok_or_else(|| "a comparison `{field, op, value}`".to_string())?;
+    if let Some(k) = o
+        .keys()
+        .find(|k| !["field", "op", "value"].contains(&k.as_str()))
+    {
+        return Err(format!("a comparison `{{field, op, value}}`, not `{k}`"));
+    }
+    let field = c["field"]
+        .as_str()
+        .filter(|f| !f.is_empty())
+        .ok_or_else(|| "a comparison names its `field`".to_string())?
+        .to_string();
+    let words: Vec<&str> = OPS.iter().map(|(w, _)| *w).collect();
+    let op = c["op"]
+        .as_str()
+        .and_then(Op::of)
+        .ok_or_else(|| format!("`op` is one of {}", words.join(", ")))?;
+    let value = match &c["value"] {
+        Value::Null => None,
+        Value::String(s) => Some(s.clone()),
+        Value::Number(n) => Some(n.to_string()),
+        Value::Bool(b) => Some(b.to_string()),
+        other => return Err(format!("`value` {other} is no literal")),
+    };
+    match (op.takes_value(), &value) {
+        (true, None) => Err(format!("`{}` compares with a `value`", op.word())),
+        (false, Some(_)) => Err(format!("`{}` takes no `value`", op.word())),
+        _ => Ok(Comparison { field, op, value }),
+    }
 }
 
 /// The type of a setting.
@@ -301,6 +440,7 @@ fn setting(at: &str, v: &Value) -> Result<Setting, String> {
         Some("shares") => Kind::Shares,
         Some("notes") => Kind::Notes,
         Some("windows") => Kind::Windows,
+        Some("condition") => Kind::Condition,
         Some("part") => Kind::Part {
             list: v["list"] == true,
         },
@@ -498,6 +638,7 @@ impl Type {
             Kind::Shares => "a map from model parts to shares of at least 0".to_string(),
             Kind::Notes => "a map of free keys and values, never read".to_string(),
             Kind::Windows => "a window of the run `{from, until}`, durations from its start, either left out and `until` after `from`, or a non-empty list of them".to_string(),
+            Kind::Condition => format!("a condition `{{all, any}}`, each a list of comparisons `{{field, op, value}}`, op one of {}", OPS.iter().map(|(w, _)| *w).collect::<Vec<_>>().join(", ")),
         };
         if let Some(u) = &self.unit {
             let _ = write!(s, " ({u})");
@@ -520,6 +661,7 @@ impl Type {
             Kind::Shares => "shares",
             Kind::Notes => "notes",
             Kind::Windows => "windows",
+            Kind::Condition => "condition",
         }
     }
 
@@ -562,6 +704,11 @@ impl Type {
             }),
             Kind::Notes => v.is_object(),
             Kind::Windows => windows(v).is_some(),
+            Kind::Condition => {
+                return condition(v)
+                    .map(|_| ())
+                    .map_err(|e| format!("{} ({e})", self.describe()));
+            }
         };
         if ok { Ok(()) } else { Err(self.describe()) }
     }

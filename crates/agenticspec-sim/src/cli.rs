@@ -119,6 +119,17 @@ fn refuse_view_groups(arch: &Value) -> Result<(), Refusal> {
     Err(refused("architecture_refused", names.join("; ")))
 }
 
+/// The refusals of the events and conditions of the triggers of `flat` (flattened), as the error
+/// of a command.
+fn refuse_trigger_conditions(flat: &Value) -> Result<(), Refusal> {
+    let refusals = crate::check::trigger_conditions(flat);
+    if refusals.is_empty() {
+        return Ok(());
+    }
+    let names: Vec<String> = refusals.iter().map(ToString::to_string).collect();
+    Err(refused("architecture_refused", names.join("; ")))
+}
+
 /// `sim check <architecture> [--ports <file>] [--kpis <file>]`: the architecture with its
 /// counts, the KPIs of the architecture as a whole (`whole.rs`) and its nested architectures,
 /// or every refusal of the check. The references are resolved first; the check and the KPIs
@@ -144,6 +155,7 @@ pub fn check_with(o: &CheckOptions) -> Result<Value, Refusal> {
 fn accepted(arch: &Value, flat: &Value, o: &CheckOptions) -> Result<Value, Refusal> {
     refuse_reserved(flat)?;
     refuse_view_groups(arch)?;
+    refuse_trigger_conditions(flat)?;
     let kpis: serde_json::Map<String, Value> = crate::whole::measure(flat)
         .into_iter()
         .map(|(k, v)| (k.to_string(), crate::doc::number(v)))
