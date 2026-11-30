@@ -513,12 +513,14 @@ Format `agenticspec-profile/1` (`fields/coding/profiles/coding.yaml`):
     the spec refuses a parallel one without a record), and `queue` holds it until a run of the
     trigger ends (`firings_queued`).
   - A firing within the limit waits for an idle, started copy of the kind it wakes; that wait
-    and a queued firing's wait are its start wait.
+    and a queued firing's wait are its start wait. A copy whose kind has a task its reviewer sent
+    back reworks that task first, as a backlog-fed copy does, and takes no firing meanwhile.
   - A run takes one item: a new task from `task_template`, else the oldest backlog task (a
     schedule), or the oldest untaken post (a queue or board). A topic firing carries its own
     copy of the post. A run with nothing to take is empty: it makes one model call and ends.
   - A run ends when its copy reports its task done or hands it on. Under `takes: all` it goes on
-    with the next item until the source is empty.
+    with the next item until the source is empty, or until a reviewer has sent its kind a task
+    back.
   - A run fails when it releases a task that is not correct, counted at the first such task.
   - When a run on a queue or board ends and untaken posts remain, the trigger fires again for the
     oldest one. A skipped post therefore waits, but is not lost.

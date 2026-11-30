@@ -655,13 +655,15 @@ impl Sim<'_> {
     pub(super) fn dispatch_firings(&mut self, tr: usize, now: f64) {
         let m = self.m;
         while let Some(&(fired, _, _)) = self.trig[tr].waiting.front() {
-            // A copy of a kind that is also handed tasks takes an older handed task first.
+            // A copy of a kind that is also handed tasks takes an older handed task first, and a
+            // copy of a kind a reviewer sent a task back to reworks it first (`assign`).
             let free = m.triggers[tr]
                 .wakes
                 .iter()
                 .filter(|k| {
-                    m.workers[**k].input != Input::WokenAndHanded
-                        || self.handed[**k].front().is_none_or(|(_, at)| *at >= fired)
+                    self.returned[**k].is_empty()
+                        && (m.workers[**k].input != Input::WokenAndHanded
+                            || self.handed[**k].front().is_none_or(|(_, at)| *at >= fired))
                 })
                 .flat_map(|k| self.copies[*k].iter().copied())
                 .find(|i| self.idle(*i, now));
@@ -840,7 +842,12 @@ impl Sim<'_> {
                 None,
             );
         }
-        if t.takes_all && id.is_some() {
+        // A copy whose kind a reviewer sent a task back to ends the run and reworks it first.
+        let reworks = match self.insts[i].who {
+            Who::Worker(k) => !self.returned[k].is_empty(),
+            _ => false,
+        };
+        if t.takes_all && id.is_some() && !reworks {
             let next = match t.source {
                 Source::Channel(c) => self.posts[c].pop_front(),
                 Source::Schedule(_) | Source::Event(_) if !t.template => self.backlog.pop_front(),

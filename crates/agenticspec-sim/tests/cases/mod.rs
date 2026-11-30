@@ -41,6 +41,7 @@ mod replay;
 mod replay_base;
 mod replay_file;
 mod requirements;
+mod review_trigger;
 mod rows;
 mod scenario;
 mod score;
