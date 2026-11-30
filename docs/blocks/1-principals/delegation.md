@@ -14,12 +14,12 @@ mdx:
 
 <BlockHeader name={"delegation"} family={"principal"} layer={1} layerName={"principals"} counts={{"commands":5,"entities":1,"events":5,"kpis":5,"refusals":23,"views":2}} />
 
-One principal acts for another. A delegation names who is acted for, who acts, the one decision the delegate may take (answer a question, approve, merge, publish) and when it expires. A chain of delegations must end at a human: the first link is granted by a human, every later link is granted by the delegate of a link that is still active. A delegation that would not end at a human, that closes a cycle, or that a delegate uses outside its scope is refused. An operator agent acting for its owner is the common case.
+One principal acts for another. A delegation names who is acted for, who acts, the one decision the delegate may take (answer a question, approve, merge, publish, control a session, commit, push) and when it expires. Each act under a delegation names what it acted on. A chain of delegations must end at a human: the first link is granted by a human, every later link is granted by the delegate of a link that is still active. A delegation that would not end at a human, that closes a cycle, or that a delegate uses outside its scope is refused. An operator agent acting for its owner is the common case.
 
 ## Depends on
 
 - [principal](principal.md) · layer 1 · 19 references
-- [shared](../0-foundation/shared.md) · layer 0 · 5 references
+- [shared](../0-foundation/shared.md) · layer 0 · 8 references
 
 ## Used by
 
@@ -60,13 +60,14 @@ Relations:
 
 ### ActUnderDelegation
 
-**Act under a delegation.** The delegate takes one decision for the delegator and names the delegation it relies on. Default deny: no active link that carries this action for this principal, no decision. The event names the delegation, so the decision traces to the root human of its chain.
+**Act under a delegation.** The delegate takes one decision for the delegator and names the delegation it relies on. Default deny: no active link that carries this action for this principal, no decision. The event names the delegation, so the decision traces to the root human of its chain, and the subject it acted on.
 
 | field | type |
 |---|---|
 | `delegation_id` | [`DelegationId`](../0-foundation/shared.md#type-delegationid) |
 | `principal_id` | [`PrincipalId`](../0-foundation/shared.md#type-principalid) |
 | `action` | [`DelegatedAction`](#type-delegatedaction) |
+| `subject` | [`Subject`](#type-subject) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -163,7 +164,7 @@ Relations:
 
 | event | fields | emitted by |
 |---|---|---|
-| `DelegatedActionTaken` | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `delegate` [PrincipalId](../0-foundation/shared.md#type-principalid), `action` [DelegatedAction](#type-delegatedaction), `at` timestamp | `ActUnderDelegation` |
+| `DelegatedActionTaken` | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `delegate` [PrincipalId](../0-foundation/shared.md#type-principalid), `action` [DelegatedAction](#type-delegatedaction), `subject` [Subject](#type-subject), `at` timestamp | `ActUnderDelegation` |
 | `DelegationExpiredRecorded` | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `at` timestamp | `ExpireDelegation` |
 | `DelegationGranted` | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `delegator` [PrincipalId](../0-foundation/shared.md#type-principalid), `delegate` [PrincipalId](../0-foundation/shared.md#type-principalid), `action` [DelegatedAction](#type-delegatedaction), `expires_at` optional timestamp, `excludes` list of [Name](../0-foundation/shared.md#type-name), `at` timestamp | `GrantDelegation` |
 | `DelegationPassedOn` | `delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `parent_delegation_id` [DelegationId](../0-foundation/shared.md#type-delegationid), `delegate` [PrincipalId](../0-foundation/shared.md#type-principalid), `action` [DelegatedAction](#type-delegatedaction), `expires_at` optional timestamp, `at` timestamp | `DelegateOnward` |
@@ -180,7 +181,8 @@ Relations:
 
 | type | is | values or fields |
 |---|---|---|
-| <Anchor id="type-delegatedaction" />`DelegatedAction`<br/>What a delegate may decide in the delegator's place. One delegation carries one action; acting for an owner in several ways is several delegations, each revoked on its own. | one of | `AnswerQuestions`, `Approve`, `Merge`, `Publish` |
+| <Anchor id="type-delegatedaction" />`DelegatedAction`<br/>What a delegate may decide in the delegator's place. ControlSession stops, restarts, briefs or types into a session of the delegator; Commit and Push record and send changes in the delegator's name. One delegation carries one action; acting for an owner in several ways is several delegations, each revoked on its own. | one of | `AnswerQuestions`, `Approve`, `Merge`, `Publish`, `ControlSession`, `Commit`, `Push` |
+| <Anchor id="type-subject" />`Subject`<br/>What a delegated act acted on: the kind of thing, such as `harness_session`, and its identifier. The identifier is a plain Uuid beside the kind, because this block sits below the blocks whose entities a delegate acts on and names none of their identifiers. | a record | `kind` [Name](../0-foundation/shared.md#type-name), `id` uuid |
 
 ## KPIs
 

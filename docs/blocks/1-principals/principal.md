@@ -26,7 +26,7 @@ Who can want something and answer for it. A principal is a human, an organizatio
 - [gateway](../2-intelligence/gateway.md) · layer 2 · 5 references
 - [store](../3-capability/store.md) · layer 3 · 20 references
 - [agent](../4-agent/agent.md) · layer 4 · 8 references
-- [harness](../4-agent/harness.md) · layer 4 · 8 references
+- [harness](../4-agent/harness.md) · layer 4 · 14 references
 - [work](../5-work/work.md) · layer 5 · 14 references
 - [authority](../6-governance/authority.md) · layer 6 · 7 references
 - [channel](../7-collaboration/channel.md) · layer 7 · 11 references

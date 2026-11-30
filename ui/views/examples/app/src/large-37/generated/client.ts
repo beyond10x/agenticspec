@@ -79,7 +79,7 @@ export type AgenticGatewayGatewaysRow = { gateway_id?: Value; name?: Value; stat
 export type AgenticGatewayUpstreamsRow = { endpoint_id?: Value; gateway_id?: Value; state?: Value; upstream_id?: Value };
 
 /** The rows of `agentic.harness.HarnessSessions`, by the fields the document reads. */
-export type AgenticHarnessHarnessSessionsRow = { agent_revision_id?: Value; context_window?: Value; depth?: Value; harness_id?: Value; harness_session_id?: Value; lineage?: Value; max_depth?: Value; name?: Value; opened_at?: Value; parent_session_id?: Value; permission_mode?: Value; principal_id?: Value; replaces?: Value; requested_route?: Value; role?: Value; state?: Value };
+export type AgenticHarnessHarnessSessionsRow = { agent_revision_id?: Value; brief?: Value; context_window?: Value; depth?: Value; harness_id?: Value; harness_session_id?: Value; lineage?: Value; max_depth?: Value; name?: Value; opened_at?: Value; ordered_by?: Value; parent_session_id?: Value; permission_mode?: Value; principal_id?: Value; replaces?: Value; requested_by?: Value; requested_route?: Value; role?: Value; state?: Value };
 
 /** The rows of `agentic.harness.Harnesses`, by the fields the document reads. */
 export type AgenticHarnessHarnessesRow = { context_window?: Value; harness_id?: Value; kind?: Value; max_depth?: Value; name?: Value; registered_at?: Value; state?: Value };

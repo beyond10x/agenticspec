@@ -71,7 +71,7 @@ timeline:
     outcome: opened
   - at: 2026-11-27T10:30:01Z
     command: agentic.harness.RecordRestart
-    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d2, replaces: 00000000-0000-4000-8000-0000000007d1}
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d2, replaces: 00000000-0000-4000-8000-0000000007d1, brief: {digest: sha256-brief, length: 600, class: prompt}, ordered_by: 00000000-0000-4000-8000-0000000007a1, requested_by: 00000000-0000-4000-8000-0000000007a1}
     outcome: replaced-still-open
     error:
       name: agentic.harness.ReplacedSessionOpen
@@ -80,20 +80,20 @@ timeline:
   # session 1 ends; session 2 restarts it and starts the lineage
   - at: 2026-11-27T11:00:00Z
     command: agentic.harness.EndSession
-    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d1, at: 2026-11-27T11:00:00Z}
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d1, requested_by: 00000000-0000-4000-8000-0000000007a1, at: 2026-11-27T11:00:00Z}
     outcome: ended
   - at: 2026-11-27T11:00:01Z
     command: agentic.harness.RecordRestart
-    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d2, replaces: 00000000-0000-4000-8000-0000000007d1}
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d2, replaces: 00000000-0000-4000-8000-0000000007d1, brief: {digest: sha256-brief, length: 600, class: prompt}, ordered_by: 00000000-0000-4000-8000-0000000007a1, requested_by: 00000000-0000-4000-8000-0000000007a1}
     outcome: restarted
     events:
       - event: agentic.harness.SessionRestarted
-        payload: {harness_session_id: 00000000-0000-4000-8000-0000000007d2, replaces: 00000000-0000-4000-8000-0000000007d1, lineage: 00000000-0000-4000-8000-0000000007d1}
+        payload: {harness_session_id: 00000000-0000-4000-8000-0000000007d2, replaces: 00000000-0000-4000-8000-0000000007d1, lineage: 00000000-0000-4000-8000-0000000007d1, brief: {digest: sha256-brief, length: 600, class: prompt}, ordered_by: 00000000-0000-4000-8000-0000000007a1, requested_by: 00000000-0000-4000-8000-0000000007a1}
 
   # session 2 restarts once
   - at: 2026-11-27T11:00:02Z
     command: agentic.harness.RecordRestart
-    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d2, replaces: 00000000-0000-4000-8000-0000000007d1}
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d2, replaces: 00000000-0000-4000-8000-0000000007d1, brief: {digest: sha256-brief, length: 600, class: prompt}, ordered_by: 00000000-0000-4000-8000-0000000007a1, requested_by: 00000000-0000-4000-8000-0000000007a1}
     outcome: already-restarts
     error:
       name: agentic.harness.AlreadyRestarts
@@ -102,7 +102,7 @@ timeline:
   # session 2 ends; session 3 restarts it and keeps the lineage of session 1
   - at: 2026-11-27T12:00:00Z
     command: agentic.harness.EndSession
-    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d2, at: 2026-11-27T12:00:00Z}
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d2, requested_by: 00000000-0000-4000-8000-0000000007a1, at: 2026-11-27T12:00:00Z}
     outcome: ended
   - at: 2026-11-27T12:00:01Z
     command: agentic.harness.OpenSession
@@ -118,11 +118,11 @@ timeline:
     outcome: opened
   - at: 2026-11-27T12:00:02Z
     command: agentic.harness.RecordRestart
-    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d3, replaces: 00000000-0000-4000-8000-0000000007d2}
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000007d3, replaces: 00000000-0000-4000-8000-0000000007d2, brief: {digest: sha256-brief, length: 600, class: prompt}, ordered_by: 00000000-0000-4000-8000-0000000007a1, requested_by: 00000000-0000-4000-8000-0000000007a1}
     outcome: restarted-in-lineage
     events:
       - event: agentic.harness.SessionRestarted
-        payload: {harness_session_id: 00000000-0000-4000-8000-0000000007d3, replaces: 00000000-0000-4000-8000-0000000007d2, lineage: 00000000-0000-4000-8000-0000000007d1}
+        payload: {harness_session_id: 00000000-0000-4000-8000-0000000007d3, replaces: 00000000-0000-4000-8000-0000000007d2, lineage: 00000000-0000-4000-8000-0000000007d1, brief: {digest: sha256-brief, length: 600, class: prompt}, ordered_by: 00000000-0000-4000-8000-0000000007a1, requested_by: 00000000-0000-4000-8000-0000000007a1}
 
 assert:
   - view: agentic.harness.HarnessSessions

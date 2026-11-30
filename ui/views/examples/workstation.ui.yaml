@@ -462,6 +462,9 @@ widgets:
           - requested_route
           - replaces
           - lineage
+          - {field: brief, as: json}
+          - ordered_by
+          - requested_by
           - {field: state, as: badge}
   agentic.harness.Harnesses:
     summary: "Rows of the view agentic.harness.Harnesses over Harness, keyed by harness_id."

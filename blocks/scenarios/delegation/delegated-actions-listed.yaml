@@ -1,0 +1,91 @@
+# A human delegates control of its sessions, committing and pushing, one delegation each: every
+# one of the three actions is granted and listed as active.
+type: ess-scenario/7
+domain: agentic.delegation
+scenario: delegated-actions-listed
+summary: GrantDelegation accepts ControlSession, Commit and Push as the delegated action.
+
+timeline:
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    actor: agentic.architecture.Deployer
+    caller: {party: 00000000-0000-4000-8000-0000000000d1, party_kind: Principal}
+    input: {principal_id: 00000000-0000-4000-8000-000000136f01, kind: Human, name: owner, at: 2026-11-30T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.principal.RegisterPrincipal
+    actor: agentic.architecture.Deployer
+    caller: {party: 00000000-0000-4000-8000-0000000000d1, party_kind: Principal}
+    input: {principal_id: 00000000-0000-4000-8000-000000136f02, kind: Agent, name: operator, at: 2026-11-30T09:00:01Z}
+    outcome: registered
+
+  - at: 2026-11-30T09:00:02Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-000000136f11
+      delegator: 00000000-0000-4000-8000-000000136f01
+      delegate: 00000000-0000-4000-8000-000000136f02
+      action: ControlSession
+      expires_at: null
+      excludes: []
+      at: 2026-11-30T09:00:02Z
+    outcome: granted
+    events:
+      - event: agentic.delegation.DelegationGranted
+        payload:
+          delegation_id: 00000000-0000-4000-8000-000000136f11
+          delegator: 00000000-0000-4000-8000-000000136f01
+          delegate: 00000000-0000-4000-8000-000000136f02
+          action: ControlSession
+          excludes: []
+          at: 2026-11-30T09:00:02Z
+
+  - at: 2026-11-30T09:00:03Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-000000136f12
+      delegator: 00000000-0000-4000-8000-000000136f01
+      delegate: 00000000-0000-4000-8000-000000136f02
+      action: Commit
+      expires_at: null
+      excludes: []
+      at: 2026-11-30T09:00:03Z
+    outcome: granted
+    events:
+      - event: agentic.delegation.DelegationGranted
+        payload:
+          delegation_id: 00000000-0000-4000-8000-000000136f12
+          delegator: 00000000-0000-4000-8000-000000136f01
+          delegate: 00000000-0000-4000-8000-000000136f02
+          action: Commit
+          excludes: []
+          at: 2026-11-30T09:00:03Z
+
+  - at: 2026-11-30T09:00:04Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-000000136f13
+      delegator: 00000000-0000-4000-8000-000000136f01
+      delegate: 00000000-0000-4000-8000-000000136f02
+      action: Push
+      expires_at: null
+      excludes: []
+      at: 2026-11-30T09:00:04Z
+    outcome: granted
+    events:
+      - event: agentic.delegation.DelegationGranted
+        payload:
+          delegation_id: 00000000-0000-4000-8000-000000136f13
+          delegator: 00000000-0000-4000-8000-000000136f01
+          delegate: 00000000-0000-4000-8000-000000136f02
+          action: Push
+          excludes: []
+          at: 2026-11-30T09:00:04Z
+
+assert:
+  - view: agentic.delegation.ActiveDelegations
+    contains: {delegation_id: 00000000-0000-4000-8000-000000136f11, action: ControlSession}
+  - view: agentic.delegation.ActiveDelegations
+    contains: {delegation_id: 00000000-0000-4000-8000-000000136f12, action: Commit}
+  - view: agentic.delegation.ActiveDelegations
+    contains: {delegation_id: 00000000-0000-4000-8000-000000136f13, action: Push}
