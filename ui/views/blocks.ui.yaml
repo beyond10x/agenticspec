@@ -119,6 +119,7 @@ channels:
   time_source:
     carries:
       events:
+        - agentic.time_source.GuardReadingRecorded
         - agentic.time_source.TimeRead
         - agentic.time_source.TimeSourceRegistered
         - agentic.time_source.TimeSourceRetired
@@ -189,6 +190,8 @@ channels:
         - agentic.work.DeliverableAccepted
         - agentic.work.DeliverableRejected
         - agentic.work.DeliverableSubmitted
+        - agentic.work.ModelHoldLifted
+        - agentic.work.ModelHoldPlaced
         - agentic.work.RunEnded
         - agentic.work.RunResumed
         - agentic.work.RunStarted
@@ -226,6 +229,7 @@ channels:
       events:
         - agentic.channel.ChannelClosed
         - agentic.channel.ChannelOpened
+        - agentic.channel.ControlActRecorded
         - agentic.channel.EventExpired
         - agentic.channel.EventPublished
         - agentic.channel.EventReceived
@@ -739,6 +743,10 @@ widgets:
           - repository
           - {field: content, as: json}
           - {field: revision, as: number}
+          - {field: rank, as: number}
+          - editor
+          - main_thread_only
+          - needs_approval
           - {field: state, as: badge}
   agentic.knowledge.PublishedConcepts:
     summary: "Rows of the view agentic.knowledge.PublishedConcepts over KnowledgeItem, keyed by knowledge_id."
@@ -959,6 +967,33 @@ widgets:
           - {field: retention, as: badge}
           - {field: retention_seconds, as: number}
           - record_type
+          - {field: state, as: badge}
+  agentic.time_source.GuardReadings:
+    summary: "Rows of the view agentic.time_source.GuardReadings over GuardReading, keyed by guard_reading_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.time_source.GuardReadings, key: guard_reading_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.time_source.GuardReadingRecorded
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - guard_reading_id
+          - guard
+          - subject
+          - {field: answer, as: badge}
+          - read_failure
+          - {field: read_at, as: timestamp}
           - {field: state, as: badge}
   agentic.time_source.TimeReadings:
     summary: "Rows of the view agentic.time_source.TimeReadings over TimeReading, keyed by time_reading_id."
@@ -1243,6 +1278,7 @@ widgets:
           - name
           - {field: routes, as: json}
           - ceiling_route
+          - sub_agent_route
           - {field: registered_at, as: timestamp}
           - {field: state, as: badge}
   agentic.harness.PermissionModes:
@@ -1358,6 +1394,8 @@ widgets:
           - {field: version, as: number}
           - source_digest
           - {field: outcome_names, as: list}
+          - needs_model
+          - route_id
           - {field: state, as: badge}
   agentic.work.Assignments:
     summary: "Rows of the view agentic.work.Assignments over Assignment, keyed by assignment_id."
@@ -1415,6 +1453,32 @@ widgets:
           - {field: kind, as: badge}
           - artifact_id
           - {field: evidence, as: list}
+          - {field: state, as: badge}
+  agentic.work.ModelHolds:
+    summary: "Rows of the view agentic.work.ModelHolds over ModelHold, keyed by model_hold_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.work.ModelHolds, key: model_hold_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.work.ModelHoldLifted
+            - agentic.work.ModelHoldPlaced
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - model_hold_id
+          - process_id
+          - reason
+          - {field: placed_at, as: timestamp}
           - {field: state, as: badge}
   agentic.work.Runs:
     summary: "Rows of the view agentic.work.Runs over Run, keyed by run_id."
@@ -1823,6 +1887,35 @@ widgets:
           - {field: audience, as: badge}
           - {field: retention_seconds, as: number}
           - {field: state, as: badge}
+  agentic.channel.ControlActs:
+    summary: "Rows of the view agentic.channel.ControlActs over ControlAct, keyed by control_act_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.channel.ControlActs, key: control_act_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.channel.ControlActRecorded
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - control_act_id
+          - post_id
+          - party
+          - task_id
+          - run_id
+          - decision_id
+          - asked_question
+          - {field: acted_at, as: timestamp}
+          - {field: state, as: badge}
   agentic.channel.EventPosts:
     summary: "Rows of the view agentic.channel.EventPosts over EventPost, keyed by event_post_id."
     params:
@@ -1963,6 +2056,7 @@ widgets:
           - {field: subscribed_at, as: timestamp}
           - relays_for
           - {field: last_beat_at, as: timestamp}
+          - {field: online_for_seconds, as: number}
           - {field: cursor, as: number}
           - {field: state, as: badge}
   agentic.derivation.Derivations:
@@ -2143,6 +2237,7 @@ widgets:
           - answered_via
           - topic
           - run_id
+          - control_act_id
           - read_failure
           - decision_kind
           - {field: state, as: badge}
@@ -2210,6 +2305,8 @@ widgets:
           - subject_key
           - command
           - {field: subject_policy, as: badge}
+          - plan
+          - skip_reason
           - {field: state, as: badge}
   agentic.trigger.RecentFirings:
     summary: "Rows of the view agentic.trigger.RecentFirings over Firing, keyed by firing_id."
@@ -3446,6 +3543,10 @@ pages:
     title: Time source
     nav: {label: Time source}
     sections:
+      - name: guard_readings
+        title: Guard readings
+        component: agentic.time_source.GuardReadings
+        args: {channel: time_source}
       - name: time_readings
         title: Time readings
         component: agentic.time_source.TimeReadings
@@ -3535,6 +3636,10 @@ pages:
         title: Deliverables
         component: agentic.work.Deliverables
         args: {channel: work}
+      - name: model_holds
+        title: Model holds
+        component: agentic.work.ModelHolds
+        args: {channel: work}
       - name: runs
         title: Runs
         component: agentic.work.Runs
@@ -3592,6 +3697,10 @@ pages:
       - name: channels
         title: Channels
         component: agentic.channel.Channels
+        args: {channel: channel}
+      - name: control_acts
+        title: Control acts
+        component: agentic.channel.ControlActs
         args: {channel: channel}
       - name: event_posts
         title: Published events

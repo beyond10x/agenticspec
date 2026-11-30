@@ -25,7 +25,7 @@ What runs a workload. A runtime says which kinds of workload it runs and the lea
 
 ## Used by
 
-- [deployment](../9-composition/deployment.md) · layer 9 · 17 references
+- [deployment](../9-composition/deployment.md) · layer 9 · 18 references
 
 ## Entities
 
@@ -271,11 +271,13 @@ A part `runtime`:
 | `role` | string |  |  |  | The role of the behaviour profile the runtime's runs play. |
 | `durable_state` | boolean |  | `false` |  | Whether the runtime keeps durable state of its own, records it writes and reads back after a restart; in a deployment bundle its unit claims an exclusive volume for it, `<part>-state`. |
 | `state_writers` | string list |  |  |  | The programs outside the runtime that also write its durable state, by name; only beside `durable_state: true`. The state stays the runtime's one volume, with no workspace lease or proposal port, and the bundle's claim of it names these writers. |
+| `state_readers` | string list |  |  |  | The programs outside the runtime that read its durable state, by name; only beside `durable_state: true`. The bundle's claim of the state volume names these readers and grants them nothing. |
 | `model_share` | shares |  |  |  | The share of the runtime's model calls each model part it reaches gets; without it, equal shares. |
 | `per_day_usd` | number of at least 0 | USD |  |  | The spend cap of the runtime's runs per calendar day; without it, no cap. |
 | `per_month_usd` | number of at least 0 | USD |  |  | The spend cap of the runtime's runs per calendar month; without it, no cap. |
 | `per_run_usd` | number of at least 0 | USD |  |  | The spend cap of one run the runtime executes: a run that has spent it makes no further model call and ends; without it, no cap. |
 | `route` | enum: `stop`, `ask`, `notify` |  | `stop` |  | What happens at a spend cap: further spending stops (stop), a question goes to the principal the runtime acts for (ask), or spending goes on and a notification is sent (notify). |
+| `process` | part |  |  |  | The process part whose program the runtime's runs follow: a run takes the process's `steps`, of the kinds its `agent_steps` and `person_steps` name, with the process's `role` when it names one, else the runtime's. |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |
 | `notes` | notes |  |  |  | Free notes on the part, a map with keys and values of any kind: what no setting of its block types. The check takes any map; the simulator, the search and the contract never read it. |

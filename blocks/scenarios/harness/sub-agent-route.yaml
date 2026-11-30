@@ -1,0 +1,102 @@
+# A model policy names the route a sub-agent of its sessions takes when its spawn names none
+# (R148). The policy ranks it, at or below its ceiling: a sub-agent route the policy does not rank
+# is refused, and so is one ranked above the ceiling. The policy `standard` ranks small 1, medium 2
+# and large 3, with medium as its ceiling, and gives its sub-agents small.
+type: ess-scenario/7
+domain: agentic.harness
+scenario: sub-agent-route
+summary: A model policy's sub-agent route is one it ranks at or below its ceiling; another is refused.
+
+timeline:
+  # a principal, an agent revision, a harness and a permission mode
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000027a1, kind: Agent, name: reviewer, at: 2026-11-30T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000027a2, principal_id: 00000000-0000-4000-8000-0000000027a1, name: reviewer, at: 2026-11-30T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-30T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000027a3
+      agent_id: 00000000-0000-4000-8000-0000000027a2
+      number: 1
+      role: reviewer
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000027a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-30T09:00:02Z
+    outcome: published
+  - at: 2026-11-30T09:00:03Z
+    command: agentic.harness.RegisterHarness
+    input: {harness_id: 00000000-0000-4000-8000-0000000027b1, kind: Vendor, name: loop, context_window: 200000, max_depth: 2, at: 2026-11-30T09:00:03Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:04Z
+    command: agentic.harness.RegisterPermissionMode
+    input: {permission_mode_id: 00000000-0000-4000-8000-0000000027c1, name: ask, summary: Asks before every action., at: 2026-11-30T09:00:04Z}
+    outcome: registered
+
+  # a sub-agent route the policy does not rank is refused
+  - at: 2026-11-30T09:00:05Z
+    command: agentic.harness.RegisterModelPolicy
+    input:
+      model_policy_id: 00000000-0000-4000-8000-0000000027e3
+      name: unranked
+      routes:
+        - {route_id: 00000000-0000-4000-8000-0000000027d1, rank: 1}
+        - {route_id: 00000000-0000-4000-8000-0000000027d2, rank: 2}
+      ceiling_route: 00000000-0000-4000-8000-0000000027d2
+      sub_agent_route: 00000000-0000-4000-8000-0000000027d9
+      at: 2026-11-30T09:00:05Z
+    outcome: sub-agent-route-not-ranked
+    error:
+      name: agentic.harness.SubAgentRouteNotRanked
+    no_events: [agentic.harness.ModelPolicyRegistered]
+
+  # a sub-agent route ranked above the ceiling is refused
+  - at: 2026-11-30T09:00:06Z
+    command: agentic.harness.RegisterModelPolicy
+    input:
+      model_policy_id: 00000000-0000-4000-8000-0000000027e4
+      name: above
+      routes:
+        - {route_id: 00000000-0000-4000-8000-0000000027d1, rank: 1}
+        - {route_id: 00000000-0000-4000-8000-0000000027d2, rank: 2}
+        - {route_id: 00000000-0000-4000-8000-0000000027d3, rank: 3}
+      ceiling_route: 00000000-0000-4000-8000-0000000027d2
+      sub_agent_route: 00000000-0000-4000-8000-0000000027d3
+      at: 2026-11-30T09:00:06Z
+    outcome: sub-agent-route-above-ceiling
+    error:
+      name: agentic.harness.SubAgentRouteAboveCeiling
+    no_events: [agentic.harness.ModelPolicyRegistered]
+
+  # the policy `standard`: small 1, medium 2, large 3; the ceiling is medium, sub-agents take small
+  - at: 2026-11-30T09:00:07Z
+    command: agentic.harness.RegisterModelPolicy
+    input:
+      model_policy_id: 00000000-0000-4000-8000-0000000027e1
+      name: standard
+      routes:
+        - {route_id: 00000000-0000-4000-8000-0000000027d1, rank: 1}
+        - {route_id: 00000000-0000-4000-8000-0000000027d2, rank: 2}
+        - {route_id: 00000000-0000-4000-8000-0000000027d3, rank: 3}
+      ceiling_route: 00000000-0000-4000-8000-0000000027d2
+      sub_agent_route: 00000000-0000-4000-8000-0000000027d1
+      at: 2026-11-30T09:00:07Z
+    outcome: registered
+    events:
+      - event: agentic.harness.ModelPolicyRegistered
+        payload: {model_policy_id: 00000000-0000-4000-8000-0000000027e1, sub_agent_route: 00000000-0000-4000-8000-0000000027d1}
+
+assert:
+  - view: agentic.harness.ModelPolicies
+    contains:
+      model_policy_id: 00000000-0000-4000-8000-0000000027e1
+      name: standard
+      ceiling_route: 00000000-0000-4000-8000-0000000027d2
+      sub_agent_route: 00000000-0000-4000-8000-0000000027d1

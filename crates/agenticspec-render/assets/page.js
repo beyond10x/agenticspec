@@ -124,15 +124,17 @@
   }
   bind();
 
-  // The graph opens whole: larger than its view (wider than the card or taller than the view's
-  // highest), it opens at Fit; else at its natural size. It pans by drag, wheel and arrow keys
-  // while it overflows (the view is then a focusable scroll region), and the zoom tools show:
-  // out, in, fit, actual size. Until a zoom tool is used, a resized view fits again.
+  // The graph opens readable: larger than its view (wider than the card or taller than the view's
+  // highest), it opens at the larger of Fit and the view's floor (`data-open-min`), so a part name
+  // stays legible; else at its natural size. It pans by drag, wheel and arrow keys while it
+  // overflows (the view is then a focusable scroll region), and the zoom tools show: out, in,
+  // fit, actual size. Until a zoom tool is used, a resized view opens again by the same rule.
   var tools = document.querySelector(".graph-tools");
   var level = tools && tools.querySelector(".zoom-level");
   var natural = svg && svg.viewBox && svg.viewBox.baseVal;
   var zoom = 1;
   var initial = view ? view.getAttribute("data-initial") : null;
+  var floor = (view && parseFloat(view.getAttribute("data-open-min"))) || 0;
   // The room of the view: its width with any scroll bar, and its highest height.
   function room() {
     var h = parseFloat(getComputedStyle(view).maxHeight);
@@ -189,7 +191,7 @@
     });
   }
   function opening() {
-    if (initial === "fit" && natural && larger()) setZoom(fitZoom());
+    if (initial === "fit" && natural && larger()) setZoom(Math.max(fitZoom(), floor));
     else if (initial === "fit" && zoom !== 1) setZoom(1);
     else measureView();
   }

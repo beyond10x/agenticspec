@@ -320,10 +320,11 @@
       "at": "35s",
       "event": "agentic.harness.ModelPolicyRegistered",
       "payload": {
-        "at": "2026-11-20T09:03:00Z",
+        "at": "2026-11-20T09:04:00Z",
         "ceiling_route": "00000000-0000-4000-8000-176f59df0000",
         "model_policy_id": "00000000-0000-4000-8000-4cc19f610000",
-        "name": "name 1"
+        "name": "name 1",
+        "sub_agent_route": "00000000-0000-4000-8000-176f59df0000"
       }
     },
     {
@@ -632,6 +633,7 @@
       "payload": {
         "addressee": "00000000-0000-4000-8000-761908b00000",
         "asked_by": "00000000-0000-4000-8000-761908b00000",
+        "control_act_id": "00000000-0000-4000-8000-b1bd20150000",
         "deadline": "2026-11-20T09:05:00Z",
         "decision_kind": "00000000-0000-4000-8000-e15df13b0000",
         "default_option": "default option 1",

@@ -58,6 +58,9 @@ fn lift_prints_the_rows_and_what_is_not_observable() {
     };
     assert_eq!(count("agentic.work.Task"), 1);
     assert_eq!(count("agentic.work.Run"), 2);
+    assert_eq!(count("agentic.harness.HarnessSession"), 2);
+    assert_eq!(count("agentic.harness.Turn"), 7);
+    assert_eq!(count("agentic.harness.ToolCall"), 4);
     assert!(r["given"]["rows"].as_array().unwrap().len() > 5);
 }
 

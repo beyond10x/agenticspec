@@ -8,41 +8,223 @@ relations:
 - decomposes: epic:building-blocks
 - informed_by: story:governance-types
 scope:
+- confidence: inferred
+  path: architectures/projections
+- confidence: cited
+  path: blocks/0-foundation/shared.yaml
 - confidence: cited
   path: blocks/7-collaboration/channel.yaml
 - confidence: cited
+  path: blocks/ess-inputs.yaml
+- confidence: inferred
+  path: blocks/ports.json
+- confidence: cited
   path: blocks/scenarios/channel
-revision: 3
+- confidence: inferred
+  path: crates/agenticspec-sim/tests/cases/ports-expected.yaml
+- confidence: inferred
+  path: crates/agenticspec-sim/tests/cases/ports.rs
+- confidence: inferred
+  path: docs/blocks/7-collaboration/channel.md
+- confidence: inferred
+  path: ui/views
+revision: 6
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:37Z", actor: "human:operator", revision: 2}
 ---
 ## Problem
 
-R140 (adopter's R5, G34, G8): an adopter modelling an operations setup, read against main 658f9d7.
-A message that says it is proven or sent under a delegation is recorded as such without any check,
-and the turn that "read" it is taken from the caller. Example: a peer session sends a message with
-`proof: ClientRecord` and the operator's delegation id; it is recorded as the owner's.
+R140 (adopter's R5, G34, G8): an adopter modelling an operations setup, read against main
+658f9d7. A message that says it is proven or sent under a delegation is recorded as such without
+any check, and the turn that "read" it is taken from the caller. Example: a peer session sends a
+message with `proof: ClientRecord` and the operator's delegation id; it is recorded as the owner's.
 
-- `proof` and `delegation_id` are unchecked inputs (`Proof` UNMAPPED,
-  `blocks/7-collaboration/channel.yaml:65-75`; delegate-is-other-party UNMAPPED, `:153-154`).
-- `received_in_turn: input.turn_id` (`channel.yaml:1072`).
+Read again on batch r (R148-R152, R154-R158 merged):
 
-A proof that counts only once a verifier attested it is `story:governance-types` gap 7; this story
-names its record and takes the two checks that gap does not.
+- `proof` and `delegation_id` are unchecked inputs of `SendMessage` and `PostMessage`
+  (`blocks/7-collaboration/channel.yaml:1014-1017`, `:1373-1376`, stored at `:1074-1075`,
+  `:1447-1448`); `Proof` is UNMAPPED (`:67-78`).
+- `MarkRead` stores `received_in_turn: input.turn_id` with no check (`:1130-1132`, `:1152`).
+- Landed and kept: an Operator channel's delegation is checked to exist and to come from its owner
+  (`OpenChannel` `unknown-delegation`, `delegation-not-from-owner`, `:812-830`, scenario
+  `blocks/scenarios/channel/operator-channel-owner.yaml`); a decision kind names the proof its
+  answers need (`blocks/7-collaboration/question.yaml:81-83`). Batch r (R151) added `ControlAct`,
+  `RecordControlAct` and the online window to `channel.yaml` and touches nothing of this story.
+
+The blocker this story was parked on, `ess-blocker:caller-in-related-guard`, refuses a caller
+attribute inside a `when_related` guard (ESS-COMMAND-003, confirmed on 0.99.22 with
+`delegate != caller.principal`). The channel block already works around it for the sender: the
+input `from` is matched to `caller.party`, then to the channel's parties (`:993-995`). The same
+two steps state the delegate and the turn once the caller's credential names its principal and
+its session in their own identifier types. The rest stays behind the blocker (below).
+
+A proof that counts only once a verifier attested it is `story:governance-types` gap 7; this
+story names its record and takes the two checks that gap does not.
 
 ## Outcome
 
-- `SendMessage` and `PostMessage` refuse a `delegation_id` whose delegate is not the caller
-  (`NotTheDelegate`).
-- Entity `ProofCheck` (message, post or answer; proof; marks: `List<Name>`; checked_by;
-  checked_at); a message counts as proven only with a `ProofCheck`.
-- `MarkRead` refuses a turn that is not a turn of the reading party's session
-  (`TurnNotTheReaders`).
+The caller's principal, on the credential:
+
+- The `Participant` actor gains the attribute `principal: agentic.shared.PrincipalId`: the
+  principal the party is, or the principal its session acts for. Every authored scenario under
+  `blocks/scenarios/channel/` names it on each `Participant` caller.
+
+A delegation names the caller as its delegate (`SendMessage` and `PostMessage` alike):
+
+- New input `sender_principal: Optional<agentic.shared.PrincipalId>`.
+- Outcomes, in this declared order:
+  - `delegate-unnamed` after `not-the-sender`: input-only `when:` over
+    `all: [defined(delegation_id), any: [not defined(sender_principal), sender_principal !=
+    caller.principal]]`, new error `NotTheDelegate`;
+  - `unknown-delegation` right after `unknown-channel` (ESS answers a missing row first,
+    ESS-COMMAND-004): `when_related` via `input.delegation_id`, `exists: false`, the existing error
+    `UnknownDelegation`;
+  - `not-the-delegate` after `channel-closed`: `when_related` via `input.delegation_id`, predicate
+    `delegate != input.sender_principal`, `NotTheDelegate`;
+  - `delegation-not-active` next: predicate `state != Active`, new error `DelegationNotActive`.
+
+A turn of the reading session:
+
+- New actor `ReadingSession` (attributes `party: agentic.channel.PartyId`, `session:
+  agentic.shared.HarnessSessionId`), may `MarkReadInTurn`.
+- New command `MarkReadInTurn` (inputs `message_id`, `reader`, `reader_session:
+  agentic.shared.HarnessSessionId`, `turn_id: agentic.shared.TurnId`), outcomes in this order:
+  `reader-not-the-caller` (`reader != caller.party`, `NotTheRecipient`); `session-not-the-callers`
+  (`reader_session != caller.session`, new error `TurnNotTheReaders`); `unknown` (message);
+  `not-the-recipient` (`to != input.reader`); `unknown-turn` (`when_related` via `input.turn_id`,
+  `exists: false`, new error `UnknownTurn`); `turn-not-the-readers` (predicate
+  `harness_session_id != input.reader_session`, `TurnNotTheReaders`); `read` (moves
+  `Message.read`, sets `read_at` and `received_in_turn: input.turn_id`, emits new event
+  `MessageReadInTurn` with `message_id`, `turn_id`); `wrong-state`.
+- `MarkRead` loses its `turn_id` input and stops setting `received_in_turn`; `MessageRead`
+  loses `turn_id`. A turn is recorded only through `MarkReadInTurn`.
+- The `Messages` view gains `received_in_turn`.
+
+A proof, checked:
+
+- New identity `agentic.shared.ProofCheckId`; new entity `agentic.channel.ProofCheck`
+  (`message_id: Optional<MessageId>`, `post_id: Optional<PostId>`, `proof: Proof`, `marks:
+  List<agentic.shared.Name>`, `checked_by: PrincipalId`, `checked_at`), relations `references`
+  `Message`, `Post` and `agentic.principal.Principal` (via `checked_by`), lifecycle `Recorded`.
+- New actor `Verifier` (attribute `principal: PrincipalId`), may `RecordProofCheck`.
+- New command `RecordProofCheck` (inputs `message_id`, `post_id`, `proof`, `marks`), outcomes in
+  this order: `names-neither` and `names-both` (input-only, new error `ProofCheckNamesOne`);
+  `unknown-message`, `unknown-post` (`exists: false`, the existing `UnknownMessage`,
+  `UnknownPost`); `message-claims-other`, `post-claims-other` (predicate
+  `any: [not defined(proof), proof != input.proof]`, new error `ProofNotClaimed`); `checked`
+  (sets `checked_by: {caller: principal}`, emits `ProofChecked`).
+- New view `ProofChecks` (every field). The summary of `Message.proof` and `Post.proof` says the
+  proof is the sender's claim, shown only by a `ProofCheck` of it.
+
+`ess specify validate --strict-requires` (0.99.22) accepted every form above on a copy of the
+blocks, with the 11 channel scenarios given `principal:` (no new warning against the tree), and
+`scripts/check-layers.sh` passed on it (`agentic.channel` adds edges to layer 1 and 4 only).
+
+## Scope
+
+- `blocks/7-collaboration/channel.yaml`: the actor attribute, two actors, inputs, outcomes,
+  errors, the entity, two commands, two events, a view and its field, the block summary.
+- `blocks/0-foundation/shared.yaml`: `ProofCheckId`.
+- Authored scenarios under `blocks/scenarios/channel/`: three new, and `principal:` added to the
+  `Participant` callers of the 11 existing ones (`click-joins-run`, `close-channel-refusals`,
+  `event-cursor-expired`, `event-published-not-sent`, `event-queue-taken-once`,
+  `event-topic-fan-out`, `online-window-absent`, `online-window-refused`, `online-window-stored`,
+  `operator-channel-owner`, `queue-post-taken-once`).
+- `blocks/ess-inputs.yaml`: the three new scenarios, appended at the end of the list.
+- `crates/agenticspec-sim/tests/cases/ports-expected.yaml` and `ports.rs`, if the derived channel
+  protocol (`SendMessage (MarkDelivered MarkRead? | MarkLost)`, `ports-expected.yaml:32`) changes
+  with `MarkReadInTurn`.
+- Generated through `task docs:generate` and `task ui:panels`: `docs/blocks/7-collaboration/`,
+  `blocks/ports.json`, `ui/views`, `architectures/projections`.
+
+## Shared surfaces
+
+`story:posting-rules` (R141) edits the same `PostMessage` and depends on this story: it reads
+`Participant.principal` and adds `pick_id` and `in_name_of` after this story's
+`sender_principal`, its `own-name-not-the-callers` after `delegate-unnamed`, its `unknown-pick`
+after `unknown-delegation`, and its rule outcomes after `delegation-not-active`. In
+`blocks/ess-inputs.yaml` this story appends at the end of the list; R141 inserts after
+`scenarios/channel/queue-post-taken-once.yaml`. `story:governance-types` gap 7 (a command that
+refuses an unattested message) reads the `ProofCheck` this story adds; it does not edit these
+outcomes.
+
+## Not in this story
+
+- That the credential's `principal` is the party's own principal, or the one its session acts for
+  (`ess-blocker:caller-in-related-guard`): it compares `caller.party`, a `PartyId`, with a
+  `PrincipalId`, or reads the session's `principal_id` with a caller attribute in a related-row
+  guard. The credential states it; the block marks it UNMAPPED at the actor.
+- That an Operator channel's delegate is its other party (`channel.yaml:152-158`,
+  `ess-blocker:caller-in-related-guard`): the peer's principal is bound to no credential, and the
+  peer is a `PartyId`. Stays UNMAPPED there.
+- Which delegated action covers sending or posting: `DelegatedAction` has no such act, and the
+  action is not checked.
+- A proof check of an answer: `agentic.question` reads this block, so a `ProofCheck` naming a
+  `QuestionId` would close a layer-7 cycle (`scripts/check-layers.sh` rule 5). An answer's check
+  belongs to `question.yaml`; not an ESS limit.
+- A command that refuses a message or post with no `ProofCheck`: `story:governance-types` gap 7.
 
 ## Acceptance
 
-- Scenario `delegation-not-the-callers`: D holds O's delegation; P (not D) sends naming it: refused
-  `NotTheDelegate`.
-- Scenario `read-in-another-turn`: R marks message M read with a turn of session S' that is not
-  R's: refused `TurnNotTheReaders`.
-- `ess specify validate --path blocks --strict-requires` and `task check:blocks` pass.
+ESS checks a scenario's views once, after its whole timeline. A step item below is that step's
+outcome, error or event; a view item holds at the end of its scenario. Each `Participant` caller
+names `party`, `party_kind` and `principal` (the same id for a principal party).
+
+1. Scenario `delegation-not-the-callers` (`blocks/scenarios/channel/delegation-not-the-callers.yaml`,
+   on 2026-12-02 from 09:00:00Z): 1-3 `RegisterPrincipal` O `00000000-0000-4000-8000-0000000140a1`
+   (Human), D `...140a2` (Agent), P `...140a3` (Agent); 4 `GrantDelegation` d1 `...140d1` from O to
+   D, action `Publish`; 5 `GrantDelegation` d2 `...140d2` from O to D, `Publish`; 6
+   `RevokeDelegation` d2 by O; 7 `OpenChannel` by D, kind `AgentMessage`, peer P (`Principal`),
+   ordered true, may_lose false (channel C, captured); 8 `SendMessage` on C by P, from P to D, act
+   `Inform`, content `{digest: sha256-owner-note, length: 120, class: message}`, delegation d1,
+   sender_principal P; step 8: refused `NotTheDelegate`.
+2. Same scenario, 9 the same send with sender_principal D: refused `NotTheDelegate`.
+3. Same scenario, 10 the same send with no sender_principal: refused `NotTheDelegate`.
+4. Same scenario, 11 `SendMessage` on C by D, from D to P, delegation d2, sender_principal D:
+   refused `DelegationNotActive`.
+5. Same scenario, 12 the same send with delegation `...140d9`, never granted: refused
+   `UnknownDelegation`.
+6. Same scenario, 13 the same send with delegation d1: outcome `sent`, event `MessageSent` with
+   `delegation_id` d1.
+7. Same scenario, 14 `OpenSharedChannel` by D, kind `AgentMessage`, distribution `Topic` (channel
+   T, captured); 15 `Subscribe` T, party P, by P; 16 `PostMessage` on T by P, from P, act `Inform`,
+   delegation d1, sender_principal P: refused `NotTheDelegate`.
+8. Same scenario, 17 `Subscribe` T, party D, by D; 18 `PostMessage` on T by D, from D, delegation
+   d1, sender_principal D: outcome `posted`, event `Posted` with `delegation_id` d1.
+9. At the end of `delegation-not-the-callers`: the `Messages` view holds exactly one row, from D
+   with `delegation_id` d1.
+10. Scenario `read-in-another-turn` (`blocks/scenarios/channel/read-in-another-turn.yaml`): steps
+    1-7 are steps 1-7 of `blocks/scenarios/harness/restart-lineage.yaml` (on 2026-11-27 from
+    09:00:00Z: principal `...07a1`, sessions S `...07d1` and S' `...07d2` open). Then 8
+    `RecordTurn` T' `...140e2` in S'; 9 `RecordTurn` T `...140e1` in S; 10 `OpenChannel` by party
+    `...140b1` (`Principal`), kind `AgentMessage`, peer S (`Session`) (channel C); 11 `SendMessage`
+    on C from `...140b1` to S, act `Request` (message M, captured); 12 `MarkDelivered` M; 13
+    `MarkReadInTurn` M, actor `ReadingSession`, caller `{party: S, session: S}`, reader S,
+    reader_session S, turn T': refused `TurnNotTheReaders`.
+11. Same scenario, 14 the same with reader_session S', turn T': refused `TurnNotTheReaders`.
+12. Same scenario, 15 the same with reader_session S, turn `...140e9`, never recorded: refused
+    `UnknownTurn`.
+13. Same scenario, 16 the same with reader_session S, turn T: outcome `read`, event
+    `MessageReadInTurn` with `turn_id` T.
+14. At the end of `read-in-another-turn`: the `Messages` row of M has `received_in_turn` T and
+    state `Read`.
+15. Scenario `proof-checked` (`blocks/scenarios/channel/proof-checked.yaml`, on 2026-12-02 from
+    10:00:00Z): 1 `OpenChannel` by `...140b1`, peer `...140b2` (`Principal`), kind
+    `AgentMessage` (C); 2 `SendMessage` on C, proof `ClientRecord` (M1); 3 `SendMessage` on C, no
+    proof (M2); 4 `OpenSharedChannel` by `...140b1`, `Topic` (T); 5 `Subscribe` T, party
+    `...140b1`; 6 `PostMessage` on T, proof `Passkey` (P1); 7 `RecordProofCheck`, actor
+    `Verifier`, caller principal `...140c1`, message M1, proof `ClientRecord`, marks `[user_id,
+    client_msg_id]`: outcome `checked`, event `ProofChecked` with `message_id` M1.
+16. Same scenario, 8 message M1, proof `Passkey`: refused `ProofNotClaimed`.
+17. Same scenario, 9 message M2, proof `ClientRecord`: refused `ProofNotClaimed`.
+18. Same scenario, 10 neither message nor post: refused `ProofCheckNamesOne`.
+19. Same scenario, 11 message M1 and post P1: refused `ProofCheckNamesOne`.
+20. Same scenario, 12 message `...140f9`, never sent: refused `UnknownMessage`.
+21. Same scenario, 13 post P1, proof `Passkey`, marks `[passkey]`: outcome `checked`.
+22. At the end of `proof-checked`: the `ProofChecks` view contains a row with `message_id` M1,
+    `proof: ClientRecord`, `checked_by` `...140c1`, and a row with `post_id` P1.
+23. The 11 existing channel scenarios pass with `principal:` added to each `Participant` caller
+    and nothing else changed.
+24. `task check:blocks`, `task check:ports` and `task check:generated` pass (it runs `ess specify
+    validate --path blocks --strict-requires` and `task check:layers`).
+25. The test step: no test over 60 s, the step within 120 s.

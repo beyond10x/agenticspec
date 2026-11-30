@@ -631,6 +631,8 @@ fn settings(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec
         }
         out.extend(question_default(name, b, p));
         out.extend(question_kind(architecture, name, b, p));
+        out.extend(runtime_process(architecture, name, b, p));
+        out.extend(process_step_kinds(name, b, p));
     }
     out
 }
@@ -690,6 +692,53 @@ fn question_default(name: &str, block: &str, p: &Value) -> Option<Refusal> {
     })
 }
 
+/// A runtime's `process` names a process part: the part whose program its runs follow (R155).
+fn runtime_process(architecture: &Value, name: &str, block_: &str, p: &Value) -> Option<Refusal> {
+    if block_ != "runtime" {
+        return None;
+    }
+    let v = value(&p["process"]);
+    let to = s(v)?;
+    let b = block(architecture, to);
+    (b != Some("process")).then(|| Refusal::SettingInvalid {
+        part: name.to_string(),
+        setting: "process".to_string(),
+        value: v.to_string(),
+        expected: match b {
+            Some(b) => format!("the name of a process part; `{to}` is a part of block {b}"),
+            None => format!("the name of a process part; `{to}` is no part"),
+        },
+    })
+}
+
+/// A process's `agent_steps` and `person_steps` together are at most its `steps` (default 1):
+/// the steps neither names are its program steps (R155).
+fn process_step_kinds(name: &str, block_: &str, p: &Value) -> Option<Refusal> {
+    if block_ != "process" {
+        return None;
+    }
+    let n = |key: &str| num(value(&p[key]));
+    let (agent, person) = (n("agent_steps"), n("person_steps"));
+    if agent.is_none() && person.is_none() {
+        return None;
+    }
+    let steps = n("steps").unwrap_or(1.0);
+    let named = agent.unwrap_or(0.0) + person.unwrap_or(0.0);
+    (named > steps).then(|| Refusal::SettingInvalid {
+        part: name.to_string(),
+        setting: if person.is_some() {
+            "person_steps"
+        } else {
+            "agent_steps"
+        }
+        .to_string(),
+        value: named.to_string(),
+        expected: format!(
+            "agent_steps and person_steps of at most `steps` ({steps}) together; they name {named}"
+        ),
+    })
+}
+
 /// Why shares `v` of part `name` do not fit the architecture, as `sim run` would refuse them:
 /// a key that names no model part the part reaches over `model_call`, or shares that give every
 /// model it reaches 0 (an empty map among them).
@@ -730,8 +779,8 @@ fn shares_reach(
 }
 
 /// What setting `key` (value `v`) of a part of block `b` needs beside it, when the part lacks
-/// it: a runtime's `state_writers` names writers of its durable state, so it needs
-/// `durable_state: true` (R109); a store of scope `part` is kept for the part its `per` names;
+/// it: a runtime's `state_writers` and `state_readers` name writers and readers of its durable
+/// state, so they need `durable_state: true` (R109, R158); a store of scope `part` is kept for the part its `per` names;
 /// only a semantic store makes or is given vectors; an open-ended grant names no expiry, as the
 /// block's grant without `expires_at` is the one that stands until revoked.
 fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
@@ -739,6 +788,9 @@ fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
         ("runtime", crate::deploy::binding::STATE_WRITERS) => (*value(&p["durable_state"])
             != Value::Bool(true))
         .then_some("writers of durable state, on a part with `durable_state: true`"),
+        ("runtime", crate::deploy::binding::STATE_READERS) => (*value(&p["durable_state"])
+            != Value::Bool(true))
+        .then_some("readers of durable state, on a part with `durable_state: true`"),
         ("store", "scope") => (s(v) == Some("part") && value(&p["per"]).is_null())
             .then_some("`part` on a store with `per` naming the part it is kept for"),
         ("store", "vectors") => (s(value(&p["kind"])) != Some("semantic"))
@@ -1107,6 +1159,12 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
             }
             Some("schedule") if !num(value(&p["every"])).is_some_and(|e| e > 0.0) => {
                 out.push(Refusal::InvalidSchedule { part: name.clone() });
+            }
+            // A runtime reaches the process its runs follow.
+            Some("runtime") => {
+                if let Some(n) = s(value(&p["process"])) {
+                    referenced.insert(n);
+                }
             }
             _ => {}
         }

@@ -6,7 +6,7 @@ format: agenticspec-tools/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:7da775fc57ed0f5d44bbdee0a597f0a743d7f4ae755f23e7438729016cf2dc26
+  source_digest: sha256:9ac6db582d137539db241f319a0c01828fa185a1f9810b8474719060aaf8da2a
 ingress:
   architecture: workstation-ingress
   audience: admin
@@ -187,6 +187,15 @@ tools:
   - name: channels
     description: Channels
     operation: agentic.channel.Channels
+    annotations:
+      readOnlyHint: true
+    inputSchema:
+      additionalProperties: false
+      properties: {}
+      type: object
+  - name: control-acts
+    description: Control acts
+    operation: agentic.channel.ControlActs
     annotations:
       readOnlyHint: true
     inputSchema:

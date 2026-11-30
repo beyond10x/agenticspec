@@ -44,6 +44,9 @@ pub enum Kind {
     },
     /// A map from the name of a part to a number of at least 0.
     Shares,
+    /// A map with exactly the token classes of `agentic.model.TokenPrice` (`profile::TOKEN_CLASSES`),
+    /// each a number of at least 0, in USD per million tokens.
+    Price,
     /// A map with keys and values of any kind, never typed further and never read.
     Notes,
     /// A window of the run, `{from, until}` (durations from its start, either left out), or a
@@ -438,6 +441,7 @@ fn setting(at: &str, v: &Value) -> Result<Setting, String> {
             list: v["list"] == true,
         },
         Some("shares") => Kind::Shares,
+        Some("price") => Kind::Price,
         Some("notes") => Kind::Notes,
         Some("windows") => Kind::Windows,
         Some("condition") => Kind::Condition,
@@ -636,6 +640,10 @@ impl Type {
             Kind::Part { list: false } => "the name of a part".to_string(),
             Kind::Part { list: true } => "a list of names of parts".to_string(),
             Kind::Shares => "a map from model parts to shares of at least 0".to_string(),
+            Kind::Price => format!(
+                "a map of {} to numbers of at least 0 (USD per million tokens), with no other key",
+                classes()
+            ),
             Kind::Notes => "a map of free keys and values, never read".to_string(),
             Kind::Windows => "a window of the run `{from, until}`, durations from its start, either left out and `until` after `from`, or a non-empty list of them".to_string(),
             Kind::Condition => format!("a condition `{{all, any}}`, each a list of comparisons `{{field, op, value}}`, op one of {}", OPS.iter().map(|(w, _)| *w).collect::<Vec<_>>().join(", ")),
@@ -659,6 +667,7 @@ impl Type {
             Kind::Part { list: false } => "part",
             Kind::Part { list: true } => "part list",
             Kind::Shares => "shares",
+            Kind::Price => "price",
             Kind::Notes => "notes",
             Kind::Windows => "windows",
             Kind::Condition => "condition",
@@ -702,6 +711,7 @@ impl Type {
                 o.values()
                     .all(|x| num(crate::check::value(x)).is_some_and(|x| x >= 0.0))
             }),
+            Kind::Price => price(v).is_some(),
             Kind::Notes => v.is_object(),
             Kind::Windows => windows(v).is_some(),
             Kind::Condition => {
@@ -736,6 +746,31 @@ pub fn windows(v: &Value) -> Option<Vec<(f64, f64)>> {
         Value::Object(_) => one(v).map(|w| vec![w]),
         _ => None,
     }
+}
+
+/// The token classes a price names, in words: `input, cache_read, cache_write and output`.
+fn classes() -> String {
+    let c = crate::profile::TOKEN_CLASSES;
+    format!("{} and {}", c[..c.len() - 1].join(", "), c[c.len() - 1])
+}
+
+/// The prices of a value of type price, in the order of `profile::TOKEN_CLASSES` and in its unit
+/// (USD per million tokens): a map with exactly the four classes, each a number of at least 0 (a
+/// marked place's value counts); `None` for any other value.
+pub fn price(v: &Value) -> Option<[f64; 4]> {
+    let o = v.as_object()?;
+    let classes = crate::profile::TOKEN_CLASSES;
+    if o.len() != classes.len() {
+        return None;
+    }
+    let mut out = [0.0; 4];
+    for (i, class) in classes.iter().enumerate() {
+        out[i] = o
+            .get(*class)
+            .and_then(|x| crate::check::value(x).as_f64())
+            .filter(|x| *x >= 0.0)?;
+    }
+    Some(out)
 }
 
 /// Whether `w` is written as an enum variant is: `Execute`, `AgentMessage`.

@@ -3,8 +3,8 @@
 //! A [`Page`] is a graph in neutral terms: nodes in groups, ports on nodes, edges between them,
 //! regions that hold nodes, marks (a refusal or a piece of information) on a node or a port, and
 //! panels of plain tables. [`render`] draws it as one complete HTML page in this crate's visual
-//! language: the graph whole (fitted to its view when larger, else at its natural size) with pan,
-//! zoom and fit, its legend, and the panels beside it. The page holds its CSS, its script and its
+//! language: the graph at its natural size when it fits its view, else at the larger of Fit and
+//! 0.75 so its labels stay readable, with pan, zoom and fit, its legend, and the panels beside it. The page holds its CSS, its script and its
 //! SVG inline, embeds the page document as JSON, and loads nothing from the network. The output is a function of the page only.
 //!
 //! The JSON Schema of the format is `schema/render-model.schema.json` in this crate. Unknown
@@ -917,10 +917,11 @@ pub(crate) fn render_with(page: &Page, shell: &Shell) -> String {
         esc(&shell.graph_hint)
     );
     h.push_str(&shell.legend);
-    // The graph is drawn at its natural size. `data-initial="fit"` tells the script to open it at
-    // Fit (whole in its view) when it is wider than its card or taller than the view's highest;
-    // the script then shows the zoom tools, and the card pans by drag, wheel and arrow keys
-    // whenever the graph overflows it.
+    // The graph is drawn at its natural size. `data-initial="fit"` tells the script to open it,
+    // when it is wider than its card or taller than the view's highest, at the larger of Fit
+    // (whole in its view) and `data-open-min`, 0.75, at which a part name is drawn at 10 px or
+    // more; the script then shows the zoom tools, and the card pans by drag, wheel and arrow
+    // keys whenever the graph overflows it.
     h.push_str(
         "<div class=\"graph-tools\" hidden role=\"toolbar\" aria-label=\"Zoom\">\
 <button type=\"button\" data-zoom=\"out\" aria-label=\"Zoom out\">−</button>\
@@ -932,7 +933,7 @@ pub(crate) fn render_with(page: &Page, shell: &Shell) -> String {
     );
     let _ = write!(
         h,
-        "<div class=\"graph-view\" data-initial=\"fit\" style=\"--graph-w:{}px\">{}",
+        "<div class=\"graph-view\" data-initial=\"fit\" data-open-min=\"0.75\" style=\"--graph-w:{}px\">{}",
         fmt::px(g.width),
         g.svg
     );

@@ -10,6 +10,7 @@ use crate::corpus::Class;
 use crate::doc::num;
 use crate::profile::{
     Coordination as CoordProfile, Dist, Load, Profile, Role, Strictness, TOKEN_CLASSES,
+    token_prices,
 };
 use crate::rng::Rng;
 use serde_json::Value;
@@ -204,6 +205,16 @@ impl Exec {
     }
 }
 
+/// The steps of one run of a process that names `agent_steps` or `person_steps`, by kind: a
+/// program step lasts a turn of the role and calls no model, an agent step is a turn of the role,
+/// a person step a question.
+#[derive(Debug, Clone, Copy)]
+struct Program {
+    program: usize,
+    agent: usize,
+    person: usize,
+}
+
 #[derive(Debug, Clone)]
 struct WorkerKind {
     exec: Exec,
@@ -227,6 +238,12 @@ struct WorkerKind {
     /// A runtime or process part that executes runs: its steps are its turns, and it is no agent
     /// alive.
     runtime: bool,
+    /// Its runs take the steps of a process: it is a process part, or a runtime whose `process`
+    /// names one.
+    follows: bool,
+    /// The kinds of the steps of each of its runs, when the process it follows names
+    /// `agent_steps` or `person_steps`.
+    program: Option<Program>,
     /// The spend cap of one of its runs, in USD: the smallest of an agent's `max_cost`, a
     /// runtime's `per_run_usd` and the `per_run_usd` of each budget whose grant reaches it.
     cap: Option<f64>,
@@ -483,12 +500,25 @@ pub const PART_READS: &[(&str, &[&str])] = &[
             "max_cost",
         ],
     ),
-    ("runtime", &["count", "role", "model_share", "per_run_usd"]),
-    ("process", &["count", "role", "model_share", "steps"]),
+    (
+        "runtime",
+        &["count", "role", "model_share", "per_run_usd", "process"],
+    ),
+    (
+        "process",
+        &[
+            "count",
+            "role",
+            "model_share",
+            "steps",
+            "agent_steps",
+            "person_steps",
+        ],
+    ),
     ("principal", &["kind"]),
     ("gateway", &["rate_limit_per_minute"]),
     ("pool", &["capacity", "job_limit"]),
-    ("model", &["route", "billing"]),
+    ("model", &["route", "billing", "price"]),
     ("channel", &["distribution", "kind", "delivery_delay"]),
     (
         "trigger",
@@ -755,14 +785,20 @@ impl Model {
                 let route = setting(part(&models[m]), "route")
                     .as_str()
                     .ok_or_else(|| format!("model part `{}` names no route", models[m]))?;
-                let mut price = profile.prices.get(route).copied().ok_or_else(|| {
-                    let priced: Vec<&str> = profile.prices.keys().map(String::as_str).collect();
-                    format!(
-                        "part `{}`: route `{route}` has no price in the profile (priced: {})",
-                        models[m],
-                        priced.join(", ")
-                    )
-                })?;
+                // The model part's own price, else its route's price in the profile.
+                let own = setting(part(&models[m]), "price");
+                let mut price = if own.is_object() {
+                    token_prices(own, 1e6)
+                } else {
+                    profile.prices.get(route).copied().ok_or_else(|| {
+                        let priced: Vec<&str> = profile.prices.keys().map(String::as_str).collect();
+                        format!(
+                            "part `{}`: route `{route}` has no price in the profile (priced: {})",
+                            models[m],
+                            priced.join(", ")
+                        )
+                    })?
+                };
                 // A model on a subscription or with billing `none` costs nothing per token.
                 if billing[m].unwrap_or(METERED) != METERED {
                     price = [0.0; 4];
@@ -780,8 +816,10 @@ impl Model {
             }
             Ok(out)
         };
-        let exec = |name: &str, p: &Value, works_tasks: bool| -> Result<Exec, String> {
-            let (label, role) = role_of(name, p)?;
+        // `rp` is the part whose `role` names the profile role: `p` itself, or the process a
+        // runtime follows when that process names one.
+        let exec = |name: &str, p: &Value, rp: &Value, works_tasks: bool| -> Result<Exec, String> {
+            let (label, role) = role_of(name, rp)?;
             let need = |d: &Option<Dist>, key: &str| {
                 d.clone()
                     .ok_or_else(|| format!("part `{name}`: profile role `{label}` has no {key}"))
@@ -812,7 +850,7 @@ impl Model {
             alive.push((name.clone(), count_of(p), swarm::stagger_of(p)));
             if is_reviewer(arch, name) {
                 reviewers.push(ReviewerKind {
-                    exec: exec(name, p, false)?,
+                    exec: exec(name, p, p, false)?,
                     turns: profile.review.turns.clone(),
                     strictness: strictness_of(name, p, profile)?,
                     stagger: swarm::stagger_of(p),
@@ -924,10 +962,66 @@ impl Model {
                 }
                 Some(_) => None,
             };
-            let mut e = exec(name, p, !process)?;
-            if process {
-                let steps = num(crate::check::value(setting(p, "steps"))).unwrap_or(1.0);
-                e.task_turns = Dist::Fixed(steps.round().max(1.0));
+            // The process whose program the runs follow: the part itself, or the process part a
+            // runtime's `process` names (R155).
+            let followed = if process {
+                Some((name.as_str(), p))
+            } else if runtime {
+                match crate::check::value(setting(p, "process")).as_str() {
+                    None => None,
+                    Some(to) if block(arch, to) == Some("process") => Some((to, part(to))),
+                    Some(to) => {
+                        return Err(format!(
+                            "part `{name}`: process names `{to}`, not a process part"
+                        ));
+                    }
+                }
+            } else {
+                None
+            };
+            let role_p = followed
+                .map(|(_, q)| q)
+                .filter(|q| !crate::check::value(setting(q, "role")).is_null())
+                .unwrap_or(p);
+            let mut e = exec(name, p, role_p, !process && followed.is_none())?;
+            let mut program = None;
+            if let Some((proc_name, q)) = followed {
+                let steps = num(crate::check::value(setting(q, "steps")))
+                    .unwrap_or(1.0)
+                    .round()
+                    .max(1.0);
+                e.task_turns = Dist::Fixed(steps);
+                let count =
+                    |v: &Value| num(crate::check::value(v)).map(|x| x.round().max(0.0) as usize);
+                let agent = count(setting(q, "agent_steps"));
+                let person = count(setting(q, "person_steps"));
+                if agent.is_some() || person.is_some() {
+                    let (agent, person) = (agent.unwrap_or(0), person.unwrap_or(0));
+                    let program_steps = (steps as usize)
+                        .checked_sub(agent + person)
+                        .ok_or_else(|| {
+                            format!(
+                                "part `{proc_name}`: agent_steps and person_steps are more than its {steps} steps"
+                            )
+                        })?;
+                    if person > 0 && question.is_none() {
+                        let runs = if proc_name == name {
+                            format!("process part `{name}` has person steps")
+                        } else {
+                            format!(
+                                "part `{name}` follows process `{proc_name}`, which has person steps"
+                            )
+                        };
+                        return Err(format!(
+                            "{runs}, and `{name}` has no `question` link to a principal or an agent to ask"
+                        ));
+                    }
+                    program = Some(Program {
+                        program: program_steps,
+                        agent,
+                        person,
+                    });
+                }
             }
             workers.push(WorkerKind {
                 exec: e,
@@ -948,6 +1042,8 @@ impl Model {
                 orchestrates: false,
                 triggers: Vec::new(),
                 runtime,
+                follows: followed.is_some(),
+                program,
                 cap: cap_of(name, p),
             });
         }
@@ -1215,6 +1311,8 @@ enum Step {
     Question,
     /// A model call of a reviewer.
     Review,
+    /// A program step of a process: a turn's time, no model call.
+    Program,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1329,6 +1427,8 @@ struct KindAcc {
     rework_turns: f64,
     /// Turns that called a model.
     model_calls: f64,
+    /// Of `turns`, the program steps of a process, which call no model.
+    program_steps: f64,
     cost: f64,
     asked: f64,
     wrong_assumptions: f64,
@@ -1956,6 +2056,18 @@ impl<'a> Sim<'a> {
             self.backlog_waits.push(now - task.arrived);
         }
         task.work_started = now;
+        // A run of a process that names its step kinds takes its program steps, then its agent
+        // steps, then its person steps. The role's step chain is not read: the run passes, and
+        // a defaulted person step reworks a share of its agent steps (`step_done`).
+        if let Some(pg) = w.program {
+            task.base_turns = pg.agent;
+            task.correct = true;
+            let mut steps = Vec::with_capacity(pg.program + pg.agent + pg.person);
+            steps.extend(std::iter::repeat_n(Step::Program, pg.program));
+            steps.extend(std::iter::repeat_n(Step::Turn, pg.agent));
+            steps.extend(std::iter::repeat_n(Step::Question, pg.person));
+            return self.begin_steps(i, kind, id, steps, now);
+        }
         // A script decides the first run only: its outcome is taken when that run reports.
         let s = task
             .script
@@ -2028,6 +2140,13 @@ impl<'a> Sim<'a> {
         for (prev, pass) in outcomes {
             self.count_step(kind, prev, pass);
         }
+        self.begin_steps(i, kind, id, steps, now);
+    }
+
+    /// Instance `i` of worker kind `kind` starts task `id` with `steps`.
+    fn begin_steps(&mut self, i: usize, kind: usize, id: usize, steps: Vec<Step>, now: f64) {
+        let m = self.m;
+        let w = &m.workers[kind];
         self.kinds[kind].started += 1.0;
         if w.input == Input::WokenAndHanded {
             // A firing's run holds the copy while it works the task; a handed task has no run.
@@ -2232,6 +2351,25 @@ impl<'a> Sim<'a> {
                 }
             }
             Step::Question => self.ask(i, now),
+            // A program step takes a turn's time of the role and makes no model call: no route,
+            // no gateway, no tokens, no cost and no spend cap.
+            Step::Program => {
+                let Who::Worker(kind) = who else {
+                    unreachable!("only workers run programs")
+                };
+                let dur = m.workers[kind]
+                    .exec
+                    .turn_seconds
+                    .sample(self.rng(i))
+                    .max(0.0);
+                let acc = &mut self.kinds[kind];
+                acc.busy += span(now, now + dur, h);
+                if now < h {
+                    acc.turns += 1.0;
+                    acc.program_steps += 1.0;
+                }
+                self.at(now + dur, Ev::StepDone(i));
+            }
         }
     }
 
@@ -2976,6 +3114,9 @@ fn finish(s: Sim<'_>) -> RunOut {
             put(part, "run_steps", k.turns);
             put(part, "model_calls", k.model_calls);
             put(part, "person_steps", k.asked);
+            if w.follows {
+                put(part, "program_steps", k.program_steps);
+            }
         }
         if w.cap.is_some() {
             put(part, "runs_capped", k.capped);

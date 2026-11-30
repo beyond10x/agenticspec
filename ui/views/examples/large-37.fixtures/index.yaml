@@ -13,6 +13,7 @@ views:
   agentic.channel.ChannelMessages: ../../fixtures/agentic.channel.ChannelMessages.json
   agentic.channel.ChannelPosts: ../../fixtures/agentic.channel.ChannelPosts.json
   agentic.channel.Channels: ../../fixtures/agentic.channel.Channels.json
+  agentic.channel.ControlActs: ../../fixtures/agentic.channel.ControlActs.json
   agentic.channel.EventPosts: ../../fixtures/agentic.channel.EventPosts.json
   agentic.channel.Messages: ../../fixtures/agentic.channel.Messages.json
   agentic.channel.Posts: ../../fixtures/agentic.channel.Posts.json
@@ -62,6 +63,7 @@ views:
   agentic.trigger.TriggersOfRevision: ../../fixtures/agentic.trigger.TriggersOfRevision.json
   agentic.work.Assignments: ../../fixtures/agentic.work.Assignments.json
   agentic.work.Deliverables: ../../fixtures/agentic.work.Deliverables.json
+  agentic.work.ModelHolds: ../../fixtures/agentic.work.ModelHolds.json
   agentic.work.Runs: ../../fixtures/agentic.work.Runs.json
   agentic.work.Steps: ../../fixtures/agentic.work.Steps.json
   agentic.work.Tasks: ../../fixtures/agentic.work.Tasks.json

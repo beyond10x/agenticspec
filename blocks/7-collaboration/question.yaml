@@ -138,6 +138,9 @@ entities:
       - name: run_id
         type: Optional<agentic.shared.RunId>
         summary: The run that waits on the question, suspended AwaitingAnswer, when a step of a run asks it.
+      - name: control_act_id
+        type: Optional<agentic.shared.ControlActId>
+        summary: The click on a control post that asked the question, recorded before it is asked.
       - name: read_failure
         type: Optional<String>
         summary: >-
@@ -155,6 +158,11 @@ entities:
         target: agentic.work.Run
         cardinality: one
         via: run_id
+      - name: produced_by
+        kind: references
+        target: agentic.channel.ControlAct
+        cardinality: one
+        via: control_act_id
       - name: answered_under
         kind: references
         target: agentic.delegation.Delegation
@@ -380,6 +388,8 @@ commands:
         type: Optional<agentic.shared.Name>
       - name: run_id
         type: Optional<agentic.shared.RunId>
+      - name: control_act_id
+        type: Optional<agentic.shared.ControlActId>
       # The kind's rules are the policy's: the asker names the kind and cannot set its rules.
       - name: decision_kind
         type: Optional<agentic.shared.DecisionKindId>
@@ -448,6 +458,7 @@ commands:
           deadline: input.deadline
           topic: input.topic
           run_id: input.run_id
+          control_act_id: input.control_act_id
           decision_kind: input.decision_kind
           no_default: {related: {via: input.decision_kind, field: no_default}}
           answer_until_default: {related: {via: input.decision_kind, field: answer_until_default}}
@@ -462,6 +473,7 @@ commands:
             deadline: input.deadline
             topic: input.topic
             run_id: input.run_id
+            control_act_id: input.control_act_id
             decision_kind: input.decision_kind
         summary: The question is Open until it is answered, withdrawn or its deadline passes.
 
@@ -792,6 +804,7 @@ events:
       - {name: deadline, type: Optional<Timestamp>}
       - {name: topic, type: Optional<agentic.shared.Name>}
       - {name: run_id, type: Optional<agentic.shared.RunId>}
+      - {name: control_act_id, type: Optional<agentic.shared.ControlActId>}
       - {name: decision_kind, type: Optional<agentic.shared.DecisionKindId>}
 
   - name: agentic.question.DecisionKindRegistered
@@ -854,6 +867,7 @@ views:
       - {name: answered_via, type: Optional<agentic.shared.DelegationId>}
       - {name: topic, type: Optional<agentic.shared.Name>}
       - {name: run_id, type: Optional<agentic.shared.RunId>}
+      - {name: control_act_id, type: Optional<agentic.shared.ControlActId>}
       - {name: read_failure, type: Optional<String>}
       - {name: decision_kind, type: Optional<agentic.shared.DecisionKindId>}
       - {name: state, type: agentic.question.Question.State}

@@ -1,0 +1,30 @@
+# A subscription given no online window stores none: whether its party is online is then the
+# reader's own threshold over the last heartbeat.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: online-window-absent
+summary: A subscription without an online window is accepted and stores no window.
+
+arrange:
+  - instance: q
+    entity: agentic.channel.Channel
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input: {kind: AgentMessage, distribution: Topic, ordered: true, may_lose: false}
+    outcome: opened
+    capture: {instance: q, event: agentic.channel.SharedChannelOpened, field: channel_id}
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input: {channel_id: {$instance: q}, party: 00000000-0000-4000-8000-0000000016a1}
+    outcome: subscribed
+
+assert:
+  - view: agentic.channel.Subscriptions
+    satisfies: not defined(online_for_seconds)

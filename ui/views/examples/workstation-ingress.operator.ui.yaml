@@ -43,6 +43,7 @@ channels:
         - agentic.agent.AgentRevisionUsed
         - agentic.channel.ChannelClosed
         - agentic.channel.ChannelOpened
+        - agentic.channel.ControlActRecorded
         - agentic.channel.EventExpired
         - agentic.channel.EventPublished
         - agentic.channel.EventReceived
@@ -478,6 +479,7 @@ widgets:
           - name
           - {field: routes, as: json}
           - ceiling_route
+          - sub_agent_route
           - {field: registered_at, as: timestamp}
           - {field: state, as: badge}
   agentic.harness.PermissionModes:
@@ -693,6 +695,35 @@ widgets:
           - {field: audience, as: badge}
           - {field: retention_seconds, as: number}
           - {field: state, as: badge}
+  agentic.channel.ControlActs:
+    summary: "Rows of the view agentic.channel.ControlActs over ControlAct, keyed by control_act_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.channel.ControlActs, key: control_act_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.channel.ControlActRecorded
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - control_act_id
+          - post_id
+          - party
+          - task_id
+          - run_id
+          - decision_id
+          - asked_question
+          - {field: acted_at, as: timestamp}
+          - {field: state, as: badge}
   agentic.channel.EventPosts:
     summary: "Rows of the view agentic.channel.EventPosts over EventPost, keyed by event_post_id."
     params:
@@ -833,6 +864,7 @@ widgets:
           - {field: subscribed_at, as: timestamp}
           - relays_for
           - {field: last_beat_at, as: timestamp}
+          - {field: online_for_seconds, as: number}
           - {field: cursor, as: number}
           - {field: state, as: badge}
   agentic.question.DecisionKinds:
@@ -931,6 +963,7 @@ widgets:
           - answered_via
           - topic
           - run_id
+          - control_act_id
           - read_failure
           - decision_kind
           - {field: state, as: badge}
@@ -1249,7 +1282,7 @@ pages:
         grid: [[area_instances], [area_channel]]
         place:
           area_instances: [channel_channels]
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
     sections:
       - name: channel_channels
         title: Channels
@@ -1267,6 +1300,10 @@ pages:
         title: Posts of a channel
         component: agentic.channel.ChannelPosts
         args: {architecture: "'workstation-ingress'", part: "'chat'", channel: level, channel_id: "'00000000-0000-4000-8000-f4f3536e0000'"}
+      - name: channel_control_acts
+        title: Control acts
+        component: agentic.channel.ControlActs
+        args: {architecture: "'workstation-ingress'", part: "'chat'", channel: level}
       - name: channel_event_posts
         title: Published events
         component: agentic.channel.EventPosts
@@ -1392,7 +1429,7 @@ pages:
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_model: {sections: [model_endpoints, model_inferences, model_models, model_routes], frame: shared, title: Model, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
     sections:
       - name: agent_agents
@@ -1463,6 +1500,10 @@ pages:
         title: Channels
         component: agentic.channel.Channels
         args: {architecture: "'workstation-ingress'", part: "'operator'", channel: level}
+      - name: channel_control_acts
+        title: Control acts
+        component: agentic.channel.ControlActs
+        args: {architecture: "'workstation-ingress'", part: "'operator'", channel: level}
       - name: channel_event_posts
         title: Published events
         component: agentic.channel.EventPosts
@@ -1500,7 +1541,7 @@ pages:
         grid: [[area_instances], [area_channel], [area_question]]
         place:
           area_instances: [principal_principals]
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
     sections:
       - name: principal_principals
@@ -1522,6 +1563,10 @@ pages:
       - name: channel_channels
         title: Channels
         component: agentic.channel.Channels
+        args: {architecture: "'workstation-ingress'", part: "'owner'", channel: level}
+      - name: channel_control_acts
+        title: Control acts
+        component: agentic.channel.ControlActs
         args: {architecture: "'workstation-ingress'", part: "'owner'", channel: level}
       - name: channel_event_posts
         title: Published events

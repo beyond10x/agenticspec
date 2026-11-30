@@ -518,9 +518,9 @@
         "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
-        "value": 241,
-        "tolerance": 12.05,
-        "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
+        "value": 268,
+        "tolerance": 13.4,
+        "decision": "batch r: the trigger page gains a firing's plan and a skip's reason (R152), so its lifecycle section reads longer; decision D-r7, 2026-11-30: taken on default"
       },
       "layout_shift.score": {
         "value": 0,
@@ -558,9 +558,9 @@
         "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
-        "value": 207,
-        "tolerance": 10.35,
-        "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
+        "value": 228,
+        "tolerance": 11.4,
+        "decision": "batch r: the trigger page gains a firing's plan and a skip's reason (R152), so its lifecycle section reads longer; decision D-r7, 2026-11-30: taken on default"
       },
       "layout_shift.score": {
         "value": 0,
@@ -588,8 +588,9 @@
         "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
       },
       "glance_cost.median": {
-        "value": 2.5,
-        "tolerance": 0
+        "value": 3,
+        "tolerance": 0,
+        "decision": "batch r: the model page gains a model part's price setting (R156), which the reader passes before the price type; decision D-r7, 2026-11-30: taken on default"
       },
       "glance_cost.p95": {
         "value": 3,
@@ -663,14 +664,14 @@
     "network": {
       "document": {
         "requests": {
-          "value": 96,
+          "value": 97,
           "tolerance": 0,
-          "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
+          "decision": "batch r (R148-R152, R154-R158): the block, deployment and architecture pages gain the new commands, settings and fields, and the site one more document; decision D-r8, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 26641849,
-          "tolerance": 133209,
-          "decision": "batch o (R136-R139): the governance block pages gain decision kinds, standing grants, approver rules and delegated session control; decision D-o5, 2026-11-30: taken on default"
+          "value": 27576515,
+          "tolerance": 137883,
+          "decision": "batch r (R148-R152, R154-R158): the block, deployment and architecture pages gain the new commands, settings and fields, and the site one more document; decision D-r8, 2026-11-30: taken on default"
         }
       },
       "font": {
@@ -689,9 +690,9 @@
           "tolerance": 0
         },
         "bytes": {
-          "value": 190452,
+          "value": 193408,
           "tolerance": 1024,
-          "decision": "batch m (R130, R131, R162): the new derivation block page is one more document and script, and the catalog results carry the new KPIs; decision D-m2, 2026-11-30: taken on default A"
+          "decision": "batch r (R148-R152, R154-R158): the block, deployment and architecture pages gain the new commands, settings and fields, and the site one more document; decision D-r8, 2026-11-30: taken on default"
         }
       },
       "script": {
@@ -701,9 +702,9 @@
           "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 4366011,
-          "tolerance": 21830,
-          "decision": "batch q (R142-R144): the authority, resource and work pages gain reservations, units, wait limits and step terms; decision D-q1, 2026-11-30: taken on default"
+          "value": 4439877,
+          "tolerance": 22199,
+          "decision": "batch r (R148-R152, R154-R158): the block, deployment and architecture pages gain the new commands, settings and fields, and the site one more document; decision D-r8, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {

@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: console
-ports_digest: 7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f
+ports_digest: 2097db2b48fc3e695ea16631ffcea85893f750348e0f07a937292f55229458cc
 ports:
   - port: gateway.call
     part: gateway

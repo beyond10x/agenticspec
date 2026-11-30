@@ -269,6 +269,17 @@ entities:
         summary: >-
           Its trigger's subject policy. FireTrigger reads it from the open firings of a subject key
           to refuse a second one under Refuse.
+      - name: plan
+        type: Optional<agentic.shared.Name>
+        summary: >-
+          What the scheduler chose to do for the subject, in the process's own word, such as merge
+          or fix. A sweep is the firings of one tick, one per subject, each with its plan; the
+          trigger does not check it.
+      - name: skip_reason
+        type: Optional<String>
+        summary: >-
+          Why the dispatcher skipped the firing. A firing skipped at its trigger's limit has none:
+          the limit is the reason.
     relations:
       - {name: post, kind: references, target: agentic.channel.Post, cardinality: one, via: post_id}
       - {name: run, kind: references, target: agentic.work.Run, cardinality: one, via: run_id}
@@ -425,6 +436,10 @@ errors:
     summary: Another firing of the trigger for the same subject has started and not ended, and the trigger answers a subject with one run at a time (a subject policy other than Another); nothing started.
   - name: agentic.trigger.SubjectFiringOpen
     summary: The trigger refuses a subject's firing while an earlier firing of that subject has not ended (subject policy Refuse); nothing was recorded.
+  - name: agentic.trigger.SkipReasonMissing
+    summary: A firing the dispatcher skips names why; nothing changed.
+    fields:
+      - {name: firing_id, type: agentic.shared.FiringId}
   - name: agentic.trigger.InvalidCondition
     summary: The condition names no comparison, a comparison's field is not a path of names joined by `.`, or a comparison has a value where its operator takes none or lacks one where it takes one; nothing was created.
   - name: agentic.trigger.InvalidIntake
@@ -783,7 +798,10 @@ commands:
   # guard over the firings left it a wrong witness for cause-missing. The firing names the
   # trigger's command, so the dispatcher of a Command reaction reads what to issue from the
   # firing. The scheduler fires an OnEvent trigger with a condition only for an event the
-  # condition holds for.
+  # condition holds for. A sweep (R152) is the firings of one tick, one per subject: the scheduler
+  # fires the trigger once per subject with the tick and the subject's key, and names in `plan`
+  # what it chose to do for that subject (merge, fix, skip). Every firing it records keeps the
+  # plan, whether it fired, queued or was skipped at the limit; the sweep has no firing of its own.
   - name: agentic.trigger.FireTrigger
     naming:
       display: Fire a trigger
@@ -795,6 +813,9 @@ commands:
       - {name: post_id, type: Optional<agentic.shared.PostId>}
       - {name: tick, type: Optional<Timestamp>}
       - {name: subject_key, type: Optional<String>}
+      - name: plan
+        type: Optional<agentic.shared.Name>
+        summary: What the scheduler chose to do for the subject, in the process's own word; the trigger does not check it.
     outcomes:
       - name: repeated
         existing_instance: true
@@ -857,6 +878,7 @@ commands:
           subject_key: input.subject_key
           command: {related: {via: input.trigger_id, field: command}}
           subject_policy: {related: {via: input.trigger_id, field: subject_policy}}
+          plan: input.plan
         emits: [agentic.trigger.TriggerFired, agentic.trigger.FiringSkipped]
         payload:
           agentic.trigger.TriggerFired:
@@ -865,9 +887,15 @@ commands:
             post_id: input.post_id
             tick: input.tick
             command: {related: {via: input.trigger_id, field: command}}
+            plan: input.plan
           agentic.trigger.FiringSkipped:
             firing_id: input.firing_id
             trigger_id: input.trigger_id
+            # A skip at the limit names no reason: the limit is the reason, and the firing keeps no
+            # skip_reason. ESS 0.99.22 needs a source for every field of an emitted event and
+            # refuses {cleared: true} on one, so the nearest form it accepts leaves the field to
+            # the emitter.
+            reason: {generated: true}
       - name: queued
         when_related:
           via: input.trigger_id
@@ -882,6 +910,7 @@ commands:
           subject_key: input.subject_key
           command: {related: {via: input.trigger_id, field: command}}
           subject_policy: {related: {via: input.trigger_id, field: subject_policy}}
+          plan: input.plan
         emits: [agentic.trigger.TriggerFired, agentic.trigger.FiringQueued]
         payload:
           agentic.trigger.TriggerFired:
@@ -890,6 +919,7 @@ commands:
             post_id: input.post_id
             tick: input.tick
             command: {related: {via: input.trigger_id, field: command}}
+            plan: input.plan
           agentic.trigger.FiringQueued:
             firing_id: input.firing_id
             trigger_id: input.trigger_id
@@ -904,6 +934,7 @@ commands:
           subject_key: input.subject_key
           command: {related: {via: input.trigger_id, field: command}}
           subject_policy: {related: {via: input.trigger_id, field: subject_policy}}
+          plan: input.plan
         emits: [agentic.trigger.TriggerFired]
         payload:
           agentic.trigger.TriggerFired:
@@ -912,6 +943,7 @@ commands:
             post_id: input.post_id
             tick: input.tick
             command: {related: {via: input.trigger_id, field: command}}
+            plan: input.plan
 
   # A run or a harness session started for a firing that waits (Fired, of this trigger). The
   # trigger counts it, so the subject is the trigger and the firing moves beside it.
@@ -1094,24 +1126,36 @@ commands:
             state: {subject: state}
 
   # A queued firing the dispatcher drops by the trigger's policy (Skip), for example when another
-  # run started first.
+  # run started first, or a sweep item whose plan is to do nothing for its subject. The dispatcher
+  # names why it skips; a skip without a reason is refused before anything else is read.
   - name: agentic.trigger.SkipFiring
     naming:
       display: Skip a waiting firing
     input:
       - {name: firing_id, type: agentic.shared.FiringId}
+      - name: reason
+        type: Optional<String>
+        summary: Why the firing is skipped, such as a draft change request or a subject already running. Required.
     outcomes:
+      - name: reason-missing
+        when: not defined(reason)
+        error: agentic.trigger.SkipReasonMissing
+        payload:
+          agentic.trigger.SkipReasonMissing: {firing_id: input.firing_id}
       - name: unknown
         unknown_instance: true
         error: agentic.trigger.UnknownFiring
       - name: skipped
         moves: agentic.trigger.Firing.skip
         instance: firing_id
+        sets:
+          skip_reason: input.reason
         emits: [agentic.trigger.FiringSkipped]
         payload:
           agentic.trigger.FiringSkipped:
             firing_id: input.firing_id
             trigger_id: {subject: trigger_id}
+            reason: input.reason
       - name: wrong-state
         wrong_state: true
         error: agentic.trigger.FiringStateConflict
@@ -1197,6 +1241,7 @@ events:
       - {name: post_id, type: Optional<agentic.shared.PostId>}
       - {name: tick, type: Optional<Timestamp>}
       - {name: command, type: Optional<String>}
+      - {name: plan, type: Optional<agentic.shared.Name>}
   - name: agentic.trigger.FiringQueued
     fields:
       - {name: firing_id, type: agentic.shared.FiringId}
@@ -1205,6 +1250,7 @@ events:
     fields:
       - {name: firing_id, type: agentic.shared.FiringId}
       - {name: trigger_id, type: agentic.shared.TriggerId}
+      - {name: reason, type: Optional<String>}
   - name: agentic.trigger.FiringStarted
     fields:
       - {name: firing_id, type: agentic.shared.FiringId}
@@ -1298,6 +1344,8 @@ views:
       - {name: subject_key, type: Optional<String>}
       - {name: command, type: Optional<String>}
       - {name: subject_policy, type: Optional<agentic.trigger.SubjectPolicy>}
+      - {name: plan, type: Optional<agentic.shared.Name>}
+      - {name: skip_reason, type: Optional<String>}
       - {name: state, type: agentic.trigger.Firing.State}
 
   # The firings of one trigger with the time each fired; a reader orders them by fired_at.

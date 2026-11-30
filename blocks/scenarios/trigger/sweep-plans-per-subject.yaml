@@ -1,0 +1,140 @@
+# A sweep is the firings of one tick, one per subject. At each tick the scheduler looks at the
+# open change requests and fires one Parallel trigger once per request, with the tick and the
+# request's key, and states what it chose for it: merge, fix or skip. The dispatcher starts the
+# merge and the fix and skips the third with its reason; a skip without a reason is refused. The
+# sweep has no firing or run of its own: its items are the firings of the tick.
+type: ess-scenario/7
+domain: agentic.trigger
+scenario: sweep-plans-per-subject
+summary: One tick fires a trigger once per subject, each firing with its plan; a skip names its reason.
+
+arrange:
+  - instance: sched
+    entity: agentic.trigger.Schedule
+  - instance: sweep
+    entity: agentic.trigger.Trigger
+
+timeline:
+  # the agent revision the trigger wakes
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000003a1, kind: Agent, name: nightly-worker, at: 2026-11-27T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000003a2, principal_id: 00000000-0000-4000-8000-0000000003a1, name: nightly-worker, at: 2026-11-27T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000003a3
+      agent_id: 00000000-0000-4000-8000-0000000003a2
+      number: 1
+      role: worker
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000003a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-27T09:00:02Z
+    outcome: published
+
+  # the schedule: created, checked, enabled
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.trigger.CreateSchedule
+    input: {expression: "0 2 * * *", timezone: Europe/Berlin, next_fire_at: 2026-11-28T01:00:00Z}
+    outcome: created
+    capture: {instance: sched, event: agentic.trigger.ScheduleCreated, field: schedule_id}
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.trigger.PassScheduleChecks
+    input: {schedule_id: {$instance: sched}}
+    outcome: passed
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.trigger.EnableSchedule
+    input: {schedule_id: {$instance: sched}}
+    outcome: enabled
+
+  # the sweep trigger: three runs at once, one open firing per subject
+  - at: 2026-11-27T09:00:06Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnSchedule
+      schedule_id: {$instance: sched}
+      reaction: Wake
+      agent_revision_id: 00000000-0000-4000-8000-0000000003a3
+      policy: Parallel
+      max_parallel: 3
+      subject_policy: Refuse
+    outcome: created
+    capture: {instance: sweep, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-27T09:00:07Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: sweep}}
+    outcome: enabled
+
+  # one tick: one firing per open change request, each with what the scheduler chose for it
+  - at: 2026-11-28T01:00:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000008d1, trigger_id: {$instance: sweep}, tick: 2026-11-28T01:00:00Z, subject_key: cr-41, plan: merge}
+    outcome: fired
+    events:
+      - event: agentic.trigger.TriggerFired
+        payload: {firing_id: 00000000-0000-4000-8000-0000000008d1, plan: merge}
+  - at: 2026-11-28T01:00:01Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000008d2, trigger_id: {$instance: sweep}, tick: 2026-11-28T01:00:00Z, subject_key: cr-42, plan: fix}
+    outcome: fired
+  - at: 2026-11-28T01:00:02Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000008d3, trigger_id: {$instance: sweep}, tick: 2026-11-28T01:00:00Z, subject_key: cr-43, plan: skip}
+    outcome: fired
+
+  # the dispatcher starts the merge and the fix, and skips the third with its reason
+  - at: 2026-11-28T01:00:03Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: sweep}, firing_id: 00000000-0000-4000-8000-0000000008d1, run_id: 00000000-0000-4000-8000-0000000008b1}
+    outcome: started
+  - at: 2026-11-28T01:00:04Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: sweep}, firing_id: 00000000-0000-4000-8000-0000000008d2, run_id: 00000000-0000-4000-8000-0000000008b2}
+    outcome: started
+  - at: 2026-11-28T01:00:05Z
+    command: agentic.trigger.SkipFiring
+    input: {firing_id: 00000000-0000-4000-8000-0000000008d3}
+    outcome: reason-missing
+    error:
+      name: agentic.trigger.SkipReasonMissing
+    no_events: [agentic.trigger.FiringSkipped]
+  - at: 2026-11-28T01:00:06Z
+    command: agentic.trigger.SkipFiring
+    input: {firing_id: 00000000-0000-4000-8000-0000000008d3, reason: draft}
+    outcome: skipped
+    events:
+      - event: agentic.trigger.FiringSkipped
+        payload: {firing_id: 00000000-0000-4000-8000-0000000008d3, reason: draft}
+
+assert:
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-0000000008d1
+      plan: merge
+      run_id: 00000000-0000-4000-8000-0000000008b1
+      state: Started
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-0000000008d2
+      plan: fix
+      run_id: 00000000-0000-4000-8000-0000000008b2
+      state: Started
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-0000000008d3
+      plan: skip
+      skip_reason: draft
+      state: Skipped
+  - view: agentic.trigger.RecentFirings
+    params:
+      trigger_id: {$instance: sweep}
+    counts:
+      at_least: 3
+      at_most: 3

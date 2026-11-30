@@ -1,0 +1,216 @@
+# An install reads the runner's answer to "is a run live" (R150), walked by hand: synthesis cannot
+# reach a committed architecture revision. A reading of `runs-open` is recorded as the runner
+# answered it: an unreadable answer names why it could not be read, and a reading is recorded once.
+# Once revision 1's installation drains, an install of revision 2 that names a reading is refused
+# for a reading nobody recorded, for an unreadable one and for a yes, and taken on a no.
+type: ess-scenario/7
+domain: agentic.deployment
+scenario: guard-reading-install
+summary: An install that names an unreadable reading of runs-open, or one that answered yes, is refused; a reading that answered no installs.
+
+arrange:
+  - instance: arch
+    entity: agentic.architecture.Architecture
+  - instance: rev1
+    entity: agentic.architecture.ArchitectureRevision
+  - instance: rev2
+    entity: agentic.architecture.ArchitectureRevision
+  - instance: rt
+    entity: agentic.runtime.Runtime
+  - instance: inst1
+    entity: agentic.deployment.Installation
+  - instance: inst2
+    entity: agentic.deployment.Installation
+
+timeline:
+  # an architecture with one part, committed twice: revisions 1 and 2
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: review-desk}
+    outcome: created
+    capture: {instance: arch, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000007a1
+      architecture_id: {$instance: arch}
+      name: owner
+      kind: Principal
+      count: 1
+      settings: [{name: principal_kind, value: human}]
+    outcome: added
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.architecture.CommitRevision
+    input: {architecture_id: {$instance: arch}}
+    outcome: committed
+    capture: {instance: rev1, event: agentic.architecture.RevisionCommitted, field: revision_id}
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.architecture.CommitRevision
+    input: {architecture_id: {$instance: arch}}
+    outcome: committed
+    capture: {instance: rev2, event: agentic.architecture.RevisionCommitted, field: revision_id}
+
+  # the runtime installs revision 1
+  - at: 2026-12-01T09:01:00Z
+    command: agentic.runtime.RegisterRuntime
+    input: {name: desk-runtime, kinds: [Agent], min_isolation: Container}
+    outcome: registered
+    capture: {instance: rt, event: agentic.runtime.RuntimeRegistered, field: runtime_id}
+  - at: 2026-12-01T09:01:01Z
+    command: agentic.deployment.InstallRevision
+    input: {runtime_id: {$instance: rt}, revision_id: {$instance: rev1}, binding: sha256-binding-1}
+    outcome: installed
+    capture: {instance: inst1, event: agentic.deployment.RevisionInstalled, field: installation_id}
+
+  # the runner's answer to runs-open: unreadable without a reason is refused, with one recorded once
+  - at: 2026-12-01T10:00:00Z
+    command: agentic.time_source.RecordGuardReading
+    actor: agentic.time_source.Reader
+    input:
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e1
+      guard: runs-open
+      subject: desk-runtime
+      answer: Unreadable
+      at: 2026-12-01T10:00:00Z
+    outcome: read-failure-missing
+    error:
+      name: agentic.time_source.ReadFailureMissing
+    no_events: [agentic.time_source.GuardReadingRecorded]
+  - at: 2026-12-01T10:00:01Z
+    command: agentic.time_source.RecordGuardReading
+    actor: agentic.time_source.Reader
+    input:
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e1
+      guard: runs-open
+      subject: desk-runtime
+      answer: Unreadable
+      read_failure: runner did not answer
+      at: 2026-12-01T10:00:01Z
+    outcome: recorded
+    events:
+      - event: agentic.time_source.GuardReadingRecorded
+        payload:
+          guard_reading_id: 00000000-0000-4000-8000-0000000007e1
+          guard: runs-open
+          subject: desk-runtime
+          answer: Unreadable
+  - at: 2026-12-01T10:00:02Z
+    command: agentic.time_source.RecordGuardReading
+    actor: agentic.time_source.Reader
+    input:
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e1
+      guard: runs-open
+      subject: desk-runtime
+      answer: Unreadable
+      read_failure: runner did not answer
+      at: 2026-12-01T10:00:01Z
+    outcome: repeated
+    error:
+      name: agentic.time_source.GuardReadingExists
+    no_events: [agentic.time_source.GuardReadingRecorded]
+
+  # two later readings: yes, then no
+  - at: 2026-12-01T10:00:03Z
+    command: agentic.time_source.RecordGuardReading
+    actor: agentic.time_source.Reader
+    input:
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e2
+      guard: runs-open
+      subject: desk-runtime
+      answer: "Yes"
+      at: 2026-12-01T10:00:03Z
+    outcome: recorded
+  - at: 2026-12-01T10:00:04Z
+    command: agentic.time_source.RecordGuardReading
+    actor: agentic.time_source.Reader
+    input:
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e3
+      guard: runs-open
+      subject: desk-runtime
+      answer: "No"
+      at: 2026-12-01T10:00:04Z
+    outcome: recorded
+
+  # the installation drains; no run of this block is open on the runtime
+  - at: 2026-12-01T10:00:05Z
+    command: agentic.deployment.DrainInstallation
+    input: {installation_id: {$instance: inst1}}
+    outcome: draining
+
+  # an install that names a reading nobody recorded
+  - at: 2026-12-01T10:00:06Z
+    command: agentic.deployment.InstallRevision
+    input:
+      runtime_id: {$instance: rt}
+      revision_id: {$instance: rev2}
+      binding: sha256-binding-2
+      replaces: {$instance: inst1}
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e9
+    outcome: unknown-reading
+    error:
+      name: agentic.deployment.UnknownGuardReading
+    no_events: [agentic.deployment.RevisionInstalled]
+
+  # the reading is unreadable: refused
+  - at: 2026-12-01T10:00:07Z
+    command: agentic.deployment.InstallRevision
+    input:
+      runtime_id: {$instance: rt}
+      revision_id: {$instance: rev2}
+      binding: sha256-binding-2
+      replaces: {$instance: inst1}
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e1
+    outcome: reading-unreadable
+    error:
+      name: agentic.deployment.GuardUnreadable
+    no_events: [agentic.deployment.RevisionInstalled]
+
+  # the runner answered yes, a run is live: refused
+  - at: 2026-12-01T10:00:08Z
+    command: agentic.deployment.InstallRevision
+    input:
+      runtime_id: {$instance: rt}
+      revision_id: {$instance: rev2}
+      binding: sha256-binding-2
+      replaces: {$instance: inst1}
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e2
+    outcome: reading-runs-live
+    error:
+      name: agentic.deployment.RunsOpen
+    no_events: [agentic.deployment.RevisionInstalled]
+
+  # the runner answered no: the install is taken
+  - at: 2026-12-01T10:00:09Z
+    command: agentic.deployment.InstallRevision
+    input:
+      runtime_id: {$instance: rt}
+      revision_id: {$instance: rev2}
+      binding: sha256-binding-2
+      replaces: {$instance: inst1}
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e3
+    outcome: installed
+    capture: {instance: inst2, event: agentic.deployment.RevisionInstalled, field: installation_id}
+
+assert:
+  - view: agentic.time_source.GuardReadings
+    contains:
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e1
+      guard: runs-open
+      subject: desk-runtime
+      answer: Unreadable
+      read_failure: runner did not answer
+      state: Recorded
+  - view: agentic.time_source.GuardReadings
+    contains:
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e2
+      answer: "Yes"
+  - view: agentic.time_source.GuardReadings
+    contains:
+      guard_reading_id: 00000000-0000-4000-8000-0000000007e3
+      answer: "No"
+  - view: agentic.deployment.InstallationsOfRuntime
+    params:
+      runtime_id: {$instance: rt}
+    contains:
+      installation_id: {$instance: inst2}
+      state: Active

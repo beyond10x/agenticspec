@@ -39,6 +39,7 @@ mod module_window;
 mod nest;
 mod place_settings;
 mod ports;
+mod process_steps;
 mod projection;
 mod replay;
 mod replay_base;

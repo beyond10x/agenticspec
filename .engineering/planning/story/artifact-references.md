@@ -8,6 +8,7 @@ summary: Deliverable.artifact_id, evidence as record ids checked at acceptance, 
 relations:
 - decomposes: epic:events-and-storage
 - depends_on: story:store-block
+- depends_on: story:instruction-levels
 scope:
 - confidence: inferred
   path: CHANGELOG.md

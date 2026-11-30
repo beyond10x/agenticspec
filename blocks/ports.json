@@ -68,6 +68,7 @@
       "agentic.channel.OpenSharedChannel",
       "agentic.channel.PostMessage",
       "agentic.channel.ReceiveEvent",
+      "agentic.channel.RecordControlAct",
       "agentic.channel.ResumeSubscription",
       "agentic.channel.SendMessage",
       "agentic.channel.Subscribe",
@@ -240,7 +241,8 @@
       "agentic.time_source.RetireTimeSource"
     ],
     "agentic.time_source.Reader": [
-      "agentic.time_source.ReadTime"
+      "agentic.time_source.ReadTime",
+      "agentic.time_source.RecordGuardReading"
     ],
     "agentic.tool.ToolCatalogue": [
       "agentic.tool.PublishTool",
@@ -277,7 +279,9 @@
       "agentic.work.CompleteTask",
       "agentic.work.CreateTask",
       "agentic.work.EndAssignment",
+      "agentic.work.LiftModelHold",
       "agentic.work.OfferAssignment",
+      "agentic.work.PlaceModelHold",
       "agentic.work.RejectDeliverable"
     ],
     "agentic.work.Worker": [
@@ -443,6 +447,7 @@
         "agentic.channel.PostMessage": "intent",
         "agentic.channel.PublishEvent": "intent",
         "agentic.channel.ReceiveEvent": "report",
+        "agentic.channel.RecordControlAct": "configuration",
         "agentic.channel.ResumeSubscription": "report",
         "agentic.channel.SendMessage": "intent",
         "agentic.channel.Subscribe": "intent",
@@ -452,6 +457,7 @@
       "events": [
         "agentic.channel.ChannelClosed",
         "agentic.channel.ChannelOpened",
+        "agentic.channel.ControlActRecorded",
         "agentic.channel.EventExpired",
         "agentic.channel.EventPublished",
         "agentic.channel.EventReceived",
@@ -473,6 +479,7 @@
         "agentic.channel.ChannelMessages",
         "agentic.channel.ChannelPosts",
         "agentic.channel.Channels",
+        "agentic.channel.ControlActs",
         "agentic.channel.EventPosts",
         "agentic.channel.Messages",
         "agentic.channel.Posts",
@@ -909,15 +916,18 @@
     "agentic.time_source": {
       "commands": {
         "agentic.time_source.ReadTime": "report",
+        "agentic.time_source.RecordGuardReading": "configuration",
         "agentic.time_source.RegisterTimeSource": "intent",
         "agentic.time_source.RetireTimeSource": "report"
       },
       "events": [
+        "agentic.time_source.GuardReadingRecorded",
         "agentic.time_source.TimeRead",
         "agentic.time_source.TimeSourceRegistered",
         "agentic.time_source.TimeSourceRetired"
       ],
       "views": [
+        "agentic.time_source.GuardReadings",
         "agentic.time_source.TimeReadings",
         "agentic.time_source.TimeSources"
       ]
@@ -992,7 +1002,9 @@
         "agentic.work.CreateTask": "intent",
         "agentic.work.EndAssignment": "report",
         "agentic.work.EndRun": "report",
+        "agentic.work.LiftModelHold": "report",
         "agentic.work.OfferAssignment": "intent",
+        "agentic.work.PlaceModelHold": "intent",
         "agentic.work.RecordStep": "report",
         "agentic.work.RejectDeliverable": "report",
         "agentic.work.ResumeRun": "report",
@@ -1007,6 +1019,8 @@
         "agentic.work.DeliverableAccepted",
         "agentic.work.DeliverableRejected",
         "agentic.work.DeliverableSubmitted",
+        "agentic.work.ModelHoldLifted",
+        "agentic.work.ModelHoldPlaced",
         "agentic.work.RunEnded",
         "agentic.work.RunResumed",
         "agentic.work.RunStarted",
@@ -1019,6 +1033,7 @@
       "views": [
         "agentic.work.Assignments",
         "agentic.work.Deliverables",
+        "agentic.work.ModelHolds",
         "agentic.work.Runs",
         "agentic.work.Steps",
         "agentic.work.Tasks"
@@ -1567,6 +1582,17 @@
     },
     {
       "block": "work",
+      "intent_event": "agentic.work.ModelHoldPlaced",
+      "kind": "Outbound",
+      "name": "work.model-hold",
+      "protocol": "PlaceModelHold LiftModelHold",
+      "reports": [
+        "agentic.work.LiftModelHold"
+      ],
+      "waiting_state": "agentic.work.ModelHold.Standing"
+    },
+    {
+      "block": "work",
       "intent_event": "agentic.work.RunStarted",
       "kind": "Outbound",
       "name": "work.run",
@@ -1630,5 +1656,5 @@
       "waiting_state": "agentic.workspace.Workspace.Ready"
     }
   ],
-  "sources_sha256": "7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f"
+  "sources_sha256": "2097db2b48fc3e695ea16631ffcea85893f750348e0f07a937292f55229458cc"
 }

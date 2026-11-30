@@ -28,16 +28,16 @@ Nothing: this block is the foundation.
 - [model](../2-intelligence/model.md) · layer 2 · 18 references
 - [knowledge](../3-capability/knowledge.md) · layer 3 · 7 references
 - [store](../3-capability/store.md) · layer 3 · 24 references
-- [time_source](../3-capability/time-source.md) · layer 3 · 4 references
+- [time_source](../3-capability/time-source.md) · layer 3 · 8 references
 - [tool](../3-capability/tool.md) · layer 3 · 8 references
 - [agent](../4-agent/agent.md) · layer 4 · 9 references
 - [harness](../4-agent/harness.md) · layer 4 · 34 references
 - [process](../5-work/process.md) · layer 5 · 4 references
-- [work](../5-work/work.md) · layer 5 · 18 references
+- [work](../5-work/work.md) · layer 5 · 19 references
 - [authority](../6-governance/authority.md) · layer 6 · 21 references
 - [channel](../7-collaboration/channel.md) · layer 7 · 13 references
 - [question](../7-collaboration/question.md) · layer 7 · 9 references
-- [trigger](../7-collaboration/trigger.md) · layer 7 · 3 references
+- [trigger](../7-collaboration/trigger.md) · layer 7 · 7 references
 - [resource](../8-place/resource.md) · layer 8 · 3 references
 - [runtime](../8-place/runtime.md) · layer 8 · 7 references
 - [sandbox](../8-place/sandbox.md) · layer 8 · 4 references
@@ -66,6 +66,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-condition" />`Condition` | a record | `all` list of [Comparison](#type-comparison), `any` list of [Comparison](#type-comparison) |
 | <Anchor id="type-content" />`Content` | a record | `digest` string, `length` integer, `class` string |
 | <Anchor id="type-contractid" />`ContractId` | an identifier or value | `uuid` |
+| <Anchor id="type-controlactid" />`ControlActId` | an identifier or value | `uuid` |
 | <Anchor id="type-decider" />`Decider` | one of | `PermissionMode`, `Classifier`, `Hook`, `Rule`, `Delegate`, `Human`, `NotRecorded` |
 | <Anchor id="type-decisionid" />`DecisionId` | an identifier or value | `uuid` |
 | <Anchor id="type-decisionkindid" />`DecisionKindId` | an identifier or value | `uuid` |
@@ -94,6 +95,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-leaseid" />`LeaseId` | an identifier or value | `uuid` |
 | <Anchor id="type-linkid" />`LinkId` | an identifier or value | `uuid` |
 | <Anchor id="type-messageid" />`MessageId` | an identifier or value | `uuid` |
+| <Anchor id="type-modelholdid" />`ModelHoldId` | an identifier or value | `uuid` |
 | <Anchor id="type-modelid" />`ModelId` | an identifier or value | `uuid` |
 | <Anchor id="type-modelpolicyid" />`ModelPolicyId` | an identifier or value | `uuid` |
 | <Anchor id="type-money" />`Money` | a record | `micro_usd` integer |

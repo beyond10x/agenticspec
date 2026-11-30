@@ -1,0 +1,127 @@
+# A process whose steps make no model call states that it needs no model (R148), such as a run
+# whose programs all have a model budget of 0. Published with a route, it is refused; published
+# without one, a run of it that names a route is refused, and a run that names none starts.
+type: ess-scenario/7
+domain: agentic.work
+scenario: model-free-process
+summary: A process that needs no model takes no route, and a run of it that names a route is refused.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: run
+    entity: agentic.work.Run
+
+timeline:
+  # a principal, an agent and its revision
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e0a1, kind: Agent, name: coder, at: 2026-12-01T09:00:00Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e0a2, principal_id: 00000000-0000-4000-8000-00000000e0a1, name: coder, at: 2026-12-01T09:00:01Z}
+    outcome: defined
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      agent_id: 00000000-0000-4000-8000-00000000e0a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e0a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-12-01T09:00:02Z
+    outcome: published
+
+  # a process that needs no model names no route
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c101
+      name: cleanup
+      version: 1
+      source_digest: sha256-process-cleanup
+      needs_model: false
+      route_id: 00000000-0000-4000-8000-00000000b001
+      at: 2026-12-01T09:00:03Z
+    outcome: route-without-model
+    error:
+      name: agentic.process.RouteForModelFreeProcess
+    no_events: [agentic.process.ProcessPublished]
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c101
+      name: cleanup
+      version: 1
+      source_digest: sha256-process-cleanup
+      needs_model: false
+      at: 2026-12-01T09:00:04Z
+    outcome: published
+
+  # a task follows it, and an agent revision is assigned
+  - at: 2026-12-01T09:00:05Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-cleanup, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000000a1
+      process_id: 00000000-0000-4000-8000-00000000c101
+      at: 2026-12-01T09:00:05Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+  - at: 2026-12-01T09:00:06Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d101
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      on_behalf_of: 00000000-0000-4000-8000-0000000000a1
+      at: 2026-12-01T09:00:06Z
+    outcome: offered
+  - at: 2026-12-01T09:00:07Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d101
+      at: 2026-12-01T09:00:07Z
+    outcome: activated
+
+  # a run of it on a route is refused; a run without one starts
+  - at: 2026-12-01T09:00:08Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d101
+      harness_session_id: 00000000-0000-4000-8000-00000000f101
+      route_id: 00000000-0000-4000-8000-00000000b001
+      process_id: 00000000-0000-4000-8000-00000000c101
+      at: 2026-12-01T09:00:08Z
+    outcome: process-needs-no-model
+    error:
+      name: agentic.work.ProcessNeedsNoModel
+    no_events: [agentic.work.RunStarted]
+  - at: 2026-12-01T09:00:09Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d101
+      harness_session_id: 00000000-0000-4000-8000-00000000f101
+      process_id: 00000000-0000-4000-8000-00000000c101
+      at: 2026-12-01T09:00:09Z
+    outcome: started
+    capture: {instance: run, event: agentic.work.RunStarted, field: run_id}
+
+assert:
+  - view: agentic.process.Processes
+    contains:
+      process_id: 00000000-0000-4000-8000-00000000c101
+      name: cleanup
+      needs_model: false
+  - view: agentic.work.Runs
+    satisfies: not defined(route_id)

@@ -14,6 +14,7 @@ const fields_rows: FieldDef[] = [
   { field: 'name', label: 'Name', as: 'text' },
   { field: 'routes', label: 'Routes', as: 'json' },
   { field: 'ceiling_route', label: 'Ceiling route', as: 'text' },
+  { field: 'sub_agent_route', label: 'Sub agent route', as: 'text' },
   { field: 'registered_at', label: 'Registered at', as: 'timestamp' },
   { field: 'state', label: 'State', as: 'badge' },
 ];

@@ -17,6 +17,10 @@ const fields_rows: FieldDef[] = [
   { field: 'repository', label: 'Repository', as: 'text' },
   { field: 'content', label: 'Content', as: 'json' },
   { field: 'revision', label: 'Revision', as: 'number' },
+  { field: 'rank', label: 'Rank', as: 'number' },
+  { field: 'editor', label: 'Editor', as: 'text' },
+  { field: 'main_thread_only', label: 'Main thread only', as: 'text' },
+  { field: 'needs_approval', label: 'Needs approval', as: 'text' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

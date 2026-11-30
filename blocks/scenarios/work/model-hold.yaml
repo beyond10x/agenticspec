@@ -1,0 +1,233 @@
+# A model hold on a process leaves its runs going with their agent steps skipped (R150), walked by
+# hand: synthesis reaches no outcome of RecordStep (ESS-SYNTH-001, see run-records-steps). While
+# the hold stands, an Agent step of a run of the process is recorded only as Skipped; a Program
+# step is recorded as before; a step that does not name the run's process is refused. Once the hold
+# is lifted, an Agent step passes again; a lifted hold is not lifted twice nor placed again.
+type: ess-scenario/7
+domain: agentic.work
+scenario: model-hold
+summary: While a model hold on the run's process stands, an Agent step is recorded only as Skipped; after the lift it passes.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: run
+    entity: agentic.work.Run
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e0a1, kind: Agent, name: coder, at: 2026-12-01T09:00:00Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e0a2, principal_id: 00000000-0000-4000-8000-00000000e0a1, name: coder, at: 2026-12-01T09:00:01Z}
+    outcome: defined
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      agent_id: 00000000-0000-4000-8000-00000000e0a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e0a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-12-01T09:00:02Z
+    outcome: published
+
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c001
+      name: release-notes
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-12-01T09:00:03Z
+    outcome: published
+
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000000a1
+      process_id: 00000000-0000-4000-8000-00000000c001
+      at: 2026-12-01T09:00:04Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+
+  - at: 2026-12-01T09:00:05Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      on_behalf_of: 00000000-0000-4000-8000-0000000000a1
+      at: 2026-12-01T09:00:05Z
+    outcome: offered
+
+  - at: 2026-12-01T09:00:06Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      at: 2026-12-01T09:00:06Z
+    outcome: activated
+
+  # the run follows the process
+  - at: 2026-12-01T09:00:07Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      harness_session_id: 00000000-0000-4000-8000-00000000f001
+      process_id: 00000000-0000-4000-8000-00000000c001
+      at: 2026-12-01T09:00:07Z
+    outcome: started
+    capture: {instance: run, event: agentic.work.RunStarted, field: run_id}
+
+  # a model hold on the process
+  - at: 2026-12-01T09:00:08Z
+    command: agentic.work.PlaceModelHold
+    actor: agentic.work.Requester
+    input:
+      model_hold_id: 00000000-0000-4000-8000-0000000007f1
+      process_id: 00000000-0000-4000-8000-00000000c001
+      reason: provider outage
+      at: 2026-12-01T09:00:08Z
+    outcome: placed
+
+  # under the hold, an Agent step that passed is refused; skipped, it is recorded
+  - at: 2026-12-01T09:00:09Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-0000000007a1
+      run_id: {$instance: run}
+      action: judge
+      kind: Agent
+      result: Passed
+      process_id: 00000000-0000-4000-8000-00000000c001
+      at: 2026-12-01T09:00:09Z
+    outcome: model-step-held
+    error:
+      name: agentic.work.ModelStepHeld
+    no_events: [agentic.work.StepRecorded]
+  - at: 2026-12-01T09:00:10Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-0000000007a1
+      run_id: {$instance: run}
+      action: judge
+      kind: Agent
+      result: Skipped
+      process_id: 00000000-0000-4000-8000-00000000c001
+      at: 2026-12-01T09:00:10Z
+    outcome: recorded
+
+  # a Program step is not held
+  - at: 2026-12-01T09:00:11Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-0000000007a2
+      run_id: {$instance: run}
+      action: collect
+      kind: Program
+      result: Passed
+      process_id: 00000000-0000-4000-8000-00000000c001
+      at: 2026-12-01T09:00:11Z
+    outcome: recorded
+
+  # a step of a run that follows a process names that process
+  - at: 2026-12-01T09:00:12Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-0000000007a3
+      run_id: {$instance: run}
+      action: judge
+      kind: Agent
+      result: Skipped
+      at: 2026-12-01T09:00:12Z
+    outcome: wrong-process
+    error:
+      name: agentic.work.StepProcessMismatch
+    no_events: [agentic.work.StepRecorded]
+
+  # the hold is lifted; an Agent step passes again
+  - at: 2026-12-01T09:00:13Z
+    command: agentic.work.LiftModelHold
+    actor: agentic.work.Requester
+    input:
+      model_hold_id: 00000000-0000-4000-8000-0000000007f1
+      at: 2026-12-01T09:00:13Z
+    outcome: lifted
+    events:
+      - event: agentic.work.ModelHoldLifted
+        payload: {model_hold_id: 00000000-0000-4000-8000-0000000007f1}
+  - at: 2026-12-01T09:00:14Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-0000000007a4
+      run_id: {$instance: run}
+      action: judge
+      kind: Agent
+      result: Passed
+      process_id: 00000000-0000-4000-8000-00000000c001
+      at: 2026-12-01T09:00:14Z
+    outcome: recorded
+
+  # a lifted hold is not lifted again, and its identity is not placed again
+  - at: 2026-12-01T09:00:15Z
+    command: agentic.work.LiftModelHold
+    actor: agentic.work.Requester
+    input:
+      model_hold_id: 00000000-0000-4000-8000-0000000007f1
+      at: 2026-12-01T09:00:15Z
+    outcome: wrong-state
+    error:
+      name: agentic.work.ModelHoldStateConflict
+    no_events: [agentic.work.ModelHoldLifted]
+  - at: 2026-12-01T09:00:16Z
+    command: agentic.work.PlaceModelHold
+    actor: agentic.work.Requester
+    input:
+      model_hold_id: 00000000-0000-4000-8000-0000000007f1
+      process_id: 00000000-0000-4000-8000-00000000c001
+      reason: provider outage
+      at: 2026-12-01T09:00:16Z
+    outcome: already-placed
+    error:
+      name: agentic.work.ModelHoldExists
+    no_events: [agentic.work.ModelHoldPlaced]
+
+assert:
+  - view: agentic.work.Steps
+    contains:
+      step_id: 00000000-0000-4000-8000-0000000007a1
+      run_id: {$instance: run}
+      kind: Agent
+      result: Skipped
+  - view: agentic.work.Steps
+    contains:
+      step_id: 00000000-0000-4000-8000-0000000007a2
+      kind: Program
+      result: Passed
+  - view: agentic.work.Steps
+    contains:
+      step_id: 00000000-0000-4000-8000-0000000007a4
+      kind: Agent
+      result: Passed
+  - view: agentic.work.ModelHolds
+    contains:
+      model_hold_id: 00000000-0000-4000-8000-0000000007f1
+      process_id: 00000000-0000-4000-8000-00000000c001
+      reason: provider outage
+      state: Lifted

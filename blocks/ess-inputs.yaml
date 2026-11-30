@@ -74,6 +74,7 @@ scenarios:
   - scenarios/deployment/record-unit-replicas.yaml
   - scenarios/deployment/observe-unit-by-host.yaml
   - scenarios/deployment/no-install-while-runs-open.yaml
+  - scenarios/deployment/guard-reading-install.yaml
   - scenarios/deployment/drain-then-orphan.yaml
   - scenarios/deployment/serial-key-waits.yaml
   - scenarios/deployment/run-names-its-origin.yaml
@@ -119,9 +120,12 @@ scenarios:
   - scenarios/trigger/dry-run-no-subject.yaml
   - scenarios/trigger/grammar-refused.yaml
   - scenarios/trigger/subject-firing-open.yaml
+  - scenarios/trigger/sweep-plans-per-subject.yaml
+  - scenarios/trigger/plan-on-queued-and-skipped.yaml
   - scenarios/work/run-records-steps.yaml
   - scenarios/work/person-step-needs-a-person.yaml
   - scenarios/work/run-ends-with-declared-outcome.yaml
+  - scenarios/work/model-hold.yaml
   - scenarios/work/run-failed-at-step.yaml
   - scenarios/work/run-stopped-at-spend-cap.yaml
   - scenarios/work/person-switch-never.yaml
@@ -152,11 +156,16 @@ scenarios:
   - scenarios/authority/grant-act-and-excludes.yaml
   - scenarios/agent/max-cost-refuses-further-spend.yaml
   - scenarios/work/run-capped-by-budget.yaml
+  - scenarios/work/model-free-process.yaml
+  - scenarios/work/process-route.yaml
+  - scenarios/work/ended-run-refuses.yaml
   - scenarios/harness/tool-call-for-retired-revision.yaml
   - scenarios/harness/tool-call-must-be-listed.yaml
   - scenarios/harness/model-policy-ceiling.yaml
   - scenarios/harness/session-name-in-use.yaml
   - scenarios/harness/classifier-mode-decides.yaml
+  - scenarios/harness/sub-agent-route.yaml
+  - scenarios/harness/sub-agent-route-optional.yaml
   - scenarios/agent/publish-invalid-number-without-model.yaml
   - scenarios/work/complete-offered-assignment.yaml
   - scenarios/work/offer-to-retired-revision.yaml
@@ -181,7 +190,15 @@ scenarios:
   - scenarios/store/delete-on-approval.yaml
   - scenarios/store/delete-not-granted-to-writer.yaml
   - scenarios/store/delete-approval-names-other-record.yaml
+  - scenarios/knowledge/user-global-instruction.yaml
+  - scenarios/knowledge/revise-rule.yaml
+  - scenarios/knowledge/revise-without-rule.yaml
+  - scenarios/knowledge/knowledge-refusals.yaml
   - scenarios/derivation/revised-decision-marks-two-steps.yaml
   - scenarios/derivation/record-derivation-refusals.yaml
   - scenarios/question/revise-answer-refusals.yaml
   - scenarios/time-source/read-until-retired.yaml
+  - scenarios/channel/online-window-stored.yaml
+  - scenarios/channel/online-window-refused.yaml
+  - scenarios/channel/online-window-absent.yaml
+  - scenarios/channel/click-joins-run.yaml

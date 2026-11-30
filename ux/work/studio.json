@@ -37,9 +37,9 @@
           "tolerance": 0
         },
         "bytes": {
-          "value": 370215,
-          "tolerance": 1851,
-          "decision": "batch q adds the generated panels of reservations (R142), the new claim fields (R143) and the step terms (R144), which the studio bundles; decision D-q1, 2026-11-30: taken on default"
+          "value": 377745,
+          "tolerance": 1889,
+          "decision": "batch r adds the generated panels of guard readings and model holds (R150), control acts (R151), instruction levels (R149), process route needs (R148) and firing plans (R152), which the studio bundles; decision D-r6, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {

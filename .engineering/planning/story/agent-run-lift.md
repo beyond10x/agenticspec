@@ -9,6 +9,7 @@ relations:
 - decomposes: epic:architecture-deployment
 - depends_on: story:deployment-domain
 - informed_by: story:session-lift
+- depends_on: story:session-lift-harness-rows
 scope:
 - confidence: inferred
   path: CHANGELOG.md

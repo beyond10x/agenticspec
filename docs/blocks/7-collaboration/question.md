@@ -18,7 +18,7 @@ A message that needs an answer. A question offers lettered options and names eit
 
 ## Depends on
 
-- [channel](channel.md) · layer 7 · 15 references
+- [channel](channel.md) · layer 7 · 16 references
 - [work](../5-work/work.md) · layer 5 · 5 references
 - [delegation](../1-principals/delegation.md) · layer 1 · 11 references
 - [shared](../0-foundation/shared.md) · layer 0 · 9 references
@@ -68,11 +68,13 @@ Identified by `question_id` ([`QuestionId`](../0-foundation/shared.md#type-quest
 | `no_default` | `optional boolean` | The rule of its decision kind, copied when it is asked; true, it never takes a default. |
 | `answer_until_default` | `optional boolean` | The rule of its decision kind, copied when it is asked; true, an answer after the deadline is still taken while no default was taken. |
 | `run_id` | `optional` [`RunId`](../0-foundation/shared.md#type-runid) | The run that waits on the question, suspended AwaitingAnswer, when a step of a run asks it. |
+| `control_act_id` | `optional` [`ControlActId`](../0-foundation/shared.md#type-controlactid) | The click on a control post that asked the question, recorded before it is asked. |
 | `read_failure` | `optional string` | Why the reply could not be read, when it could not (CouldNotRead). The question then has no chosen option: an unreadable reply is never read as empty or as the default. |
 
 Relations:
 
 - `run` references **Run** of [work](../5-work/work.md) (one, by `run_id`)
+- `produced_by` references **ControlAct** of [channel](channel.md) (one, by `control_act_id`)
 - `answered_under` references **Delegation** of [delegation](../1-principals/delegation.md) (one, by `answered_via`)
 - `kind_rules` references **DecisionKind** (one, by `decision_kind`)
 
@@ -119,6 +121,7 @@ Called by: Asker.
 | `deadline` | `optional timestamp` |
 | `topic` | `optional` [`Name`](../0-foundation/shared.md#type-name) |
 | `run_id` | `optional` [`RunId`](../0-foundation/shared.md#type-runid) |
+| `control_act_id` | `optional` [`ControlActId`](../0-foundation/shared.md#type-controlactid) |
 | `decision_kind` | `optional` [`DecisionKindId`](../0-foundation/shared.md#type-decisionkindid) |
 
 | outcome | when | result |
@@ -244,7 +247,7 @@ Called by: Asker.
 | `DecisionKindRegistered` | `decision_kind_id` [DecisionKindId](../0-foundation/shared.md#type-decisionkindid), `name` [Name](../0-foundation/shared.md#type-name), `no_default` boolean, `answer_until_default` boolean, `recommended_separate` boolean, `proof` optional [Proof](channel.md#type-proof) | `RegisterDecisionKind` |
 | `DefaultTaken` | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `option` [OptionLetter](#type-optionletter) | `TakeDefault` |
 | `QuestionAnswered` | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `option` [OptionLetter](#type-optionletter), `answered_by` [PartyId](channel.md#type-partyid), `answered_via` optional [DelegationId](../0-foundation/shared.md#type-delegationid) | `Answer` |
-| `QuestionAsked` | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `kind` [QuestionKind](#type-questionkind), `asked_by` [PartyId](channel.md#type-partyid), `addressee` [PartyId](channel.md#type-partyid), `default_option` optional [OptionLetter](#type-optionletter), `deadline` optional timestamp, `topic` optional [Name](../0-foundation/shared.md#type-name), `run_id` optional [RunId](../0-foundation/shared.md#type-runid), `decision_kind` optional [DecisionKindId](../0-foundation/shared.md#type-decisionkindid) | `Ask` |
+| `QuestionAsked` | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `kind` [QuestionKind](#type-questionkind), `asked_by` [PartyId](channel.md#type-partyid), `addressee` [PartyId](channel.md#type-partyid), `default_option` optional [OptionLetter](#type-optionletter), `deadline` optional timestamp, `topic` optional [Name](../0-foundation/shared.md#type-name), `run_id` optional [RunId](../0-foundation/shared.md#type-runid), `control_act_id` optional [ControlActId](../0-foundation/shared.md#type-controlactid), `decision_kind` optional [DecisionKindId](../0-foundation/shared.md#type-decisionkindid) | `Ask` |
 | `QuestionWithdrawn` | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid) | `Withdraw` |
 
 ## Views
@@ -253,7 +256,7 @@ Called by: Asker.
 |---|---|---|
 | `DecisionKinds`<br/>Decision kinds | each **DecisionKind** | `decision_kind_id` [DecisionKindId](../0-foundation/shared.md#type-decisionkindid), `name` [Name](../0-foundation/shared.md#type-name), `no_default` boolean, `answer_until_default` boolean, `recommended_separate` boolean, `proof` optional [Proof](channel.md#type-proof), `state` State |
 | `OpenQuestions`<br/>Open questions of an addressee | each **Question** with `state == Open and addressee == param.addressee`<br/>asked with `addressee` [PartyId](channel.md#type-partyid) | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `asked_by` [PartyId](channel.md#type-partyid), `kind` [QuestionKind](#type-questionkind), `default_option` optional [OptionLetter](#type-optionletter), `deadline` optional timestamp |
-| `Questions`<br/>Questions | each **Question** | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `kind` [QuestionKind](#type-questionkind), `asked_by` [PartyId](channel.md#type-partyid), `addressee` [PartyId](channel.md#type-partyid), `text` [Content](../0-foundation/shared.md#type-content), `options` list of [AnswerOption](#type-answeroption), `default_option` optional [OptionLetter](#type-optionletter), `deadline` optional timestamp, `chosen` optional [OptionLetter](#type-optionletter), `answered_by` optional [PartyId](channel.md#type-partyid), `answered_via` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `topic` optional [Name](../0-foundation/shared.md#type-name), `run_id` optional [RunId](../0-foundation/shared.md#type-runid), `read_failure` optional string, `decision_kind` optional [DecisionKindId](../0-foundation/shared.md#type-decisionkindid), `state` State |
+| `Questions`<br/>Questions | each **Question** | `question_id` [QuestionId](../0-foundation/shared.md#type-questionid), `kind` [QuestionKind](#type-questionkind), `asked_by` [PartyId](channel.md#type-partyid), `addressee` [PartyId](channel.md#type-partyid), `text` [Content](../0-foundation/shared.md#type-content), `options` list of [AnswerOption](#type-answeroption), `default_option` optional [OptionLetter](#type-optionletter), `deadline` optional timestamp, `chosen` optional [OptionLetter](#type-optionletter), `answered_by` optional [PartyId](channel.md#type-partyid), `answered_via` optional [DelegationId](../0-foundation/shared.md#type-delegationid), `topic` optional [Name](../0-foundation/shared.md#type-name), `run_id` optional [RunId](../0-foundation/shared.md#type-runid), `control_act_id` optional [ControlActId](../0-foundation/shared.md#type-controlactid), `read_failure` optional string, `decision_kind` optional [DecisionKindId](../0-foundation/shared.md#type-decisionkindid), `state` State |
 
 ## Types
 

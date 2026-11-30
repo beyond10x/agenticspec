@@ -361,7 +361,7 @@ Each unit:
 | `shape` | an agent unit only: `service` (long-running, the packing's `agent`), `job` (until done, started on demand) or `scheduled` (until done, started by a clock) |
 | `replicas` | the copies that run; absent for a `job` or `scheduled` unit |
 | `code` | what runs. An agent, job or scheduled unit stays an agent: the role `agent-runtime` and its agent documents by digest, never a process command, and the pinned agent runtime as `<image>@sha256:<digest>` when the binding pins one (`runtimes.agent-runtime`) (from a local store `<image>:<tag>`, else its config id). A core or service unit runs its image as `runtime`, by the same reference: its own, its parts', or for the core unit the pinned core runtime (`runtimes.core`); a unit without one names the role `core-runtime`. A UI unit serves static files: `{kind: static, archive, digest}`, the file name of its archive in `files` and its `sha256:` |
-| `claims` | `cpu_millis`, `memory_mib`, `accelerators`, and `volumes`: one per workspace and one per runtime part with durable state ([below](#durable-state)), with its access ([below](#volume-access)), whether there is one per copy of its part, the programs outside the runtime that also write a durable state (`writers`, when its part names any), its size when the binding gives one, and its `mount`, the absolute path a part of the unit mounts it at |
+| `claims` | `cpu_millis`, `memory_mib`, `accelerators`, and `volumes`: one per workspace and one per runtime part with durable state ([below](#durable-state)), with its access ([below](#volume-access)), whether there is one per copy of its part, the programs outside the runtime that also write a durable state (`writers`, when its part names any) and those that read it (`readers`, when its part names any), its size when the binding gives one, and its `mount`, the absolute path a part of the unit mounts it at |
 | `isolation` | the highest isolation its sandboxes ask for, in agenticspec's own levels |
 | `checks` | how the target sees it start and stay up: an agent, job or scheduled unit has a `startup` check (its agent runtime checks its agent document before it runs); the core and service units answer `/ready` and `/alive` over HTTP; a model unit has a `ready` check. Each check carries the `port` the binding gives it |
 | `schedule` | a scheduled unit's cron rule: the one the binding gives (`packing.parts.<part>.schedule`), else the one that states its schedule's `every` exactly ([Packing](#packing)); absent when it has neither |
@@ -435,6 +435,27 @@ volumes:
 `agenticspec sim check` refuses `state_writers` that is not a non-empty list of texts, or that
 stands without `durable_state: true` (`setting_invalid`). Without `state_writers` the claim has no
 `writers` key.
+
+Programs outside the runtime that read the state, such as a session that follows a file in it or a
+guard that reads a record before it acts, are named the same way with `state_readers`, beside
+`durable_state: true`:
+
+```yaml
+parts:
+  flow: { block: runtime, role: workflow, durable_state: true, state_writers: [backup], state_readers: [chat-follower, post-guard] }
+```
+
+The claim names them as `readers`; its access and mount are unchanged, as the
+readers are outside the bundle's units. The claim grants a reader nothing:
+
+```yaml
+volumes:
+  - {name: flow-state, access: read_write_once, per_instance: false, writers: [backup], readers: [chat-follower, post-guard], mount: /var/lib/flow}
+```
+
+`agenticspec sim check` refuses `state_readers` that is not a non-empty list of texts, or that
+stands without `durable_state: true` (`setting_invalid`). Without `state_readers` the claim has no
+`readers` key.
 
 The bundle carries no secret value, host, provider or target name. It copies the architecture as
 written, so an address in the architecture would land in the bundle: a key `address`, `host`,

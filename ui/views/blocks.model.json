@@ -1016,6 +1016,34 @@
         "display": "Receive an event"
       }
     },
+    "agentic.channel.RecordControlAct": {
+      "input": [
+        {
+          "name": "post_id"
+        },
+        {
+          "name": "party"
+        },
+        {
+          "name": "task_id"
+        },
+        {
+          "name": "run_id"
+        },
+        {
+          "name": "decision_id"
+        },
+        {
+          "name": "asked_question"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Record a control act"
+      }
+    },
     "agentic.channel.ResumeSubscription": {
       "input": [
         {
@@ -1088,6 +1116,9 @@
         },
         {
           "name": "relays_for"
+        },
+        {
+          "name": "online_for_seconds"
         }
       ],
       "naming": {
@@ -1289,6 +1320,9 @@
         },
         {
           "name": "replaces"
+        },
+        {
+          "name": "guard_reading_id"
         }
       ],
       "naming": {
@@ -2067,6 +2101,9 @@
           "name": "ceiling_route"
         },
         {
+          "name": "sub_agent_route"
+        },
+        {
           "name": "at"
         }
       ],
@@ -2204,6 +2241,18 @@
         },
         {
           "name": "content"
+        },
+        {
+          "name": "rank"
+        },
+        {
+          "name": "editor"
+        },
+        {
+          "name": "main_thread_only"
+        },
+        {
+          "name": "needs_approval"
         }
       ],
       "naming": {
@@ -2217,6 +2266,15 @@
         },
         {
           "name": "content"
+        },
+        {
+          "name": "editor"
+        },
+        {
+          "name": "by_sub_agent"
+        },
+        {
+          "name": "approved_digest"
         }
       ],
       "naming": {
@@ -2525,6 +2583,12 @@
           "name": "outcome_names"
         },
         {
+          "name": "needs_model"
+        },
+        {
+          "name": "route_id"
+        },
+        {
           "name": "at"
         }
       ],
@@ -2586,6 +2650,9 @@
         },
         {
           "name": "run_id"
+        },
+        {
+          "name": "control_act_id"
         },
         {
           "name": "decision_kind"
@@ -3256,6 +3323,31 @@
         "display": "Read the time"
       }
     },
+    "agentic.time_source.RecordGuardReading": {
+      "input": [
+        {
+          "name": "guard_reading_id"
+        },
+        {
+          "name": "guard"
+        },
+        {
+          "name": "subject"
+        },
+        {
+          "name": "answer"
+        },
+        {
+          "name": "read_failure"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Record a guard reading"
+      }
+    },
     "agentic.time_source.RegisterTimeSource": {
       "input": [
         {
@@ -3492,6 +3584,9 @@
         },
         {
           "name": "subject_key"
+        },
+        {
+          "name": "plan"
         }
       ],
       "naming": {
@@ -3570,6 +3665,9 @@
       "input": [
         {
           "name": "firing_id"
+        },
+        {
+          "name": "reason"
         }
       ],
       "naming": {
@@ -3694,6 +3792,19 @@
         "display": "End a run"
       }
     },
+    "agentic.work.LiftModelHold": {
+      "input": [
+        {
+          "name": "model_hold_id"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Lift a model hold"
+      }
+    },
     "agentic.work.OfferAssignment": {
       "input": [
         {
@@ -3714,6 +3825,25 @@
       ],
       "naming": {
         "display": "Offer an assignment of a task to an agent revision"
+      }
+    },
+    "agentic.work.PlaceModelHold": {
+      "input": [
+        {
+          "name": "model_hold_id"
+        },
+        {
+          "name": "process_id"
+        },
+        {
+          "name": "reason"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Place a model hold on a process"
       }
     },
     "agentic.work.RecordStep": {
@@ -3762,6 +3892,9 @@
         },
         {
           "name": "person_switched_off"
+        },
+        {
+          "name": "process_id"
         },
         {
           "name": "at"
@@ -4171,6 +4304,7 @@
     "agentic.authority.Grant": {},
     "agentic.authority.Reservation": {},
     "agentic.channel.Channel": {},
+    "agentic.channel.ControlAct": {},
     "agentic.channel.EventPost": {},
     "agentic.channel.Message": {},
     "agentic.channel.Post": {},
@@ -4217,6 +4351,7 @@
     "agentic.store.Read": {},
     "agentic.store.Record": {},
     "agentic.store.Store": {},
+    "agentic.time_source.GuardReading": {},
     "agentic.time_source.TimeReading": {},
     "agentic.time_source.TimeSource": {},
     "agentic.tool.Tool": {},
@@ -4227,6 +4362,7 @@
     "agentic.trigger.Trigger": {},
     "agentic.work.Assignment": {},
     "agentic.work.Deliverable": {},
+    "agentic.work.ModelHold": {},
     "agentic.work.Run": {},
     "agentic.work.Step": {},
     "agentic.work.Task": {},
@@ -4631,6 +4767,13 @@
           "Control",
           "Screen",
           "Event"
+        ]
+      }
+    },
+    "agentic.channel.ControlAct.State": {
+      "body": {
+        "variants": [
+          "Recorded"
         ]
       }
     },
@@ -5071,6 +5214,7 @@
     "agentic.knowledge.KnowledgeScope": {
       "body": {
         "variants": [
+          "UserGlobal",
           "Organization",
           "Repository"
         ]
@@ -5576,6 +5720,22 @@
         ]
       }
     },
+    "agentic.time_source.GuardReading.State": {
+      "body": {
+        "variants": [
+          "Recorded"
+        ]
+      }
+    },
+    "agentic.time_source.ReadAnswer": {
+      "body": {
+        "variants": [
+          "Yes",
+          "No",
+          "Unreadable"
+        ]
+      }
+    },
     "agentic.time_source.TimeKind": {
       "body": {
         "variants": [
@@ -5747,6 +5907,14 @@
         "variants": [
           "Proposal",
           "Artifact"
+        ]
+      }
+    },
+    "agentic.work.ModelHold.State": {
+      "body": {
+        "variants": [
+          "Lifted",
+          "Standing"
         ]
       }
     },
@@ -5958,6 +6126,9 @@
     "agentic.channel.Channels": {
       "source": "agentic.channel.Channel"
     },
+    "agentic.channel.ControlActs": {
+      "source": "agentic.channel.ControlAct"
+    },
     "agentic.channel.EventPosts": {
       "source": "agentic.channel.EventPost"
     },
@@ -6123,6 +6294,9 @@
     "agentic.store.Stores": {
       "source": "agentic.store.Store"
     },
+    "agentic.time_source.GuardReadings": {
+      "source": "agentic.time_source.GuardReading"
+    },
     "agentic.time_source.TimeReadings": {
       "source": "agentic.time_source.TimeReading"
     },
@@ -6158,6 +6332,9 @@
     },
     "agentic.work.Deliverables": {
       "source": "agentic.work.Deliverable"
+    },
+    "agentic.work.ModelHolds": {
+      "source": "agentic.work.ModelHold"
     },
     "agentic.work.Runs": {
       "source": "agentic.work.Run"

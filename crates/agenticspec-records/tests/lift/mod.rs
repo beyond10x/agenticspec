@@ -102,7 +102,7 @@ fn a_session_lifts_into_one_task_two_runs_their_steps_a_question_and_a_message()
 
 #[test]
 fn every_lifted_row_is_declared_by_the_blocks() {
-    for name in ["lift-demo", "peer-message"] {
+    for name in ["lift-demo", "peer-message", "call-states"] {
         let l = lifted(name);
         assert!(!l.rows.is_empty());
         for (i, row) in l.rows.iter().enumerate() {
@@ -130,18 +130,20 @@ fn a_scenario_whose_given_is_the_lifted_rows_passes_the_check() {
         "when": [ { "at": "operator", "kind": "prompt", "author": "owner" } ],
     });
     assert_eq!(check(&doc, "lifted-given"), Vec::<String>::new());
+    let task = l
+        .rows
+        .iter()
+        .position(|r| r.entity == "agentic.work.Task")
+        .expect("a Task row");
     let mut broken = doc.clone();
-    broken["given"]["rows"][0]["fields"]
+    let removed = broken["given"]["rows"][task]["fields"]
         .as_object_mut()
         .unwrap()
         .remove("goal");
+    assert!(removed.is_some(), "the Task row has a goal");
     let problems = check(&broken, "lifted-given");
-    assert!(
-        problems.iter().any(|p| p.contains(
-            "given.rows.0.fields.goal: missing, agentic.work.Task requires it"
-        )),
-        "{problems:?}"
-    );
+    let want = format!("given.rows.{task}.fields.goal: missing, agentic.work.Task requires it");
+    assert!(problems.iter().any(|p| p.contains(&want)), "{problems:?}");
 }
 
 #[test]
@@ -153,7 +155,7 @@ fn a_session_without_a_claim_lifts_no_claim_and_names_it_not_observable() {
 
 #[test]
 fn two_lifts_of_one_session_write_the_same_bytes() {
-    for name in ["lift-demo", "peer-message"] {
+    for name in ["lift-demo", "peer-message", "call-states"] {
         assert_eq!(text(&lifted(name)), text(&lifted(name)));
     }
 }
@@ -167,6 +169,16 @@ fn the_rules_show_the_rows_as_a_query_module() {
     assert!(report.queries[0].starts_with("?- block_task("));
     assert_eq!(per_query(0), 1, "one task");
     assert_eq!(per_query(1), 2, "two runs");
+    for (i, rule) in [(7, "block_session"), (8, "block_turn"), (9, "block_call")] {
+        assert!(
+            report.queries[i].starts_with(&format!("?- {rule}(")),
+            "query {i}: {}",
+            report.queries[i]
+        );
+    }
+    assert_eq!(per_query(7), 2, "two sessions");
+    assert_eq!(per_query(8), 7, "seven turns");
+    assert_eq!(per_query(9), 4, "four calls");
 }
 
 #[test]
@@ -190,9 +202,202 @@ fn a_received_message_names_the_turn_that_received_it() {
     assert_eq!(m[0].fields["received_in_turn"], json!(uid("turn", turn)));
     assert_eq!(m[0].state, Some("Read"));
     assert!(
+        of(&l, "agentic.harness.Turn")
+            .iter()
+            .any(|t| json!(t.id) == m[0].fields["received_in_turn"]),
+        "the turn that received it is a written Turn row"
+    );
+    assert!(
         !m[1].fields.contains_key("received_in_turn"),
         "no turn read the last message"
     );
+}
+
+/// The id of the session row of `agent` in session `session`.
+fn session_of(session: &str, agent: &str) -> String {
+    uid("session", &format!("{session}/{agent}"))
+}
+
+/// The row of `entity` whose id is `id`.
+fn row<'a>(l: &'a Lift, entity: &str, id: &str) -> &'a BlockRow {
+    of(l, entity)
+        .into_iter()
+        .find(|r| r.id == id)
+        .unwrap_or_else(|| panic!("no {entity} row {id}"))
+}
+
+/// The node of call `call` in the fact base of fixture `name`.
+fn call_node(name: &str, call: &str) -> String {
+    let fb = sq::fact_base(&fixture(name)).unwrap();
+    let t = &fb.tables["call"];
+    let (node, id) = (t.col("node").unwrap(), t.col("id").unwrap());
+    t.rows
+        .iter()
+        .find(|r| r.vals[id].to_string() == call)
+        .map(|r| r.vals[node].to_string())
+        .unwrap_or_else(|| panic!("no call {call}"))
+}
+
+#[test]
+fn a_session_with_a_peer_message_lifts_one_session_two_turns_and_one_call() {
+    let l = lifted("peer-message");
+    assert_eq!(of(&l, "agentic.harness.HarnessSession").len(), 1);
+    assert_eq!(of(&l, "agentic.harness.Turn").len(), 2);
+    assert_eq!(of(&l, "agentic.harness.ToolCall").len(), 1);
+}
+
+#[test]
+fn every_run_and_step_names_a_written_session() {
+    let l = lifted("lift-demo");
+    let sessions: Vec<Value> = of(&l, "agentic.harness.HarnessSession")
+        .iter()
+        .map(|r| json!(r.id))
+        .collect();
+    assert_eq!(sessions.len(), 2, "the main agent and the sub-agent");
+    let named: Vec<&BlockRow> = of(&l, "agentic.work.Run")
+        .into_iter()
+        .chain(of(&l, "agentic.work.Step"))
+        .collect();
+    assert!(!named.is_empty());
+    for r in named {
+        assert!(
+            sessions.contains(&r.fields["harness_session_id"]),
+            "{} {} names no written session",
+            r.entity,
+            r.evidence
+        );
+    }
+}
+
+#[test]
+fn a_sub_agents_session_names_its_parent_and_every_lifted_session_is_ended() {
+    let l = lifted("lift-demo");
+    let main = row(
+        &l,
+        "agentic.harness.HarnessSession",
+        &session_of("lift-demo", "main"),
+    );
+    let sub = row(
+        &l,
+        "agentic.harness.HarnessSession",
+        &session_of("lift-demo", "b1"),
+    );
+    assert_eq!(main.fields["role"], json!("Main"));
+    assert_eq!(main.fields["depth"], json!(0));
+    assert!(!main.fields.contains_key("parent_session_id"));
+    assert_eq!(sub.fields["role"], json!("SubAgent"));
+    assert_eq!(sub.fields["depth"], json!(1));
+    assert_eq!(sub.fields["parent_session_id"], json!(main.id));
+    assert_eq!(sub.state, Some("Ended"));
+    assert!(
+        of(&l, "agentic.harness.HarnessSession")
+            .iter()
+            .all(|r| r.state == Some("Ended")),
+        "the fact base ends every agent at its last node"
+    );
+}
+
+#[test]
+fn a_sent_message_names_the_completed_call_that_sent_it() {
+    let l = lifted("lift-demo");
+    let sent: Vec<&BlockRow> = of(&l, "agentic.channel.Message")
+        .into_iter()
+        .filter(|m| m.state == Some("Sent"))
+        .collect();
+    assert_eq!(sent.len(), 1);
+    let t3 = call_node("lift-demo", "t3");
+    let call = of(&l, "agentic.harness.ToolCall")
+        .into_iter()
+        .find(|c| c.evidence == t3)
+        .expect("a ToolCall row of call t3");
+    assert_eq!(sent[0].fields["sent_by_call"], json!(call.id));
+    assert_eq!(call.state, Some("Completed"));
+}
+
+#[test]
+fn a_turn_carries_its_usage_context_and_session() {
+    let l = lifted("lift-demo");
+    let main = session_of("lift-demo", "main");
+    let first = of(&l, "agentic.harness.Turn")
+        .into_iter()
+        .find(|t| t.fields["harness_session_id"] == json!(main))
+        .expect("a turn of the main agent");
+    assert_eq!(
+        first.fields["usage"],
+        json!({
+            "input_tokens": 3,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 20000,
+            "output_tokens": 30
+        })
+    );
+    assert_eq!(first.fields["context_tokens"], json!(20003));
+    assert_eq!(first.fields["at"], json!("2026-11-25T09:00:05.000Z"));
+    assert_eq!(first.state, Some("Recorded"));
+    assert_eq!(first.not_recorded, ["inference_id"]);
+    assert_eq!(of(&l, "agentic.harness.Turn").len(), 7);
+    assert_eq!(of(&l, "agentic.harness.ToolCall").len(), 4);
+}
+
+#[test]
+fn a_failed_call_carries_its_verdict_decider_and_output() {
+    let l = lifted("peer-message");
+    let x1 = row(
+        &l,
+        "agentic.harness.ToolCall",
+        &uid("call", "peer-message/x1"),
+    );
+    let fb = sq::fact_base(&fixture("peer-message")).unwrap();
+    let t = &fb.tables["completed"];
+    let (call, digest) = (t.col("call").unwrap(), t.col("digest").unwrap());
+    let done = t
+        .rows
+        .iter()
+        .find(|r| r.vals[call].to_string() == "x1")
+        .map(|r| r.vals[digest].to_string())
+        .expect("x1 completed");
+    assert_eq!(x1.state, Some("Failed"));
+    assert_eq!(x1.fields["verdict"], json!("Allow"));
+    assert_eq!(x1.fields["decider"], json!("NotRecorded"));
+    assert_eq!(
+        x1.fields["output"],
+        json!({ "class": "tool_output", "length": 6, "digest": done })
+    );
+    assert_eq!(x1.fields["input"]["class"], json!("tool_input"));
+    assert_eq!(
+        x1.fields["harness_session_id"],
+        json!(session_of("peer-message", "main"))
+    );
+    assert_eq!(x1.evidence, call_node("peer-message", "x1"));
+    assert_eq!(x1.not_recorded, ["tool_id"]);
+}
+
+#[test]
+fn a_refused_call_is_denied_and_a_call_without_a_result_is_requested() {
+    let l = lifted("call-states");
+    let y1 = row(
+        &l,
+        "agentic.harness.ToolCall",
+        &uid("call", "call-states/y1"),
+    );
+    assert_eq!(y1.state, Some("Denied"));
+    assert_eq!(y1.fields["verdict"], json!("Deny"));
+    assert_eq!(y1.fields["decider"], json!("Hook"));
+    assert!(!y1.fields.contains_key("output"));
+    let y2 = row(
+        &l,
+        "agentic.harness.ToolCall",
+        &uid("call", "call-states/y2"),
+    );
+    assert_eq!(y2.state, Some("Requested"));
+    for k in ["verdict", "decider", "output"] {
+        assert!(!y2.fields.contains_key(k), "y2 has {k}");
+    }
+    assert_eq!(of(&l, "agentic.harness.HarnessSession").len(), 1);
+    assert_eq!(of(&l, "agentic.harness.Turn").len(), 2);
+    let calls = of(&l, "agentic.harness.ToolCall");
+    assert_eq!(calls.len(), 2);
+    assert!(calls.iter().all(|c| c.state != Some("Allowed")));
 }
 
 fn args(name: &str) -> DraftArgs {

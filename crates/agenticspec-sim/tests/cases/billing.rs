@@ -1,7 +1,9 @@
 //! A model's `billing`: a call is priced per token only when its model is `metered`; a model on a
-//! subscription or with no billing adds no cost per token, and its tokens are still counted.
+//! subscription or with no billing adds no cost per token, and its tokens are still counted. A
+//! model part that sets `price` is priced by it, not by its route.
 
 use super::common::{PROFILE, yaml};
+use agenticspec_sim::check::check;
 use agenticspec_sim::{Experiment, run};
 use serde_json::{Value, json};
 
@@ -35,13 +37,32 @@ links:
   - { from: worker, to: small,  carries: model_call }
 "#;
 
+/// Two metered models on one route, each priced by its own part (`price`, USD per million tokens).
+pub(super) const TWO_PRICES: &str = r#"
+format: agenticspec-architecture/1
+architecture: billing
+parts:
+  owner:  { block: principal, kind: human }
+  worker: { block: agent, count: 2 }
+  cheap:  { block: model, route: frontier, billing: metered, price: { input: 1, cache_read: 0.1, cache_write: 1.25, output: 5 } }
+  dear:   { block: model, route: frontier, billing: metered, price: { input: 10, cache_read: 1, cache_write: 12.5, output: 50 } }
+links:
+  - { from: owner,  to: worker, carries: prompt }
+  - { from: worker, to: cheap,  carries: model_call }
+  - { from: worker, to: dear,   carries: model_call }
+"#;
+
 const CLASSES: [&str; 4] = ["input", "cache_read", "cache_write", "output"];
 
-fn base(arch: &Value) -> Value {
+fn outcome(arch: &Value) -> Result<Value, String> {
     let mut profile = yaml(PROFILE);
     profile["prices"]["fast"] = json!({ "input": 1.0, "cache_read": 0.1, "cache_write": 1.25, "output": 5.0, "per": "1M_tokens_usd" });
-    let e = Experiment::from_docs(yaml(EXPERIMENT), arch.clone(), profile).unwrap();
-    run(&e, 1).unwrap()["baseline"].clone()
+    let e = Experiment::from_docs(yaml(EXPERIMENT), arch.clone(), profile)?;
+    Ok(run(&e, 1)?["baseline"].clone())
+}
+
+fn base(arch: &Value) -> Value {
+    outcome(arch).unwrap()
 }
 
 fn kpi(b: &Value, name: &str) -> f64 {
@@ -141,4 +162,74 @@ fn a_model_without_billing_is_metered_and_the_result_names_no_billing() {
     let o = base(&one);
     assert_eq!(o["per_part"]["big"]["billing"], json!("metered"));
     assert_eq!(o["per_part"]["small"]["billing"], json!("subscription"));
+}
+
+/// The cost a model part's tokens come to at `prices` (USD per million tokens, per class).
+fn priced(b: &Value, model: &str, prices: [f64; 4]) -> f64 {
+    CLASSES
+        .iter()
+        .zip(prices)
+        .map(|(c, p)| part(b, model, &format!("tokens_{c}")) * p / 1e6)
+        .sum()
+}
+
+fn near(got: f64, want: f64, what: &str) {
+    assert!(want > 0.0, "{what}: nothing to price");
+    assert!((got - want).abs() < 1e-9 * want, "{what}: {got} vs {want}");
+}
+
+const CHEAP: [f64; 4] = [1.0, 0.1, 1.25, 5.0];
+const DEAR: [f64; 4] = [10.0, 1.0, 12.5, 50.0];
+
+#[test]
+fn two_models_on_one_route_cost_what_each_part_prices() {
+    let arch = yaml(TWO_PRICES);
+    assert_eq!(check(&arch), Vec::new(), "TWO_PRICES checks clean");
+    let b = base(&arch);
+    near(
+        part(&b, "cheap", "cost_usd"),
+        priced(&b, "cheap", CHEAP),
+        "cheap",
+    );
+    near(
+        part(&b, "dear", "cost_usd"),
+        priced(&b, "dear", DEAR),
+        "dear",
+    );
+}
+
+#[test]
+fn a_part_price_needs_no_route_price_and_without_one_the_route_must_be_priced() {
+    let mut unpriced = yaml(TWO_PRICES);
+    unpriced["parts"]["dear"]["route"] = json!("unpriced");
+    let b = outcome(&unpriced).expect("a part with a price needs no route price");
+    near(
+        part(&b, "dear", "cost_usd"),
+        priced(&b, "dear", DEAR),
+        "dear",
+    );
+
+    unpriced["parts"]["dear"]
+        .as_object_mut()
+        .unwrap()
+        .remove("price");
+    let err = outcome(&unpriced).expect_err("a part without a price takes the route's");
+    assert!(
+        err.contains("route `unpriced` has no price in the profile"),
+        "{err}"
+    );
+}
+
+#[test]
+fn a_priced_model_on_a_subscription_costs_nothing_per_token() {
+    let mut sub = yaml(TWO_PRICES);
+    sub["parts"]["dear"]["billing"] = json!("subscription");
+    let b = base(&sub);
+    assert!(tokens(&b, "dear") > 0.0, "its tokens are counted");
+    assert_eq!(part(&b, "dear", "cost_usd"), 0.0);
+    near(
+        part(&b, "cheap", "cost_usd"),
+        priced(&b, "cheap", CHEAP),
+        "cheap",
+    );
 }

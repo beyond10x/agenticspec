@@ -69,6 +69,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_control_acts",
+                  "part": "alerts",
+                  "row_actions": [],
+                  "title": "Control acts",
+                  "widget": "agentic.channel.ControlActs"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_event_posts",
                   "part": "alerts",
                   "row_actions": [],
@@ -429,6 +439,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_control_acts",
+                  "part": "architect",
+                  "row_actions": [],
+                  "title": "Control acts",
+                  "widget": "agentic.channel.ControlActs"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_event_posts",
                   "part": "architect",
                   "row_actions": [],
@@ -505,6 +525,16 @@
                   "row_actions": [],
                   "title": "Deliverables",
                   "widget": "agentic.work.Deliverables"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "work_model_holds",
+                  "part": "backlog",
+                  "row_actions": [],
+                  "title": "Model holds",
+                  "widget": "agentic.work.ModelHolds"
                 },
                 {
                   "args": {
@@ -599,6 +629,16 @@
                   "row_actions": [],
                   "title": "Posts of a channel",
                   "widget": "agentic.channel.ChannelPosts"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_control_acts",
+                  "part": "board",
+                  "row_actions": [],
+                  "title": "Control acts",
+                  "widget": "agentic.channel.ControlActs"
                 },
                 {
                   "args": {
@@ -967,6 +1007,16 @@
                   "row_actions": [],
                   "title": "Deliverables",
                   "widget": "agentic.work.Deliverables"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "work_model_holds",
+                  "part": "builders",
+                  "row_actions": [],
+                  "title": "Model holds",
+                  "widget": "agentic.work.ModelHolds"
                 },
                 {
                   "args": {
@@ -1516,6 +1566,16 @@
                   "row_actions": [],
                   "title": "Deliverables",
                   "widget": "agentic.work.Deliverables"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "work_model_holds",
+                  "part": "evidence",
+                  "row_actions": [],
+                  "title": "Model holds",
+                  "widget": "agentic.work.ModelHolds"
                 },
                 {
                   "args": {
@@ -2390,6 +2450,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "work_model_holds",
+                  "part": "night",
+                  "row_actions": [],
+                  "title": "Model holds",
+                  "widget": "agentic.work.ModelHolds"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "work_runs",
                   "part": "night",
                   "row_actions": [],
@@ -2758,6 +2828,16 @@
                   "row_actions": [],
                   "title": "Channels",
                   "widget": "agentic.channel.Channels"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_control_acts",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Control acts",
+                  "widget": "agentic.channel.ControlActs"
                 },
                 {
                   "args": {
@@ -3135,6 +3215,16 @@
                   "row_actions": [],
                   "title": "Channels",
                   "widget": "agentic.channel.Channels"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_control_acts",
+                  "part": "planner",
+                  "row_actions": [],
+                  "title": "Control acts",
+                  "widget": "agentic.channel.ControlActs"
                 },
                 {
                   "args": {
@@ -4035,6 +4125,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "work_model_holds",
+                  "part": "specs",
+                  "row_actions": [],
+                  "title": "Model holds",
+                  "widget": "agentic.work.ModelHolds"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "work_runs",
                   "part": "specs",
                   "row_actions": [],
@@ -4384,6 +4484,16 @@
                   "row_actions": [],
                   "title": "Channels",
                   "widget": "agentic.channel.Channels"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_control_acts",
+                  "part": "testers",
+                  "row_actions": [],
+                  "title": "Control acts",
+                  "widget": "agentic.channel.ControlActs"
                 },
                 {
                   "args": {

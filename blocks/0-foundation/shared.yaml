@@ -50,6 +50,7 @@ types:
   - {name: agentic.shared.DeliverableId, kind: newtype, of: Uuid}
   - {name: agentic.shared.StepId, kind: newtype, of: Uuid}
   - {name: agentic.shared.ProcessId, kind: newtype, of: Uuid}
+  - {name: agentic.shared.ModelHoldId, kind: newtype, of: Uuid}
 
   # 6 governance
   - {name: agentic.shared.GrantId, kind: newtype, of: Uuid}
@@ -64,6 +65,7 @@ types:
   - {name: agentic.shared.DecisionKindId, kind: newtype, of: Uuid}
   - {name: agentic.shared.SubscriptionId, kind: newtype, of: Uuid}
   - {name: agentic.shared.PostId, kind: newtype, of: Uuid}
+  - {name: agentic.shared.ControlActId, kind: newtype, of: Uuid}
   - {name: agentic.shared.EventPostId, kind: newtype, of: Uuid}
   - {name: agentic.shared.TriggerId, kind: newtype, of: Uuid}
   - {name: agentic.shared.ScheduleId, kind: newtype, of: Uuid}

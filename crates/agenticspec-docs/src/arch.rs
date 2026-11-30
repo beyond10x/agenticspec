@@ -794,13 +794,19 @@ Its behaviour is the profile role its `role` names (`coding` when it names none)
 - **Questions.** The part a `question` link ends at answers: a principal with the delay of its kind, an agent with the \
 `answer_seconds` of its own role, whatever the part is called. An agent that acts for a principal passes questions that need the owner on to it.\n\
 - **Models.** Each model call goes to one of the model parts the agent, runtime or process part reaches over `model_call` links, drawn by the part's \
-`model_share` (a share per model part; equal shares when it gives none), and is priced by that model's `route` in the profile. \
-A route the profile does not price is refused, by name. Only a model whose `billing` is `metered`, the default, is priced per \
+`model_share` (a share per model part; equal shares when it gives none), and is priced by that model part's `price` (USD per \
+million tokens of each class), else by its `route` in the profile, so two models on one route can cost what each states. \
+A model part without `price` on a route the profile does not price is refused, by name. The search keeps a `price` fixed \
+under `optimize: all`; only a place marked in it is varied. Only a model whose `billing` is `metered`, the default, is priced per \
 token; a call to a model on a `subscription` or with `none` costs nothing per token and its tokens are still counted. When a \
 model part sets `billing`, the result names the billing of every model part beside its cost.\n\
 - **Runtimes.** A runtime part that is given runs (a `run` or `order` link, or a trigger) executes them with the profile role \
 its `role` names: `task_turns` steps a run, each lasting `turn_seconds`, each a model call when the runtime reaches a model. \
-A `question` link to a principal adds person steps, answered with the principal's delay. A runtime is not charged as a live agent.\n\
+A `question` link to a principal adds person steps, answered with the principal's delay. A runtime is not charged as a live agent. \
+A runtime whose `process` names a process part, and a process part given runs, take the process's `steps` a run instead, with the process's `role` when it names one. \
+When the process names `agent_steps` or `person_steps`, those many are agent steps (a turn with a model call) and person steps (a question over the part's `question` link, \
+which it then needs) and the rest program steps (a turn's `turn_seconds`, no model call), reported as `program_steps`; the role's step chain is not read, \
+and a defaulted question reworks a share of the agent steps only.\n\
 - **Triggers.** A trigger fires on its schedule, on a post to a shared channel, or on an event of the simulation: {}. \
 An `on_event` trigger fires on that event at any part, or only at the part its `source` names; \
 when its `source` is an event bus, on that event at every part that emits onto the bus, after the bus's `delivery_delay` (default 0). \
