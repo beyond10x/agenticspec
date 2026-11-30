@@ -664,14 +664,14 @@
     "network": {
       "document": {
         "requests": {
-          "value": 96,
+          "value": 97,
           "tolerance": 0,
-          "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
+          "decision": "batch r (R148-R152, R154-R158): the block, deployment and architecture pages gain the new commands, settings and fields, and the site one more document; decision D-r8, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 26641849,
-          "tolerance": 133209,
-          "decision": "batch o (R136-R139): the governance block pages gain decision kinds, standing grants, approver rules and delegated session control; decision D-o5, 2026-11-30: taken on default"
+          "value": 27576515,
+          "tolerance": 137883,
+          "decision": "batch r (R148-R152, R154-R158): the block, deployment and architecture pages gain the new commands, settings and fields, and the site one more document; decision D-r8, 2026-11-30: taken on default"
         }
       },
       "font": {
@@ -690,9 +690,9 @@
           "tolerance": 0
         },
         "bytes": {
-          "value": 190452,
+          "value": 193408,
           "tolerance": 1024,
-          "decision": "batch m (R130, R131, R162): the new derivation block page is one more document and script, and the catalog results carry the new KPIs; decision D-m2, 2026-11-30: taken on default A"
+          "decision": "batch r (R148-R152, R154-R158): the block, deployment and architecture pages gain the new commands, settings and fields, and the site one more document; decision D-r8, 2026-11-30: taken on default"
         }
       },
       "script": {
@@ -702,9 +702,9 @@
           "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 4366011,
-          "tolerance": 21830,
-          "decision": "batch q (R142-R144): the authority, resource and work pages gain reservations, units, wait limits and step terms; decision D-q1, 2026-11-30: taken on default"
+          "value": 4439877,
+          "tolerance": 22199,
+          "decision": "batch r (R148-R152, R154-R158): the block, deployment and architecture pages gain the new commands, settings and fields, and the site one more document; decision D-r8, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {
