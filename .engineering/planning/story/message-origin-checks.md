@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:message-origin-checks
 kind: story
-status: proposed
+status: active
 title: A message's delegation, proof and read turn are checked
 relations:
 - decomposes: epic:building-blocks
@@ -28,6 +28,8 @@ scope:
   path: crates/agenticspec-sim/tests/cases/ports-expected.yaml
 - confidence: inferred
   path: crates/agenticspec-sim/tests/cases/ports.rs
+- confidence: inferred
+  path: crates/agenticstudio/src/generated/architecture
 - confidence: cited
   path: design/architecture-runtime.md
 - confidence: inferred
@@ -35,7 +37,11 @@ scope:
 - confidence: inferred
   path: docs/blocks/0-foundation/shared.md
 - confidence: inferred
+  path: docs/blocks/1-principals/principal.md
+- confidence: inferred
   path: docs/blocks/7-collaboration/channel.md
+- confidence: inferred
+  path: docs/blocks/index.md
 - confidence: inferred
   path: docs/catalog
 - confidence: cited
@@ -50,9 +56,12 @@ scope:
   path: website/static/architectures
 - confidence: inferred
   path: website/static/catalog
-revision: 9
+- confidence: inferred
+  path: website/static/fields/coding/auto-merger.contract.yaml
+revision: 12
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:37Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T15:11:56Z", actor: "human:operator", revision: 12}
 ---
 ## Problem
 
@@ -204,8 +213,11 @@ string being what `task ports:generate` writes. `MarkReadInTurn` takes the role 
   - `task ui:derive`: `ui/views/examples/ports.json` (a copy of `blocks/ports.json`),
     `ui/views/examples/*.contract.yaml` (the protocol in `workstation` and
     `workstation-ingress`), the derived `*.ui.yaml` with their fixtures, layouts and digests.
-  - `task generate`: `ui/views/gallery/src/generated/` and
-    `ui/views/examples/app/src/{workstation,large-37}/generated/` (`scripts/check-generated.sh`).
+  - `task generate`: `ui/views/gallery/src/generated/`,
+    `ui/views/examples/app/src/{workstation,large-37}/generated/` and
+    `crates/agenticstudio/src/generated/architecture/` (`scripts/check-generated.sh`; the last
+    reads `blocks/`, and its `source_digest` covers every block file, so a channel change writes
+    it again, as commit ed5c12ec did).
   - `task operator:build`: `ui/operator/built/` and `ui/operator/built.sources.sha256`, whose
     digest reads `ui/views/gallery/src/generated` (`scripts/operator-app.sh:26`).
   - `task projections:generate`: `architectures/projections/workstation-ingress/` (the inputs and
@@ -215,22 +227,41 @@ string being what `task ports:generate` writes. `MarkReadInTurn` takes the role 
     `workstation.split`, `workstation.operator-ui`) or list channel events as feeds
     (`shared-board.local` and the like).
   - `task docs:generate`: `docs/blocks/7-collaboration/channel.md`,
-    `docs/blocks/0-foundation/shared.md`, `docs/architectures/`, `docs/catalog/`,
+    `docs/blocks/0-foundation/shared.md`, `docs/blocks/index.md` (the counts of entities,
+    commands and events), `docs/blocks/1-principals/principal.md` (the count of the channel
+    block's references to it, which `ProofCheck`'s relation to `agentic.principal.Principal`
+    raises), `docs/architectures/`, `docs/catalog/`,
     `website/static/architectures/*.contract.yaml`, `website/static/catalog/*/*.contract.yaml`,
-    `website/src/generated/`.
+    `website/static/fields/coding/auto-merger.contract.yaml` (its `ports_digest`, a digest of
+    `blocks/ports.json`), `website/src/generated/`.
   - Not `task catalog:generate`: no input of a catalog result's digest changes (no simulator
     source, no part kind or `carries` value, no setting).
 
 ## Shared surfaces
 
-`story:posting-rules` (R141) edits the same `PostMessage` and depends on this story: it reads
-`Participant.principal` and adds `pick_id`, `in_name_of` and `picked_by` after this story's
-`sender_principal`, its `own-name-not-the-callers` after `delegate-unnamed`, its `unknown-pick`
-after `unknown-delegation`, and its rule outcomes after `delegation-not-active`. In
-`blocks/ess-inputs.yaml` this story appends at the end of the list; R141 inserts after
-`scenarios/channel/queue-post-taken-once.yaml`. `story:governance-types` gap 7 (a command that
-refuses an unattested message) reads the `ProofCheck` this story adds; it does not edit these
-outcomes.
+`story:posting-rules` (R141) depends on this story (`depends_on`): this story lands first, and
+R141 rebases on it and runs its generators again on top of it. The files both touch:
+
+- `blocks/7-collaboration/channel.yaml`, `PostMessage`: R141 reads `Participant.principal` and
+  adds `pick_id`, `in_name_of` and `picked_by` after this story's `sender_principal`, its
+  `own-name-not-the-callers` after `delegate-unnamed`, its `unknown-pick` after
+  `unknown-delegation`, and its rule outcomes after `entry-too-long`, which follows this story's
+  `delegation-not-active`.
+- `blocks/ess-inputs.yaml`: this story appends at the end of the list; R141 inserts after
+  `scenarios/channel/queue-post-taken-once.yaml`.
+- `blocks/scenarios/channel/`: new files of each; R141's callers name this story's `principal:`.
+- `blocks/0-foundation/shared.yaml`: this story adds `ProofCheckId` after `ControlActId`; R141
+  adds `PostPickId` after `ProofCheckId`.
+- `CHANGELOG.md`, `## [Unreleased]`: one Added line each; this story's three `**Breaking:**`
+  entries under Changed.
+- Generated, written again by R141 after its rebase: `blocks/ports.json`, `ui/views/`,
+  `ui/operator/built/` and `ui/operator/built.sources.sha256`, `architectures/projections/`,
+  `bundles/`, `crates/agenticstudio/src/generated/architecture/`, `docs/` (`docs/blocks/`,
+  `docs/architectures/`, `docs/catalog/`) and `website/` (`website/src/generated/`,
+  `website/static/architectures/`, `website/static/catalog/`, `website/static/fields/`).
+
+`story:governance-types` gap 7 (a command that refuses an unattested message) reads the
+`ProofCheck` this story adds; it does not edit these outcomes.
 
 ## Not in this story
 
@@ -316,8 +347,9 @@ names `party`, `party_kind` and `principal` (the same id for a principal party).
     `ProofNotClaimed`.
 19. Same scenario, 9 message M2, proof `ClientRecord`: outcome `message-claims-other`, refused
     `ProofNotClaimed`.
-20. Same scenario, 10 neither message nor post: refused `ProofCheckNamesOne`.
-21. Same scenario, 11 message M1 and post P1: refused `ProofCheckNamesOne`.
+20. Same scenario, 10 neither message nor post: outcome `names-neither`, refused
+    `ProofCheckNamesOne`.
+21. Same scenario, 11 message M1 and post P1: outcome `names-both`, refused `ProofCheckNamesOne`.
 22. Same scenario, 12 message `...140f9`, never sent: refused `UnknownMessage`.
 23. Same scenario, 13 post P1, proof `Passkey`, marks `[passkey]`: outcome `checked`.
 24. Same scenario, 14 post `...140f8`, never posted, proof `Passkey`: outcome `unknown-post`,
@@ -331,8 +363,14 @@ names `party`, `party_kind` and `principal` (the same id for a principal party).
 28. The new channel protocol is read everywhere: `ports-expected.yaml` and the assertion of
     `ports.rs` (`:555-558`) hold the string `task ports:generate` writes into `blocks/ports.json`
     for `channel.message`; `design/architecture-runtime.md:82` and `docs/contract.md:103` show it;
-    and `grep -rn 'MarkDelivered MarkRead? | MarkLost'` outside `.engineering/` and `target/`
-    finds nothing.
+    and the readers of the channel block's string hold the old one nowhere: `grep -rnE
+    'MarkDelivered MarkRead\? \\?\| MarkLost' blocks bundles ui/views website docs design
+    architectures crates/agenticspec-sim/tests/cases/ports-expected.yaml` finds nothing (the
+    pattern also matches the `\|` of a markdown table cell).
+    `crates/agenticspec-sim/tests/cases/ports.rs` is left out of that grep: its unit tests `a_protocol_prints_parses_and_matches_its_traces`
+    and `the_comparison_names_each_difference_and_nothing_else` (`:280`, `:459`, `:467`) test
+    protocol code with made-up strings and keep them; its reader of the block's string,
+    `the_committed_channel_ports_may_rest_delivered_and_posted`, holds the new one (above).
 29. `CHANGELOG.md`, `## [Unreleased]`: an Added line for R140 and, under Changed, the three
     `**Breaking:**` entries of the Outcome (the credential's `principal`; `MarkRead` without
     `turn_id`; `SendMessage` and `PostMessage` refusing an unchecked delegation), each naming

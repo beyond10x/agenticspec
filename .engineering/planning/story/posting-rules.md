@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:posting-rules
 kind: story
-status: proposed
+status: active
 title: 'Posting rules per channel: a pick of the exact text, audience and in whose name'
 relations:
 - decomposes: epic:building-blocks
@@ -58,9 +58,13 @@ scope:
 - confidence: inferred
   path: docs/blocks/0-foundation/shared.md
 - confidence: inferred
+  path: docs/blocks/1-principals/principal.md
+- confidence: inferred
   path: docs/blocks/7-collaboration/channel.md
 - confidence: inferred
   path: docs/blocks/9-composition/architecture.md
+- confidence: inferred
+  path: docs/blocks/index.md
 - confidence: inferred
   path: docs/catalog
 - confidence: inferred
@@ -81,9 +85,10 @@ scope:
   path: website/static/catalog
 - confidence: inferred
   path: website/static/fields
-revision: 12
+revision: 16
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:37Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T15:11:56Z", actor: "human:operator", revision: 16}
 ---
 ## Problem
 
@@ -162,7 +167,18 @@ outcomes, in this declared order:
   `NotInThatName`;
 - `unknown-pick` after R140's `unknown-delegation`: `exists: false` via `input.pick_id`, new error
   `UnknownPick`;
-- after R140's `delegation-not-active`, before `not-subscribed`:
+- after `entry-too-long` (which follows `entry-missing`, both after R140's
+  `delegation-not-active`) and before `not-subscribed`, so the declared order runs
+  `channel-closed`, R140's `not-the-delegate` and `delegation-not-active`, `entry-missing`,
+  `entry-too-long`, the eight outcomes below, `not-subscribed`. A board post with no entry and no
+  pick on a channel whose rule requires a pick is refused `EntryKindMissing`, not `PickMissing`:
+  the board's input refusals answer before the rule's. ESS's precedence leaves this order to the
+  declaration: under the one rule (`ess/27`; the blocks are `ess/37`) `entry-missing`,
+  `entry-too-long`, these eight and `not-subscribed` all read a related row (`entry-missing` and
+  `pick-missing` an input test beside the row's predicate), so all answer at step 4 (the rows
+  around the addressed record), in declaration order. Only `unknown-pick`, an `exists: false`,
+  leads that step whatever its place, and the input-only `delegate-unnamed` and
+  `own-name-not-the-callers` answer at step 1, before every row:
   - `delegated-for-another`: `when: defined(in_name_of)`, via `input.delegation_id`, predicate
     `delegator != input.in_name_of`, `NotInThatName`;
   - `not-in-that-name`: via `input.channel_id`, `all: [defined(posting_rule),
@@ -288,15 +304,27 @@ passed on it: `agentic.channel` reads nothing of `agentic.question`.
 
 ## Shared surfaces
 
-- `blocks/7-collaboration/channel.yaml`, `PostMessage`: also edited by `story:message-origin-checks`
-  (R140), which this story depends on (`Participant.principal`, `sender_principal`, the delegation
-  outcomes). Insertion points are named under Outcome; everything else of this story is new rows.
+This story depends on `story:message-origin-checks` (R140, `depends_on`): R140 lands first, and
+this story rebases on it and runs its generators again on top of it. The files both touch:
+
+- `blocks/7-collaboration/channel.yaml`, `PostMessage`: also edited by R140
+  (`Participant.principal`, `sender_principal`, the delegation outcomes). Insertion points are
+  named under Outcome; everything else of this story is new rows.
 - `blocks/ess-inputs.yaml`: this story inserts its channel scenarios after
   `scenarios/channel/queue-post-taken-once.yaml` and its architecture scenario after
   `scenarios/architecture/implied-audience-ingress.yaml`; R140 appends at the end of the list.
-- `blocks/0-foundation/shared.yaml`: R140 adds `ProofCheckId`, this story `PostPickId`; each one
-  line after `ControlActId`, whichever lands second rebases.
-- `story:governance-types` gap 5 keeps `TakePost` and `MergeProposal`.
+- `blocks/scenarios/channel/`: new files of each; this story's callers name R140's `principal:`.
+- `blocks/0-foundation/shared.yaml`: R140 adds `ProofCheckId` after `ControlActId`; this story
+  adds `PostPickId` after `ProofCheckId`.
+- `CHANGELOG.md`, `## [Unreleased]`: one Added line each; R140's `**Breaking:**` entries under
+  Changed.
+- Generated, written again by this story after its rebase: `blocks/ports.json`, `ui/views/`,
+  `ui/operator/built/` and `ui/operator/built.sources.sha256`, `architectures/projections/`,
+  `bundles/`, `crates/agenticstudio/src/generated/architecture/`, `docs/` (`docs/blocks/`,
+  `docs/architectures/`, `docs/catalog/`) and `website/` (`website/src/generated/`,
+  `website/static/architectures/`, `website/static/catalog/`, `website/static/fields/`).
+
+`story:governance-types` gap 5 keeps `TakePost` and `MergeProposal`.
 
 ## Not in this story
 
