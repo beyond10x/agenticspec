@@ -588,7 +588,7 @@
         "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
       },
       "glance_cost.median": {
-        "value": 3,
+        "value": 2.5,
         "tolerance": 0
       },
       "glance_cost.p95": {
