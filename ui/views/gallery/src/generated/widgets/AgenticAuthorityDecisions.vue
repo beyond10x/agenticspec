@@ -23,9 +23,13 @@ const fields_rows: FieldDef[] = [
   { field: 'decided_at', label: 'Decided at', as: 'timestamp' },
   { field: 'approved_by', label: 'Approved by', as: 'badge' },
   { field: 'approval_delegation', label: 'Approval delegation', as: 'text' },
+  { field: 'approved_by_principal', label: 'Approved by principal', as: 'text' },
   { field: 'resolved_at', label: 'Resolved at', as: 'timestamp' },
   { field: 'grant_id', label: 'Grant id', as: 'text' },
   { field: 'record_id', label: 'Record id', as: 'text' },
+  { field: 'author_id', label: 'Author id', as: 'text' },
+  { field: 'approver_rule', label: 'Approver rule', as: 'badge' },
+  { field: 'named_approver', label: 'Named approver', as: 'text' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

@@ -181,6 +181,7 @@ timeline:
     input:
       decision_id: {$instance: approve-me}
       approver: Human
+      approver_principal: 00000000-0000-4000-8000-00000000a001
       tool_call_id: 00000000-0000-4000-8000-00000000d002
       at: 2026-11-28T09:00:10Z
     outcome: approved

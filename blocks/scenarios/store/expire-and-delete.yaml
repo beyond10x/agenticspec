@@ -204,7 +204,7 @@ timeline:
   - at: 2026-01-15T12:00:10Z
     command: agentic.authority.ApproveDecision
     actor: agentic.authority.Steward
-    input: {decision_id: {$instance: first}, approver: Human, record_id: {$instance: kept}, at: 2026-01-15T12:00:10Z}
+    input: {decision_id: {$instance: first}, approver: Human, approver_principal: 00000000-0000-4000-8000-0000000000a1, record_id: {$instance: kept}, at: 2026-01-15T12:00:10Z}
     outcome: approved
 
   # A second approved request deletes nothing more: the tombstone is left once.
@@ -229,7 +229,7 @@ timeline:
   - at: 2026-01-15T12:00:12Z
     command: agentic.authority.ApproveDecision
     actor: agentic.authority.Steward
-    input: {decision_id: {$instance: second}, approver: Human, record_id: {$instance: kept}, at: 2026-01-15T12:00:12Z}
+    input: {decision_id: {$instance: second}, approver: Human, approver_principal: 00000000-0000-4000-8000-0000000000a1, record_id: {$instance: kept}, at: 2026-01-15T12:00:12Z}
     outcome: approved
 
 assert:

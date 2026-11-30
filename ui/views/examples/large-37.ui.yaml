@@ -1172,9 +1172,13 @@ widgets:
           - {field: decided_at, as: timestamp}
           - {field: approved_by, as: badge}
           - approval_delegation
+          - approved_by_principal
           - {field: resolved_at, as: timestamp}
           - grant_id
           - record_id
+          - author_id
+          - {field: approver_rule, as: badge}
+          - named_approver
           - {field: state, as: badge}
   agentic.authority.Grants:
     summary: "Rows of the view agentic.authority.Grants over Grant, keyed by grant_id."
@@ -1209,6 +1213,9 @@ widgets:
           - {field: effect, as: badge}
           - {field: condition, as: json}
           - {field: excludes, as: list}
+          - {field: approver_rule, as: badge}
+          - named_approver
+          - {field: attribution, as: badge}
           - supersedes
           - {field: state, as: badge}
   agentic.authority.OpenApprovals:

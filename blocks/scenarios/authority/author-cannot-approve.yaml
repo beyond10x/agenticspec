@@ -1,0 +1,72 @@
+# An approver rule on the grant (authority.yaml, Grant.approver_rule NotAuthor): a request names
+# the author of its subject (author_id), such as the author of a change an agent asks to merge,
+# and the author does not approve it. The author's approval is refused with ApproverNotPermitted
+# and the decision still awaits approval.
+# The authority names the grant's approver rule again on the request, and the decision records it.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: author-cannot-approve
+summary: Under a grant whose approver rule is NotAuthor, an approval by the request's author is refused and the decision still awaits approval.
+
+arrange:
+  - instance: grant
+    entity: agentic.authority.Grant
+  - instance: pending
+    entity: agentic.authority.Decision
+
+timeline:
+  - at: 2026-11-30T11:00:00Z
+    command: agentic.authority.GrantAuthority
+    actor: agentic.authority.Steward
+    input:
+      grantee_kind: AgentRevision
+      grantee_id: 00000000-0000-4000-8000-0000000b39f2
+      action_class: Execute
+      act: Merge
+      scope: group-a/*
+      granted_by: 00000000-0000-4000-8000-0000000b3920
+      effect: ApprovalRequired
+      approver_rule: NotAuthor
+      excludes: []
+      at: 2026-11-30T11:00:00Z
+    outcome: granted
+    capture: {instance: grant, event: agentic.authority.GrantIssued, field: grant_id}
+
+  - at: 2026-11-30T11:00:01Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: AgentRevision
+      requester_id: 00000000-0000-4000-8000-0000000b39f2
+      action_class: Execute
+      act: Merge
+      scope: group-a/*
+      cases: [group-a/y]
+      author_id: 00000000-0000-4000-8000-0000000b3923
+      verdict: ApprovalRequired
+      decider: Rule
+      attribution: Known
+      approver_rule: NotAuthor
+      at: 2026-11-30T11:00:01Z
+    outcome: recorded
+    capture: {instance: pending, event: agentic.authority.DecisionRecorded, field: decision_id}
+
+  - at: 2026-11-30T11:00:02Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input:
+      decision_id: {$instance: pending}
+      approver: Human
+      approver_principal: 00000000-0000-4000-8000-0000000b3923
+      at: 2026-11-30T11:00:02Z
+    outcome: author-cannot-approve
+    error:
+      name: agentic.authority.ApproverNotPermitted
+      fields: {approver: Human, approver_principal: 00000000-0000-4000-8000-0000000b3923}
+    no_events: [agentic.authority.ApprovalGranted]
+
+assert:
+  - view: agentic.authority.OpenApprovals
+    contains:
+      decision_id: {$instance: pending}
