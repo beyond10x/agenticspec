@@ -22,7 +22,7 @@ scope:
   path: blocks/8-place/workspace.yaml
 - confidence: cited
   path: kpis/catalogue.yaml
-revision: 4
+revision: 5
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-27T23:44:08Z", actor: "human:operator", revision: 3}
 - {from: "proposed", to: "active", at: "2026-11-27T23:44:08Z", actor: "human:operator", revision: 4}
@@ -82,7 +82,10 @@ person actions and protocol cases. Not taken: importing Canon's `protocol/1` int
   a named error, where before no rule could say it.
 - Given a grant recorded by a principal that holds no right to grant it, recording is refused.
 - Given a decision whose relied-on grant does not cover the request, the decision is refused.
-- Given a prohibition on a scope, a request in that scope that does not name it is still refused.
+- Given a prohibition on a scope, a request in that scope that does not name it is still refused
+  (scenario `deny-dominates`, moved here from `story:standing-grants`: an active Allow for merge on
+  `group-a/*` and an active Deny for merge on `group-a/x`; a `DecideRequest` for merge on
+  `group-a/x` naming the Allow is refused).
 - Given an approval of head digest D, `MergeProposal` of a proposal at head D' ≠ D is refused, and
   with no approval at all it is refused; a post whose pick bound digest D is refused for D'.
 - Given a question of the never-default kind, it has no default and no deadline, `TakeDefault` is

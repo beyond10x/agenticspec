@@ -16,7 +16,7 @@ scope:
   path: blocks/scenarios/delegation
 - confidence: cited
   path: blocks/scenarios/harness
-revision: 3
+revision: 4
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:35Z", actor: "human:operator", revision: 2}
 ---
@@ -34,18 +34,25 @@ with a written brief. `DelegatedAction` is `[AnswerQuestions, Approve, Merge, Pu
 
 - `DelegatedAction` gains `ControlSession`, `Commit`, `Push`.
 - `DelegatedActionTaken` gains `subject` (kind and id).
+- `EndSession` and `RecordRestart` take `requested_by: PrincipalId`, the principal that asks;
+  `HarnessSessionEnded` and the restart row carry it.
 - `RecordRestart` takes `brief: Content` and `ordered_by: PrincipalId`.
-- `EndSession` and `RecordRestart` refuse a caller that is neither the session's own principal nor
-  the delegate of an active `ControlSession` delegation from it (`NotPermittedToControl`).
 
-Blocked in part by an ESS limit: a caller attribute in a related-row guard (the caller half of
-`NotPermittedToControl`; the block's note at `harness.yaml:1283-1291` names ESS-COMMAND-003 and
-ESS-COMMAND-009); routed to ESS by the owner's operator.
+Not in this story: refusing a `requested_by` that is neither the session's own principal nor the
+delegate of an active `ControlSession` delegation (`NotPermittedToControl`). It needs a caller value
+in a related-row guard, which ESS refuses today (ESS-COMMAND-003, ESS-COMMAND-009; the block's note
+at `harness.yaml:1283-1291`). It is recorded as a blocker on this story's follow-up and routed to ESS
+by the owner's operator.
 
 ## Acceptance
 
-- Scenario `control-session-under-delegation`: owner O grants delegate D `ControlSession`; D ends
-  O's session S2: `ended`, and `DelegatedActionTaken` names S2. Agent E with no such delegation
-  ends S2: refused `NotPermittedToControl`. D records a restart of S2 with a brief: the restart row
-  holds the brief and `ordered_by = O`.
-- `ess specify validate --path blocks --strict-requires` and `task check:blocks` pass.
+1. Scenario `control-session-under-delegation`, step 1: owner O grants delegate D
+   `ControlSession`; D (`requested_by: D`) ends O's session S2: the session is `ended` and
+   `HarnessSessionEnded.requested_by` is D.
+2. Same scenario, step 2: `DelegatedActionTaken` for that end names subject S2 (kind
+   `harness_session`).
+3. Same scenario, step 3: D records a restart of S2 with a brief and `ordered_by: O`: the restart row
+   holds the brief, `ordered_by = O` and `requested_by = D`.
+4. Scenario `delegated-actions-listed`: `GrantDelegation` accepts each of `ControlSession`, `Commit`
+   and `Push` as its action.
+5. `ess specify validate --path blocks --strict-requires` and `task check:blocks` pass.
