@@ -7,8 +7,11 @@
 
 import AxeBuilder from '@axe-core/playwright';
 import {existsSync} from 'node:fs';
-import {expect, test, type Frame, type Page} from '@playwright/test';
+import {expect, test as base, type Frame, type Page} from '@playwright/test';
+import {counted} from '../../ui/app/e2e/network.ts';
 import {OUT, adapter, open} from './site';
+
+const test = counted(base);
 
 const FIXTURE = `${OUT}large-37.html`;
 

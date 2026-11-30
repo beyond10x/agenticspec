@@ -4,12 +4,15 @@
 // T5), no console error, no broken internal link or anchor, and every embedded architecture
 // frame lands on the architecture it names and draws it (frames.ts).
 
-import {expect, test, type APIRequestContext, type Page} from '@playwright/test';
+import {expect, test as base, type APIRequestContext, type Page} from '@playwright/test';
+import {counted} from '../../ui/app/e2e/network.ts';
 import {settle} from './bot';
 import {expectedFail} from './debt';
 import {frameProblems, watchFrames} from './frames';
 import {overflow} from './layout';
 import {adapter, ORIGIN, open, sitemapPaths} from './site';
+
+const test = counted(base);
 
 const fetched = new Map<string, Promise<{status: number; body: string}>>();
 

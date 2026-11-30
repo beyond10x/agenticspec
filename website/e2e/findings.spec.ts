@@ -7,12 +7,15 @@
 
 import {readFileSync} from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import {expect, test, type Page} from '@playwright/test';
+import {expect, test as base, type Page} from '@playwright/test';
+import {counted} from '../../ui/app/e2e/network.ts';
 import {settle, where} from './bot';
 import {frameProblems, watchFrames} from './frames';
 import {overflow} from './layout';
 import {pagesHost} from './pages-host';
 import {adapter, open, sitemapPaths, type Viewport} from './site';
+
+const test = counted(base);
 
 const DESK = {width: 1440, height: 900};
 

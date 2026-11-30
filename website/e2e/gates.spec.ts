@@ -10,12 +10,15 @@
 // taken out with the fix.
 
 import {mkdirSync, writeFileSync} from 'node:fs';
-import {expect, test, type BrowserContext} from '@playwright/test';
+import {expect, test as base, type BrowserContext} from '@playwright/test';
+import {counted} from '../../ui/app/e2e/network.ts';
 import {Bot, settle, shiftObserver, where} from './bot';
 import {expectedFail} from './debt';
 import {axeLines, axeOnce, contract, LAYOUT_RULES} from './layout';
 import {truth, target} from './scenarios';
 import {adapter, card, OUT, open, sitePath, type Theme, type Viewport} from './site';
+
+const test = counted(base);
 
 /** Plays the card `name` in `theme` at `vp` in a new page of `context`; returns what failed, one entry per gate. */
 async function play(context: BrowserContext, name: string, vp: Viewport, theme: Theme, rules?: string[]) {

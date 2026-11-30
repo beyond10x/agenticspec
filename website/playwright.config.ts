@@ -5,7 +5,8 @@ import {defineConfig} from '@playwright/test';
 // The fast loop of ux/site/adapter.json on the built site (website/build), served by
 // `docusaurus serve` on a free port of 127.0.0.1: the gates (layout contract, axe-core, keyboard,
 // the screen-only user, the page sweep), then the ratchet against ux/site/baseline.json.
-// A test is killed at 60 s and the run at 120 s; the ten slowest tests are printed. One worker per
+// A test is killed at 60 s; on the forge the run at 120 s, locally scripts/work-count.sh bounds the
+// work of the run and ends a hung one. The ten slowest tests are printed. One worker per
 // CPU of the forge's runner (e2e/forge.json), here and on the forge; scripts/check-site.sh runs the
 // gate on that many CPUs and, through slot, holds as many slots of the pool for it, so a host with
 // more meets the 120 s at about the forge's speed.
@@ -28,7 +29,8 @@ if (!process.env.SITE_UX_STARTED) process.env.SITE_UX_STARTED = String(Date.now(
 if (port === 8471 || port === 8472) throw new Error(`port ${port} serves the human; pick another SITE_UX_PORT`);
 const origin = `http://127.0.0.1:${port}`;
 
-// The bound of the whole run: 120 s for the gate (projects gates and ratchet); 14 min for a round,
+// The bound of the whole run: 120 s for the gate (projects gates and ratchet) on the forge, none here,
+// where scripts/work-count.sh holds its work and ends it at its hang guard; 14 min for a round,
 // the projects measure and report, which play every task at five viewports and sweep every page,
 // whether SITE_UX_ROUND is set or the project is named alone (S-02, T9). Each test is still killed
 // at 60 s. The round is not given more: e2e/report.spec.ts fails it when the measure step takes
@@ -39,7 +41,7 @@ const round = !!process.env.SITE_UX_ROUND || projectArgs.some((p) => p === 'meas
 export default defineConfig({
   testDir: 'e2e',
   timeout: 60_000,
-  globalTimeout: round ? 840_000 : 120_000,
+  globalTimeout: round ? 840_000 : process.env.GITHUB_ACTIONS === 'true' ? 120_000 : 0,
   fullyParallel: true,
   workers: JSON.parse(readFileSync(`${__dirname}/e2e/forge.json`, 'utf8')).cpus,
   forbidOnly: true,

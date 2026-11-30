@@ -5,8 +5,9 @@
 # docusaurus serve on a free port: the layout contract, axe-core, the keyboard, the screen-only
 # user, the page sweep (L2, L3) and the large-graph checks on the page of a 37-part fixture, then
 # the ratchet against ux/site/baseline.json and the findings rule. Playwright ends a test at
-# 60 s and the run at 120 s, with the forge runner's workers on as many CPUs (website/e2e/forge.json),
-# for which the step holds as many slots of the pool.
+# 60 s, with the forge runner's workers on as many CPUs (website/e2e/forge.json), for which the
+# step holds as many slots of the pool. On the forge the run ends at 120 s of wall time; locally
+# the step is bounded by its work instead (scripts/work-count.sh, the `work` key of the baseline).
 #
 # Builds and tests go through slot where the host has it (scripts/pool.sh); on the forge's runner
 # they run as they are. The browser is the one of ui/app's Playwright (the same version, checked
@@ -107,14 +108,9 @@ rm -rf "../$scratch/axe"
 # The step is a job of its own in the pool holding one slot per worker (scripts/pool.sh, reserve),
 # also inside `slot task check`, so the pool does not start other jobs on the CPUs the workers use:
 # de16166 went red at 44 % CPU pressure (35 passed in 120 s) while a nested `slot --tokens` held
-# nothing. Its 120 s of wall time is Playwright's bound, here and on the forge; the time and the
-# load average are taken inside the job, on the host that ran it.
-reserve "$cpus" sh -c '
-  echo "check-site: load average $(cut -d" " -f1-3 /proc/loadavg) on $(nproc) CPUs at the start"
-  started=$(date +%s)
-  status=0
-  "$@" || status=$?
-  echo "check-site: gates and ratchet in $(($(date +%s) - started)) s of wall time, load average $(cut -d" " -f1-3 /proc/loadavg) at the end"
-  exit $status
-' check-site $on npx playwright test --project=ratchet
+# nothing. On the forge its 120 s of wall time is Playwright's bound. Locally the work counter runs
+# inside the job, on the host that ran it: it counts the work of the step, holds it against the
+# `work` key of ux/site/baseline.json, prints the wall time and the load average, and ends a hung
+# step at its hang guard.
+reserve "$cpus" sh ../scripts/work-count.sh site ../ux/site/baseline.json -- $on npx playwright test --project=ratchet
 echo "check-site: ran on ${on:-all $have CPUs}"

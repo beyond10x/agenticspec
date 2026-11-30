@@ -5,12 +5,15 @@
 // metrics are written beside A's as <scenario>+B@<viewport>.json and the ratchet does not read them.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
+import { counted } from './network.ts';
 import { Bot, settle, shiftObserver, where } from './bot.ts';
 import { open } from './harness.ts';
 import { axe, contract } from './layout.ts';
 import { measuredOnly } from './round-lib.ts';
 import { adapter, card, OUT, SCENARIOS, startOf, variants, whyNot } from './scenarios.ts';
+
+const test = counted(base);
 
 for (const { name, variant } of variants()) {
   const label = variant === 'B' ? `${name} on B` : name;
