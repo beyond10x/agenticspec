@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Breaking:** `agentic.authority.ApproveDecision` takes the required input `approver_principal`, the person or delegate who approves (R139).
 - **Breaking:** `agentic.harness.OpenSession` and `agentic.harness.SpawnSubAgent` no longer take the input `name`, and the events `SessionOpened` and `SubAgentSpawned` no longer carry it; a caller names a session with the new command `NameSession` after it opens (M27).
 - **Breaking:** `agentic.trigger.SkipFiring` takes `reason`, why the dispatcher skips the firing, and refuses a skip without one before it reads the firing (outcome `reason-missing`, error `SkipReasonMissing` naming the `firing_id`); nothing changes. A dispatcher that skipped by `firing_id` alone sends a reason too (R152).
+- A graph larger than its view opens at a readable zoom (R157). The rendered page and the architecture pages of the docs site open such a graph at the larger of Fit and 75 % (the view carries `data-open-min="0.75"`), so a part name is drawn at 10 px or more and the view pans; before, it opened at Fit, and the 37-part fixture opened near 43 %, its part names near 6 px. A graph whose Fit is above 75 % still opens whole, a graph that fits its view at its natural size; Fit, zoom and actual size stay one tool away, and until one is used a resized view opens again by the same rule.
 
 ### Fixed
 

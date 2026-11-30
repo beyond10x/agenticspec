@@ -1,6 +1,7 @@
-// The rendered page of a large architecture: the graph opens fitted, whole in its view; at its
-// natural size it is panned by keyboard; it is zoomed with tools a keyboard reaches; a small one
-// opens at its natural size; the parts table on the first screen, and a page that does
+// The rendered page of a large architecture: a graph larger than its view opens at the larger of
+// Fit and 75 %, so a part name is drawn at 10 px or more, and the view pans; Fit makes it whole;
+// at its natural size it is panned by keyboard; it is zoomed with tools a keyboard reaches; a
+// small one opens at its natural size; the parts table on the first screen, and a page that does
 // not overflow a phone. The 37-part fixture's page is rendered by scripts/check-site.sh into
 // target/site-ux/large-37.html (agenticspec sim render), from
 // crates/agenticspec-render/tests/fixtures/large-37.yaml; the other pages are the site's own.
@@ -9,7 +10,7 @@ import AxeBuilder from '@axe-core/playwright';
 import {existsSync} from 'node:fs';
 import {expect, test as base, type Frame, type Page} from '@playwright/test';
 import {counted} from '../../ui/app/e2e/network.ts';
-import {OUT, adapter, open} from './site';
+import {OUT, ROOT, adapter, open} from './site';
 
 const test = counted(base);
 
@@ -63,16 +64,58 @@ async function whole(page: Page | Frame): Promise<{inside: boolean; fill: number
   });
 }
 
-test('the 37-part graph opens fitted: whole in its view, the zoom tools shown', async ({page}) => {
+test('the 37-part graph opens at 75 %: a part name readable, the view pans, Fit makes it whole', async ({page}) => {
   await fixture(page, 1280, 800);
+  await expect(page.locator('.zoom-level')).toHaveText('75 %');
   const g = await graph(page);
   expect(g.natural).toBeGreaterThan(g.view);
-  expect(g.drawn).toBeLessThan(g.natural);
+  expect(g.name, 'a part name is drawn at 10 px or more').toBeGreaterThanOrEqual(10);
+  expect(Math.abs(g.drawn - 0.75 * g.natural)).toBeLessThan(1);
+  await expect(page.locator('.graph-tools')).toBeVisible();
+  await expect(page.locator('.graph-view')).toHaveAttribute('tabindex', '0');
+  await page.getByRole('button', {name: 'Fit the whole graph'}).click();
   const w = await whole(page);
   expect(w.inside, 'the whole graph is in its view').toBe(true);
   expect(w.fill).toBeGreaterThan(0.9);
-  await expect(page.locator('.graph-tools')).toBeVisible();
-  await expect(page.locator('.zoom-level')).not.toHaveText('100 %');
+  await expect(page.locator('.zoom-level')).not.toHaveText('75 %');
+});
+
+// The site's workstation page (1002 x 614 at its natural size), opened as a file: at 1280 x 800
+// its view has 840 px of room, Fit is 0.838, above the floor of 0.75; at 1120 x 800 the room is
+// 680 px, Fit 0.679, below it.
+const WORKSTATION = `${ROOT}website/static/architectures/workstation.html`;
+
+async function workstation(page: Page, width: number, height: number): Promise<void> {
+  await page.setViewportSize({width, height});
+  await page.goto(`file://${WORKSTATION}?theme=light`, {waitUntil: 'load'});
+}
+
+test('a graph whose Fit is above 75 % opens at Fit, whole in its view', async ({page}) => {
+  await workstation(page, 1280, 800);
+  await expect(page.locator('.zoom-level')).toHaveText('84 %');
+  const g = await graph(page);
+  expect(g.natural).toBeGreaterThan(g.view);
+  expect(g.drawn / g.natural).toBeGreaterThan(0.75);
+  const w = await whole(page);
+  expect(w.inside, 'the whole graph is in its view').toBe(true);
+  expect(w.fill).toBeGreaterThan(0.9);
+});
+
+test('until a zoom tool is used, a resized view opens again by the same rule', async ({page}) => {
+  await workstation(page, 1280, 800);
+  await expect(page.locator('.zoom-level')).toHaveText('84 %');
+  await page.setViewportSize({width: 1120, height: 800});
+  await expect(page.locator('.zoom-level')).toHaveText('75 %');
+  const g = await graph(page);
+  expect(Math.abs(g.drawn - 0.75 * g.natural)).toBeLessThan(1);
+  expect(g.drawn, 'wider than its view').toBeGreaterThan(g.view);
+  await expect(page.locator('.graph-view')).toHaveAttribute('tabindex', '0');
+  await page.setViewportSize({width: 1280, height: 800});
+  await expect(page.locator('.zoom-level')).toHaveText('84 %');
+  const w = await whole(page);
+  expect(w.inside, 'the whole graph is in its view again').toBe(true);
+  expect(w.fill).toBeGreaterThan(0.9);
+  expect((await graph(page)).drawn / g.natural).toBeGreaterThan(0.75);
 });
 
 test('at actual size the 37-part graph is drawn at its natural size and pans to its last part', async ({page}) => {
