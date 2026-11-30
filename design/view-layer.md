@@ -118,7 +118,8 @@ presentation. It may hold: `order` of parts and panels, `labels` (by part path, 
 `hide` (panels, columns, actions), `groups` (display groups on the overview, labels only), and
 `home`. It never holds a read, a filter, a field list or a command. When an entry names a part,
 panel or column that does not exist, the derivation refuses it and names the entry's node path.
-The derivation applies the key, so every packaging of the UI shows it (D8). The key of a nested
+`sim check` refuses a display group naming a part its document does not have too
+(`view_group_unknown_part`), so a typo there is caught before any UI is derived. The derivation applies the key, so every packaging of the UI shows it (D8). The key of a nested
 document applies on that document's page. The key has no format of its own: the
 `agenticspec-architecture/1` reference documents it.
 

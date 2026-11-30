@@ -942,8 +942,9 @@ a page per part with the panels of every block it uses, and a live channel per l
 `--contract` adds the actions of the architecture's contract and the domains its ports use; `--check` compares instead of writing. \
 The command runs in any directory: the building blocks, their panels and the port catalogue are built into the binary, \
 and `--root <checkout>` reads them from a checkout of agenticspec instead. \
-The key is read by the derivation only: the simulator, the check and the digest of a catalog result ignore it, \
-so a label edit changes no result.\n\n\
+The simulator and the digest of a catalog result ignore the key, so a label edit changes no result. \
+`agenticspec sim check` reads only its groups: it refuses a group that names a part the group's document does not have \
+(`view_group_unknown_part`, naming the group and the part), and leaves the rest of the key to the derivation.\n\n\
 - `home`: the page the UI opens on: `overview`, or a part's name\n\
 - `order.parts`: the parts shown first in the parts table and the navigation, in this order; the rest follow nested architectures first, then by block, then by name\n\
 - `order.panels.<part>`: the panels shown first on that part's page, by view name, such as `agentic.harness.Turns`\n\
@@ -953,7 +954,8 @@ so a label edit changes no result.\n\n\
 - `hide.panels`: panels not shown, by view name\n\
 - `hide.columns.<table>`: columns of the `parts` or `reach` table not shown\n\
 - `hide.actions`: actions not shown, by name, such as `reject_decision`\n\
-- `groups`: navigation groups, each a `name`, a `label` and its `parts`; a label only, the parts stay where they are\n\n\
+- `groups`: navigation groups, each a `name`, a `label` and its `parts`; a label only, the parts stay where they are. \
+A group names parts of its own document: a nested architecture by the name of its part, not the parts inside it\n\n\
 An entry that names a part, panel, column or action the document does not have, or that holds a read, a filter, a field list or a command, \
 is refused with its path, such as `view/labels/parts/nope`. A panel's own columns are labelled by its block, since every architecture shows the same panel. \
 The key of a nested document applies on that document's pages.\n";

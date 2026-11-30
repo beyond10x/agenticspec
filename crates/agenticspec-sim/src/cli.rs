@@ -108,13 +108,24 @@ fn refuse_reserved(arch: &Value) -> Result<(), Refusal> {
     Err(refused("architecture_refused", names.join("; ")))
 }
 
+/// The refusals of the display groups of the `view:` keys of `arch` (resolved, not flattened:
+/// a group names the parts of its own document), as the error of a command.
+fn refuse_view_groups(arch: &Value) -> Result<(), Refusal> {
+    let refusals = crate::check::view_groups(arch);
+    if refusals.is_empty() {
+        return Ok(());
+    }
+    let names: Vec<String> = refusals.iter().map(ToString::to_string).collect();
+    Err(refused("architecture_refused", names.join("; ")))
+}
+
 /// `sim check <architecture> [--ports <file>] [--kpis <file>]`: the architecture with its
 /// counts, the KPIs of the architecture as a whole (`whole.rs`) and its nested architectures,
 /// or every refusal of the check. The references are resolved first; the check and the KPIs
 /// then read the document flattened. Every document is checked for the reserved names of the
-/// default control plane; a document with `ingress:` is checked against the ports file and the
-/// KPI catalogue too. Without `ingress:` it has the two default ingresses, which the check never
-/// refuses.
+/// default control plane and for display groups of its `view:` keys that name no part; a
+/// document with `ingress:` is checked against the ports file and the KPI catalogue too. Without
+/// `ingress:` it has the two default ingresses, which the check never refuses.
 pub fn check_with(o: &CheckOptions) -> Result<Value, Refusal> {
     let arch = load_nested(o.architecture)?;
     let flat = nest::flatten(&arch);
@@ -132,6 +143,7 @@ pub fn check_with(o: &CheckOptions) -> Result<Value, Refusal> {
 /// refusal of a reserved name or of its `ingress:`.
 fn accepted(arch: &Value, flat: &Value, o: &CheckOptions) -> Result<Value, Refusal> {
     refuse_reserved(flat)?;
+    refuse_view_groups(arch)?;
     let kpis: serde_json::Map<String, Value> = crate::whole::measure(flat)
         .into_iter()
         .map(|(k, v)| (k.to_string(), crate::doc::number(v)))
