@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:presence-and-control-acts
 kind: story
-status: proposed
+status: active
 title: A subscription's online window, stored, and a control act joined to what it produced
 relations:
 - decomposes: epic:building-blocks
@@ -25,9 +25,10 @@ scope:
   path: docs/blocks/7-collaboration/question.md
 - confidence: inferred
   path: ui/views
-revision: 11
+revision: 13
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:41Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T10:30:47Z", actor: "human:operator", revision: 13}
 ---
 ## Problem
 
@@ -200,6 +201,6 @@ distribution `Topic`, ordered true, may_lose false (channel Q, captured).
 22. At the end of `click-joins-run`: the `ControlActs` view contains a row with
     `control_act_id` A and `asked_question: true`.
 23. At the end of `click-joins-run`: the `Questions` view contains a row with `control_act_id` A.
-24. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires` and
+24. `task check:blocks`, `task check:ports` and `task check:generated` pass (it runs `ess specify validate --path blocks --strict-requires` and
     `task check:layers`), with the existing channel and question scenarios unchanged.
 25. The test step: no test over 60 s, the step within 120 s.

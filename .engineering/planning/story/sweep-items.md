@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:sweep-items
 kind: story
-status: proposed
+status: active
 title: 'A firing''s plan and a skip''s reason: the firings of one tick are a sweep'
 relations:
 - decomposes: epic:building-blocks
@@ -27,9 +27,10 @@ scope:
   path: docs/blocks/7-collaboration/trigger.md
 - confidence: inferred
   path: ui/views
-revision: 10
+revision: 12
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:42Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T10:30:48Z", actor: "human:operator", revision: 12}
 ---
 ## Problem
 
@@ -162,18 +163,18 @@ checked and enabled, on 2026-11-27 from 09:00:00Z, next fire at 2026-11-28T01:00
     at 2026-11-29T02:00:00Z `FireTrigger` `...08e3` on K, tick 2026-11-29T02:00:00Z, plan `merge`;
     15 `RecordStart` `...08e3` on K, harness_session_id `00000000-0000-4000-8000-0000000008c1`; 16
     at 2026-11-30T02:00:00Z `FireTrigger` `...08e4` on K, tick 2026-11-30T02:00:00Z, plan
-    `rebase`. Step 13, Q at its limit: outcome `queued`.
+    `nightly`. Step 13, Q at its limit: outcome `queued`.
 14. Same scenario, step 13: event `TriggerFired` with `plan: fix`.
 15. Same scenario, step 16, K at its limit: outcome `skipped`.
-16. Same scenario, step 16: event `TriggerFired` with `plan: rebase`.
+16. Same scenario, step 16: event `TriggerFired` with `plan: nightly`.
 17. At the end of `plan-on-queued-and-skipped`: the `Firings` row of `...08e2` has `plan: fix`.
 18. At the end of `plan-on-queued-and-skipped`: the `Firings` row of `...08e4` has
-    `plan: rebase`.
+    `plan: nightly`.
 19. At the end of `plan-on-queued-and-skipped`: the `Firings` row of `...08e4` has
     `state: Skipped`.
 20. Scenario `same-subject-each-policy`, its `SkipFiring` of
     `00000000-0000-4000-8000-000000000772` with reason `subject already running`: outcome
     `skipped`.
-21. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`),
+21. `task check:blocks`, `task check:ports` and `task check:generated` pass (it runs `ess specify validate --path blocks --strict-requires`),
     with the other trigger scenarios unchanged.
 22. The test step: no test over 60 s, the step within 120 s.
