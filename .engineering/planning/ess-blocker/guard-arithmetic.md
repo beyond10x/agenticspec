@@ -7,6 +7,7 @@ title: ESS guards add no two stored values, sum no rows and compare no now with 
 relations:
 - blocks: story:budget-reservations
 - blocks: story:claim-units-and-wait
+- blocks: story:presence-and-control-acts
 revision: 2
 ---
 ## What is blocked

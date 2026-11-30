@@ -6,6 +6,7 @@ status: open
 title: ESS reads one related row in a command that addresses a subject
 relations:
 - blocks: story:proposal-terms
+- blocks: story:route-needs-and-model-rank
 revision: 1
 ---
 ## What is blocked
