@@ -977,7 +977,7 @@
       }
     },
     {
-      "at": "99s",
+      "at": "102s",
       "event": "agentic.workspace.WorkspaceRemoved",
       "payload": {
         "archive": "00000000-0000-4000-8000-ad68d5e40000",

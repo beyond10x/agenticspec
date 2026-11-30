@@ -77,7 +77,7 @@ architecture:
   sha256: sha256:b70807a8341d44d3cec3f862bdc46e7d57c610d6aa29f37f3199c2a0b167491b
 nested: {}
 contract:
-  digest: sha256:2b5948ad564144a15deae6d985425bc033a3c7a6bdcb27d0c4e9be2c0d17618a
+  digest: sha256:3fc242329704fd8e01324b3dd391b4d087fc80912c456cd8833434d3b28e110f
   document:
     architecture: shared-board
     border: []
@@ -164,6 +164,8 @@ contract:
         name: agentic.harness.HarnessSessions
       - kind: view
         name: agentic.harness.Harnesses
+      - kind: view
+        name: agentic.harness.ModelPolicies
       - kind: view
         name: agentic.harness.PermissionModes
       - kind: view
@@ -279,11 +281,17 @@ contract:
       - kind: feed
         name: agentic.harness.HarnessRetired
       - kind: feed
+        name: agentic.harness.ModelPolicyRegistered
+      - kind: feed
         name: agentic.harness.PermissionModeRegistered
       - kind: feed
         name: agentic.harness.PermissionModeRetired
       - kind: feed
+        name: agentic.harness.RouteRequested
+      - kind: feed
         name: agentic.harness.SessionEnded
+      - kind: feed
+        name: agentic.harness.SessionNamed
       - kind: feed
         name: agentic.harness.SessionOpened
       - kind: feed
@@ -402,6 +410,8 @@ contract:
         name: agentic.workspace.ProposalSuperseded
       - kind: feed
         name: agentic.workspace.WorkspaceCreated
+      - kind: feed
+        name: agentic.workspace.WorkspaceRemoved
     invariants:
     - link: owner -> board carries message
       port: channel.post
@@ -480,7 +490,7 @@ contract:
     - instances: 8
       part: team
       port: harness.session
-      protocol: (OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession
+      protocol: (OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession
       settings:
         harness: coding
     - instances: 8
@@ -510,7 +520,7 @@ contract:
       protocol: Propose (MergeProposal | RejectProposal | SupersedeProposal)
       settings:
         sharing: exclusive
-    ports_digest: 79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a
+    ports_digest: 9c4622e9427660bebfa55c511300e40d4e27de9d940d6b4bb94bf6ac2f07c4c4
 binding:
   digest: sha256:b709a7de99fbb1d9d3343afdc2e9b8aee0a84caae8524bcbcdd5ff5d785d47dc
   document:
@@ -747,4 +757,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:dd00990e39f802f5a24b24db90d1104fe0beac7c39e71095d895e765672d285f
+digest: sha256:dbd5d01cfa36bc2eb6592f9fb93caf9c2b9426752aef09d9d88965a3d4004f1b

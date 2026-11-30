@@ -6,7 +6,7 @@ format: agenticspec-streams/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:0886b604a8a65d368e9ba42c5b99438335d0aad30298fc8bbf3c487454cbd026
+  source_digest: sha256:2681fc5157106ba2ef7d1461ce75b0d21ad5448b93c38fce0c40a37b8d428a7e
 ingress:
   architecture: workstation-ingress
   audience: admin
@@ -56,9 +56,12 @@ streams:
     - agentic.harness.ContextCompacted
     - agentic.harness.HarnessRegistered
     - agentic.harness.HarnessRetired
+    - agentic.harness.ModelPolicyRegistered
     - agentic.harness.PermissionModeRegistered
     - agentic.harness.PermissionModeRetired
+    - agentic.harness.RouteRequested
     - agentic.harness.SessionEnded
+    - agentic.harness.SessionNamed
     - agentic.harness.SessionOpened
     - agentic.harness.SessionRestarted
     - agentic.harness.SubAgentSpawned
@@ -104,3 +107,4 @@ streams:
     - agentic.workspace.ProposalRejected
     - agentic.workspace.ProposalSuperseded
     - agentic.workspace.WorkspaceCreated
+    - agentic.workspace.WorkspaceRemoved

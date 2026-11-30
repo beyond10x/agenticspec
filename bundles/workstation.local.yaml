@@ -120,7 +120,7 @@ architecture:
   sha256: sha256:9f48c790a19597559396e9cb96d13e753d6d7b427c48eaf6bd9a91cd49fdfe99
 nested: {}
 contract:
-  digest: sha256:f8cd965bb7bbd4fee2ce27619b23572f7f667a67eeb0c91f074e698b85777f2b
+  digest: sha256:af72895845521698981b06bf6f15914f49902a798a771c952121904e36bf026b
   document:
     architecture: workstation
     border:
@@ -208,6 +208,8 @@ contract:
         name: agentic.harness.HarnessSessions
       - kind: view
         name: agentic.harness.Harnesses
+      - kind: view
+        name: agentic.harness.ModelPolicies
       - kind: view
         name: agentic.harness.PermissionModes
       - kind: view
@@ -313,11 +315,17 @@ contract:
       - kind: feed
         name: agentic.harness.HarnessRetired
       - kind: feed
+        name: agentic.harness.ModelPolicyRegistered
+      - kind: feed
         name: agentic.harness.PermissionModeRegistered
       - kind: feed
         name: agentic.harness.PermissionModeRetired
       - kind: feed
+        name: agentic.harness.RouteRequested
+      - kind: feed
         name: agentic.harness.SessionEnded
+      - kind: feed
+        name: agentic.harness.SessionNamed
       - kind: feed
         name: agentic.harness.SessionOpened
       - kind: feed
@@ -408,6 +416,8 @@ contract:
         name: agentic.workspace.ProposalSuperseded
       - kind: feed
         name: agentic.workspace.WorkspaceCreated
+      - kind: feed
+        name: agentic.workspace.WorkspaceRemoved
     invariants:
     - link: owner -> operator carries prompt over chat
       port: channel.message
@@ -475,7 +485,7 @@ contract:
     - instances: 1
       part: operator
       port: harness.session
-      protocol: (OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession
+      protocol: (OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession
       settings:
         acts_for: owner
         harness: coding
@@ -516,7 +526,7 @@ contract:
     - instances: 12
       part: worker
       port: harness.session
-      protocol: (OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession
+      protocol: (OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession
       settings:
         harness: coding
     - instances: 12
@@ -534,7 +544,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: 79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a
+    ports_digest: 9c4622e9427660bebfa55c511300e40d4e27de9d940d6b4bb94bf6ac2f07c4c4
 binding:
   digest: sha256:5de7a02b01eeac21eca86454dc3a9b682121fefa02bd1d8d6e9e7411915bb50a
   document:
@@ -786,4 +796,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:6207386a5584c54d52f3730af85a453cd9421dfda964faa7bd615ffad32d343b
+digest: sha256:a12116538d304ea47b219b960bb2d9ca724208b6b166b34ea2d6b61e058d7237
