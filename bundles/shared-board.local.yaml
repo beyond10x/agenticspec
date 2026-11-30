@@ -77,7 +77,7 @@ architecture:
   sha256: sha256:b70807a8341d44d3cec3f862bdc46e7d57c610d6aa29f37f3199c2a0b167491b
 nested: {}
 contract:
-  digest: sha256:3fc242329704fd8e01324b3dd391b4d087fc80912c456cd8833434d3b28e110f
+  digest: sha256:17f01f5ad2c6a3b2ae739e9f2f4aa1f0e63de3123b65312fc00adfd035f3e1c0
   document:
     architecture: shared-board
     border: []
@@ -355,6 +355,8 @@ contract:
       - kind: feed
         name: agentic.resource.ClaimReleased
       - kind: feed
+        name: agentic.resource.ClaimWaitExpired
+      - kind: feed
         name: agentic.resource.ClaimWithdrawn
       - kind: feed
         name: agentic.resource.PoolCreated
@@ -450,7 +452,7 @@ contract:
     - instances: 1
       part: builds
       port: resource.claim
-      protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
+      protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings:
         capacity: 16
         job_limit: 10m
@@ -506,7 +508,7 @@ contract:
     - instances: 8
       part: team
       port: resource.claim
-      protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
+      protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
     - instances: 8
       part: tree
@@ -520,7 +522,7 @@ contract:
       protocol: Propose (MergeProposal | RejectProposal | SupersedeProposal)
       settings:
         sharing: exclusive
-    ports_digest: 9c4622e9427660bebfa55c511300e40d4e27de9d940d6b4bb94bf6ac2f07c4c4
+    ports_digest: 7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f
 binding:
   digest: sha256:b709a7de99fbb1d9d3343afdc2e9b8aee0a84caae8524bcbcdd5ff5d785d47dc
   document:
@@ -757,4 +759,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:dbd5d01cfa36bc2eb6592f9fb93caf9c2b9426752aef09d9d88965a3d4004f1b
+digest: sha256:9320ac29273e356a6d427d09bd138ef378ffc9f2bfbce0815a4ffa57940f3379

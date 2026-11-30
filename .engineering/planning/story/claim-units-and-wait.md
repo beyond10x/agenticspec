@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:claim-units-and-wait
 kind: story
-status: active
+status: implemented
 title: A claim holds several units, names its run and gives up after a wait limit
 relations:
 - decomposes: epic:building-blocks
@@ -21,10 +21,11 @@ scope:
   path: docs/blocks/8-place/resource.md
 - confidence: inferred
   path: ui/views
-revision: 10
+revision: 11
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:38Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T06:20:49Z", actor: "human:operator", revision: 10}
+- {from: "active", to: "implemented", at: "2026-11-30T10:05:42Z", actor: "human:operator", revision: 11, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

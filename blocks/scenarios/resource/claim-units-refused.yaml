@@ -1,0 +1,88 @@
+# A grant names the claim's units, and a claim of more units than are free waits (R143). Claim A
+# holds three of four units; claim B of two units is queued. A grant of B naming one unit is
+# refused as UnitsMismatch; a grant of B naming its two units is refused as TooFewFreeUnits, since
+# one unit is free, and B stays queued. The pool is not full, so PoolFull does not answer.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: claim-units-refused
+summary: A grant that names other units than the claim's, or needs more units than are free, is refused.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+  - instance: a
+    entity: agentic.resource.Claim
+  - instance: b
+    entity: agentic.resource.Claim
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: build-slots, kind: BuildSlots, capacity: 4}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600, units: 3}
+    outcome: queued
+    capture: {instance: a, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: a}
+      held_until: 2026-12-01T09:10:02Z
+      units: 3
+    outcome: granted
+
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a2}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600, units: 2}
+    outcome: queued
+    capture: {instance: b, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: b}
+      held_until: 2026-12-01T09:10:04Z
+      units: 1
+    outcome: units-mismatch
+    error:
+      name: agentic.resource.UnitsMismatch
+    no_events: [agentic.resource.ClaimGranted]
+
+  - at: 2026-12-01T09:00:05Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: b}
+      held_until: 2026-12-01T09:10:05Z
+      units: 2
+    outcome: too-few-free-units
+    error:
+      name: agentic.resource.TooFewFreeUnits
+    no_events: [agentic.resource.ClaimGranted]
+
+assert:
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: b}
+      units: 2
+      state: Queued
+  - view: agentic.resource.Pools
+    contains:
+      pool_id: {$instance: pool}
+      held: 3
+      free: 1

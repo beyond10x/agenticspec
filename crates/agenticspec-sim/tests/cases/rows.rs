@@ -77,7 +77,7 @@ fn the_block_files_built_in_are_every_block_file_as_it_is() {
 fn a_given_row_with_its_fields_or_their_absence_named_passes_the_check() {
     let dir = scratch("rows-ok");
     let rows = format!(
-        "    - {{ entity: agentic.resource.Claim, id: {CLAIM}, state: Held, evidence: \"s#4\",\n        fields: {{ holder: {HOLDER}, time_limit_seconds: 600, queued_at: \"2026-11-25T09:00:00.000Z\" }},\n        not_recorded: [pool_id] }}\n    - {{ entity: agentic.resource.Pool, id: {POOL}, not_recorded: [name, kind, capacity, held] }}\n"
+        "    - {{ entity: agentic.resource.Claim, id: {CLAIM}, state: Held, evidence: \"s#4\",\n        fields: {{ holder: {HOLDER}, time_limit_seconds: 600, units: 1, queued_at: \"2026-11-25T09:00:00.000Z\" }},\n        not_recorded: [pool_id] }}\n    - {{ entity: agentic.resource.Pool, id: {POOL}, not_recorded: [name, kind, capacity, held, free] }}\n"
     );
     let path = with_rows(&dir, "rows-ok", &rows);
     let r = cli::scenario("check", &path, None).unwrap();

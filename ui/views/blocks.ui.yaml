@@ -208,11 +208,15 @@ channels:
         - agentic.authority.ApprovalRejected
         - agentic.authority.BudgetExhausted
         - agentic.authority.BudgetOpened
+        - agentic.authority.BudgetOverran
         - agentic.authority.BudgetReset
         - agentic.authority.DecisionRecorded
         - agentic.authority.GrantIssued
         - agentic.authority.GrantRevoked
+        - agentic.authority.ReservationBooked
+        - agentic.authority.ReservationReleased
         - agentic.authority.SpendRecorded
+        - agentic.authority.SpendReserved
     direction: server_to_client
     delivery: every_event
     resume: from_last_seen
@@ -294,6 +298,7 @@ channels:
         - agentic.resource.ClaimKilled
         - agentic.resource.ClaimQueued
         - agentic.resource.ClaimReleased
+        - agentic.resource.ClaimWaitExpired
         - agentic.resource.ClaimWithdrawn
         - agentic.resource.PoolCreated
     direction: server_to_client
@@ -1443,6 +1448,8 @@ widgets:
           - route_id
           - process_id
           - outcome_name
+          - {field: end_cause, as: badge}
+          - failed_step
           - {field: state, as: badge}
   agentic.work.Steps:
     summary: "Rows of the view agentic.work.Steps over Step, keyed by step_id."
@@ -1473,6 +1480,13 @@ widgets:
           - {field: recorded_at, as: timestamp}
           - person_required
           - decided_by
+          - {field: effect, as: badge}
+          - result_name
+          - {field: exit_code, as: number}
+          - timed_out
+          - {field: started_at, as: timestamp}
+          - {field: person_switch, as: badge}
+          - person_switched_off
           - {field: state, as: badge}
   agentic.work.Tasks:
     summary: "Rows of the view agentic.work.Tasks over Task, keyed by task_id."
@@ -1521,6 +1535,7 @@ widgets:
           on:
             - agentic.authority.BudgetExhausted
             - agentic.authority.BudgetOpened
+            - agentic.authority.BudgetOverran
             - agentic.authority.BudgetReset
             - agentic.authority.SpendRecorded
           effect: refetch
@@ -1534,6 +1549,10 @@ widgets:
           - {field: window_start, as: timestamp}
           - {field: limit, as: number}
           - {field: spent, as: number}
+          - timezone
+          - parent
+          - enforced_by
+          - {field: overrun_total, as: number}
           - {field: state, as: badge}
   agentic.authority.Decisions:
     summary: "Rows of the view agentic.authority.Decisions over Decision, keyed by decision_id."
@@ -1647,6 +1666,37 @@ widgets:
           - delegation
           - {field: decided_at, as: timestamp}
           - record_id
+  agentic.authority.Reservations:
+    summary: "Rows of the view agentic.authority.Reservations over Reservation, keyed by reservation_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.authority.Reservations, key: reservation_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.authority.ReservationBooked
+            - agentic.authority.ReservationReleased
+            - agentic.authority.SpendReserved
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - reservation_id
+          - budget_id
+          - step
+          - {field: reserved, as: number}
+          - {field: booked, as: number}
+          - {field: basis, as: badge}
+          - {field: reserved_at, as: timestamp}
+          - {field: ended_at, as: timestamp}
+          - {field: state, as: badge}
   agentic.channel.ChannelEvents:
     summary: "Rows of the view agentic.channel.ChannelEvents over EventPost, keyed by event_post_id."
     params:
@@ -2314,6 +2364,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.resource.ClaimQueued
+            - agentic.resource.ClaimWaitExpired
             - agentic.resource.ClaimWithdrawn
           effect: refetch
           coalesce: 1s
@@ -2322,7 +2373,9 @@ widgets:
           - pool_id
           - holder
           - {field: time_limit_seconds, as: number}
+          - {field: units, as: number}
           - {field: held_until, as: timestamp}
+          - {field: wait_until, as: timestamp}
           - {field: queued_at, as: timestamp}
           - run_id
           - step_id
@@ -2356,6 +2409,7 @@ widgets:
           - {field: kind, as: badge}
           - {field: capacity, as: number}
           - {field: held, as: number}
+          - {field: free, as: number}
           - {field: state, as: badge}
   agentic.resource.Queue:
     summary: "Rows of the view agentic.resource.Queue over Claim, keyed by claim_id."
@@ -2375,6 +2429,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.resource.ClaimQueued
+            - agentic.resource.ClaimWaitExpired
             - agentic.resource.ClaimWithdrawn
           effect: refetch
           coalesce: 1s
@@ -3512,6 +3567,10 @@ pages:
       - name: open_approvals
         title: Open approvals
         component: agentic.authority.OpenApprovals
+        args: {channel: authority}
+      - name: reservations
+        title: Reservations
+        component: agentic.authority.Reservations
         args: {channel: authority}
   channel:
     kind: gallery

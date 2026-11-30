@@ -762,6 +762,16 @@
                   "row_actions": [],
                   "title": "Open approvals",
                   "widget": "agentic.authority.OpenApprovals"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "authority_reservations",
+                  "part": "budgets",
+                  "row_actions": [],
+                  "title": "Reservations",
+                  "widget": "agentic.authority.Reservations"
                 }
               ],
               "title": "Authority"
@@ -1033,6 +1043,16 @@
                   "row_actions": [],
                   "title": "Open approvals",
                   "widget": "agentic.authority.OpenApprovals"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "authority_reservations",
+                  "part": "builders",
+                  "row_actions": [],
+                  "title": "Reservations",
+                  "widget": "agentic.authority.Reservations"
                 }
               ],
               "title": "Authority"
@@ -1750,6 +1770,16 @@
                   "row_actions": [],
                   "title": "Open approvals",
                   "widget": "agentic.authority.OpenApprovals"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "authority_reservations",
+                  "part": "gateway",
+                  "row_actions": [],
+                  "title": "Reservations",
+                  "widget": "agentic.authority.Reservations"
                 }
               ],
               "title": "Authority"
@@ -1811,6 +1841,16 @@
                   "row_actions": [],
                   "title": "Open approvals",
                   "widget": "agentic.authority.OpenApprovals"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "authority_reservations",
+                  "part": "grants",
+                  "row_actions": [],
+                  "title": "Reservations",
+                  "widget": "agentic.authority.Reservations"
                 }
               ],
               "title": "Authority"
@@ -2421,6 +2461,16 @@
                   "row_actions": [],
                   "title": "Open approvals",
                   "widget": "agentic.authority.OpenApprovals"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "authority_reservations",
+                  "part": "night",
+                  "row_actions": [],
+                  "title": "Reservations",
+                  "widget": "agentic.authority.Reservations"
                 }
               ],
               "title": "Authority"
@@ -3354,6 +3404,16 @@
                   "row_actions": [],
                   "title": "Open approvals",
                   "widget": "agentic.authority.OpenApprovals"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "authority_reservations",
+                  "part": "release",
+                  "row_actions": [],
+                  "title": "Reservations",
+                  "widget": "agentic.authority.Reservations"
                 }
               ],
               "title": "Authority"
@@ -4265,6 +4325,16 @@
                   "row_actions": [],
                   "title": "Open approvals",
                   "widget": "agentic.authority.OpenApprovals"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "authority_reservations",
+                  "part": "testers",
+                  "row_actions": [],
+                  "title": "Reservations",
+                  "widget": "agentic.authority.Reservations"
                 }
               ],
               "title": "Authority"
@@ -4718,6 +4788,16 @@
                   "row_actions": [],
                   "title": "Open approvals",
                   "widget": "agentic.authority.OpenApprovals"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "authority_reservations",
+                  "part": "triage",
+                  "row_actions": [],
+                  "title": "Reservations",
+                  "widget": "agentic.authority.Reservations"
                 }
               ],
               "title": "Authority"

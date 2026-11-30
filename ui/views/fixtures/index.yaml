@@ -40,6 +40,7 @@ views:
   agentic.authority.Decisions: agentic.authority.Decisions.json
   agentic.authority.Grants: agentic.authority.Grants.json
   agentic.authority.OpenApprovals: agentic.authority.OpenApprovals.json
+  agentic.authority.Reservations: agentic.authority.Reservations.json
   agentic.channel.ChannelEvents: agentic.channel.ChannelEvents.json
   agentic.channel.ChannelMessages: agentic.channel.ChannelMessages.json
   agentic.channel.ChannelPosts: agentic.channel.ChannelPosts.json

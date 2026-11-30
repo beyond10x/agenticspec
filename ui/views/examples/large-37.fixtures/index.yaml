@@ -8,6 +8,7 @@ views:
   agentic.authority.Decisions: ../../fixtures/agentic.authority.Decisions.json
   agentic.authority.Grants: ../../fixtures/agentic.authority.Grants.json
   agentic.authority.OpenApprovals: ../../fixtures/agentic.authority.OpenApprovals.json
+  agentic.authority.Reservations: ../../fixtures/agentic.authority.Reservations.json
   agentic.channel.ChannelEvents: ../../fixtures/agentic.channel.ChannelEvents.json
   agentic.channel.ChannelMessages: ../../fixtures/agentic.channel.ChannelMessages.json
   agentic.channel.ChannelPosts: ../../fixtures/agentic.channel.ChannelPosts.json

@@ -1,0 +1,60 @@
+# A claim requested without a number of units holds one unit (R143): the request stores one unit,
+# the grant names it, and the pool counts one unit held. A request for no units at all is refused.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: claim-default-unit
+summary: A claim without units holds one unit; a claim of zero units is refused.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+  - instance: claim
+    entity: agentic.resource.Claim
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: build-slots, kind: BuildSlots, capacity: 4}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600}
+    outcome: queued
+    capture: {instance: claim, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: claim}
+      held_until: 2026-12-01T09:10:02Z
+      units: 1
+    outcome: granted
+
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a2}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600, units: 0}
+    outcome: no-units
+    error:
+      name: agentic.resource.NoUnits
+    no_events: [agentic.resource.ClaimQueued]
+
+assert:
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: claim}
+      units: 1
+      state: Held
+  - view: agentic.resource.Pools
+    contains:
+      pool_id: {$instance: pool}
+      held: 1
+      free: 3

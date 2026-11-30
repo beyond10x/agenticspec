@@ -67,6 +67,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: five-later}
       held_until: 2026-11-27T09:10:05Z
+      units: 1
     outcome: out-of-priority
     error:
       name: agentic.resource.NotFirstByPriority
@@ -79,6 +80,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: none}
       held_until: 2026-11-27T09:10:06Z
+      units: 1
     outcome: out-of-priority
     error:
       name: agentic.resource.NotFirstByPriority
@@ -91,6 +93,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: five}
       held_until: 2026-11-27T09:10:07Z
+      units: 1
     outcome: granted
 
   - at: 2026-11-27T09:00:08Z
@@ -100,6 +103,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: one}
       held_until: 2026-11-27T09:10:08Z
+      units: 1
     outcome: out-of-priority
     error:
       name: agentic.resource.NotFirstByPriority
@@ -112,6 +116,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: five-later}
       held_until: 2026-11-27T09:10:09Z
+      units: 1
     outcome: granted
 
   - at: 2026-11-27T09:00:10Z
@@ -121,6 +126,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: none}
       held_until: 2026-11-27T09:10:10Z
+      units: 1
     outcome: out-of-priority
     error:
       name: agentic.resource.NotFirstByPriority
@@ -133,6 +139,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: one}
       held_until: 2026-11-27T09:10:11Z
+      units: 1
     outcome: granted
 
   - at: 2026-11-27T09:00:12Z
@@ -142,6 +149,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: none}
       held_until: 2026-11-27T09:10:12Z
+      units: 1
     outcome: granted
 
 assert:

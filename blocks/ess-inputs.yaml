@@ -98,6 +98,16 @@ scenarios:
   - scenarios/resource/claim-names-its-run.yaml
   - scenarios/resource/claim-without-run.yaml
   - scenarios/resource/claim-names-its-step.yaml
+  - scenarios/resource/claim-default-unit.yaml
+  - scenarios/resource/claim-units-held.yaml
+  - scenarios/resource/claim-units-refused.yaml
+  - scenarios/resource/claim-units-after-release.yaml
+  - scenarios/resource/claim-units-expired.yaml
+  - scenarios/resource/claim-units-killed.yaml
+  - scenarios/resource/claim-of-four-for-a-run.yaml
+  - scenarios/resource/wait-limit.yaml
+  - scenarios/resource/wait-no-limit.yaml
+  - scenarios/resource/wait-not-over.yaml
   - scenarios/trigger/schedule-queue-and-skip.yaml
   - scenarios/trigger/fire-after-schedule-disabled.yaml
   - scenarios/trigger/subject-one-run.yaml
@@ -112,6 +122,9 @@ scenarios:
   - scenarios/work/run-records-steps.yaml
   - scenarios/work/person-step-needs-a-person.yaml
   - scenarios/work/run-ends-with-declared-outcome.yaml
+  - scenarios/work/run-failed-at-step.yaml
+  - scenarios/work/run-stopped-at-spend-cap.yaml
+  - scenarios/work/person-switch-never.yaml
   - scenarios/workspace/exclusive-and-shared-leases.yaml
   - scenarios/workspace/propose-by-another-party.yaml
   - scenarios/workspace/supersede-by-itself.yaml
@@ -130,6 +143,11 @@ scenarios:
   - scenarios/authority/budget-window-reset.yaml
   - scenarios/authority/budget-reset-refusals.yaml
   - scenarios/authority/model-call-budget.yaml
+  - scenarios/authority/budget-terms.yaml
+  - scenarios/authority/budget-under-parent.yaml
+  - scenarios/authority/overrun-recorded.yaml
+  - scenarios/authority/reservation-booked.yaml
+  - scenarios/authority/reservation-released.yaml
   - scenarios/authority/open-ended-grant.yaml
   - scenarios/authority/grant-act-and-excludes.yaml
   - scenarios/agent/max-cost-refuses-further-spend.yaml

@@ -457,6 +457,25 @@
         "display": "Approve a pending decision"
       }
     },
+    "agentic.authority.BookReservation": {
+      "input": [
+        {
+          "name": "reservation_id"
+        },
+        {
+          "name": "booked"
+        },
+        {
+          "name": "basis"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Book a reservation"
+      }
+    },
     "agentic.authority.DecideRequest": {
       "input": [
         {
@@ -631,11 +650,36 @@
           "name": "limit"
         },
         {
+          "name": "timezone"
+        },
+        {
+          "name": "parent"
+        },
+        {
+          "name": "enforced_by"
+        },
+        {
           "name": "at"
         }
       ],
       "naming": {
         "display": "Open a budget"
+      }
+    },
+    "agentic.authority.RecordOverrun": {
+      "input": [
+        {
+          "name": "budget_id"
+        },
+        {
+          "name": "spent_total"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Record an overrun"
       }
     },
     "agentic.authority.RecordSpend": {
@@ -671,6 +715,38 @@
       ],
       "naming": {
         "display": "Reject a pending decision"
+      }
+    },
+    "agentic.authority.ReleaseReservation": {
+      "input": [
+        {
+          "name": "reservation_id"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Release a reservation"
+      }
+    },
+    "agentic.authority.ReserveSpend": {
+      "input": [
+        {
+          "name": "budget_id"
+        },
+        {
+          "name": "step"
+        },
+        {
+          "name": "amount"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Reserve spend"
       }
     },
     "agentic.authority.ResetBudget": {
@@ -2622,10 +2698,23 @@
         },
         {
           "name": "claim_id"
+        },
+        {
+          "name": "units"
         }
       ],
       "naming": {
         "display": "Expire a claim"
+      }
+    },
+    "agentic.resource.ExpireWait": {
+      "input": [
+        {
+          "name": "claim_id"
+        }
+      ],
+      "naming": {
+        "display": "End a claim's wait"
       }
     },
     "agentic.resource.GrantClaim": {
@@ -2638,6 +2727,9 @@
         },
         {
           "name": "held_until"
+        },
+        {
+          "name": "units"
         }
       ],
       "naming": {
@@ -2651,6 +2743,9 @@
         },
         {
           "name": "claim_id"
+        },
+        {
+          "name": "units"
         }
       ],
       "naming": {
@@ -2667,6 +2762,9 @@
         },
         {
           "name": "holder"
+        },
+        {
+          "name": "units"
         }
       ],
       "naming": {
@@ -2680,6 +2778,12 @@
         },
         {
           "name": "time_limit_seconds"
+        },
+        {
+          "name": "units"
+        },
+        {
+          "name": "wait_until"
         },
         {
           "name": "priority"
@@ -3577,6 +3681,12 @@
           "name": "outcome_name"
         },
         {
+          "name": "end_cause"
+        },
+        {
+          "name": "failed_step"
+        },
+        {
           "name": "at"
         }
       ],
@@ -3631,6 +3741,27 @@
         },
         {
           "name": "decided_by"
+        },
+        {
+          "name": "effect"
+        },
+        {
+          "name": "result_name"
+        },
+        {
+          "name": "exit_code"
+        },
+        {
+          "name": "timed_out"
+        },
+        {
+          "name": "started_at"
+        },
+        {
+          "name": "person_switch"
+        },
+        {
+          "name": "person_switched_off"
         },
         {
           "name": "at"
@@ -4038,6 +4169,7 @@
     "agentic.authority.Budget": {},
     "agentic.authority.Decision": {},
     "agentic.authority.Grant": {},
+    "agentic.authority.Reservation": {},
     "agentic.channel.Channel": {},
     "agentic.channel.EventPost": {},
     "agentic.channel.Message": {},
@@ -4393,7 +4525,8 @@
           "Principal",
           "AgentRevision",
           "Run",
-          "Route"
+          "Route",
+          "Process"
         ]
       }
     },
@@ -4432,6 +4565,23 @@
         "variants": [
           "Active",
           "Revoked"
+        ]
+      }
+    },
+    "agentic.authority.Reservation.State": {
+      "body": {
+        "variants": [
+          "Booked",
+          "Released",
+          "Reserved"
+        ]
+      }
+    },
+    "agentic.authority.SpendBasis": {
+      "body": {
+        "variants": [
+          "Measured",
+          "Reservation"
         ]
       }
     },
@@ -5182,6 +5332,7 @@
           "Killed",
           "Queued",
           "Released",
+          "WaitExpired",
           "Withdrawn"
         ]
       }
@@ -5599,12 +5750,34 @@
         ]
       }
     },
+    "agentic.work.PersonSwitch": {
+      "body": {
+        "variants": [
+          "Switchable",
+          "Never"
+        ]
+      }
+    },
     "agentic.work.Run.State": {
       "body": {
         "variants": [
           "Ended",
           "Running",
           "Suspended"
+        ]
+      }
+    },
+    "agentic.work.RunEndCause": {
+      "body": {
+        "variants": [
+          "WallTime",
+          "CallLimit",
+          "SpendCap",
+          "ExitCode",
+          "Signal",
+          "TimedOut",
+          "Orphaned",
+          "Other"
         ]
       }
     },
@@ -5622,6 +5795,14 @@
       "body": {
         "variants": [
           "Recorded"
+        ]
+      }
+    },
+    "agentic.work.StepEffect": {
+      "body": {
+        "variants": [
+          "Read",
+          "Write"
         ]
       }
     },
@@ -5761,6 +5942,9 @@
     },
     "agentic.authority.OpenApprovals": {
       "source": "agentic.authority.Decision"
+    },
+    "agentic.authority.Reservations": {
+      "source": "agentic.authority.Reservation"
     },
     "agentic.channel.ChannelEvents": {
       "source": "agentic.channel.EventPost"

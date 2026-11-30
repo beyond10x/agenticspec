@@ -44,7 +44,11 @@
       "agentic.authority.DenyRequest"
     ],
     "agentic.authority.Meter": [
+      "agentic.authority.BookReservation",
+      "agentic.authority.RecordOverrun",
       "agentic.authority.RecordSpend",
+      "agentic.authority.ReleaseReservation",
+      "agentic.authority.ReserveSpend",
       "agentic.authority.ResetBudget"
     ],
     "agentic.authority.Steward": [
@@ -184,6 +188,7 @@
     "agentic.resource.Scheduler": [
       "agentic.resource.CreatePool",
       "agentic.resource.ExpireClaim",
+      "agentic.resource.ExpireWait",
       "agentic.resource.GrantClaim",
       "agentic.resource.KillClaim"
     ],
@@ -387,12 +392,16 @@
     "agentic.authority": {
       "commands": {
         "agentic.authority.ApproveDecision": "report",
+        "agentic.authority.BookReservation": "report",
         "agentic.authority.DecideRequest": "intent",
         "agentic.authority.DenyRequest": "intent",
         "agentic.authority.GrantAuthority": "configuration",
         "agentic.authority.OpenBudget": "intent",
+        "agentic.authority.RecordOverrun": "report",
         "agentic.authority.RecordSpend": "report",
         "agentic.authority.RejectDecision": "report",
+        "agentic.authority.ReleaseReservation": "report",
+        "agentic.authority.ReserveSpend": "intent",
         "agentic.authority.ResetBudget": "report",
         "agentic.authority.RevokeGrant": "administration"
       },
@@ -401,17 +410,22 @@
         "agentic.authority.ApprovalRejected",
         "agentic.authority.BudgetExhausted",
         "agentic.authority.BudgetOpened",
+        "agentic.authority.BudgetOverran",
         "agentic.authority.BudgetReset",
         "agentic.authority.DecisionRecorded",
         "agentic.authority.GrantIssued",
         "agentic.authority.GrantRevoked",
-        "agentic.authority.SpendRecorded"
+        "agentic.authority.ReservationBooked",
+        "agentic.authority.ReservationReleased",
+        "agentic.authority.SpendRecorded",
+        "agentic.authority.SpendReserved"
       ],
       "views": [
         "agentic.authority.Budgets",
         "agentic.authority.Decisions",
         "agentic.authority.Grants",
-        "agentic.authority.OpenApprovals"
+        "agentic.authority.OpenApprovals",
+        "agentic.authority.Reservations"
       ]
     },
     "agentic.channel": {
@@ -784,6 +798,7 @@
       "commands": {
         "agentic.resource.CreatePool": "configuration",
         "agentic.resource.ExpireClaim": "report",
+        "agentic.resource.ExpireWait": "report",
         "agentic.resource.GrantClaim": "report",
         "agentic.resource.KillClaim": "report",
         "agentic.resource.ReleaseClaim": "report",
@@ -796,6 +811,7 @@
         "agentic.resource.ClaimKilled",
         "agentic.resource.ClaimQueued",
         "agentic.resource.ClaimReleased",
+        "agentic.resource.ClaimWaitExpired",
         "agentic.resource.ClaimWithdrawn",
         "agentic.resource.PoolCreated"
       ],
@@ -1130,8 +1146,9 @@
       "intent_event": "agentic.authority.BudgetOpened",
       "kind": "Outbound",
       "name": "authority.budget",
-      "protocol": "OpenBudget (RecordSpend | RecordSpend ResetBudget | ResetBudget)* RecordSpend",
+      "protocol": "OpenBudget ((RecordOverrun | RecordSpend) ResetBudget | RecordSpend | ResetBudget)* (RecordOverrun | RecordSpend)",
       "reports": [
+        "agentic.authority.RecordOverrun",
         "agentic.authority.RecordSpend",
         "agentic.authority.ResetBudget"
       ],
@@ -1148,6 +1165,18 @@
         "agentic.authority.RejectDecision"
       ],
       "waiting_state": "agentic.authority.Decision.Recorded"
+    },
+    {
+      "block": "authority",
+      "intent_event": "agentic.authority.SpendReserved",
+      "kind": "Outbound",
+      "name": "authority.reservation",
+      "protocol": "ReserveSpend (BookReservation | ReleaseReservation)",
+      "reports": [
+        "agentic.authority.BookReservation",
+        "agentic.authority.ReleaseReservation"
+      ],
+      "waiting_state": "agentic.authority.Reservation.Reserved"
     },
     {
       "block": "channel",
@@ -1388,9 +1417,10 @@
       "intent_event": "agentic.resource.ClaimQueued",
       "kind": "Outbound",
       "name": "resource.claim",
-      "protocol": "RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)",
+      "protocol": "RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)",
       "reports": [
         "agentic.resource.ExpireClaim",
+        "agentic.resource.ExpireWait",
         "agentic.resource.GrantClaim",
         "agentic.resource.KillClaim",
         "agentic.resource.ReleaseClaim",
@@ -1600,5 +1630,5 @@
       "waiting_state": "agentic.workspace.Workspace.Ready"
     }
   ],
-  "sources_sha256": "9c4622e9427660bebfa55c511300e40d4e27de9d940d6b4bb94bf6ac2f07c4c4"
+  "sources_sha256": "7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f"
 }

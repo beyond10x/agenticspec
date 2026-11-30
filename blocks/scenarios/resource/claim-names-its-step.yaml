@@ -39,6 +39,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: claim}
       held_until: 2026-11-27T09:10:02Z
+      units: 1
     outcome: granted
 
 assert:

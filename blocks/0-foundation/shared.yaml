@@ -55,6 +55,7 @@ types:
   - {name: agentic.shared.GrantId, kind: newtype, of: Uuid}
   - {name: agentic.shared.DecisionId, kind: newtype, of: Uuid}
   - {name: agentic.shared.BudgetId, kind: newtype, of: Uuid}
+  - {name: agentic.shared.ReservationId, kind: newtype, of: Uuid}
 
   # 7 collaboration
   - {name: agentic.shared.ChannelId, kind: newtype, of: Uuid}

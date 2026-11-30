@@ -107,7 +107,7 @@ architecture:
   sha256: sha256:2af94059ae00c1db726e3b40ce42186064d1120bda2b4e26694d29dc14ba76f4
 nested: {}
 contract:
-  digest: sha256:bfe1f84917890ebce5d4412f61aea2700fe318a7de30c6e215c6d6f0ecd393de
+  digest: sha256:4fb7bb855392e3b834b641598fe9712118e774665ddb3fd5bff4320ab3105a17
   document:
     architecture: scheduled-loops
     border: []
@@ -329,6 +329,8 @@ contract:
       - kind: feed
         name: agentic.resource.ClaimReleased
       - kind: feed
+        name: agentic.resource.ClaimWaitExpired
+      - kind: feed
         name: agentic.resource.ClaimWithdrawn
       - kind: feed
         name: agentic.resource.PoolCreated
@@ -398,7 +400,7 @@ contract:
     - instances: 1
       part: builds
       port: resource.claim
-      protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
+      protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings:
         capacity: 8
         job_limit: 10m
@@ -462,7 +464,7 @@ contract:
     - instances: 1
       part: sweeper
       port: resource.claim
-      protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
+      protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
     - instances: 1
       part: triage
@@ -492,9 +494,9 @@ contract:
     - instances: 2
       part: triager
       port: resource.claim
-      protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
+      protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: 9c4622e9427660bebfa55c511300e40d4e27de9d940d6b4bb94bf6ac2f07c4c4
+    ports_digest: 7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f
 binding:
   digest: sha256:228f9313158bb7eb7f944867c2444452ec096a2d12f02e84bc2f9eaf60ce8bec
   document:
@@ -753,4 +755,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:698f827b1e3541428fa6d7f2b31793b5ca310125ce511078eea0132a039cc1a9
+digest: sha256:a8d7a9a5b36f701a9d4eaf56b2e3888cb5afff84b83d528a6115fae27a4122c5

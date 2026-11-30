@@ -37,9 +37,9 @@
           "tolerance": 0
         },
         "bytes": {
-          "value": 365488,
-          "tolerance": 1827,
-          "decision": "batch p adds the generated panels of reservations, model policies and the new run, claim and workspace fields (R145-R147, M20-M28), which the studio bundles; decision D-p2, 2026-11-30: taken on default"
+          "value": 370215,
+          "tolerance": 1851,
+          "decision": "batch q adds the generated panels of reservations (R142), the new claim fields (R143) and the step terms (R144), which the studio bundles; decision D-q1, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {
