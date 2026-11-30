@@ -117,8 +117,13 @@ pub enum Refusal {
     ReviewWithoutReviewer { link: usize, part: String },
     /// `border` names no part.
     BorderWithoutPart { part: String },
-    /// A `trigger` link starts at a part that is neither a trigger nor a schedule.
-    TriggerSourceNotTrigger { link: usize, part: String },
+    /// A `trigger` link starts at a part that is neither a trigger nor a schedule; `time_source`
+    /// when that part is a time source, which a runtime reads and which starts no run.
+    TriggerSourceNotTrigger {
+        link: usize,
+        part: String,
+        time_source: bool,
+    },
     /// A `trigger` link ends at a part that is not an agent, a runtime or a process.
     TriggerTargetNotAgent { link: usize, part: String },
     /// A trigger part names no source it can fire on.
@@ -351,6 +356,13 @@ impl fmt::Display for Refusal {
                 )
             }
             Refusal::BorderWithoutPart { .. } => "border names a part that does not exist".into(),
+            Refusal::TriggerSourceNotTrigger {
+                link,
+                part,
+                time_source: true,
+            } => format!(
+                "link {link} carries trigger from `{part}`: a time source is read over a read link, not a trigger source; use an `on_schedule` trigger for timed starts"
+            ),
             Refusal::TriggerSourceNotTrigger { link, .. } => {
                 format!("link {link} carries trigger from a part that is not a trigger or schedule")
             }
@@ -997,6 +1009,7 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
             out.push(Refusal::TriggerSourceNotTrigger {
                 link: i,
                 part: from.to_string(),
+                time_source: b == "time_source",
             });
         }
         if let Some(to) = s(&l["to"])
@@ -1311,6 +1324,89 @@ fn view_groups_at(doc: &Value, document: &str, out: &mut Vec<ViewGroupRefusal>) 
             view_groups_at(&p[crate::nest::INNER], &path, out);
         }
     }
+}
+
+/// The rule of an `on_event` trigger whose event no block declares and the simulation does not
+/// emit.
+pub const EVENT_UNKNOWN: &str = "event_unknown";
+
+/// The rules of `sim check` on the event and the condition of a trigger. They are no gate KPIs:
+/// a run refuses the same triggers when it builds the simulation, so they change no result.
+pub const TRIGGER_RULES: &[&str] = &[
+    EVENT_UNKNOWN,
+    crate::sim::condition::OP_UNSUPPORTED,
+    crate::sim::condition::CONDITION_UNMODELLED,
+    crate::sim::condition::SHARE_INVALID,
+    crate::sim::condition::SHARE_UNUSED,
+];
+
+/// A refusal of the event or the condition of a trigger part, by one of [`TRIGGER_RULES`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TriggerRefusal {
+    pub rule: &'static str,
+    pub part: String,
+    pub detail: String,
+}
+
+impl fmt::Display for TriggerRefusal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: part `{}`: {}", self.rule, self.part, self.detail)
+    }
+}
+
+/// Whether a block of the system built into the crate (`unavailable::SOURCES`: the core and the
+/// packs) declares the event `name`.
+fn declared_event(name: &str) -> bool {
+    let named = format!("name: {name}");
+    crate::unavailable::SOURCES
+        .iter()
+        .filter(|(_, text)| text.contains(&named))
+        .filter_map(|(_, text)| serde_yaml_ng::from_str::<Value>(text).ok())
+        .any(|doc| {
+            doc["events"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(|e| e["name"] == name)
+        })
+}
+
+/// The refusals of the triggers of `architecture` (flattened) by [`TRIGGER_RULES`]: an
+/// `on_event` trigger's `event_name` that the simulation does not emit (`events::TABLE`) and no
+/// block declares, and a `condition` or `condition_share` the simulator cannot evaluate
+/// (`sim::condition::refusals`).
+pub fn trigger_conditions(architecture: &Value) -> Vec<TriggerRefusal> {
+    let mut out = Vec::new();
+    for (name, p) in architecture["parts"].as_object().into_iter().flatten() {
+        if s(&p["block"]) != Some("trigger") {
+            continue;
+        }
+        if s(value(&p["kind"])) == Some("on_event")
+            && let Some(e) = s(value(&p["event_name"])).filter(|e| !e.is_empty())
+            && crate::events::trigger_kind(e).is_none()
+            && !declared_event(e)
+        {
+            let emitted: Vec<&str> = crate::events::triggers().map(|(n, _)| n).collect();
+            out.push(TriggerRefusal {
+                rule: EVENT_UNKNOWN,
+                part: name.clone(),
+                detail: format!(
+                    "event_name `{e}` is no event of the blocks, and not one the simulation emits ({})",
+                    emitted.join(", ")
+                ),
+            });
+        }
+        let refused =
+            crate::sim::condition::refusals(value(&p["condition"]), value(&p["condition_share"]));
+        for (rule, detail) in refused {
+            out.push(TriggerRefusal {
+                rule,
+                part: name.clone(),
+                detail,
+            });
+        }
+    }
+    out
 }
 
 fn ticked(names: &[String]) -> String {

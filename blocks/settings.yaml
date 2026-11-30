@@ -83,6 +83,12 @@ blocks:
       - {name: retention, type: string, default: forever, summary: "How long a record is kept: a duration from its put (`30d`), `run` until the instance of the architecture ends, or `forever` until it is deleted."}
       - {name: vectors, type: enum, values: [supplied, made], default: supplied, summary: "On a semantic store: whether the writer supplies each item's vector or the store makes it with a model call, over its own model_call link to a gateway or a model."}
 
+  - kind: time_source
+    domain: agentic.time_source
+    settings:
+      - {name: kind, type: enum, enum: agentic.time_source.TimeKind, default: wall, summary: "What time the source gives: the wall time of the host (wall), or the time of a simulated run from its start (simulated)."}
+      - {name: resolution, type: duration, min: 0, default: 1s, summary: "The smallest step of the time it gives. A runtime reads it over a read link when a run starts; the source starts no run, however small its step."}
+
   - kind: channel
     domain: agentic.channel
     settings:
@@ -135,6 +141,8 @@ blocks:
       - {name: max_parallel, type: integer, default: 1, narrows: [trigger.firing], summary: "How many runs may go at once under the parallel policy."}
       - {name: takes, type: enum, values: [all], summary: "`all`: one run takes every waiting task, not one."}
       - {name: task_template, type: string, summary: "The template of the task each firing starts."}
+      - {name: condition, type: condition, summary: "What an event must meet to fire an on_event trigger, as agentic.trigger.Condition writes it: `all` and `any`, each a list of comparisons `{field, op, value}`. The simulated events carry the field `part`, the part the event is at, compared by equal, not_equal, defined and not_defined; a comparison on any other field holds in the share `condition_share` of the events."}
+      - {name: condition_share, type: number, summary: "The share of the events, from 0 to 1, on which the comparisons of the condition on fields the simulated events do not carry hold; a simulator parameter, beside such a comparison only."}
 
   - kind: schedule
     domain: agentic.trigger

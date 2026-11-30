@@ -95,6 +95,8 @@ callables:
     errors:
       experiment_invalid: agenticspec.cli.Refusal
       out_unwritable: agenticspec.cli.Refusal
+      pace_invalid: agenticspec.cli.Refusal
+      port_unavailable: agenticspec.cli.Refusal
   sim_render:
     target: {kind: local, owner: agenticspec.cli, action: sim_render}
     input: agenticspec.cli.SimRenderInput
@@ -410,12 +412,15 @@ commands:
       - {field: architecture, source: {kind: positional, index: 1}}
   - path: [sim, run]
     callable: sim_run
-    about: Simulate an experiment, search its marked places, and write result.json, index.html and best.yaml, with --events also events.jsonl
+    about: Simulate an experiment, search its marked places, and write result.json, index.html and best.yaml, with --events also events.jsonl and replay.json, with --live streaming the run to its page while it runs
     arguments:
       - {field: experiment, source: {kind: positional, index: 1}}
       - {field: out, source: {kind: option, long: out}}
       - {field: threads, source: {kind: option, long: threads}}
       - {field: events, source: {kind: flag, long: events}}
+      - {field: live, source: {kind: flag, long: live}}
+      - {field: pace, source: {kind: option, long: pace}}
+      - {field: linger, source: {kind: option, long: linger}}
   - path: [sim, render]
     callable: sim_render
     about: Write the page of an architecture, with the result of a run when given, or of a render model page

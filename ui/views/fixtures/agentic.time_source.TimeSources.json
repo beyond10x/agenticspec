@@ -1,0 +1,8 @@
+{
+  "view": "agentic.time_source.TimeSources",
+  "rows": [
+    {"time_source_id": "00000000-0000-4000-8000-13fa84e10000", "name": "name 1", "kind": "Wall", "resolution": "PT5M", "state": "Available"},
+    {"time_source_id": "00000000-0000-4000-8000-13fa84e10001", "name": "name 2", "kind": "Simulated", "resolution": "PT10M", "state": "Retired"},
+    {"time_source_id": "00000000-0000-4000-8000-13fa84e10002", "name": "name 3", "kind": "Wall", "resolution": "PT15M", "state": "Available"}
+  ]
+}

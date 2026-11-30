@@ -71,7 +71,27 @@ impl PortUse {
     }
 }
 
+/// One charge of a recorded run: at `t` the spend of `part` became `total` (USD), the value its
+/// `cost_usd` has when the run ends with no charge after it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Spend {
+    pub t: f64,
+    pub part: String,
+    pub total: f64,
+}
+
 impl Sim<'_> {
+    /// Keeps a charge when the run records: `part`'s spend is `total` from `t` on.
+    pub(super) fn spent(&mut self, t: f64, part: &str, total: f64) {
+        if self.record {
+            self.spend.push(Spend {
+                t,
+                part: part.to_owned(),
+                total,
+            });
+        }
+    }
+
     /// Keeps a use when the run records and it began inside the horizon; returns its place.
     pub(super) fn port_use(&mut self, u: PortUse) -> Option<usize> {
         if !self.record || u.begin >= self.m.horizon {

@@ -7,7 +7,7 @@
 
 use crate::sim::Stamp;
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The format of a log line.
 pub const FORMAT: &str = "agenticspec-sim-events/1";
@@ -152,6 +152,29 @@ pub struct Event {
     pub key: &'static str,
     /// Its value, the subject key.
     pub subject_key: String,
+    /// On `agentic.work.RunStarted` of a part that reads a time source: the time it read, the
+    /// line's `t_seconds` (the payload field `time_read`).
+    pub time_read: Option<f64>,
+}
+
+/// The event a run's start is written as, the one that carries `time_read`.
+const RUN_STARTED: &str = "agentic.work.RunStarted";
+
+/// The parts of `architecture` that read a time source: the `from` of a link carrying `read` to
+/// a part of block `time_source`.
+fn time_readers(architecture: &Value) -> BTreeSet<&str> {
+    architecture["links"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|l| l["carries"] == "read")
+        .filter(|l| {
+            l["to"]
+                .as_str()
+                .is_some_and(|to| architecture["parts"][to]["block"] == "time_source")
+        })
+        .filter_map(|l| l["from"].as_str())
+        .collect()
 }
 
 fn text(s: &str) -> String {
@@ -160,13 +183,17 @@ fn text(s: &str) -> String {
 
 impl Event {
     /// The line as written, without its newline. The payload holds the fields the simulator
-    /// knows: the key field.
+    /// knows: the key field, and `time_read` on the start of a run of a part that reads a time
+    /// source.
     pub fn line(&self) -> String {
         let instance = self
             .instance
             .map_or(String::new(), |i| format!(",\"instance\":{i}"));
+        let time_read = self.time_read.map_or(String::new(), |t| {
+            format!(",\"time_read\":{}", Value::from(t))
+        });
         format!(
-            "{{\"seq\":{},\"t_seconds\":{},\"event\":{},\"architecture\":{},\"part\":{}{instance},\"subject_key\":{},\"payload\":{{{}:{}}}}}",
+            "{{\"seq\":{},\"t_seconds\":{},\"event\":{},\"architecture\":{},\"part\":{}{instance},\"subject_key\":{},\"payload\":{{{}:{}{time_read}}}}}",
             self.seq,
             Value::from(self.t_seconds),
             text(self.event),
@@ -186,6 +213,7 @@ pub fn log(architecture: &Value, timeline: &[Stamp]) -> Result<Vec<Event>, Strin
         .as_str()
         .unwrap_or("architecture")
         .to_string();
+    let readers = time_readers(architecture);
     let mut fresh: BTreeMap<&str, usize> = BTreeMap::new();
     let mut out = Vec::new();
     for m in timeline {
@@ -220,6 +248,7 @@ pub fn log(architecture: &Value, timeline: &[Stamp]) -> Result<Vec<Event>, Strin
             instance: m.copy,
             key: e.key,
             subject_key,
+            time_read: (e.event == RUN_STARTED && readers.contains(m.part.as_str())).then_some(m.t),
         });
     }
     Ok(out)

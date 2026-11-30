@@ -659,9 +659,9 @@
     "network": {
       "document": {
         "requests": {
-          "value": 95,
+          "value": 96,
           "tolerance": 0,
-          "decision": "batch m (R130, R131, R162): the new derivation block page is one more document and script, and the catalog results carry the new KPIs; decision D-m2, 2026-11-30: taken on default A"
+          "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
         },
         "bytes": {
           "value": 26464732,
@@ -692,14 +692,14 @@
       },
       "script": {
         "requests": {
-          "value": 65,
+          "value": 66,
           "tolerance": 0,
-          "decision": "batch m (R130, R131, R162): the new derivation block page is one more document and script, and the catalog results carry the new KPIs; decision D-m2, 2026-11-30: taken on default A"
+          "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 4140464,
-          "tolerance": 20702,
-          "decision": "batch m (R130, R131, R162): the new derivation block page is one more document and script, and the catalog results carry the new KPIs; decision D-m2, 2026-11-30: taken on default A"
+          "value": 4186426,
+          "tolerance": 20932,
+          "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {

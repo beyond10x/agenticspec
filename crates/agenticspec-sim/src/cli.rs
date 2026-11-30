@@ -119,6 +119,17 @@ fn refuse_view_groups(arch: &Value) -> Result<(), Refusal> {
     Err(refused("architecture_refused", names.join("; ")))
 }
 
+/// The refusals of the events and conditions of the triggers of `flat` (flattened), as the error
+/// of a command.
+fn refuse_trigger_conditions(flat: &Value) -> Result<(), Refusal> {
+    let refusals = crate::check::trigger_conditions(flat);
+    if refusals.is_empty() {
+        return Ok(());
+    }
+    let names: Vec<String> = refusals.iter().map(ToString::to_string).collect();
+    Err(refused("architecture_refused", names.join("; ")))
+}
+
 /// `sim check <architecture> [--ports <file>] [--kpis <file>]`: the architecture with its
 /// counts, the KPIs of the architecture as a whole (`whole.rs`) and its nested architectures,
 /// or every refusal of the check. The references are resolved first; the check and the KPIs
@@ -144,6 +155,7 @@ pub fn check_with(o: &CheckOptions) -> Result<Value, Refusal> {
 fn accepted(arch: &Value, flat: &Value, o: &CheckOptions) -> Result<Value, Refusal> {
     refuse_reserved(flat)?;
     refuse_view_groups(arch)?;
+    refuse_trigger_conditions(flat)?;
     let kpis: serde_json::Map<String, Value> = crate::whole::measure(flat)
         .into_iter()
         .map(|(k, v)| (k.to_string(), crate::doc::number(v)))
@@ -378,13 +390,51 @@ fn kpi(r: &Value, which: &str, name: &str) -> String {
 /// `sim run <experiment> --out <dir> [--threads N] [--events]`: writes `result.json`,
 /// `index.html` and, when the result has a best variant, `best.yaml` into `out`; with `events`,
 /// also `events.jsonl`, the run the result's timeline samples as block events
-/// ([`crate::event_log`]). Refusals of the architecture and the KPIs of the baseline and the best
-/// variant go to `log`.
+/// ([`crate::event_log`]), and `replay.json`, the baseline and the shown variant at every seed
+/// ([`crate::replay_file`]), which `index.html` then embeds and plays back. Refusals of the
+/// architecture and the KPIs of the baseline and the best variant go to `log`.
 pub fn run(
     path: &Path,
     out: &Path,
     threads: Option<usize>,
     events: bool,
+    log: &mut dyn Write,
+) -> Result<Value, Refusal> {
+    run_with(path, out, threads, events, None, log)
+}
+
+/// `sim run <experiment> --live [--pace N] [--linger S]`: [`run`], and the run streamed while
+/// the simulator runs ([`crate::live`]): the page and the feed served on 127.0.0.1, the address
+/// printed to `log` first (`agenticspec sim: live on http://127.0.0.1:<port>/`), the baseline at
+/// the first seed streamed before the search, the shown run after the files are written. Returns
+/// when both streams are sent and no client is connected: at once when the last one leaves, or
+/// after the linger when none came. The files are the same bytes as [`run`] writes.
+pub fn run_live(
+    path: &Path,
+    out: &Path,
+    threads: Option<usize>,
+    events: bool,
+    live: crate::live::Options,
+    log: &mut dyn Write,
+) -> Result<Value, Refusal> {
+    if !(live.pace.is_finite() && live.pace > 0.0) {
+        return Err(refused(
+            "pace_invalid",
+            format!(
+                "--pace {}: a positive number of simulated seconds per second",
+                live.pace
+            ),
+        ));
+    }
+    run_with(path, out, threads, events, Some(live), log)
+}
+
+fn run_with(
+    path: &Path,
+    out: &Path,
+    threads: Option<usize>,
+    events: bool,
+    live: Option<crate::live::Options>,
     log: &mut dyn Write,
 ) -> Result<Value, Refusal> {
     let invalid = |e: String| refused("experiment_invalid", e);
@@ -393,23 +443,40 @@ pub fn run(
         .unwrap_or_else(|| std::thread::available_parallelism().map_or(1, |n| n.get().min(8)));
     let started = Instant::now();
     let e = Experiment::load(path).map_err(invalid)?;
+    let live = match live {
+        Some(o) => {
+            Some(crate::live::Live::start(&e, o, log).map_err(|m| refused("port_unavailable", m))?)
+        }
+        None => None,
+    };
     for r in check_architecture(&nest::flatten(&e.architecture)) {
         let _ = writeln!(log, "agenticspec sim: refused: {r}");
+    }
+    if let Some(l) = &live {
+        l.baseline(&e).map_err(invalid)?;
     }
     let (result, shown) = run_shown(&e, threads).map_err(invalid)?;
     let mut text = serde_json::to_string_pretty(&result).map_err(|e| invalid(e.to_string()))?;
     text.push('\n');
     write(&out.join("result.json"), &text)?;
-    let written = if events {
+    let (written, replay) = if events {
         let log = event_log(&shown.architecture, &shown.run.timeline).map_err(invalid)?;
         write(&out.join(EVENTS_FILE), &jsonl(&log))?;
-        Some(log.len())
+        let replay = crate::replay_file::document(&e, &shown).map_err(invalid)?;
+        let mut text = serde_json::to_string(&replay).map_err(|e| invalid(e.to_string()))?;
+        text.push('\n');
+        write(&out.join(crate::replay_file::FILE), &text)?;
+        (Some(log.len()), Some(text))
     } else {
-        None
+        (None, None)
     };
     write(
         &out.join("index.html"),
-        &agenticspec_render::architecture::page(&result["architecture"], Some(&result)),
+        &agenticspec_render::architecture::page_with_replay(
+            &result["architecture"],
+            Some(&result),
+            replay.as_deref(),
+        ),
     )?;
     let source = e.doc["architecture"].as_str().and_then(|p| {
         std::fs::read_to_string(path.parent().unwrap_or(Path::new(".")).join(p)).ok()
@@ -417,6 +484,10 @@ pub fn run(
     let best = crate::best::yaml_of_result(&result, source.as_deref()).map_err(invalid)?;
     if let Some(best) = &best {
         write(&out.join("best.yaml"), best)?;
+    }
+    if let Some(l) = &live {
+        l.stream(crate::live::STREAMS[1], &shown, e.horizon)
+            .map_err(invalid)?;
     }
     let variants = result["variants"].as_array().map_or(0, |v| v.len());
     let _ = writeln!(
@@ -449,6 +520,9 @@ pub fn run(
     });
     if let Some(n) = written {
         answer["events"] = json!(n);
+    }
+    if let Some(l) = live {
+        l.finish();
     }
     Ok(answer)
 }

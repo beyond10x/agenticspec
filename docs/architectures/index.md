@@ -39,7 +39,7 @@ What the simulator models:
 - **Questions.** The part a `question` link ends at answers: a principal with the delay of its kind, an agent with the `answer_seconds` of its own role, whatever the part is called. An agent that acts for a principal passes questions that need the owner on to it.
 - **Models.** Each model call goes to one of the model parts the agent, runtime or process part reaches over `model_call` links, drawn by the part's `model_share` (a share per model part; equal shares when it gives none), and is priced by that model's `route` in the profile. A route the profile does not price is refused, by name. Only a model whose `billing` is `metered`, the default, is priced per token; a call to a model on a `subscription` or with `none` costs nothing per token and its tokens are still counted. When a model part sets `billing`, the result names the billing of every model part beside its cost.
 - **Runtimes.** A runtime part that is given runs (a `run` or `order` link, or a trigger) executes them with the profile role its `role` names: `task_turns` steps a run, each lasting `turn_seconds`, each a model call when the runtime reaches a model. A `question` link to a principal adds person steps, answered with the principal's delay. A runtime is not charged as a live agent.
-- **Triggers.** A trigger fires on its schedule, on a post to a shared channel, or on an event of the simulation: `agentic.work.TaskCreated`, `agentic.work.TaskCompleted`, `agentic.work.DeliverableRejected`, `agentic.question.QuestionAsked`, `agentic.question.QuestionAnswered`, `agentic.question.DefaultTaken`, `agentic.resource.ClaimKilled`, `agentic.trigger.FiringFailed`. An `on_event` trigger fires on that event at any part, or only at the part its `source` names; when its `source` is an event bus, on that event at every part that emits onto the bus, after the bus's `delivery_delay` (default 0). It may wake an agent or a runtime.
+- **Triggers.** A trigger fires on its schedule, on a post to a shared channel, or on an event of the simulation: `agentic.work.TaskCreated`, `agentic.work.TaskCompleted`, `agentic.work.DeliverableRejected`, `agentic.question.QuestionAsked`, `agentic.question.QuestionAnswered`, `agentic.question.DefaultTaken`, `agentic.resource.ClaimKilled`, `agentic.trigger.FiringFailed`. An `on_event` trigger fires on that event at any part, or only at the part its `source` names; when its `source` is an event bus, on that event at every part that emits onto the bus, after the bus's `delivery_delay` (default 0). It may wake an agent or a runtime. Its `condition` (`all` and `any`, each a list of comparisons `{field, op, value}`) is evaluated on each event: the simulated events carry `part`, the part the event is at, compared by `equal`, `not_equal`, `defined` and `not_defined`; a comparison on another field holds in the share `condition_share` (from 0 to 1) of the events, drawn for each event that meets the rest of the condition. `agenticspec sim check` refuses an `event_name` no block declares (`event_unknown`), another operator on `part` (`op_unsupported`), a comparison on another field without a `condition_share` (`condition_unmodelled`), a share outside 0 to 1 (`share_invalid`) and a share beside no such comparison (`share_unused`).
 
 ## Nesting an architecture
 
@@ -121,6 +121,25 @@ A link `carries: record` to a store is a write, `carries: read` a read. A part o
 | `external_store_not_in_egress` | an external store that a part links to, when the `egress` of that part's sandbox (the sandbox part `per` it) does not name the store; it names the sandbox and the store |
 
 The simulator delivers an event a part emits onto a bus to every `on_event` trigger whose `source` is the bus, after the bus's `delivery_delay` (a duration, 0 by default). It does not model store parts yet, nor the loss of an event or a queue's single taker: a write and a read cost no time and no money in a run.
+
+## Time sources
+
+A part of block `time_source` is a clock a runtime reads for the current time of its run. It is read, never a source of runs: the runtime is woken by a trigger of its own and reads the time over a link carrying `read`:
+
+```yaml
+parts:
+  clock:    { block: time_source, resolution: 1s }
+  on_done:  { block: trigger, kind: on_event, event_name: agentic.work.TaskCompleted, source: bus, policy: parallel, max_parallel: 4 }
+  notifier: { block: runtime, role: notify }
+links:
+  - { from: on_done,  to: notifier, carries: trigger }
+  - { from: notifier, to: clock,    carries: read }
+```
+
+- `kind`: `wall` (the default), the time of the host's clock, or `simulated`, the time of a simulated run from its start.
+- `resolution`: the smallest step of the time it gives, a duration (`1s` by default).
+
+`agenticspec sim check` refuses a link carrying `trigger` from a time source (`trigger_source_not_trigger`): a clock of one second as a trigger source would start 86,400 runs a day. A start at a time is a `schedule` part and an `on_schedule` trigger. The simulator starts no run from a time source; in the event log of `sim run --events`, each `agentic.work.RunStarted` of a part that reads one carries `time_read` in its payload, the simulated time it read, in seconds as the line's `t_seconds`.
 
 ## Top-level keys
 

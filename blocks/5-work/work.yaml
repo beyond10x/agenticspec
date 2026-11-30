@@ -820,6 +820,11 @@ commands:
         type: Optional<agentic.shared.RouteId>
       - name: at
         type: Timestamp
+      - name: time_read
+        type: Optional<Timestamp>
+        summary: >-
+          The current time the runtime read from its time source (agentic.time_source) as the run
+          started; absent for a runtime that reads none.
     outcomes:
       - name: no-such-assignment
         when_related: {via: input.assignment_id, exists: false}
@@ -864,6 +869,7 @@ commands:
             harness_session_id: input.harness_session_id
             route_id: input.route_id
             at: input.at
+            time_read: input.time_read
 
   - name: agentic.work.SuspendRun
     naming:
@@ -1224,6 +1230,12 @@ events:
       - {name: harness_session_id, type: agentic.shared.HarnessSessionId}
       - {name: route_id, type: Optional<agentic.shared.RouteId>}
       - {name: at, type: Timestamp}
+      - name: time_read
+        type: Optional<Timestamp>
+        summary: >-
+          The current time the runtime read from its time source as the run started; absent for a
+          runtime that reads none. A simulated run's event log writes it in seconds of simulated
+          time, as the line's `t_seconds`.
 
   - name: agentic.work.RunSuspended
     fields:

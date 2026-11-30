@@ -147,14 +147,14 @@ The foundation, `shared`, holds the identifiers, content and money types every b
         let deps: Vec<String> = ctx
             .depends_on(b)
             .iter()
-            .map(|(d, _)| format!("[{}]({}/{}.md)", d.name, d.dir, d.name))
+            .map(|(d, _)| format!("[{}]({}/{}.md)", d.name, d.dir, d.page))
             .collect();
         let _ = writeln!(
             s,
             "| {layer_cell} | [{}]({}/{}.md) | {} | {} | {} |",
             b.name,
             b.dir,
-            b.name,
+            b.page,
             text(&first_sentence(&b.summary)),
             if deps.is_empty() {
                 "–".into()
@@ -1084,7 +1084,7 @@ The status says where a KPI is computed: by `agenticspec kpi` on observed sessio
             "- [{}](blocks/{}/{}.md#kpis): {}",
             b.name,
             b.dir,
-            b.name,
+            b.page,
             ids.join(", ")
         );
     }

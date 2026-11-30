@@ -2368,7 +2368,7 @@ _agenticspec() {
             return 0
             ;;
         agenticspec__subcmd__sim__subcmd__run)
-            opts="-h --out --threads --events --config --state-dir --output --help"
+            opts="-h --out --threads --events --live --pace --linger --config --state-dir --output --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2379,6 +2379,14 @@ _agenticspec() {
                     return 0
                     ;;
                 --threads)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --pace)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
+                --linger)
                     COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;

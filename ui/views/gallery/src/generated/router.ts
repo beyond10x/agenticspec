@@ -24,6 +24,7 @@ import ResourcePage from './pages/ResourcePage.vue';
 import RuntimePage from './pages/RuntimePage.vue';
 import SandboxPage from './pages/SandboxPage.vue';
 import StorePage from './pages/StorePage.vue';
+import TimeSourcePage from './pages/TimeSourcePage.vue';
 import ToolPage from './pages/ToolPage.vue';
 import TriggerPage from './pages/TriggerPage.vue';
 import WorkPage from './pages/WorkPage.vue';
@@ -50,6 +51,7 @@ export const routes: RouteDef[] = [
   { name: 'runtime', segments: ['runtime'], params: [], component: RuntimePage },
   { name: 'sandbox', segments: ['sandbox'], params: [], component: SandboxPage },
   { name: 'store', segments: ['store'], params: [], component: StorePage },
+  { name: 'time_source', segments: ['time_source'], params: [], component: TimeSourcePage },
   { name: 'tool', segments: ['tool'], params: [], component: ToolPage },
   { name: 'trigger', segments: ['trigger'], params: [], component: TriggerPage },
   { name: 'work', segments: ['work'], params: [], component: WorkPage },

@@ -70,7 +70,7 @@ pub fn family(block: &str) -> &'static str {
         "channel" | "question" => "collab",
         "work" | "process" | "authority" => "work",
         "gateway" | "model" => "intel",
-        "tool" | "knowledge" | "store" => "capability",
+        "tool" | "knowledge" | "store" | "time_source" => "capability",
         "workspace" | "sandbox" | "runtime" => "place",
         "pool" | "resource" => "resource",
         "shared" => "foundation",
@@ -287,10 +287,17 @@ fn core_blocks(blocks_dir: &Path, ir: &Value) -> Result<Vec<Block>, String> {
             .strip_prefix("agentic.")
             .unwrap_or(&domain)
             .to_string();
+        // The page is named as the block's file: `time-source.md` for `agentic.time_source`.
+        let page = file
+            .rsplit('/')
+            .next()
+            .and_then(|f| f.strip_suffix(".yaml"))
+            .unwrap_or(&name)
+            .to_string();
         out.push(Block {
             summary: d["naming"]["summary"].as_str().unwrap_or("").to_string(),
             family: family(&name),
-            page: name.clone(),
+            page,
             name,
             domain,
             layer,

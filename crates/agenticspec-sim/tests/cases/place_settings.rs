@@ -149,7 +149,7 @@ fn a_required_setting_may_be_a_marked_place() {
 
 /// The blocks of layers 1 to 9 as the part kinds name them: the file stems of
 /// `blocks/ess-inputs.yaml` under a numbered layer other than the foundation (0) and the
-/// evaluation (10).
+/// evaluation (10), `_` for `-` (`time-source.yaml` is the block `time_source`).
 fn layered_blocks() -> Vec<String> {
     let text = std::fs::read_to_string(repo_root().join("blocks/ess-inputs.yaml")).unwrap();
     let doc = yaml(&text);
@@ -163,7 +163,7 @@ fn layered_blocks() -> Vec<String> {
             let layer: u32 = dir.split('-').next()?.parse().ok()?;
             (1..=9)
                 .contains(&layer)
-                .then(|| file.trim_end_matches(".yaml").to_string())
+                .then(|| file.trim_end_matches(".yaml").replace('-', "_"))
         })
         .collect()
 }

@@ -480,15 +480,27 @@ impl Handler for Commands {
                     .get("threads")
                     .and_then(Value::as_i64)
                     .and_then(|t| usize::try_from(t).ok());
-                let mut err = std::io::stderr().lock();
-                sim_reply(sim::run(
-                    &path_of(&inv.input, "experiment"),
-                    &path_of(&inv.input, "out"),
+                let flag = |k: &str| inv.input.get(k).and_then(Value::as_bool).unwrap_or(false);
+                let (experiment, out) = (
+                    path_of(&inv.input, "experiment"),
+                    path_of(&inv.input, "out"),
+                );
+                let mut err = std::io::stderr();
+                if !flag("live") {
+                    return sim_reply(sim::run(
+                        &experiment,
+                        &out,
+                        threads,
+                        flag("events"),
+                        &mut err.lock(),
+                    ));
+                }
+                sim_reply(sim::run_live(
+                    &experiment,
+                    &out,
                     threads,
-                    inv.input
-                        .get("events")
-                        .and_then(Value::as_bool)
-                        .unwrap_or(false),
+                    flag("events"),
+                    live_options(&inv.input),
                     &mut err,
                 ))
             }
@@ -940,6 +952,35 @@ fn plane_of(input: &Value, result: Option<&Value>) -> Result<Served, HandlerRepl
 }
 
 /// The token of `ui serve` and `ui conform`: `AGENTICSPEC_UI_TOKEN` when set.
+/// The options of `sim run --live`: `--pace` (simulated seconds per second), `--linger`
+/// (seconds), the token of `AGENTICSPEC_UI_TOKEN` or a random one. `AGENTICSPEC_SIM_LIVE_HOLD=<n>`
+/// is a hook for the browser test: the run waits after its first `n` events until it is ended.
+fn live_options(input: &Value) -> agenticspec_sim::live::Options {
+    use agenticspec_sim::live;
+    let options = live::Options::default();
+    let hold = std::env::var("AGENTICSPEC_SIM_LIVE_HOLD")
+        .ok()
+        .and_then(|n| n.parse::<usize>().ok());
+    if let Some(n) = hold {
+        options.feed.hold_after(n);
+    }
+    live::Options {
+        pace: input
+            .get("pace")
+            .and_then(Value::as_i64)
+            .map_or(live::PACE, |p| p as f64),
+        linger: std::time::Duration::from_secs(
+            input
+                .get("linger")
+                .and_then(Value::as_i64)
+                .and_then(|s| u64::try_from(s).ok())
+                .unwrap_or(0),
+        ),
+        token: ui_token().unwrap_or_else(|| options.token.clone()),
+        ..options
+    }
+}
+
 fn ui_token() -> Option<String> {
     std::env::var("AGENTICSPEC_UI_TOKEN")
         .ok()

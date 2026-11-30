@@ -28,6 +28,7 @@ Nothing: this block is the foundation.
 - [model](../2-intelligence/model.md) · layer 2 · 18 references
 - [knowledge](../3-capability/knowledge.md) · layer 3 · 7 references
 - [store](../3-capability/store.md) · layer 3 · 24 references
+- [time_source](../3-capability/time-source.md) · layer 3 · 4 references
 - [tool](../3-capability/tool.md) · layer 3 · 8 references
 - [agent](../4-agent/agent.md) · layer 4 · 9 references
 - [harness](../4-agent/harness.md) · layer 4 · 26 references
@@ -119,6 +120,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-storeid" />`StoreId` | an identifier or value | `uuid` |
 | <Anchor id="type-subscriptionid" />`SubscriptionId` | an identifier or value | `uuid` |
 | <Anchor id="type-taskid" />`TaskId` | an identifier or value | `uuid` |
+| <Anchor id="type-timesourceid" />`TimeSourceId` | an identifier or value | `uuid` |
 | <Anchor id="type-toolcallid" />`ToolCallId` | an identifier or value | `uuid` |
 | <Anchor id="type-toolcategory" />`ToolCategory`<br/>The category of a tool's calls, and the action class an authority grants and decides on. Delete removes data that cannot be restored: a request of this class that names a store record deletes it only once approved. | one of | `Read`, `Search`, `Edit`, `Execute`, `Network`, `Spawn`, `Message`, `Plan`, `Delete`, `Other` |
 | <Anchor id="type-toolid" />`ToolId` | an identifier or value | `uuid` |

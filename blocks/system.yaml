@@ -17,6 +17,7 @@ domains:
   - agentic.tool
   - agentic.knowledge
   - agentic.store
+  - agentic.time_source
   - agentic.agent
   - agentic.harness
   - agentic.work

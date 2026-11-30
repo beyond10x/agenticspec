@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: author-reviewer
-ports_digest: a5e051e43b823d1eb15030e5895cbf2fca9c8b18ff17fa19d0a0a7271301cb35
+ports_digest: cf4801de27e1bb2b3c3314e0d1ffc2e2a055f3f612d6e93ea68de0feace09930
 ports:
   - port: sandbox.sandbox
     part: box

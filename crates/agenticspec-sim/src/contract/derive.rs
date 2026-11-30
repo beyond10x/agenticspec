@@ -86,6 +86,7 @@ pub const PART_KINDS: &[&str] = &[
     "delegation",
     "architecture",
     "store",
+    "time_source",
 ];
 
 /// The ports a part of a block uses by being there. Blocks of an inner domain (principal, tool,
@@ -140,6 +141,8 @@ pub fn block_ports(doc: &Value, name: &str, part: &Value) -> Result<Vec<&'static
         // The store ports (put, get, query, expire) join this table with the contract's port
         // rows for stores and buses; until then a store part uses none by being there.
         "store" => vec![],
+        // A runtime reads a time source over a read link; the clock is its own and uses no port.
+        "time_source" => vec![],
         // A block of a pack uses no port of the core blocks' catalogue.
         b if crate::check::pack_blocks().iter().any(|k| k == b) => vec![],
         other => {

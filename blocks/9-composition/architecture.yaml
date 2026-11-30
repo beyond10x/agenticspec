@@ -44,11 +44,14 @@ types:
   # architecture by default, or `scope: external`) and its retention. A part reaches a store
   # only over a link carrying Record (a write) or Read (a read). An event bus is a part of
   # block Channel with the kind Event, reached over links carrying Event.
+  # TimeSource: a time source of agentic.time_source, the clock a runtime reads for the current
+  # time of its run, over a link carrying Read. It is never the source of a link carrying
+  # Trigger: a timed start is a Schedule and its Trigger.
   # The command line's structural check reads this list and Carries from this file, so a block
   # or a carries value that is not declared here is refused there.
   - name: agentic.architecture.PartKind
     kind: enum
-    variants: [Principal, Agent, Harness, Model, Gateway, Tool, Knowledge, Channel, Workspace, Sandbox, Runtime, Pool, Trigger, Schedule, Authority, Work, Experiment, Kpi, Question, Process, Delegation, Architecture, Store]
+    variants: [Principal, Agent, Harness, Model, Gateway, Tool, Knowledge, Channel, Workspace, Sandbox, Runtime, Pool, Trigger, Schedule, Authority, Work, Experiment, Kpi, Question, Process, Delegation, Architecture, Store, TimeSource]
 
   # What a link carries. The example writes `carries: question`, `order`, `claim`; a link with no
   # `carries:` (`worker -> gateway`) is a model call, and `owner -> operator over chat` a prompt.

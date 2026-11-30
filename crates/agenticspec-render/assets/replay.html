@@ -1,0 +1,14 @@
+<section class="card replay section-gap" id="replay" aria-label="Replay" data-state="loading">
+<div class="card-head"><h2>Replay</h2><span class="hint">the recorded runs over simulated time: waiting and busy items and spend per part, and the links that carry an item</span></div>
+<div class="card-body">
+<div class="replay-controls" role="toolbar" aria-label="Replay controls">
+<label>Run <select data-replay-run></select></label>
+<button type="button" data-replay="play" aria-pressed="false">Play</button>
+<button type="button" data-replay="pause" aria-pressed="false">Pause</button>
+<label>Speed <select data-replay-speed><option value="60">1 min/s</option><option value="600" selected>10 min/s</option><option value="3600">1 h/s</option><option value="21600">6 h/s</option><option value="86400">1 day/s</option></select></label>
+<input type="range" data-replay-time min="0" max="0" step="any" value="0" aria-label="Simulated time">
+<output data-replay-clock>0:00:00</output>
+</div>
+<table class="replay-parts"><thead><tr><th scope="col">Part</th><th scope="col">Waiting</th><th scope="col">Busy</th><th scope="col">Spend</th></tr></thead><tbody data-replay-parts></tbody></table>
+</div>
+</section>

@@ -239,6 +239,18 @@ impl Experiment {
         Rng::stream(self.seed, s).next_u64()
     }
 
+    /// The variant at `params` at seed `s` (counted from 0) of the experiment, recorded in full:
+    /// its resolved architecture, the seed it ran with and the run.
+    pub fn recorded(
+        &self,
+        params: &Map<String, Value>,
+        s: u64,
+    ) -> Result<(Value, u64, RunOut), String> {
+        let (architecture, model) = self.model(params)?;
+        let seed = self.run_seed(s);
+        Ok((architecture, seed, simulate(&model, seed, true)))
+    }
+
     /// The baseline at the experiment's first seed, recorded in full, without a search.
     pub fn baseline_shown(&self) -> Result<Shown, String> {
         let (architecture, model) = self.model(&self.params(&self.baseline_point()))?;
@@ -247,6 +259,11 @@ impl Experiment {
             architecture,
             seed,
             run: simulate(&model, seed, true),
+            variants: vec![Variant {
+                label: "baseline",
+                id: 0,
+                params: self.params(&self.baseline_point()),
+            }],
         })
     }
 }
@@ -538,6 +555,18 @@ pub struct Shown {
     /// The seed the run was simulated with.
     pub seed: u64,
     pub run: RunOut,
+    /// The baseline, then the best variant when there is one other than the baseline: the last
+    /// is the variant of this run.
+    pub variants: Vec<Variant>,
+}
+
+/// A variant of a result by its label (`baseline`, `best`), its id among the result's
+/// `variants` and its values of the marked places.
+#[derive(Debug, Clone)]
+pub struct Variant {
+    pub label: &'static str,
+    pub id: usize,
+    pub params: Map<String, Value>,
 }
 
 /// Runs the experiment's search on `threads` threads and returns the result document.
@@ -619,10 +648,23 @@ fn run_inside(e: &Experiment) -> Result<(Value, Shown), String> {
         // The requirements of the variant shown: the best, else the baseline.
         result["requirements"] = json!(shown.requirements);
     }
+    let mut variants = vec![Variant {
+        label: "baseline",
+        id: baseline_id,
+        params: book.evals[baseline_id].params.clone(),
+    }];
+    if let Some(b) = best.filter(|b| *b != baseline_id) {
+        variants.push(Variant {
+            label: "best",
+            id: b,
+            params: book.evals[b].params.clone(),
+        });
+    }
     let shown = Shown {
         architecture: shown_arch,
         seed,
         run,
+        variants,
     };
     Ok((result, shown))
 }

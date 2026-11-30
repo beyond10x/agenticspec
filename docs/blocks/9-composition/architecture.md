@@ -677,7 +677,7 @@ Called by: Deployer.
 | <Anchor id="type-exportprotocol" />`ExportProtocol` | one of | `Http`, `EventStream`, `Cli`, `Tool`, `Agent`, `MetricsScrape`, `Ui` |
 | <Anchor id="type-impliedaudience" />`ImpliedAudience` | one of | `Operator`, `Monitor` |
 | <Anchor id="type-operationkind" />`OperationKind` | one of | `Command`, `View`, `Feed`, `Metric` |
-| <Anchor id="type-partkind" />`PartKind` | one of | `Principal`, `Agent`, `Harness`, `Model`, `Gateway`, `Tool`, `Knowledge`, `Channel`, `Workspace`, `Sandbox`, `Runtime`, `Pool`, `Trigger`, `Schedule`, `Authority`, `Work`, `Experiment`, `Kpi`, `Question`, `Process`, `Delegation`, `Architecture`, `Store` |
+| <Anchor id="type-partkind" />`PartKind` | one of | `Principal`, `Agent`, `Harness`, `Model`, `Gateway`, `Tool`, `Knowledge`, `Channel`, `Workspace`, `Sandbox`, `Runtime`, `Pool`, `Trigger`, `Schedule`, `Authority`, `Work`, `Experiment`, `Kpi`, `Question`, `Process`, `Delegation`, `Architecture`, `Store`, `TimeSource` |
 | <Anchor id="type-patchrule" />`PatchRule` | a record | `verb` [PatchVerb](#type-patchverb), `text` string |
 | <Anchor id="type-patchverb" />`PatchVerb` | one of | `Set`, `Add`, `Remove`, `Connect`, `Replicate`, `Wrap`, `Prepend`, `Append`, `Mark`, `Unmark` |
 | <Anchor id="type-portkind" />`PortKind` | one of | `Outbound`, `Clock`, `Principal`, `Interface` |

@@ -138,6 +138,31 @@ fn check_takes_store_parts_and_refuses_a_store_reached_wrongly_by_name() {
 }
 
 #[test]
+fn check_json_accepts_a_read_of_a_time_source_and_refuses_a_trigger_from_one() {
+    let dir = repo().join("crates/agenticspec-sim/tests/cases/time_source");
+    let accepted = sim(&[
+        "check".as_ref(),
+        "--json".as_ref(),
+        dir.join("accepted.yaml").as_os_str(),
+    ]);
+    assert_eq!(result(&accepted)["valid"], true);
+    let out = sim(&[
+        "check".as_ref(),
+        "--json".as_ref(),
+        dir.join("trigger-from-clock.yaml").as_os_str(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let doc: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let v = &doc["violations"][0];
+    assert_eq!(v["rule"], "trigger_source_not_trigger");
+    let message = v["message"].as_str().unwrap();
+    assert!(
+        message.contains("a time source is read over a read link, not a trigger source; use an `on_schedule` trigger for timed starts"),
+        "{message}"
+    );
+}
+
+#[test]
 fn run_writes_the_result_with_the_threads_given() {
     let dir = scratch("run");
     let exp = dir.join("exp.yaml");
@@ -415,4 +440,57 @@ fn score_batch_answers_each_path_in_order_byte_equal_to_its_single_run() {
     let one = score(&["--batch"], &[paths[0]]);
     assert_eq!(one.status.code(), Some(0));
     assert_eq!(stdout(&one), format!("{{\"results\":[{}]}}\n", singles[0]));
+}
+
+/// `sim run --live` with no client: the address on standard error first, then the run streams,
+/// ends, and the process exits 0 with no linger; `result.json` and every other file it writes are
+/// the same bytes as without it.
+#[test]
+fn run_live_prints_its_address_first_and_exits_0_with_the_files_of_a_plain_run() {
+    let dir = scratch("run-live");
+    let exp = repo().join("ui/sim-page/fixture/experiment.yaml");
+    let run = |out: &str, live: bool| {
+        let out = dir.join(out);
+        let mut args: Vec<&std::ffi::OsStr> = vec![
+            "run".as_ref(),
+            exp.as_os_str(),
+            "--out".as_ref(),
+            out.as_os_str(),
+            "--threads".as_ref(),
+            "2".as_ref(),
+            "--events".as_ref(),
+        ];
+        if live {
+            args.extend(["--live", "--pace", "1000000000"].map(std::ffi::OsStr::new));
+        }
+        sim(&args)
+    };
+    let live = run("live", true);
+    let stderr = String::from_utf8_lossy(&live.stderr).into_owned();
+    result(&live);
+    let first = stderr.lines().next().unwrap_or("");
+    let url = first
+        .strip_prefix("agenticspec sim: live on http://127.0.0.1:")
+        .unwrap_or_else(|| panic!("{stderr}"));
+    let port = url.strip_suffix('/').unwrap_or_else(|| panic!("{first}"));
+    assert!(port.parse::<u16>().is_ok_and(|p| p > 0), "{first}");
+    result(&run("plain", false));
+    let files = |d: &str| {
+        let mut names: Vec<_> = std::fs::read_dir(dir.join(d))
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name())
+            .collect();
+        names.sort();
+        names
+    };
+    assert_eq!(files("live"), files("plain"));
+    assert!(files("live").iter().any(|n| n == "result.json"));
+    for name in files("plain") {
+        let read = |d: &str| std::fs::read(dir.join(d).join(&name)).unwrap();
+        assert!(
+            read("live") == read("plain"),
+            "{name:?} differs with --live"
+        );
+    }
 }

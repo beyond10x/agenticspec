@@ -1,0 +1,24 @@
+format: agenticspec-profile/1
+profile: replay-fixture
+roles:
+  coding:
+    task_turns:          { dist: lognormal, median: 10, p90: 30 }
+    turn_seconds:        { dist: lognormal, median: 10, p90: 30 }
+    tokens_per_turn:     { input: 2000, cache_read: 20000, cache_write: 2000, output: 400 }
+    builds_per_task:     { dist: poisson, mean: 2 }
+    build_seconds:       { dist: lognormal, median: 60, p90: 200 }
+    questions_per_task:  { dist: poisson, mean: 0.5 }
+    question_needs_owner: 0.5
+  reviewer:
+    turn_seconds:        { dist: lognormal, median: 10, p90: 30 }
+    tokens_per_turn:     { input: 2000, cache_read: 20000, cache_write: 2000, output: 400 }
+  operator:
+    answer_seconds:      { dist: lognormal, median: 30, p90: 120 }
+principals:
+  human:
+    answer_seconds:      { dist: lognormal, median: 900, p90: 3600 }
+    away:                [{ from: 1h, for: 30m, every: 24h }]
+load:
+  tasks_per_hour: 4
+prices:
+  frontier: { input: 5.0, cache_read: 0.5, cache_write: 6.25, output: 25.0, per: 1M_tokens_usd }

@@ -31,6 +31,7 @@ types:
   - {name: agentic.shared.RecordId, kind: newtype, of: Uuid}
   - {name: agentic.shared.ReadId, kind: newtype, of: Uuid}
   - {name: agentic.shared.QueryId, kind: newtype, of: Uuid}
+  - {name: agentic.shared.TimeSourceId, kind: newtype, of: Uuid}
 
   # 4 agent
   - {name: agentic.shared.AgentId, kind: newtype, of: Uuid}

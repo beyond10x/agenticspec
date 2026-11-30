@@ -1,0 +1,60 @@
+# A time source is read, never written: each read records the time it gave and leaves the source
+# as registered. Once the source is retired, a read is refused and records nothing.
+type: ess-scenario/7
+domain: agentic.time_source
+scenario: read-until-retired
+summary: Two reads record the times they gave and leave the source unchanged; after the source is retired a read is refused.
+
+arrange:
+  - instance: clock
+    entity: agentic.time_source.TimeSource
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.time_source.RegisterTimeSource
+    actor: agentic.time_source.Keeper
+    input: {name: clock, kind: Wall, resolution: PT1S, at: 2026-11-28T09:00:00Z}
+    outcome: registered
+    capture: {instance: clock, event: agentic.time_source.TimeSourceRegistered, field: time_source_id}
+
+  - at: 2026-11-28T10:00:00Z
+    command: agentic.time_source.ReadTime
+    actor: agentic.time_source.Reader
+    input: {time_source_id: {$instance: clock}, at: 2026-11-28T10:00:00Z}
+    outcome: read
+
+  - at: 2026-11-28T11:00:00Z
+    command: agentic.time_source.ReadTime
+    actor: agentic.time_source.Reader
+    input: {time_source_id: {$instance: clock}, at: 2026-11-28T11:00:00Z}
+    outcome: read
+
+  - at: 2026-11-28T12:00:00Z
+    command: agentic.time_source.RetireTimeSource
+    actor: agentic.time_source.Keeper
+    input: {time_source_id: {$instance: clock}, at: 2026-11-28T12:00:00Z}
+    outcome: retired
+
+  - at: 2026-11-28T13:00:00Z
+    command: agentic.time_source.ReadTime
+    actor: agentic.time_source.Reader
+    input: {time_source_id: {$instance: clock}, at: 2026-11-28T13:00:00Z}
+    outcome: retired
+
+assert:
+  - view: agentic.time_source.TimeSources
+    contains:
+      name: clock
+      kind: Wall
+      resolution: PT1S
+      state: Retired
+  - view: agentic.time_source.TimeReadings
+    counts:
+      at_least: 2
+      at_most: 2
+  - view: agentic.time_source.TimeReadings
+    contains:
+      read_at: 2026-11-28T10:00:00Z
+  - view: agentic.time_source.TimeReadings
+    contains:
+      read_at: 2026-11-28T11:00:00Z

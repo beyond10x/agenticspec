@@ -16,11 +16,12 @@ use serde_json::Value;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap, VecDeque};
 
+pub(crate) mod condition;
 mod record;
 mod script;
 mod swarm;
 
-pub use record::{PortUse, RECORDED};
+pub use record::{PortUse, RECORDED, Spend};
 pub use script::{Arrival, RunOutcome, Script, Stamp, TaskRecord, TaskScript};
 use swarm::{Coordination, Distribution, Input, Output, Schedule, TrigAcc, Trigger};
 
@@ -501,6 +502,8 @@ pub const PART_READS: &[(&str, &[&str])] = &[
             "max_parallel",
             "task_template",
             "takes",
+            "condition",
+            "condition_share",
         ],
     ),
     ("schedule", &["every", "next_fire_at"]),
@@ -1148,6 +1151,9 @@ pub struct RunOut {
     /// The firings of a dry run ([`Model::dry_run`]) in the order they would happen; empty
     /// otherwise.
     pub dry_firings: Vec<DryFiring>,
+    /// The spend of a recorded run, each charge as the total of its part after it, in the order
+    /// charged; empty otherwise.
+    pub spend: Vec<Spend>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1451,6 +1457,7 @@ struct Sim<'a> {
     /// Build times of the script taken so far.
     builds_taken: usize,
     uses: Vec<PortUse>,
+    spend: Vec<Spend>,
     /// The tasks each entry of `Model::offs` handed back.
     handed_back: Vec<f64>,
     /// The events of instances whose work was handed back, skipped when they come due.
@@ -1716,7 +1723,7 @@ impl<'a> Sim<'a> {
         }
         let m = self.m;
         for &tr in &m.on_event {
-            if let Some(delay) = m.triggers[tr].fires_on(kind, part) {
+            if let Some(delay) = m.triggers[tr].fires_on(kind, part, &mut self.trig[tr].draws) {
                 self.at(t + delay, Ev::Fire(tr, subject));
             }
         }
@@ -2165,6 +2172,13 @@ impl<'a> Sim<'a> {
                         }
                     }
                 }
+                if ran && cost != 0.0 {
+                    let total = match who {
+                        Who::Worker(k) => self.kinds[k].cost,
+                        Who::Reviewer(r) => self.reviewers[r].cost,
+                    };
+                    self.spent(now, &e.part, total);
+                }
                 if ran {
                     if let Some(g) = gateway {
                         self.gateways[g].calls += 1.0;
@@ -2177,6 +2191,10 @@ impl<'a> Sim<'a> {
                         ma.cost += cost;
                         for (sum, t) in ma.tokens.iter_mut().zip(tokens) {
                             *sum += t;
+                        }
+                        if cost != 0.0 {
+                            let total = self.models[r.model].cost;
+                            self.spent(now, &m.models[r.model], total);
                         }
                     }
                 }
@@ -2702,7 +2720,12 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
         handed: vec![VecDeque::new(); m.workers.len()],
         posts: vec![VecDeque::new(); m.channels.len()],
         posted: vec![0.0; m.channels.len()],
-        trig: vec![TrigAcc::default(); m.triggers.len()],
+        trig: m
+            .triggers
+            .iter()
+            .enumerate()
+            .map(|(i, t)| t.acc(seed, i))
+            .collect(),
         ticks: vec![0.0; m.schedules.len()],
         last_merge: m
             .workers
@@ -2732,6 +2755,7 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
         replies_left: vec![VecDeque::new(); m.principals.len()],
         builds_taken: 0,
         uses: Vec::new(),
+        spend: Vec::new(),
         handed_back: vec![0.0; m.offs.len()],
         cancelled: BTreeSet::new(),
         open: 0.0,
@@ -3204,6 +3228,7 @@ fn finish(s: Sim<'_>) -> RunOut {
         tasks,
         uses: s.uses,
         dry_firings: s.dry,
+        spend: s.spend,
     }
 }
 

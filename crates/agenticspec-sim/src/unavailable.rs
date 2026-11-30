@@ -252,6 +252,7 @@ pub const SOURCES: &[(&str, &str)] = sources![
     "blocks/3-capability/tool.yaml",
     "blocks/3-capability/knowledge.yaml",
     "blocks/3-capability/store.yaml",
+    "blocks/3-capability/time-source.yaml",
     "blocks/4-agent/agent.yaml",
     "blocks/4-agent/harness.yaml",
     "blocks/5-work/work.yaml",

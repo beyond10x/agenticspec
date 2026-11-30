@@ -502,11 +502,10 @@ fn each_carried_value_maps_to_the_port_its_from_part_uses_or_to_none() {
     assert_eq!(q.kind.as_str(), "Principal");
 }
 
-/// A runtime that executes runs calls its model through the gateway like an agent, and an
-/// `on_event` trigger's firing port keeps the event and the part whose events fire it.
-#[test]
-fn a_runtimes_model_call_nests_in_the_gateway_and_an_on_event_trigger_keeps_its_event() {
-    let doc = json!({
+/// An agent hands runs to a runtime that calls its model through a gateway, and an `on_event`
+/// trigger on the tasks the agent completes wakes the runtime.
+pub(super) fn runs() -> Value {
+    json!({
         "architecture": "runs",
         "parts": {
             "a": { "block": "agent", "harness": "coding", "role": "planner" },
@@ -523,7 +522,14 @@ fn a_runtimes_model_call_nests_in_the_gateway_and_an_on_event_trigger_keeps_its_
             { "from": "on_done", "to": "run", "carries": "trigger" },
         ],
         "border": ["a"],
-    });
+    })
+}
+
+/// A runtime that executes runs calls its model through the gateway like an agent, and an
+/// `on_event` trigger's firing port keeps the event and the part whose events fire it.
+#[test]
+fn a_runtimes_model_call_nests_in_the_gateway_and_an_on_event_trigger_keeps_its_event() {
+    let doc = runs();
     let ports = ports();
     let c = with_ingresses(&doc, derive::derive(&doc, &ports).unwrap());
     let inv = c

@@ -278,7 +278,7 @@ pub fn family(block: &str) -> &'static str {
         "channel" | "question" | "trigger" | "schedule" => "collab",
         "work" | "process" | "authority" => "work",
         "gateway" | "model" => "intel",
-        "tool" | "knowledge" => "capability",
+        "tool" | "knowledge" | "time_source" => "capability",
         "workspace" | "sandbox" | "runtime" => "place",
         "pool" | "resource" => "resource",
         "experiment" | "kpi" | "run" => "evaluation",
