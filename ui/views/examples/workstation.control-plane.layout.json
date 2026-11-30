@@ -738,6 +738,16 @@
                     "label": "Queued at"
                   },
                   {
+                    "as": "text",
+                    "field": "run_id",
+                    "label": "Run id"
+                  },
+                  {
+                    "as": "text",
+                    "field": "step_id",
+                    "label": "Step id"
+                  },
+                  {
                     "as": "badge",
                     "field": "state",
                     "label": "State"

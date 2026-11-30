@@ -2395,6 +2395,9 @@
           "name": "source_digest"
         },
         {
+          "name": "outcome_names"
+        },
+        {
           "name": "at"
         }
       ],
@@ -2629,6 +2632,12 @@
         },
         {
           "name": "priority"
+        },
+        {
+          "name": "run_id"
+        },
+        {
+          "name": "step_id"
         }
       ],
       "naming": {
@@ -3514,6 +3523,9 @@
           "name": "outcome"
         },
         {
+          "name": "outcome_name"
+        },
+        {
           "name": "at"
         }
       ],
@@ -3564,6 +3576,12 @@
           "name": "result"
         },
         {
+          "name": "person_required"
+        },
+        {
+          "name": "decided_by"
+        },
+        {
           "name": "at"
         }
       ],
@@ -3610,6 +3628,9 @@
         },
         {
           "name": "route_id"
+        },
+        {
+          "name": "process_id"
         },
         {
           "name": "at"

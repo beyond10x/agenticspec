@@ -16,6 +16,8 @@ const fields_rows: FieldDef[] = [
   { field: 'time_limit_seconds', label: 'Time limit seconds', as: 'number' },
   { field: 'held_until', label: 'Held until', as: 'timestamp' },
   { field: 'queued_at', label: 'Queued at', as: 'timestamp' },
+  { field: 'run_id', label: 'Run id', as: 'text' },
+  { field: 'step_id', label: 'Step id', as: 'text' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

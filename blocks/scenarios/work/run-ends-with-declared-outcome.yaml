@@ -1,0 +1,146 @@
+# A process names outcomes of its own, and a run of it ends with one of them (consumer gap M22).
+# The process declares `merged` and `abandoned`; the run names the process it follows when it
+# starts, so EndRun reads the declared outcomes from the run's process in one related read. An
+# outcome the process does not declare is refused and leaves the run running; a declared one ends
+# it.
+type: ess-scenario/7
+domain: agentic.work
+scenario: run-ends-with-declared-outcome
+summary: A run ends with an outcome its process declares; an outcome the process does not declare is refused.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: run
+    entity: agentic.work.Run
+
+timeline:
+  - at: 2026-11-27T08:59:57Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e0a1, kind: Agent, name: coder, at: 2026-11-27T08:59:57Z}
+    outcome: registered
+  - at: 2026-11-27T08:59:58Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e0a2, principal_id: 00000000-0000-4000-8000-00000000e0a1, name: coder, at: 2026-11-27T08:59:58Z}
+    outcome: defined
+  - at: 2026-11-27T08:59:59Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      agent_id: 00000000-0000-4000-8000-00000000e0a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e0a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-27T08:59:59Z
+    outcome: published
+
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c002
+      name: change-review
+      version: 1
+      source_digest: sha256-process-2
+      outcome_names: [merged, abandoned]
+      at: 2026-11-27T09:00:00Z
+    outcome: published
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-2, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000000a1
+      process_id: 00000000-0000-4000-8000-00000000c002
+      at: 2026-11-27T09:00:01Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d002
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      on_behalf_of: 00000000-0000-4000-8000-0000000000a1
+      at: 2026-11-27T09:00:02Z
+    outcome: offered
+
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d002
+      at: 2026-11-27T09:00:03Z
+    outcome: activated
+
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d002
+      harness_session_id: 00000000-0000-4000-8000-00000000f002
+      process_id: 00000000-0000-4000-8000-00000000c002
+      at: 2026-11-27T09:00:04Z
+    outcome: started
+    capture: {instance: run, event: agentic.work.RunStarted, field: run_id}
+
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.work.EndRun
+    actor: agentic.work.Worker
+    input:
+      run_id: {$instance: run}
+      outcome: Done
+      outcome_name: shipped
+      at: 2026-11-27T09:00:05Z
+    outcome: outcome-not-declared
+    error:
+      name: agentic.work.OutcomeNotDeclared
+    no_events: [agentic.work.RunEnded]
+
+  - at: 2026-11-27T09:00:06Z
+    command: agentic.work.EndRun
+    actor: agentic.work.Worker
+    input:
+      run_id: {$instance: run}
+      outcome: Done
+      outcome_name: merged
+      at: 2026-11-27T09:00:06Z
+    outcome: ended
+    events:
+      - event: agentic.work.RunEnded
+        payload: {run_id: {$instance: run}, outcome: Done, outcome_name: merged}
+
+  # Synthesis reaches no `no-such-run` of EndRun since the command reads the run's process
+  # (ESS-SYNTH-008), so this step witnesses it: a run nobody started is refused before any read of
+  # a process.
+  - at: 2026-11-27T09:00:07Z
+    command: agentic.work.EndRun
+    actor: agentic.work.Worker
+    input:
+      run_id: 00000000-0000-4000-8000-00000000a7ff
+      outcome: Done
+      outcome_name: merged
+      at: 2026-11-27T09:00:07Z
+    outcome: no-such-run
+    error:
+      name: agentic.work.RunNotFound
+    no_events: [agentic.work.RunEnded]
+
+assert:
+  - view: agentic.work.Runs
+    contains:
+      run_id: {$instance: run}
+      process_id: 00000000-0000-4000-8000-00000000c002
+      outcome: Done
+      outcome_name: merged
+      state: Ended
+  - view: agentic.process.Processes
+    contains:
+      process_id: 00000000-0000-4000-8000-00000000c002
+      outcome_names: [merged, abandoned]

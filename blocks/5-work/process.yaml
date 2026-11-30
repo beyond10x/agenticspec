@@ -2,7 +2,8 @@ domain: agentic.process
 
 summary: >-
   The procedure a task follows, held by identifier only. A process has a name, a version and the
-  digest of its source; it is published or withdrawn. Whether a step of a task is legitimate under
+  digest of its source; it is published or withdrawn. It may declare the named outcomes a run of
+  it ends with (`merged`, `abandoned`). Whether a step of a task is legitimate under
   the process is decided by an external evaluator, never here.
 
 naming:
@@ -26,6 +27,12 @@ entities:
       - name: source_digest
         type: String
         summary: sha256 of the process source, lower-case hex.
+      - name: outcome_names
+        type: Optional<List<agentic.shared.Name>>
+        summary: >-
+          The outcomes the process declares for a run of it, such as `merged` and `abandoned`. A run
+          of the process that ends with a named outcome names one of these (agentic.work EndRun);
+          a process that declares none takes no named outcome.
     lifecycle:
       initial: Published
       states: [Published, Withdrawn]
@@ -84,6 +91,8 @@ commands:
         type: Integer
       - name: source_digest
         type: String
+      - name: outcome_names
+        type: Optional<List<agentic.shared.Name>>
       - name: at
         type: Timestamp
     outcomes:
@@ -101,6 +110,7 @@ commands:
           name: input.name
           version: input.version
           source_digest: input.source_digest
+          outcome_names: input.outcome_names
         emits:
           - agentic.process.ProcessPublished
         payload:
@@ -109,6 +119,7 @@ commands:
             name: input.name
             version: input.version
             source_digest: input.source_digest
+            outcome_names: input.outcome_names
             at: input.at
         summary: Tasks may now name the process.
       - name: already-published
@@ -158,6 +169,7 @@ events:
       - {name: name, type: agentic.shared.Name}
       - {name: version, type: Integer}
       - {name: source_digest, type: String}
+      - {name: outcome_names, type: "Optional<List<agentic.shared.Name>>"}
       - {name: at, type: Timestamp}
 
   - name: agentic.process.ProcessWithdrawn
@@ -174,6 +186,7 @@ views:
       - {name: name, type: agentic.shared.Name}
       - {name: version, type: Integer}
       - {name: source_digest, type: String}
+      - {name: outcome_names, type: "Optional<List<agentic.shared.Name>>"}
       - {name: state, type: agentic.process.Process.State}
     naming:
       wire: processes

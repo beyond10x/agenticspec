@@ -95,6 +95,9 @@ scenarios:
   - scenarios/resource/priority-first.yaml
   - scenarios/resource/priority-ties-in-queue-order.yaml
   - scenarios/resource/fifo-takes-no-priority.yaml
+  - scenarios/resource/claim-names-its-run.yaml
+  - scenarios/resource/claim-without-run.yaml
+  - scenarios/resource/claim-names-its-step.yaml
   - scenarios/trigger/schedule-queue-and-skip.yaml
   - scenarios/trigger/fire-after-schedule-disabled.yaml
   - scenarios/trigger/subject-one-run.yaml
@@ -105,6 +108,8 @@ scenarios:
   - scenarios/trigger/dry-run-two-subjects.yaml
   - scenarios/trigger/dry-run-no-subject.yaml
   - scenarios/work/run-records-steps.yaml
+  - scenarios/work/person-step-needs-a-person.yaml
+  - scenarios/work/run-ends-with-declared-outcome.yaml
   - scenarios/workspace/exclusive-and-shared-leases.yaml
   - scenarios/workspace/propose-by-another-party.yaml
   - scenarios/workspace/supersede-by-itself.yaml
