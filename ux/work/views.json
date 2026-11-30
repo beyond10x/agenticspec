@@ -27,9 +27,9 @@
           "tolerance": 0
         },
         "bytes": {
-          "value": 349957,
-          "tolerance": 1750,
-          "decision": "batch q adds the generated widgets of reservations (R142), the new claim fields (R143) and the step terms (R144) to the views gallery; decision D-q1, 2026-11-30: taken on default"
+          "value": 357648,
+          "tolerance": 1788,
+          "decision": "batch r adds the generated widgets of guard readings and model holds (R150), control acts (R151), instruction levels (R149), process route needs (R148) and firing plans (R152) to the views gallery; decision D-r6, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {
