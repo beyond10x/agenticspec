@@ -120,6 +120,8 @@ In a checkout, the same run is `agenticspec sim run experiments/shared-board-tun
 
 With `--events`, the run also writes `out/events.jsonl`: the run of the result's timeline as an event log, one line per building-block event (`agentic.work.TaskCreated`, `agentic.resource.ClaimQueued`, ...) with its sequence number, time, part, copy and subject key (`task-3`). The same seed writes the same lines, and `result.json` does not change.
 
+It also writes `out/replay.json`, and `out/index.html` plays it back over the graph: the baseline and the best variant at every seed, each part's waiting and busy items and its spend over simulated time, and the links that carry an item at the time shown. Play, pause, a speed, a scrubber and a choice of run and seed move it; open the page from the directory, it needs no server.
+
 ## Deploy
 
 Later. An entry runs in the simulator today; the agent runtime and the compute that implement the building blocks come later, and with them a way to deploy an entry.

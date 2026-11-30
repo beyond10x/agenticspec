@@ -16,6 +16,7 @@ tasks:
       - task: check:ui-kit
       - task: check:studio
       - task: check:views
+      - task: check:sim-page
       - task: check:examples
       - task: check:elements
       - task: check:operator
@@ -316,6 +317,11 @@ tasks:
     desc: The gallery of the block panels - the types and unit tests of ui/views/gallery (live re-read and patch, the scope of a widget, the fixture client), a build into target/views/gallery, then its browser test (every panel shows its fixture rows; axe-core and overflow at 1366x768 and 390x844 in both themes). Playwright ends a test at 60 s and, on the forge, the run at 120 s; locally scripts/work-count.sh holds the work of the browser test against ux/work/views.json. The lines are in scripts/check-views.sh.
     cmds:
       - sh scripts/check-views.sh
+
+  check:sim-page:
+    desc: The page agenticspec sim run --events writes - a build of the CLI, the types of ui/sim-page, then its browser test (the replay controls, each part's counters and the links that carry at a time against replay.json, playing against scrubbing, the page without replay.json, a run of 94,473 events played to its end at the highest speed). Playwright ends a test at 60 s and, on the forge, the run at 120 s; locally scripts/work-count.sh holds the work of the browser test against ux/work/sim-page.json. The lines are in scripts/check-sim-page.sh.
+    cmds:
+      - sh scripts/check-sim-page.sh
 
   check:examples:
     desc: The derived examples - the types and unit tests of ui/views/examples/app (the fixture client), a build into target/views/examples, then its browser test (the 37-part example at 1366x768 - the parts table on the first screen, no sideways overflow, every part in one step, the reach table filtered by part, the graph with pan, zoom and fit - and the workstation's labels, frames and actions). Playwright ends a test at 60 s and the run at 120 s. The lines are in scripts/check-examples.sh.

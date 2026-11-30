@@ -80,6 +80,18 @@ pub fn graph(architecture: &Value) -> Value {
 
 /// The page for this architecture document and optional simulation result.
 pub fn page(architecture: &Value, result: Option<&Value>) -> String {
+    page_with_replay(architecture, result, None)
+}
+
+/// [`page`], and with `replay`, the text of a replay file (`agenticspec-sim-replay/1`), a replay
+/// of its runs over the graph: play, pause, a speed, a scrubber over simulated time and a choice
+/// of run, with each part's waiting and busy items and spend and the links that carry an item at
+/// the time shown. Without it the page is the same bytes as [`page`]'s.
+pub fn page_with_replay(
+    architecture: &Value,
+    result: Option<&Value>,
+    replay: Option<&str>,
+) -> String {
     let arch = Architecture::read(architecture);
     let outcome = result.map(Outcome::read);
     let o = outcome.as_ref();
@@ -130,6 +142,7 @@ pub fn page(architecture: &Value, result: Option<&Value>) -> String {
         footer,
         data: serde_json::json!({ "architecture": architecture, "result": result }),
         decor,
+        replay: replay.map(str::to_owned),
     };
     page::render_with(&model, &shell)
 }

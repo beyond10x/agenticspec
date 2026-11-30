@@ -625,7 +625,10 @@ types:
         type: Boolean
         summary: >-
           Also write `events.jsonl`: the run the result's timeline samples, every moment that is
-          a block event written as that event with its part and subject key, one per line.
+          a block event written as that event with its part and subject key, one per line; and
+          `replay.json`: the baseline and the shown variant at every seed, each part's waiting and
+          busy items and spend over simulated time and each link crossing, which `index.html`
+          plays back over the graph.
 
   - name: agenticspec.cli.SimRunResult
     kind: struct

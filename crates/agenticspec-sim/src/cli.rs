@@ -378,8 +378,9 @@ fn kpi(r: &Value, which: &str, name: &str) -> String {
 /// `sim run <experiment> --out <dir> [--threads N] [--events]`: writes `result.json`,
 /// `index.html` and, when the result has a best variant, `best.yaml` into `out`; with `events`,
 /// also `events.jsonl`, the run the result's timeline samples as block events
-/// ([`crate::event_log`]). Refusals of the architecture and the KPIs of the baseline and the best
-/// variant go to `log`.
+/// ([`crate::event_log`]), and `replay.json`, the baseline and the shown variant at every seed
+/// ([`crate::replay_file`]), which `index.html` then embeds and plays back. Refusals of the
+/// architecture and the KPIs of the baseline and the best variant go to `log`.
 pub fn run(
     path: &Path,
     out: &Path,
@@ -400,16 +401,24 @@ pub fn run(
     let mut text = serde_json::to_string_pretty(&result).map_err(|e| invalid(e.to_string()))?;
     text.push('\n');
     write(&out.join("result.json"), &text)?;
-    let written = if events {
+    let (written, replay) = if events {
         let log = event_log(&shown.architecture, &shown.run.timeline).map_err(invalid)?;
         write(&out.join(EVENTS_FILE), &jsonl(&log))?;
-        Some(log.len())
+        let replay = crate::replay_file::document(&e, &shown).map_err(invalid)?;
+        let mut text = serde_json::to_string(&replay).map_err(|e| invalid(e.to_string()))?;
+        text.push('\n');
+        write(&out.join(crate::replay_file::FILE), &text)?;
+        (Some(log.len()), Some(text))
     } else {
-        None
+        (None, None)
     };
     write(
         &out.join("index.html"),
-        &agenticspec_render::architecture::page(&result["architecture"], Some(&result)),
+        &agenticspec_render::architecture::page_with_replay(
+            &result["architecture"],
+            Some(&result),
+            replay.as_deref(),
+        ),
     )?;
     let source = e.doc["architecture"].as_str().and_then(|p| {
         std::fs::read_to_string(path.parent().unwrap_or(Path::new(".")).join(p)).ok()

@@ -109,6 +109,9 @@ use std::fmt::Write as _;
 
 const CSS: &str = include_str!("../assets/page.css");
 const JS: &str = include_str!("../assets/page.js");
+const REPLAY_JS: &str = include_str!("../assets/replay.js");
+const REPLAY_CSS: &str = include_str!("../assets/replay.css");
+const REPLAY_HTML: &str = include_str!("../assets/replay.html");
 
 /// The format name, the value of `format` of every [`Page`].
 pub const FORMAT: &str = "agenticspec-render-model/1";
@@ -796,6 +799,9 @@ pub(crate) struct Shell {
     pub data: serde_json::Value,
     /// What the graph draws beyond the page.
     pub decor: graph::Decor,
+    /// The replay file of a simulated run (`agenticspec-sim-replay/1`) the page plays back, as
+    /// written; without it the page has no replay.
+    pub replay: Option<String>,
 }
 
 impl Shell {
@@ -875,6 +881,7 @@ impl Shell {
                 },
                 ..graph::Decor::default()
             },
+            replay: None,
         }
     }
 }
@@ -893,9 +900,13 @@ pub(crate) fn render_with(page: &Page, shell: &Shell) -> String {
     let mut h = String::with_capacity(64 * 1024);
     let _ = write!(
         h,
-        "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light dark\">\n<title>{}</title>\n<style>\n{CSS}</style>\n</head>\n<body>\n",
+        "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light dark\">\n<title>{}</title>\n<style>\n{CSS}</style>\n",
         esc(&shell.title)
     );
+    if shell.replay.is_some() {
+        let _ = write!(h, "<style>\n{REPLAY_CSS}</style>\n");
+    }
+    h.push_str("</head>\n<body>\n");
     header(&mut h, &shell.header);
     h.push_str("<main>\n");
     let _ = write!(
@@ -942,6 +953,9 @@ pub(crate) fn render_with(page: &Page, shell: &Shell) -> String {
         let _ = writeln!(h, "<aside class=\"side\">{}</aside>", shell.side);
     }
     h.push_str("</section>\n");
+    if shell.replay.is_some() {
+        h.push_str(REPLAY_HTML);
+    }
     h.push_str(&shell.after);
     h.push_str("</main>\n");
     let _ = writeln!(h, "<footer>{}</footer>", shell.footer);
@@ -950,8 +964,16 @@ pub(crate) fn render_with(page: &Page, shell: &Shell) -> String {
         .replace('<', "\\u003c");
     let _ = write!(
         h,
-        "<script id=\"agenticspec-data\" type=\"application/json\">{json}</script>\n<script>\n{JS}</script>\n</body>\n</html>\n"
+        "<script id=\"agenticspec-data\" type=\"application/json\">{json}</script>\n<script>\n{JS}</script>\n"
     );
+    if let Some(replay) = &shell.replay {
+        let _ = write!(
+            h,
+            "<script id=\"agenticspec-replay\" type=\"application/json\">{}</script>\n<script>\n{REPLAY_JS}</script>\n",
+            replay.trim_end().replace('<', "\\u003c")
+        );
+    }
+    h.push_str("</body>\n</html>\n");
     h
 }
 

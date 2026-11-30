@@ -1,0 +1,20 @@
+format: agenticspec-experiment/1
+experiment: replay-fixture
+architecture: arch.yaml
+profile: profile.yaml
+horizon: 4h
+seeds: 2
+seed: 7
+faults:
+  - { kind: principal_away, part: owner, from: 2h, for: 1h }
+optimize: marked
+search:
+  mode: fit
+  budget: 6
+  restarts: 1
+  limit: 256
+  weights:
+    tasks_done: 1
+    owner_wait_share: -50
+    cost_usd: -0.01
+  gates: [unreachable_parts, agent_without_model_path]

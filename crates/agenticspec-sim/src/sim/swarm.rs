@@ -871,6 +871,10 @@ impl Sim<'_> {
             tokens.iter().zip(&r.price).map(|(t, p)| t * p).sum()
         });
         self.kinds[k].cost += cost;
+        if cost != 0.0 {
+            let total = self.kinds[k].cost;
+            self.spent(now, &e.part, total);
+        }
         let Some(r) = route else {
             return dur;
         };
@@ -886,6 +890,10 @@ impl Sim<'_> {
             ma.cost += cost;
             for (sum, t) in ma.tokens.iter_mut().zip(tokens) {
                 *sum += t;
+            }
+            if cost != 0.0 {
+                let total = self.models[r.model].cost;
+                self.spent(now, &m.models[r.model], total);
             }
         }
         dur

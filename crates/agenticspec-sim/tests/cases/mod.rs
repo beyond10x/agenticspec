@@ -37,6 +37,8 @@ mod place_settings;
 mod ports;
 mod projection;
 mod replay;
+mod replay_base;
+mod replay_file;
 mod requirements;
 mod rows;
 mod scenario;

@@ -545,6 +545,12 @@ one line per building-block event (`agentic.work.TaskCreated`, `agentic.resource
 sequence number, time, part, copy and subject key (`task-3`). The same seed writes the same lines, and \
 `result.json` does not change.\n\n",
     );
+    s.push_str(
+        "It also writes `out/replay.json`, and `out/index.html` plays it back over the graph: the baseline and the \
+best variant at every seed, each part's waiting and busy items and its spend over simulated time, and the links \
+that carry an item at the time shown. Play, pause, a speed, a scrubber and a choice of run and seed move it; \
+open the page from the directory, it needs no server.\n\n",
+    );
 
     s.push_str("## Deploy\n\n");
     s.push_str(

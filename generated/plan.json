@@ -2,8 +2,8 @@
   "provenance": {
     "system": "agenticspec",
     "specification_version": "v1",
-    "source_digest": "0ce0451bd95a1b3b6d050210c9abf868b7b9eabf8ab66c02dd02917b29c355fc",
-    "contract_digest": "ccb8808b577e000f62b25eea26b56257870a4af7bcbda0f276d5b2bb26a8a862"
+    "source_digest": "dc45d114c4c900e23d2e264ff3a016a6bd8b8db7b53091d157dffcf40539c9ae",
+    "contract_digest": "099490560357ab983d25787b20ada93ec5916d77c2636509f10fecae6be4a1d2"
   },
   "scope": {
     "profile": "component-skeletons"

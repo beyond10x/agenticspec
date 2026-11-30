@@ -5083,7 +5083,7 @@
       ],
       "aliases": [],
       "callable": "sim_run",
-      "about": "Simulate an experiment, search its marked places, and write result.json, index.html and best.yaml, with --events also events.jsonl",
+      "about": "Simulate an experiment, search its marked places, and write result.json, index.html and best.yaml, with --events also events.jsonl and replay.json",
       "arguments": [
         {
           "field": "experiment",

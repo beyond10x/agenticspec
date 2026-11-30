@@ -1,5 +1,5 @@
 // generated from agenticspec v1
-// contract digest ccb8808b577e000f62b25eea26b56257870a4af7bcbda0f276d5b2bb26a8a862
+// contract digest 099490560357ab983d25787b20ada93ec5916d77c2636509f10fecae6be4a1d2
 // do not edit: regenerate with `ess synthesize`
 
 //! What the specification fully determines, generated: the behaviour of every command the plan

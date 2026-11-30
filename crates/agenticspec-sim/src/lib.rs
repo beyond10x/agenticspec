@@ -16,6 +16,7 @@ pub mod nest;
 pub mod profile;
 pub mod reader;
 pub mod replay;
+pub mod replay_file;
 pub mod requirements;
 pub mod rng;
 pub mod rows;
@@ -26,4 +27,4 @@ pub mod sim;
 pub mod unavailable;
 pub mod whole;
 
-pub use search::{Experiment, Shown, run, run_shown};
+pub use search::{Experiment, Shown, Variant, run, run_shown};

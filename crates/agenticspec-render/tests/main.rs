@@ -144,6 +144,43 @@ fn the_output_is_deterministic() {
     );
 }
 
+/// The page of a simulated run with a replay file embeds it with play, pause, a speed, a
+/// scrubber and a choice of run; the page without one has none of them and is the same bytes.
+#[test]
+fn a_replay_brings_its_controls_and_its_file_and_no_replay_changes_nothing() {
+    use agenticspec_render::architecture::page_with_replay;
+    let plain = page(&workstation(), Some(&result()));
+    assert_eq!(
+        page_with_replay(&workstation(), Some(&result()), None),
+        plain
+    );
+    for absent in ["id=\"replay\"", "agenticspec-replay", "data-replay"] {
+        assert!(!plain.contains(absent), "{absent} without a replay");
+    }
+    let replay = "{\"format\":\"agenticspec-sim-replay/1\",\"horizon_seconds\":60,\"runs\":[{\"label\":\"</script><b>\"}]}\n";
+    let html = page_with_replay(&workstation(), Some(&result()), Some(replay));
+    for control in [
+        "id=\"replay\"",
+        "data-replay=\"play\"",
+        "data-replay=\"pause\"",
+        "<select data-replay-speed>",
+        "<input type=\"range\" data-replay-time",
+        "<select data-replay-run>",
+        "<script id=\"agenticspec-replay\" type=\"application/json\">",
+    ] {
+        assert!(html.contains(control), "{control} with a replay");
+    }
+    assert!(
+        html.contains("\"label\":\"\\u003c/script>\\u003cb>\""),
+        "the file is embedded with its `<` escaped"
+    );
+    assert!(!html.contains(" src="), "no loaded script");
+    assert_eq!(
+        html.matches("data-per-part=").count(),
+        plain.matches("data-per-part=").count()
+    );
+}
+
 #[test]
 fn no_two_boxes_of_the_graph_overlap() {
     for html in [
