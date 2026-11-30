@@ -22,7 +22,7 @@ navigation:
     - {name: layer_4, label: "Layer 4: agent", pages: [agent, harness]}
     - {name: layer_5, label: "Layer 5: work", pages: [process, work]}
     - {name: layer_6, label: "Layer 6: governance", pages: [authority]}
-    - {name: layer_7, label: "Layer 7: collaboration", pages: [channel, question, trigger]}
+    - {name: layer_7, label: "Layer 7: collaboration", pages: [channel, derivation, question, trigger]}
     - {name: layer_8, label: "Layer 8: place", pages: [resource, runtime, sandbox, workspace]}
     - {name: layer_9, label: "Layer 9: composition", pages: [architecture, deployment]}
     - {name: layer_10, label: "Layer 10: evaluation", pages: [experiment, kpi]}
@@ -227,10 +227,19 @@ channels:
     delivery: every_event
     resume: from_last_seen
     lifecycle: [connecting, live, reconnecting, stale, closed]
+  derivation:
+    carries:
+      events:
+        - agentic.derivation.DerivationRecorded
+    direction: server_to_client
+    delivery: every_event
+    resume: from_last_seen
+    lifecycle: [connecting, live, reconnecting, stale, closed]
   question:
     carries:
       events:
         - agentic.question.AnswerNotRead
+        - agentic.question.AnswerRevised
         - agentic.question.DefaultTaken
         - agentic.question.QuestionAnswered
         - agentic.question.QuestionAsked
@@ -1786,6 +1795,88 @@ widgets:
           - {field: last_beat_at, as: timestamp}
           - {field: cursor, as: number}
           - {field: state, as: badge}
+  agentic.derivation.Derivations:
+    summary: "Rows of the view agentic.derivation.Derivations over Derivation, keyed by derivation_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.derivation.Derivations, key: derivation_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.derivation.DerivationRecorded
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - derivation_id
+          - {field: artifact_kind, as: badge}
+          - record_id
+          - deliverable_id
+          - run_id
+          - question_id
+          - decided_option
+          - derived_from
+          - recorded_by
+          - {field: recorded_at, as: timestamp}
+          - {field: cause, as: badge}
+          - {field: marked_at, as: timestamp}
+          - {field: state, as: badge}
+  agentic.derivation.DerivedFrom:
+    summary: "Rows of the view agentic.derivation.DerivedFrom over Derivation, keyed by derivation_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+      derived_from: {type: DerivationId, required: true, note: the parameter derived_from of the view}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.derivation.DerivedFrom, key: derivation_id, params: {derived_from: args.derived_from}}
+        live:
+          channel: args.channel
+          on:
+            - agentic.derivation.DerivationRecorded
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - derivation_id
+          - {field: artifact_kind, as: badge}
+          - {field: state, as: badge}
+  agentic.derivation.DerivedFromDecision:
+    summary: "Rows of the view agentic.derivation.DerivedFromDecision over Derivation, keyed by derivation_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+      question_id: {type: QuestionId, required: true, note: the parameter question_id of the view}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.derivation.DerivedFromDecision, key: derivation_id, params: {question_id: args.question_id}}
+        live:
+          channel: args.channel
+          on:
+            - agentic.derivation.DerivationRecorded
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - derivation_id
+          - {field: artifact_kind, as: badge}
+          - decided_option
+          - {field: state, as: badge}
   agentic.question.OpenQuestions:
     summary: "Rows of the view agentic.question.OpenQuestions over Question, keyed by question_id."
     params:
@@ -1804,6 +1895,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.question.AnswerNotRead
+            - agentic.question.AnswerRevised
             - agentic.question.DefaultTaken
             - agentic.question.QuestionAnswered
             - agentic.question.QuestionAsked
@@ -1833,6 +1925,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.question.AnswerNotRead
+            - agentic.question.AnswerRevised
             - agentic.question.DefaultTaken
             - agentic.question.QuestionAnswered
             - agentic.question.QuestionAsked
@@ -3253,6 +3346,23 @@ pages:
         title: Subscriptions
         component: agentic.channel.Subscriptions
         args: {channel: channel}
+  derivation:
+    kind: gallery
+    title: Derivation
+    nav: {label: Derivation}
+    sections:
+      - name: derivations
+        title: Derivations
+        component: agentic.derivation.Derivations
+        args: {channel: derivation}
+      - name: derived_from
+        title: Derived from a derivation
+        component: agentic.derivation.DerivedFrom
+        args: {channel: derivation, derived_from: "'00000000-0000-4000-8000-8fd7c7180000'"}
+      - name: derived_from_decision
+        title: Derived from a decision
+        component: agentic.derivation.DerivedFromDecision
+        args: {channel: derivation, question_id: "'00000000-0000-4000-8000-d74009500000'"}
   question:
     kind: gallery
     title: Question

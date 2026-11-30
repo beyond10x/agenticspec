@@ -93,7 +93,7 @@ nested:
     - console
     sha256: sha256:330bd69675b94a9461baed62f67557b88ecf6c349f975fbea5fff5f0daa59623
 contract:
-  digest: sha256:fb65db91ebf1b32914aa7117a61e1e63b6e49e84749331046747800ce2561565
+  digest: sha256:ebd8f06551a6e6a9693fb8c96b9a49d5340caf2f1739153e32fb4e0234706d78
   document:
     architecture: team-with-console
     border:
@@ -258,6 +258,8 @@ contract:
       - kind: feed
         name: agentic.question.AnswerNotRead
       - kind: feed
+        name: agentic.question.AnswerRevised
+      - kind: feed
         name: agentic.question.DefaultTaken
       - kind: feed
         name: agentic.question.QuestionAnswered
@@ -314,7 +316,7 @@ contract:
     - instances: 1
       part: console.helper
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings: {}
     - instances: 1
       part: console.model
@@ -337,7 +339,7 @@ contract:
     - instances: 1
       part: console.steward
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings: {}
     - instances: 1
       part: gateway
@@ -354,7 +356,7 @@ contract:
     - instances: 1
       part: owner
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings:
         kind: human
     - instances: 3
@@ -371,9 +373,9 @@ contract:
     - instances: 3
       part: worker
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings: {}
-    ports_digest: db7c540e2012aa941097283b8081854277dfaf9516e114120b68e2811577d472
+    ports_digest: bb2b59b96b3cbbb2b2b72adb77d37f160f2af42d49a6b895c77623c6ef0507d5
 binding:
   digest: sha256:d3819f7191d1374252e4ea0cbe8fea51618292b4de4f1aed452b0c5ff7433c84
   document:
@@ -604,4 +606,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:8d51045909f44c504bd515bf4a8433a814357a34683c57dad0bc6f81231eae7a
+digest: sha256:6042abb46b308fe7d1ab6ec72b8b91ca449d083c393d3323dc59456a3506fce2

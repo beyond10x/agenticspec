@@ -5,7 +5,7 @@ summary: >-
   default and a deadline; past the deadline the default is taken. Only the addressee, or a delegate
   acting for it, answers. A reply that could not be read is recorded as could not read, and the
   default is not taken in its place. An approval is a question whose two options are approve and
-  reject.
+  reject. A decision taken is changed by revising the answer to another offered option.
 
 naming:
   wire: question
@@ -122,6 +122,9 @@ entities:
         - name: could_not_read
           from: [Open]
           to: CouldNotRead
+        - name: revise
+          from: [Answered, DefaultTaken]
+          to: Answered
 
 actors:
   - name: agentic.question.Asker
@@ -142,6 +145,7 @@ actors:
       - {name: party, type: agentic.channel.PartyId}
     may:
       - agentic.question.Answer
+      - agentic.question.ReviseAnswer
       - agentic.question.RecordUnreadableAnswer
 
   - name: agentic.question.Clock
@@ -178,6 +182,12 @@ errors:
 
   - name: agentic.question.OptionNotOffered
     summary: The option answered is not one the question offers.
+    fields:
+      - name: option
+        type: agentic.question.OptionLetter
+
+  - name: agentic.question.AnswerUnchanged
+    summary: The option is the one the question already holds; nothing was recorded.
     fields:
       - name: option
         type: agentic.question.OptionLetter
@@ -376,6 +386,85 @@ commands:
           agentic.question.QuestionStateConflict:
             state: {subject: state}
 
+  # A decision is changed: the addressee, or a delegate acting for it, chooses another offered
+  # option of a question that was answered or took its default. The deadline does not bound it;
+  # the decision was taken. The event names the option held before, so what was derived from the
+  # decision under it can be marked for revision.
+  - name: agentic.question.ReviseAnswer
+    naming:
+      wire: revise-answer
+      display: Revise an answer
+      summary: The addressee, or a delegate acting for it, changes the decision to another offered option.
+    input:
+      - name: question_id
+        type: agentic.shared.QuestionId
+      - name: option
+        type: agentic.question.OptionLetter
+        example: B
+      - name: delegation_id
+        type: Optional<agentic.shared.DelegationId>
+    outcomes:
+      - name: unknown
+        unknown_instance: true
+        error: agentic.question.UnknownQuestion
+        payload:
+          agentic.question.UnknownQuestion:
+            question_id: input.question_id
+      - name: not-the-addressee
+        when: not defined(delegation_id)
+        when_subject:
+          predicate: addressee != caller.party
+        error: agentic.question.NotTheAddressee
+      - name: option-not-offered
+        when_subject:
+          predicate: {not: {exists: {in: options, as: o, that: o.letter == input.option}}}
+        error: agentic.question.OptionNotOffered
+        payload:
+          agentic.question.OptionNotOffered:
+            option: input.option
+      - name: unchanged
+        when_subject:
+          predicate: {all: [defined(chosen), chosen == input.option]}
+        error: agentic.question.AnswerUnchanged
+        payload:
+          agentic.question.AnswerUnchanged:
+            option: input.option
+      - name: unknown-delegation
+        when_related: {via: input.delegation_id, exists: false}
+        error: agentic.question.UnknownDelegation
+        payload:
+          agentic.question.UnknownDelegation:
+            delegation_id: input.delegation_id
+      - name: delegation-not-for-answers
+        when_related:
+          via: input.delegation_id
+          predicate: {any: [action != AnswerQuestions, state != Active]}
+        error: agentic.question.DelegationNotForAnswers
+        payload:
+          agentic.question.DelegationNotForAnswers:
+            delegation_id: input.delegation_id
+      - name: revised
+        moves: agentic.question.Question.revise
+        instance: question_id
+        sets:
+          chosen: input.option
+          answered_by: {caller: party}
+          answered_via: input.delegation_id
+        emits: [agentic.question.AnswerRevised]
+        payload:
+          agentic.question.AnswerRevised:
+            question_id: input.question_id
+            option: input.option
+            previous: {subject: chosen}
+            answered_by: {caller: party}
+            answered_via: input.delegation_id
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.question.QuestionStateConflict
+        payload:
+          agentic.question.QuestionStateConflict:
+            state: {subject: state}
+
   # A reply came from the addressee, or a delegate acting for it, and it could not be read as one
   # of the options (M36). It is recorded as could not read, with why: the question has no chosen
   # option and ends, so its default is not taken in its place; the asker asks again.
@@ -535,6 +624,16 @@ events:
     fields:
       - {name: question_id, type: agentic.shared.QuestionId}
       - {name: option, type: agentic.question.OptionLetter}
+      - {name: answered_by, type: agentic.channel.PartyId}
+      - {name: answered_via, type: Optional<agentic.shared.DelegationId>}
+
+  - name: agentic.question.AnswerRevised
+    fields:
+      - {name: question_id, type: agentic.shared.QuestionId}
+      - {name: option, type: agentic.question.OptionLetter}
+      - name: previous
+        type: Optional<agentic.question.OptionLetter>
+        summary: The option the decision held before.
       - {name: answered_by, type: agentic.channel.PartyId}
       - {name: answered_via, type: Optional<agentic.shared.DelegationId>}
 

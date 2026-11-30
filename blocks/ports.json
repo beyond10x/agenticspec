@@ -113,6 +113,13 @@
       "agentic.deployment.RecordTranslation",
       "agentic.deployment.RefuseCoverage"
     ],
+    "agentic.derivation.Author": [
+      "agentic.derivation.RecordDerivation"
+    ],
+    "agentic.derivation.Reviser": [
+      "agentic.derivation.MarkDecisionChanged",
+      "agentic.derivation.MarkDerivedFrom"
+    ],
     "agentic.experiment.Viewer": [],
     "agentic.gateway.GatewayOperator": [
       "agentic.gateway.AttachUpstream",
@@ -155,7 +162,8 @@
     "agentic.process.Viewer": [],
     "agentic.question.Answerer": [
       "agentic.question.Answer",
-      "agentic.question.RecordUnreadableAnswer"
+      "agentic.question.RecordUnreadableAnswer",
+      "agentic.question.ReviseAnswer"
     ],
     "agentic.question.Asker": [
       "agentic.question.Ask",
@@ -524,6 +532,23 @@
         "agentic.deployment.Units"
       ]
     },
+    "agentic.derivation": {
+      "commands": {
+        "agentic.derivation.MarkDecisionChanged": "entry",
+        "agentic.derivation.MarkDerivedFrom": "entry",
+        "agentic.derivation.RecordDerivation": "configuration"
+      },
+      "events": [
+        "agentic.derivation.DecisionDerivationsMarked",
+        "agentic.derivation.DerivationRecorded",
+        "agentic.derivation.DerivedMarked"
+      ],
+      "views": [
+        "agentic.derivation.Derivations",
+        "agentic.derivation.DerivedFrom",
+        "agentic.derivation.DerivedFromDecision"
+      ]
+    },
     "agentic.experiment": {
       "commands": {
         "agentic.experiment.CompleteExperiment": "report",
@@ -713,11 +738,13 @@
         "agentic.question.Answer": "report",
         "agentic.question.Ask": "intent",
         "agentic.question.RecordUnreadableAnswer": "report",
+        "agentic.question.ReviseAnswer": "report",
         "agentic.question.TakeDefault": "report",
         "agentic.question.Withdraw": "report"
       },
       "events": [
         "agentic.question.AnswerNotRead",
+        "agentic.question.AnswerRevised",
         "agentic.question.DefaultTaken",
         "agentic.question.QuestionAnswered",
         "agentic.question.QuestionAsked",
@@ -1296,10 +1323,11 @@
       "intent_event": "agentic.question.QuestionAsked",
       "kind": "Principal",
       "name": "question.question",
-      "protocol": "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)",
+      "protocol": "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)",
       "reports": [
         "agentic.question.Answer",
         "agentic.question.RecordUnreadableAnswer",
+        "agentic.question.ReviseAnswer",
         "agentic.question.TakeDefault",
         "agentic.question.Withdraw"
       ],
@@ -1499,5 +1527,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "db7c540e2012aa941097283b8081854277dfaf9516e114120b68e2811577d472"
+  "sources_sha256": "bb2b59b96b3cbbb2b2b72adb77d37f160f2af42d49a6b895c77623c6ef0507d5"
 }

@@ -18,6 +18,7 @@ specification:
   - 7-collaboration/channel.yaml
   - 7-collaboration/question.yaml
   - 7-collaboration/trigger.yaml
+  - 7-collaboration/derivation.yaml
   - 8-place/workspace.yaml
   - 8-place/sandbox.yaml
   - 8-place/runtime.yaml
@@ -116,3 +117,6 @@ scenarios:
   - scenarios/store/delete-on-approval.yaml
   - scenarios/store/delete-not-granted-to-writer.yaml
   - scenarios/store/delete-approval-names-other-record.yaml
+  - scenarios/derivation/revised-decision-marks-two-steps.yaml
+  - scenarios/derivation/record-derivation-refusals.yaml
+  - scenarios/question/revise-answer-refusals.yaml

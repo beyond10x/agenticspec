@@ -107,7 +107,7 @@ architecture:
   sha256: sha256:2af94059ae00c1db726e3b40ce42186064d1120bda2b4e26694d29dc14ba76f4
 nested: {}
 contract:
-  digest: sha256:675edcf41ad488e488fb7c15d2d2b16bc1d28989ec6fb72f71395810003c5fcd
+  digest: sha256:30d18f8640a73a7a62c2c978ba54f4dfa21e4bd2b3ad92f6edf48e7ddaee8251
   document:
     architecture: scheduled-loops
     border: []
@@ -295,6 +295,8 @@ contract:
       - kind: feed
         name: agentic.question.AnswerNotRead
       - kind: feed
+        name: agentic.question.AnswerRevised
+      - kind: feed
         name: agentic.question.DefaultTaken
       - kind: feed
         name: agentic.question.QuestionAnswered
@@ -413,7 +415,7 @@ contract:
     - instances: 1
       part: owner
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings:
         kind: human
     - instances: 1
@@ -439,7 +441,7 @@ contract:
     - instances: 1
       part: sweeper
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings: {}
     - instances: 1
       part: sweeper
@@ -469,14 +471,14 @@ contract:
     - instances: 2
       part: triager
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings: {}
     - instances: 2
       part: triager
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: db7c540e2012aa941097283b8081854277dfaf9516e114120b68e2811577d472
+    ports_digest: bb2b59b96b3cbbb2b2b72adb77d37f160f2af42d49a6b895c77623c6ef0507d5
 binding:
   digest: sha256:38277983d86061676435359c2dfd647066b6bf400f9eeba544e4069765b90ba6
   document:
@@ -827,4 +829,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:4c2172363d14601f298c6d2a2906dc746166dcc1eecc20df0cd0825c09f4cfa7
+digest: sha256:3800e57f6edb5987ac4fec87d663b5e6fcfde6c306b88ca511a322b6dc967d2f

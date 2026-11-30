@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: scheduled-loops
-ports_digest: db7c540e2012aa941097283b8081854277dfaf9516e114120b68e2811577d472
+ports_digest: bb2b59b96b3cbbb2b2b72adb77d37f160f2af42d49a6b895c77623c6ef0507d5
 ports:
   - port: resource.claim
     part: builds
@@ -29,7 +29,7 @@ ports:
     settings: {every: 24h, next_fire_at: 2h}
   - port: question.question
     part: owner
-    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)"
+    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)"
     instances: 1
     settings: {kind: human}
   - port: trigger.firing
@@ -49,7 +49,7 @@ ports:
     settings: {}
   - port: question.question
     part: sweeper
-    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)"
+    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)"
     instances: 1
     settings: {}
   - port: resource.claim
@@ -74,7 +74,7 @@ ports:
     settings: {}
   - port: question.question
     part: triager
-    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)"
+    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)"
     instances: 2
     settings: {}
   - port: resource.claim
@@ -207,6 +207,7 @@ ingress:
       - {kind: feed, name: agentic.principal.PrincipalRegistered}
       - {kind: feed, name: agentic.principal.PrincipalRetired}
       - {kind: feed, name: agentic.question.AnswerNotRead}
+      - {kind: feed, name: agentic.question.AnswerRevised}
       - {kind: feed, name: agentic.question.DefaultTaken}
       - {kind: feed, name: agentic.question.QuestionAnswered}
       - {kind: feed, name: agentic.question.QuestionAsked}

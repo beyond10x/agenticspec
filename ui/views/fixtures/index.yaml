@@ -45,6 +45,9 @@ views:
   agentic.channel.Messages: agentic.channel.Messages.json
   agentic.channel.Posts: agentic.channel.Posts.json
   agentic.channel.Subscriptions: agentic.channel.Subscriptions.json
+  agentic.derivation.Derivations: agentic.derivation.Derivations.json
+  agentic.derivation.DerivedFrom: agentic.derivation.DerivedFrom.json
+  agentic.derivation.DerivedFromDecision: agentic.derivation.DerivedFromDecision.json
   agentic.question.OpenQuestions: agentic.question.OpenQuestions.json
   agentic.question.Questions: agentic.question.Questions.json
   agentic.trigger.Firings: agentic.trigger.Firings.json
@@ -99,6 +102,7 @@ scripts:
   work: scripts/work.json
   authority: scripts/authority.json
   channel: scripts/channel.json
+  derivation: scripts/derivation.json
   question: scripts/question.json
   trigger: scripts/trigger.json
   resource: scripts/resource.json

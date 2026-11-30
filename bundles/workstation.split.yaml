@@ -120,7 +120,7 @@ architecture:
   sha256: sha256:9f48c790a19597559396e9cb96d13e753d6d7b427c48eaf6bd9a91cd49fdfe99
 nested: {}
 contract:
-  digest: sha256:6d58e793901a8c3701ea0abc0d9dd5e00bdda76f17c707c4b84b616334bcd74a
+  digest: sha256:dbb29ee0cc376fff7602896743d8f3ce4ea4bba6adc130e48a98f0172eefac13
   document:
     architecture: workstation
     border:
@@ -357,6 +357,8 @@ contract:
       - kind: feed
         name: agentic.question.AnswerNotRead
       - kind: feed
+        name: agentic.question.AnswerRevised
+      - kind: feed
         name: agentic.question.DefaultTaken
       - kind: feed
         name: agentic.question.QuestionAnswered
@@ -482,7 +484,7 @@ contract:
     - instances: 1
       part: operator
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings: {}
     - instances: 1
       part: owner
@@ -492,7 +494,7 @@ contract:
     - instances: 1
       part: owner
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings:
         kind: human
     - instances: 12
@@ -521,14 +523,14 @@ contract:
     - instances: 12
       part: worker
       port: question.question
-      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)
+      protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings: {}
     - instances: 12
       part: worker
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: db7c540e2012aa941097283b8081854277dfaf9516e114120b68e2811577d472
+    ports_digest: bb2b59b96b3cbbb2b2b72adb77d37f160f2af42d49a6b895c77623c6ef0507d5
 binding:
   digest: sha256:60262f82a7224f467a6b7c470ce13662691942fc39e2e15bd26687777a76da51
   document:
@@ -1083,4 +1085,4 @@ runtimes:
   sha256:0000000000000000000000000000000000000000000000000000000000000001:
     image: registry.example/agenticspec-core@sha256:0000000000000000000000000000000000000000000000000000000000000001
     name: core
-digest: sha256:adc184d5b1c8758ff8d0151685b3b173c51f425984d81568daef035c3bd63fa1
+digest: sha256:2432b4d96f9f318a04915dd8491958d92f5ea7c83a2e94fa8517262dfd74fc2e

@@ -17,7 +17,7 @@ import AgenticQuestionQuestions from '../widgets/AgenticQuestionQuestions.vue';
 
 const shell = useShell();
 const may = useActions();
-const r_question_open_questions = useRead('agentic.question.OpenQuestions', () => ({ addressee: '00000000-0000-4000-8000-761908b00000' }), { channel: 'level', on: ['agentic.question.AnswerNotRead', 'agentic.question.DefaultTaken', 'agentic.question.QuestionAnswered', 'agentic.question.QuestionAsked', 'agentic.question.QuestionWithdrawn'], coalesce: 1000 });
+const r_question_open_questions = useRead('agentic.question.OpenQuestions', () => ({ addressee: '00000000-0000-4000-8000-761908b00000' }), { channel: 'level', on: ['agentic.question.AnswerNotRead', 'agentic.question.AnswerRevised', 'agentic.question.DefaultTaken', 'agentic.question.QuestionAnswered', 'agentic.question.QuestionAsked', 'agentic.question.QuestionWithdrawn'], coalesce: 1000 });
 const fields_question_open_questions: FieldDef[] = [
   { field: 'question_id', label: 'Question id', as: 'text' },
   { field: 'asked_by', label: 'Asked by', as: 'text' },

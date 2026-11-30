@@ -32,6 +32,7 @@ pub const SOURCES: &[(&str, &str)] = sources![
     "7-collaboration/channel.yaml",
     "7-collaboration/question.yaml",
     "7-collaboration/trigger.yaml",
+    "7-collaboration/derivation.yaml",
     "8-place/resource.yaml",
     "8-place/runtime.yaml",
     "8-place/sandbox.yaml",

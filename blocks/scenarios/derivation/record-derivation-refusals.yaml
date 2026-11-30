@@ -1,0 +1,206 @@
+# What RecordDerivation and the marking commands refuse, in the order they answer
+# (agentic.derivation). A derivation names one source and exactly the artifact its kind says; the
+# artifact, the decision and the source derivation exist; and a decision that was not taken marks
+# nothing. Synthesis arranges none of these rows (the refusals listed under `covers:`), so this
+# scenario walks them by hand.
+type: ess-scenario/7
+covers:
+  - agentic.derivation.RecordDerivation/outcome/no-source
+  - agentic.derivation.RecordDerivation/outcome/two-sources
+  - agentic.derivation.RecordDerivation/outcome/artifact-not-named
+  - agentic.derivation.RecordDerivation/outcome/unknown-record
+  - agentic.derivation.RecordDerivation/outcome/unknown-deliverable
+  - agentic.derivation.RecordDerivation/outcome/unknown-run
+  - agentic.derivation.RecordDerivation/outcome/unknown-question
+  - agentic.derivation.RecordDerivation/outcome/unknown-source
+  - agentic.derivation.MarkDerivedFrom/outcome/unknown-derivation
+  - agentic.derivation.MarkDecisionChanged/outcome/decision-not-taken
+domain: agentic.derivation
+scenario: record-derivation-refusals
+summary: A derivation without a source or with two, with an artifact its kind does not name, or naming an unknown artifact, decision or derivation is refused; an untaken decision marks nothing.
+
+arrange:
+  - instance: artifacts
+    entity: agentic.store.Store
+  - instance: draft
+    entity: agentic.store.Record
+  - instance: decision
+    entity: agentic.question.Question
+
+timeline:
+  - at: 2026-11-30T10:00:00Z
+    command: agentic.store.CreateStore
+    actor: agentic.store.StoreOwner
+    input: {name: drafts, kind: Artifact, scope: Architecture, retention: Forever}
+    outcome: created
+    capture: {instance: artifacts, event: agentic.store.StoreCreated, field: store_id}
+  - at: 2026-11-30T10:00:01Z
+    command: agentic.store.PutRecord
+    actor: agentic.store.Writer
+    input:
+      store_id: {$instance: artifacts}
+      key: sha256-draft-2
+      content: {digest: sha256-draft-2, length: 700, class: report}
+      recorded_by: 00000000-0000-4000-8000-0000000014a1
+      derived_from: []
+      at: 2026-11-30T10:00:01Z
+    outcome: requested
+    capture: {instance: draft, event: agentic.store.PutRequested, field: record_id}
+  - at: 2026-11-30T10:00:02Z
+    command: agentic.question.Ask
+    actor: agentic.question.Asker
+    caller: {party: 00000000-0000-4000-8000-0000000014e1}
+    input:
+      addressee: 00000000-0000-4000-8000-0000000014b1
+      kind: Choice
+      text: {digest: sha256-which-format, length: 50, class: prompt}
+      options:
+        - {letter: A, label: table, meaning: Choice}
+        - {letter: B, label: list, meaning: Choice}
+      default_option: A
+      deadline: 2999-12-31T00:00:00Z
+    outcome: asked
+    capture: {instance: decision, event: agentic.question.QuestionAsked, field: question_id}
+
+  # A decision that was not taken has nothing derived from it to mark.
+  - at: 2026-11-30T10:00:03Z
+    command: agentic.derivation.MarkDecisionChanged
+    actor: agentic.derivation.Reviser
+    input: {question_id: {$instance: decision}, at: 2026-11-30T10:00:03Z}
+    outcome: decision-not-taken
+    error:
+      name: agentic.derivation.DecisionNotTaken
+    no_events: [agentic.derivation.DecisionDerivationsMarked]
+
+  - at: 2026-11-30T10:00:04Z
+    command: agentic.question.Answer
+    actor: agentic.question.Answerer
+    caller: {party: 00000000-0000-4000-8000-0000000014b1}
+    input: {question_id: {$instance: decision}, option: B}
+    outcome: answered
+
+  # One source: none and two are refused before any row is read.
+  - at: 2026-11-30T10:00:05Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000014e1}
+    input:
+      artifact_kind: Record
+      record_id: {$instance: draft}
+      at: 2026-11-30T10:00:05Z
+    outcome: no-source
+    error:
+      name: agentic.derivation.NoSource
+    no_events: [agentic.derivation.DerivationRecorded]
+  - at: 2026-11-30T10:00:06Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000014e1}
+    input:
+      artifact_kind: Record
+      record_id: {$instance: draft}
+      question_id: {$instance: decision}
+      derived_from: 00000000-0000-4000-8000-0000000014d9
+      at: 2026-11-30T10:00:06Z
+    outcome: two-sources
+    error:
+      name: agentic.derivation.TwoSources
+    no_events: [agentic.derivation.DerivationRecorded]
+
+  # The artifact named is the one the kind says.
+  - at: 2026-11-30T10:00:07Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000014e1}
+    input:
+      artifact_kind: Run
+      record_id: {$instance: draft}
+      question_id: {$instance: decision}
+      at: 2026-11-30T10:00:07Z
+    outcome: artifact-not-named
+    error:
+      name: agentic.derivation.ArtifactNotNamed
+    no_events: [agentic.derivation.DerivationRecorded]
+
+  # Every row named exists.
+  - at: 2026-11-30T10:00:08Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000014e1}
+    input:
+      artifact_kind: Record
+      record_id: 00000000-0000-4000-8000-0000000014f1
+      question_id: {$instance: decision}
+      at: 2026-11-30T10:00:08Z
+    outcome: unknown-record
+    error:
+      name: agentic.derivation.UnknownArtifact
+    no_events: [agentic.derivation.DerivationRecorded]
+  - at: 2026-11-30T10:00:09Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000014e1}
+    input:
+      artifact_kind: Deliverable
+      deliverable_id: 00000000-0000-4000-8000-0000000014f2
+      question_id: {$instance: decision}
+      at: 2026-11-30T10:00:09Z
+    outcome: unknown-deliverable
+    error:
+      name: agentic.derivation.UnknownArtifact
+    no_events: [agentic.derivation.DerivationRecorded]
+  - at: 2026-11-30T10:00:10Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000014e1}
+    input:
+      artifact_kind: Run
+      run_id: 00000000-0000-4000-8000-0000000014f3
+      question_id: {$instance: decision}
+      at: 2026-11-30T10:00:10Z
+    outcome: unknown-run
+    error:
+      name: agentic.derivation.UnknownArtifact
+    no_events: [agentic.derivation.DerivationRecorded]
+  - at: 2026-11-30T10:00:11Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000014e1}
+    input:
+      artifact_kind: Record
+      record_id: {$instance: draft}
+      question_id: 00000000-0000-4000-8000-0000000014f4
+      at: 2026-11-30T10:00:11Z
+    outcome: unknown-question
+    error:
+      name: agentic.derivation.UnknownQuestion
+      fields: {question_id: 00000000-0000-4000-8000-0000000014f4}
+    no_events: [agentic.derivation.DerivationRecorded]
+  - at: 2026-11-30T10:00:12Z
+    command: agentic.derivation.RecordDerivation
+    actor: agentic.derivation.Author
+    caller: {party: 00000000-0000-4000-8000-0000000014e1}
+    input:
+      artifact_kind: Record
+      record_id: {$instance: draft}
+      derived_from: 00000000-0000-4000-8000-0000000014f5
+      at: 2026-11-30T10:00:12Z
+    outcome: unknown-source
+    error:
+      name: agentic.derivation.UnknownDerivation
+      fields: {derivation_id: 00000000-0000-4000-8000-0000000014f5}
+    no_events: [agentic.derivation.DerivationRecorded]
+  - at: 2026-11-30T10:00:13Z
+    command: agentic.derivation.MarkDerivedFrom
+    actor: agentic.derivation.Reviser
+    input: {derivation_id: 00000000-0000-4000-8000-0000000014f5, at: 2026-11-30T10:00:13Z}
+    outcome: unknown-derivation
+    error:
+      name: agentic.derivation.UnknownDerivation
+      fields: {derivation_id: 00000000-0000-4000-8000-0000000014f5}
+    no_events: [agentic.derivation.DerivedMarked]
+
+assert:
+  - view: agentic.derivation.Derivations
+    excludes:
+      record_id: {$instance: draft}

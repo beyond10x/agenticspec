@@ -551,6 +551,17 @@
     },
     {
       "at": "57s",
+      "event": "agentic.question.AnswerRevised",
+      "payload": {
+        "answered_by": "00000000-0000-4000-8000-761908b00000",
+        "answered_via": "00000000-0000-4000-8000-e045564d0000",
+        "option": "option 1",
+        "previous": "previous 1",
+        "question_id": "00000000-0000-4000-8000-d74009500000"
+      }
+    },
+    {
+      "at": "58s",
       "event": "agentic.question.DefaultTaken",
       "payload": {
         "option": "option 1",
@@ -558,7 +569,7 @@
       }
     },
     {
-      "at": "58s",
+      "at": "59s",
       "event": "agentic.question.QuestionAnswered",
       "payload": {
         "answered_by": "00000000-0000-4000-8000-761908b00000",
@@ -568,7 +579,7 @@
       }
     },
     {
-      "at": "59s",
+      "at": "60s",
       "event": "agentic.question.QuestionAsked",
       "payload": {
         "addressee": "00000000-0000-4000-8000-761908b00000",
@@ -582,7 +593,7 @@
       }
     },
     {
-      "at": "60s",
+      "at": "61s",
       "event": "agentic.question.QuestionWithdrawn",
       "payload": {
         "question_id": "00000000-0000-4000-8000-d74009500000"

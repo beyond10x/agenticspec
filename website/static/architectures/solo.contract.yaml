@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: solo
-ports_digest: db7c540e2012aa941097283b8081854277dfaf9516e114120b68e2811577d472
+ports_digest: bb2b59b96b3cbbb2b2b72adb77d37f160f2af42d49a6b895c77623c6ef0507d5
 ports:
   - port: harness.session
     part: agent
@@ -14,7 +14,7 @@ ports:
     settings: {}
   - port: question.question
     part: agent
-    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)"
+    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)"
     instances: 1
     settings: {}
   - port: model.inference
@@ -24,7 +24,7 @@ ports:
     settings: {route: frontier}
   - port: question.question
     part: owner
-    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault | Withdraw)"
+    protocol: "Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)"
     instances: 1
     settings: {kind: human}
 invariants:
@@ -102,6 +102,7 @@ ingress:
       - {kind: feed, name: agentic.principal.PrincipalRegistered}
       - {kind: feed, name: agentic.principal.PrincipalRetired}
       - {kind: feed, name: agentic.question.AnswerNotRead}
+      - {kind: feed, name: agentic.question.AnswerRevised}
       - {kind: feed, name: agentic.question.DefaultTaken}
       - {kind: feed, name: agentic.question.QuestionAnswered}
       - {kind: feed, name: agentic.question.QuestionAsked}

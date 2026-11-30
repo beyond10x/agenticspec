@@ -112,6 +112,7 @@ channels:
         - agentic.principal.PrincipalRegistered
         - agentic.principal.PrincipalRetired
         - agentic.question.AnswerNotRead
+        - agentic.question.AnswerRevised
         - agentic.question.DefaultTaken
         - agentic.question.QuestionAnswered
         - agentic.question.QuestionAsked
@@ -882,6 +883,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.question.AnswerNotRead
+            - agentic.question.AnswerRevised
             - agentic.question.DefaultTaken
             - agentic.question.QuestionAnswered
             - agentic.question.QuestionAsked
@@ -911,6 +913,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.question.AnswerNotRead
+            - agentic.question.AnswerRevised
             - agentic.question.DefaultTaken
             - agentic.question.QuestionAnswered
             - agentic.question.QuestionAsked
@@ -1764,6 +1767,7 @@ pages:
           channel: level
           on:
             - agentic.question.AnswerNotRead
+            - agentic.question.AnswerRevised
             - agentic.question.DefaultTaken
             - agentic.question.QuestionAnswered
             - agentic.question.QuestionAsked
@@ -1916,6 +1920,7 @@ pages:
           channel: level
           on:
             - agentic.question.AnswerNotRead
+            - agentic.question.AnswerRevised
             - agentic.question.DefaultTaken
             - agentic.question.QuestionAnswered
             - agentic.question.QuestionAsked
