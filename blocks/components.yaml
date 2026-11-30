@@ -86,6 +86,7 @@ components:
         - agentic.work.AcceptDeliverable
         - agentic.work.CreateTask
         - agentic.work.OfferAssignment
+        - agentic.work.PlaceModelHold
         - agentic.work.RejectDeliverable
         - agentic.workspace.CreateWorkspace
         - agentic.workspace.Propose

@@ -6,7 +6,10 @@ summary: >-
   source of runs: a runtime reads it over a read link when a run of its own starts, and each read
   is recorded with the time it gave. A start at a time of day is a schedule and its trigger
   (`agentic.trigger`), not a time source; a time source wired as the source of a trigger would
-  start a run on every tick of its clock.
+  start a run on every tick of its clock. The block holds a second kind of read: a guard reading,
+  the answer another system gave to a guard's question, such as whether a run is live on a
+  runtime, as the runner answered it: yes, no, or unreadable with the reason it could not be read.
+  A reading is recorded once; a command that guards on it reads it by its identity.
 
 naming:
   wire: time-source
@@ -26,6 +29,20 @@ types:
     of: Uuid
     naming:
       summary: The identity of one read of a time source.
+
+  - name: agentic.time_source.ReadAnswer
+    kind: enum
+    variants: ["Yes", "No", Unreadable]
+    naming:
+      summary: >-
+        What another system answered to a guard's question. Yes and No are its answer; Unreadable
+        means its answer could not be read, and a guard that reads it refuses.
+
+  - name: agentic.time_source.GuardReadingId
+    kind: newtype
+    of: Uuid
+    naming:
+      summary: The identity of one guard reading.
 
 entities:
   - name: agentic.time_source.TimeSource
@@ -76,6 +93,40 @@ entities:
       states: [Recorded]
       terminal: [Recorded]
 
+  # A guard reading holds what it read about and which guard read it as text: the runtime it read
+  # about is a row of a higher layer, which this block may not name. A runtime whose read came back
+  # as a tool result it could not read records RecordUnreadableResult for the call
+  # (agentic.harness) and a reading answered Unreadable with the same read_failure; no binding ties
+  # the two. That a reading is fresh is not checked here: the guard names a fresh reading.
+  - name: agentic.time_source.GuardReading
+    naming:
+      summary: >-
+        One answer another system gave to a guard's question, as it was read: yes, no, or
+        unreadable with the reason it could not be read.
+    identity:
+      name: guard_reading_id
+      type: agentic.time_source.GuardReadingId
+    fields:
+      - name: guard
+        type: agentic.shared.Name
+        summary: The guard whose question was read, such as `runs-open`.
+      - name: subject
+        type: String
+        summary: What the question was about, such as the name of a runtime.
+      - name: answer
+        type: agentic.time_source.ReadAnswer
+        summary: What the other system answered, or Unreadable when its answer could not be read.
+      - name: read_failure
+        type: Optional<String>
+        summary: Why the answer could not be read; present when the answer is Unreadable.
+      - name: read_at
+        type: Timestamp
+        summary: When the answer was read.
+    lifecycle:
+      initial: Recorded
+      states: [Recorded]
+      terminal: [Recorded]
+
 actors:
   - name: agentic.time_source.Keeper
     naming:
@@ -89,11 +140,15 @@ actors:
   - name: agentic.time_source.Reader
     naming:
       display: Reader
-      summary: A runtime that reads the current time of its run from a time source.
+      summary: >-
+        A runtime that reads the current time of its run from a time source, and records the
+        answers another system gave to its guards' questions.
     may:
       - agentic.time_source.ReadTime
+      - agentic.time_source.RecordGuardReading
       - agentic.time_source.TimeSources
       - agentic.time_source.TimeReadings
+      - agentic.time_source.GuardReadings
 
 errors:
   - name: agentic.time_source.UnknownTimeSource
@@ -110,6 +165,16 @@ errors:
     summary: The time source is not in a state this command acts from.
     fields:
       - {name: state, type: agentic.time_source.TimeSource.State}
+
+  - name: agentic.time_source.ReadFailureMissing
+    summary: An answer that could not be read names why; nothing was recorded.
+    fields:
+      - {name: guard_reading_id, type: agentic.time_source.GuardReadingId}
+
+  - name: agentic.time_source.GuardReadingExists
+    summary: A guard reading of this identity is recorded; a reading is recorded once.
+    fields:
+      - {name: guard_reading_id, type: agentic.time_source.GuardReadingId}
 
 commands:
   - name: agentic.time_source.RegisterTimeSource
@@ -173,6 +238,68 @@ commands:
             at: input.at
         summary: The time is read and recorded; nothing else changes.
 
+  - name: agentic.time_source.RecordGuardReading
+    naming:
+      wire: record-guard-reading
+      display: Record a guard reading
+      summary: >-
+        A runtime records the answer another system gave to a guard's question, as it read it. An
+        answer it could not read is recorded as Unreadable with the reason; a guard that reads it
+        refuses.
+    input:
+      - name: guard_reading_id
+        type: agentic.time_source.GuardReadingId
+        summary: The reading's identity, named by the runtime; a guard reads the reading by it.
+      - name: guard
+        type: agentic.shared.Name
+        summary: The guard whose question was read, such as `runs-open`.
+      - name: subject
+        type: String
+        summary: What the question was about, such as the name of a runtime.
+      - name: answer
+        type: agentic.time_source.ReadAnswer
+        summary: What the other system answered, or Unreadable when its answer could not be read.
+      - name: read_failure
+        type: Optional<String>
+        summary: Why the answer could not be read.
+      - name: at
+        type: Timestamp
+        summary: When the answer was read.
+    outcomes:
+      # Reads the input alone, so it answers ahead of the read of the reading (ESS-COMMAND-004).
+      - name: read-failure-missing
+        when:
+          all:
+            - answer == Unreadable
+            - not defined(read_failure)
+        error: agentic.time_source.ReadFailureMissing
+        payload:
+          agentic.time_source.ReadFailureMissing: {guard_reading_id: input.guard_reading_id}
+        summary: An unreadable answer names why it could not be read.
+      - name: repeated
+        existing_instance: true
+        error: agentic.time_source.GuardReadingExists
+        payload:
+          agentic.time_source.GuardReadingExists: {guard_reading_id: input.guard_reading_id}
+        summary: A reading is recorded once; a repeat records nothing.
+      - name: recorded
+        creates: agentic.time_source.GuardReading
+        instance: guard_reading_id
+        sets:
+          guard: input.guard
+          subject: input.subject
+          answer: input.answer
+          read_failure: input.read_failure
+          read_at: input.at
+        emits: [agentic.time_source.GuardReadingRecorded]
+        payload:
+          agentic.time_source.GuardReadingRecorded:
+            guard_reading_id: input.guard_reading_id
+            guard: input.guard
+            subject: input.subject
+            answer: input.answer
+        summary: The answer is recorded as it was read; a guard reads it by its identity.
+
   - name: agentic.time_source.RetireTimeSource
     naming:
       wire: retire-time-source
@@ -223,6 +350,13 @@ events:
       - {name: time_source_id, type: agentic.shared.TimeSourceId}
       - {name: at, type: Timestamp}
 
+  - name: agentic.time_source.GuardReadingRecorded
+    fields:
+      - {name: guard_reading_id, type: agentic.time_source.GuardReadingId}
+      - {name: guard, type: agentic.shared.Name}
+      - {name: subject, type: String}
+      - {name: answer, type: agentic.time_source.ReadAnswer}
+
 views:
   - name: agentic.time_source.TimeSources
     source: agentic.time_source.TimeSource
@@ -248,3 +382,18 @@ views:
     naming:
       wire: time-readings
       display: Time readings
+
+  - name: agentic.time_source.GuardReadings
+    source: agentic.time_source.GuardReading
+    consistency: read_your_writes
+    fields:
+      - {name: guard_reading_id, type: agentic.time_source.GuardReadingId}
+      - {name: guard, type: agentic.shared.Name}
+      - {name: subject, type: String}
+      - {name: answer, type: agentic.time_source.ReadAnswer}
+      - {name: read_failure, type: Optional<String>}
+      - {name: read_at, type: Timestamp}
+      - {name: state, type: agentic.time_source.GuardReading.State}
+    naming:
+      wire: guard-readings
+      display: Guard readings

@@ -510,6 +510,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "work_model_holds",
+                  "part": "backlog",
+                  "row_actions": [],
+                  "title": "Model holds",
+                  "widget": "agentic.work.ModelHolds"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "work_runs",
                   "part": "backlog",
                   "row_actions": [],
@@ -967,6 +977,16 @@
                   "row_actions": [],
                   "title": "Deliverables",
                   "widget": "agentic.work.Deliverables"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "work_model_holds",
+                  "part": "builders",
+                  "row_actions": [],
+                  "title": "Model holds",
+                  "widget": "agentic.work.ModelHolds"
                 },
                 {
                   "args": {
@@ -1516,6 +1536,16 @@
                   "row_actions": [],
                   "title": "Deliverables",
                   "widget": "agentic.work.Deliverables"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "work_model_holds",
+                  "part": "evidence",
+                  "row_actions": [],
+                  "title": "Model holds",
+                  "widget": "agentic.work.ModelHolds"
                 },
                 {
                   "args": {
@@ -2385,6 +2415,16 @@
                   "row_actions": [],
                   "title": "Deliverables",
                   "widget": "agentic.work.Deliverables"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "work_model_holds",
+                  "part": "night",
+                  "row_actions": [],
+                  "title": "Model holds",
+                  "widget": "agentic.work.ModelHolds"
                 },
                 {
                   "args": {
@@ -4030,6 +4070,16 @@
                   "row_actions": [],
                   "title": "Deliverables",
                   "widget": "agentic.work.Deliverables"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "work_model_holds",
+                  "part": "specs",
+                  "row_actions": [],
+                  "title": "Model holds",
+                  "widget": "agentic.work.ModelHolds"
                 },
                 {
                   "args": {

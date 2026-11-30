@@ -50,6 +50,7 @@ types:
   - {name: agentic.shared.DeliverableId, kind: newtype, of: Uuid}
   - {name: agentic.shared.StepId, kind: newtype, of: Uuid}
   - {name: agentic.shared.ProcessId, kind: newtype, of: Uuid}
+  - {name: agentic.shared.ModelHoldId, kind: newtype, of: Uuid}
 
   # 6 governance
   - {name: agentic.shared.GrantId, kind: newtype, of: Uuid}

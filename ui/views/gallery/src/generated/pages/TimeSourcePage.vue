@@ -3,6 +3,7 @@
 <script setup lang="ts">
 import { KitPanel, KitShell, KitStack } from '@kit';
 import { useShell } from '../runtime';
+import AgenticTimeSourceGuardReadings from '../widgets/AgenticTimeSourceGuardReadings.vue';
 import AgenticTimeSourceTimeReadings from '../widgets/AgenticTimeSourceTimeReadings.vue';
 import AgenticTimeSourceTimeSources from '../widgets/AgenticTimeSourceTimeSources.vue';
 
@@ -12,6 +13,9 @@ const shell = useShell();
 <template>
   <KitShell :title="shell.title" page-title="Time source" :theme="shell.theme" :themes="shell.themes" :nav="shell.nav" :toasts="shell.toasts" @update:theme="shell.setTheme" @dismiss="shell.dismiss">
     <KitStack>
+      <KitPanel name="guard_readings" title="Guard readings" collapsible>
+        <AgenticTimeSourceGuardReadings :channel="'time_source'" />
+      </KitPanel>
       <KitPanel name="time_readings" title="Time readings" collapsible>
         <AgenticTimeSourceTimeReadings :channel="'time_source'" />
       </KitPanel>

@@ -1,0 +1,8 @@
+{
+  "view": "agentic.work.ModelHolds",
+  "rows": [
+    {"model_hold_id": "00000000-0000-4000-8000-9a2bccfc0000", "process_id": "00000000-0000-4000-8000-e3cac2430000", "reason": "reason 1", "placed_at": "2026-11-20T09:03:00Z", "state": "Lifted"},
+    {"model_hold_id": "00000000-0000-4000-8000-9a2bccfc0001", "process_id": "00000000-0000-4000-8000-e3cac2430001", "reason": "reason 2", "placed_at": "2026-11-20T10:03:00Z", "state": "Standing"},
+    {"model_hold_id": "00000000-0000-4000-8000-9a2bccfc0002", "process_id": "00000000-0000-4000-8000-e3cac2430002", "reason": "reason 3", "placed_at": "2026-11-20T11:03:00Z", "state": "Lifted"}
+  ]
+}

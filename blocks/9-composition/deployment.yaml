@@ -9,7 +9,8 @@ domain: agentic.deployment
 summary: >-
   An architecture revision brought to a runtime, and the runs it serves. An installation puts one
   architecture revision on one runtime with a binding (which concrete thing plays each part); a
-  runtime holds one Active installation at a time, and takes no install while a run on it is open.
+  runtime holds one Active installation at a time, and takes no install while a run on it is open,
+  nor while the runner's reading of its open runs says one is live or could not be read.
   Draining takes no new run and lets the runs it holds end; a rollback ends the current
   installation and makes the one it replaced Active again. An architecture run is one run of an
   installation for one subject: queued, running, waiting, and done, failed or cancelled; a run a
@@ -391,7 +392,15 @@ errors:
     fields:
       - {name: runtime_id, type: agentic.shared.RuntimeId}
   - name: agentic.deployment.RunsOpen
-    summary: A run on the runtime is queued, running or waiting; let it end, or cancel it, before installing. Nothing was installed.
+    summary: A run on the runtime is queued, running or waiting, or the runner's reading says one is live; let it end, or cancel it, before installing. Nothing was installed.
+    fields:
+      - {name: runtime_id, type: agentic.shared.RuntimeId}
+  - name: agentic.deployment.UnknownGuardReading
+    summary: No guard reading has this identity; nothing was installed.
+    fields:
+      - {name: guard_reading_id, type: agentic.time_source.GuardReadingId}
+  - name: agentic.deployment.GuardUnreadable
+    summary: The runner's answer whether a run on the runtime is live could not be read; read it again before installing. Nothing was installed.
     fields:
       - {name: runtime_id, type: agentic.shared.RuntimeId}
   - name: agentic.deployment.InstallationStateConflict
@@ -511,15 +520,32 @@ commands:
   # One Active installation per runtime: a second is refused until the first drains, and while a
   # run on the runtime is open (R146). A new
   # installation that replaces a drained or draining one names it, so a rollback can return to it.
+  # An installer whose runs live in the runner names the runner's reading of `runs-open`
+  # (agentic.time_source.GuardReading): Unreadable and Yes refuse, No installs (R150). That the
+  # reading's guard is `runs-open` and its subject this runtime is not checked: both are text the
+  # installer states, as a runtime's identity is a row of a higher layer than the reading's.
   - name: agentic.deployment.InstallRevision
     naming:
       wire: install-revision
       display: Install an architecture revision on a runtime
     input:
-      - {name: runtime_id, type: agentic.shared.RuntimeId}
-      - {name: revision_id, type: agentic.shared.ArchitectureRevisionId}
-      - {name: binding, type: agentic.deployment.BindingDigest}
-      - {name: replaces, type: Optional<agentic.shared.InstallationId>}
+      - name: runtime_id
+        type: agentic.shared.RuntimeId
+        summary: The runtime the revision is installed on.
+      - name: revision_id
+        type: agentic.shared.ArchitectureRevisionId
+        summary: The architecture revision installed.
+      - name: binding
+        type: agentic.deployment.BindingDigest
+        summary: The digest of the binding, which concrete thing plays each part.
+      - name: replaces
+        type: Optional<agentic.shared.InstallationId>
+        summary: The drained or draining installation this one replaces, which a rollback returns to.
+      - name: guard_reading_id
+        type: Optional<agentic.time_source.GuardReadingId>
+        summary: >-
+          The runner's reading of whether a run on the runtime is live (guard `runs-open`). An
+          install that names none is checked against this block's own runs only.
     outcomes:
       - name: unknown-runtime
         when_related: {via: input.runtime_id, exists: false}
@@ -536,6 +562,11 @@ commands:
         error: agentic.deployment.UnknownInstallation
         payload:
           agentic.deployment.UnknownInstallation: {installation_id: input.replaces}
+      - name: unknown-reading
+        when_related: {via: input.guard_reading_id, exists: false}
+        error: agentic.deployment.UnknownGuardReading
+        payload:
+          agentic.deployment.UnknownGuardReading: {guard_reading_id: input.guard_reading_id}
       - name: replaced-on-other-runtime
         when_related: {via: input.replaces, predicate: runtime_id != input.runtime_id}
         error: agentic.deployment.ReplacedOnOtherRuntime
@@ -570,6 +601,19 @@ commands:
         error: agentic.deployment.RunsOpen
         payload:
           agentic.deployment.RunsOpen: {runtime_id: input.runtime_id}
+      # The runner's reading, once this block's own runs allow the install (R150).
+      - name: reading-unreadable
+        when_related: {via: input.guard_reading_id, predicate: answer == Unreadable}
+        error: agentic.deployment.GuardUnreadable
+        payload:
+          agentic.deployment.GuardUnreadable: {runtime_id: input.runtime_id}
+        summary: The runner's answer could not be read; nothing is installed on an answer nobody read.
+      - name: reading-runs-live
+        when_related: {via: input.guard_reading_id, predicate: answer == Yes}
+        error: agentic.deployment.RunsOpen
+        payload:
+          agentic.deployment.RunsOpen: {runtime_id: input.runtime_id}
+        summary: The runner answered that a run on the runtime is live.
       - name: installed
         creates: agentic.deployment.Installation
         instance: installation_id
