@@ -170,6 +170,10 @@
         "kind": "Quality",
         "value": 1722.856666666434
       },
+      "decision_kind_unknown": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
       "duplicate_runs": {
         "kind": "Quality",
         "value": 0.0
@@ -788,6 +792,10 @@
       "cost_usd": {
         "kind": "Quality",
         "value": 2672.769999999078
+      },
+      "decision_kind_unknown": {
+        "kind": "Correctness",
+        "value": 0.0
       },
       "duplicate_runs": {
         "kind": "Quality",
@@ -11802,6 +11810,10 @@
           "kind": "Quality",
           "value": 860.0900000000956
         },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "duplicate_runs": {
           "kind": "Quality",
           "value": 0.0
@@ -12188,6 +12200,10 @@
         "cost_usd": {
           "kind": "Quality",
           "value": 1725.4799999997654
+        },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "duplicate_runs": {
           "kind": "Quality",
@@ -12576,6 +12592,10 @@
           "kind": "Quality",
           "value": 2481.2399999991653
         },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "duplicate_runs": {
           "kind": "Quality",
           "value": 0.0
@@ -12962,6 +12982,10 @@
         "cost_usd": {
           "kind": "Quality",
           "value": 2682.9499999990694
+        },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "duplicate_runs": {
           "kind": "Quality",
@@ -13350,6 +13374,10 @@
           "kind": "Quality",
           "value": 858.915000000095
         },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "duplicate_runs": {
           "kind": "Quality",
           "value": 0.0
@@ -13736,6 +13764,10 @@
         "cost_usd": {
           "kind": "Quality",
           "value": 1722.856666666434
+        },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "duplicate_runs": {
           "kind": "Quality",
@@ -14124,6 +14156,10 @@
           "kind": "Quality",
           "value": 2475.6649999991705
         },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "duplicate_runs": {
           "kind": "Quality",
           "value": 0.0
@@ -14510,6 +14546,10 @@
         "cost_usd": {
           "kind": "Quality",
           "value": 2672.769999999078
+        },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "duplicate_runs": {
           "kind": "Quality",
@@ -14898,6 +14938,10 @@
           "kind": "Quality",
           "value": 858.600000000095
         },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "duplicate_runs": {
           "kind": "Quality",
           "value": 0.0
@@ -15284,6 +15328,10 @@
         "cost_usd": {
           "kind": "Quality",
           "value": 1720.3766666664364
+        },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "duplicate_runs": {
           "kind": "Quality",
@@ -15672,6 +15720,10 @@
           "kind": "Quality",
           "value": 2474.2599999991708
         },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "duplicate_runs": {
           "kind": "Quality",
           "value": 0.0
@@ -16058,6 +16110,10 @@
         "cost_usd": {
           "kind": "Quality",
           "value": 2671.059999999079
+        },
+        "decision_kind_unknown": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "duplicate_runs": {
           "kind": "Quality",

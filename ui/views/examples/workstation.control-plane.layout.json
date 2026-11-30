@@ -77,6 +77,7 @@
       "agentic.principal.PrincipalRetired",
       "agentic.question.AnswerNotRead",
       "agentic.question.AnswerRevised",
+      "agentic.question.DecisionKindRegistered",
       "agentic.question.DefaultTaken",
       "agentic.question.QuestionAnswered",
       "agentic.question.QuestionAsked",
@@ -292,6 +293,11 @@
                     "as": "text",
                     "field": "read_failure",
                     "label": "Read failure"
+                  },
+                  {
+                    "as": "text",
+                    "field": "decision_kind",
+                    "label": "Decision kind"
                   },
                   {
                     "as": "badge",
@@ -2113,6 +2119,11 @@
               "label": "Read failure"
             },
             {
+              "as": "text",
+              "field": "decision_kind",
+              "label": "Decision kind"
+            },
+            {
               "as": "badge",
               "field": "state",
               "label": "State"
@@ -3185,6 +3196,16 @@
               "sections": [
                 {
                   "args": {
+                    "channel": "level"
+                  },
+                  "name": "question_decision_kinds",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
+                {
+                  "args": {
                     "addressee": "00000000-0000-4000-8000-761908b00000",
                     "channel": "level"
                   },
@@ -3324,6 +3345,16 @@
             {
               "collapsed": false,
               "sections": [
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "question_decision_kinds",
+                  "part": "owner",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
                 {
                   "args": {
                     "addressee": "00000000-0000-4000-8000-761908b00000",
@@ -3590,6 +3621,16 @@
             {
               "collapsed": true,
               "sections": [
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "question_decision_kinds",
+                  "part": "worker",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
                 {
                   "args": {
                     "addressee": "00000000-0000-4000-8000-761908b00000",

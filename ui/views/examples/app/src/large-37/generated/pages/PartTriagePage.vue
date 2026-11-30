@@ -18,6 +18,7 @@ import AgenticHarnessHarnesses from '../widgets/AgenticHarnessHarnesses.vue';
 import AgenticHarnessPermissionModes from '../widgets/AgenticHarnessPermissionModes.vue';
 import AgenticHarnessToolCalls from '../widgets/AgenticHarnessToolCalls.vue';
 import AgenticHarnessTurns from '../widgets/AgenticHarnessTurns.vue';
+import AgenticQuestionDecisionKinds from '../widgets/AgenticQuestionDecisionKinds.vue';
 import AgenticQuestionOpenQuestions from '../widgets/AgenticQuestionOpenQuestions.vue';
 import AgenticQuestionQuestions from '../widgets/AgenticQuestionQuestions.vue';
 
@@ -90,6 +91,9 @@ const shell = useShell();
       </KitPanel>
       <KitPanel name="area_question" title="Question" collapsible :collapsed="true">
         <KitStack :padded="false">
+          <KitPanel name="question_decision_kinds" title="Decision kinds" collapsible>
+            <AgenticQuestionDecisionKinds :architecture="'large-37'" :channel="'level'" :part="'triage'" />
+          </KitPanel>
           <KitPanel name="question_open_questions" title="Open questions of an addressee" collapsible>
             <AgenticQuestionOpenQuestions :addressee="'00000000-0000-4000-8000-761908b00000'" :architecture="'large-37'" :channel="'level'" :part="'triage'" />
           </KitPanel>

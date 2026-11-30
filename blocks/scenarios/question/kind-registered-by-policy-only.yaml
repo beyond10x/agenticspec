@@ -1,0 +1,40 @@
+# Which decisions never default is set by policy: only the actor agentic.question.Policy may
+# register a decision kind. The asker is not granted RegisterDecisionKind, so its attempt is
+# refused before the command runs and no kind is recorded.
+type: ess-scenario/7
+domain: agentic.question
+scenario: kind-registered-by-policy-only
+summary: A decision kind registered by the asker is refused (not granted); the policy registers one.
+
+timeline:
+  - at: 2026-01-15T09:00:00Z
+    command: agentic.question.RegisterDecisionKind
+    actor: agentic.question.Asker
+    caller: {party: 00000000-0000-4000-8000-0000000018a1}
+    input:
+      decision_kind_id: 00000000-0000-4000-8000-0000000018d2
+      name: shortcut
+      no_default: false
+      answer_until_default: true
+      recommended_separate: false
+    refused: not_granted
+
+  - at: 2026-01-15T09:00:01Z
+    command: agentic.question.RegisterDecisionKind
+    actor: agentic.question.Policy
+    input:
+      decision_kind_id: 00000000-0000-4000-8000-0000000018d1
+      name: routine
+      no_default: false
+      answer_until_default: true
+      recommended_separate: false
+    outcome: registered
+
+assert:
+  - view: agentic.question.DecisionKinds
+    excludes:
+      decision_kind_id: 00000000-0000-4000-8000-0000000018d2
+  - view: agentic.question.DecisionKinds
+    contains:
+      decision_kind_id: 00000000-0000-4000-8000-0000000018d1
+      name: routine

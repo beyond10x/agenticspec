@@ -93,7 +93,7 @@ nested:
     - console
     sha256: sha256:330bd69675b94a9461baed62f67557b88ecf6c349f975fbea5fff5f0daa59623
 contract:
-  digest: sha256:605a333445116677f3d78f05e2b2673721fb0ef4fe2f69af6dc3b41c70ade1e7
+  digest: sha256:8efaaac8a07636fe0268fb4155aec2e4c3bd7c1b7947462e5a4ed6d02e0457dc
   document:
     architecture: team-with-console
     border:
@@ -173,6 +173,8 @@ contract:
         name: agentic.model.Routes
       - kind: view
         name: agentic.principal.Principals
+      - kind: view
+        name: agentic.question.DecisionKinds
       - kind: view
         name: agentic.question.OpenQuestions
       - kind: view
@@ -259,6 +261,8 @@ contract:
         name: agentic.question.AnswerNotRead
       - kind: feed
         name: agentic.question.AnswerRevised
+      - kind: feed
+        name: agentic.question.DecisionKindRegistered
       - kind: feed
         name: agentic.question.DefaultTaken
       - kind: feed
@@ -375,7 +379,7 @@ contract:
       port: question.question
       protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings: {}
-    ports_digest: cf4801de27e1bb2b3c3314e0d1ffc2e2a055f3f612d6e93ea68de0feace09930
+    ports_digest: c45d51a8bbf503e61ef820836f285929d32b47337302cb1a9f69f8ef0802424f
 binding:
   digest: sha256:d3819f7191d1374252e4ea0cbe8fea51618292b4de4f1aed452b0c5ff7433c84
   document:
@@ -606,4 +610,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:4cd3d2213913c66777b4a6a5a985eed7bd3d71694059aba710a98b3ce3bc4b53
+digest: sha256:fd16f50f9d3c92a894b1895e1fdcf3b15983ab37271828d07a05c7340bd488dd

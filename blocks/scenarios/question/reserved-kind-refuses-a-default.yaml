@@ -1,0 +1,43 @@
+# The rules of a decision kind are the policy's, not the asker's: a question of a kind that never
+# defaults is refused when the asker names a default option and a deadline for it
+# (DefaultForbiddenForKind), and nothing is recorded.
+type: ess-scenario/7
+domain: agentic.question
+scenario: reserved-kind-refuses-a-default
+summary: A question of a kind that never defaults, asked with a default option, is refused and not recorded.
+
+timeline:
+  - at: 2026-01-15T09:00:00Z
+    command: agentic.question.RegisterDecisionKind
+    actor: agentic.question.Policy
+    input:
+      decision_kind_id: 00000000-0000-4000-8000-0000000017d1
+      name: money
+      no_default: true
+      answer_until_default: false
+      recommended_separate: false
+    outcome: registered
+
+  - at: 2026-01-15T10:00:00Z
+    command: agentic.question.Ask
+    actor: agentic.question.Asker
+    caller: {party: 00000000-0000-4000-8000-0000000017a1}
+    input:
+      addressee: 00000000-0000-4000-8000-0000000017b1
+      kind: Choice
+      text: {digest: sha256-reserved-default, length: 40, class: prompt}
+      options:
+        - {letter: A, label: pay, meaning: Choice}
+        - {letter: B, label: hold, meaning: Choice}
+      default_option: B
+      deadline: 2999-12-31T00:00:00Z
+      decision_kind: 00000000-0000-4000-8000-0000000017d1
+    outcome: default-forbidden-for-kind
+    error:
+      name: agentic.question.DefaultForbiddenForKind
+    no_events: [agentic.question.QuestionAsked]
+
+assert:
+  - view: agentic.question.Questions
+    excludes:
+      decision_kind: 00000000-0000-4000-8000-0000000017d1

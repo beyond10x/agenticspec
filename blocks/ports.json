@@ -172,6 +172,9 @@
     "agentic.question.Clock": [
       "agentic.question.TakeDefault"
     ],
+    "agentic.question.Policy": [
+      "agentic.question.RegisterDecisionKind"
+    ],
     "agentic.resource.Claimant": [
       "agentic.resource.ReleaseClaim",
       "agentic.resource.RequestClaim",
@@ -746,6 +749,7 @@
         "agentic.question.Answer": "report",
         "agentic.question.Ask": "intent",
         "agentic.question.RecordUnreadableAnswer": "report",
+        "agentic.question.RegisterDecisionKind": "configuration",
         "agentic.question.ReviseAnswer": "report",
         "agentic.question.TakeDefault": "report",
         "agentic.question.Withdraw": "report"
@@ -753,12 +757,14 @@
       "events": [
         "agentic.question.AnswerNotRead",
         "agentic.question.AnswerRevised",
+        "agentic.question.DecisionKindRegistered",
         "agentic.question.DefaultTaken",
         "agentic.question.QuestionAnswered",
         "agentic.question.QuestionAsked",
         "agentic.question.QuestionWithdrawn"
       ],
       "views": [
+        "agentic.question.DecisionKinds",
         "agentic.question.OpenQuestions",
         "agentic.question.Questions"
       ]
@@ -1566,5 +1572,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "cf4801de27e1bb2b3c3314e0d1ffc2e2a055f3f612d6e93ea68de0feace09930"
+  "sources_sha256": "c45d51a8bbf503e61ef820836f285929d32b47337302cb1a9f69f8ef0802424f"
 }

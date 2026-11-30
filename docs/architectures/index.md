@@ -143,7 +143,21 @@ links:
 
 ## Top-level keys
 
-An architecture document has the keys `format`, `architecture`, `summary`, `parts`, `links`, `border`, `ingress` (who reaches it from outside, [the contract](../contract.md)), `requirements` (below), `policies` and `view` (how its operator UI looks, below).
+An architecture document has the keys `format`, `architecture`, `summary`, `parts`, `links`, `border`, `ingress` (who reaches it from outside, [the contract](../contract.md)), `requirements` (below), `policies`, `decision_kinds` (below) and `view` (how its operator UI looks, below).
+
+## Decision kinds
+
+Which decisions never take a default is set by policy, not by the part that asks. The top-level key `decision_kinds:` names each kind of decision with its rules, and a question part names its kind with `decision_kind`:
+
+```yaml
+parts:
+  decision: { block: question, decision_kind: money }
+decision_kinds:
+  money:   { no_default: true }
+  routine: { answer_until_default: true }
+```
+
+A question of a kind with `no_default: true` never takes a default: its part names no `default`, or `agenticspec sim check` refuses it as `setting_invalid`. With `answer_until_default: true`, an answer after the deadline is still taken while no default was taken. `recommended_separate: true` shows the option the asker recommends apart from the options. A `decision_kind` the document does not declare is refused as `decision_kind_unknown`.
 
 ## Requirements
 

@@ -2368,6 +2368,9 @@
         },
         {
           "name": "run_id"
+        },
+        {
+          "name": "decision_kind"
         }
       ],
       "naming": {
@@ -2388,6 +2391,31 @@
       ],
       "naming": {
         "display": "Record that an answer could not be read"
+      }
+    },
+    "agentic.question.RegisterDecisionKind": {
+      "input": [
+        {
+          "name": "decision_kind_id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "no_default"
+        },
+        {
+          "name": "answer_until_default"
+        },
+        {
+          "name": "recommended_separate"
+        },
+        {
+          "name": "proof"
+        }
+      ],
+      "naming": {
+        "display": "Register a decision kind"
       }
     },
     "agentic.question.ReviseAnswer": {
@@ -3868,6 +3896,7 @@
     "agentic.model.Route": {},
     "agentic.principal.Principal": {},
     "agentic.process.Process": {},
+    "agentic.question.DecisionKind": {},
     "agentic.question.Question": {},
     "agentic.resource.Claim": {},
     "agentic.resource.Pool": {},
@@ -4879,6 +4908,13 @@
         ]
       }
     },
+    "agentic.question.DecisionKind.State": {
+      "body": {
+        "variants": [
+          "Registered"
+        ]
+      }
+    },
     "agentic.question.OptionMeaning": {
       "body": {
         "variants": [
@@ -5618,6 +5654,9 @@
     },
     "agentic.process.Processes": {
       "source": "agentic.process.Process"
+    },
+    "agentic.question.DecisionKinds": {
+      "source": "agentic.question.DecisionKind"
     },
     "agentic.question.OpenQuestions": {
       "source": "agentic.question.Question"

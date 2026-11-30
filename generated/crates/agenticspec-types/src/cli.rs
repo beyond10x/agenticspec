@@ -1,5 +1,5 @@
 // generated from agenticspec v1
-// contract digest 522e4b3329517295b9a0dead56bb361cdb442b65d25c77f20a0effce2e9db96b
+// contract digest 23163c154fb0469134ec403357429e17fdb12df2e5534bc33b56704a8c2405f9
 // do not edit: regenerate with `ess synthesize`
 
 //! cli — `agenticspec.cli`.
@@ -1130,6 +1130,12 @@ pub struct SimRunInput {
     pub threads: Option<i64>,
     /// `events` — `Boolean`.
     pub events: bool,
+    /// `live` — `Boolean`.
+    pub live: bool,
+    /// `pace` — `Optional<Integer>`.
+    pub pace: Option<i64>,
+    /// `linger` — `Optional<Integer>`.
+    pub linger: Option<i64>,
 }
 
 /// SimRunResult — `agenticspec.cli.SimRunResult`.

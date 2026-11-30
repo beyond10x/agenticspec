@@ -182,6 +182,7 @@ blocks:
     settings:
       - {name: default, type: string, summary: "The letter of the option a question of this part takes when no answer comes by its deadline; the question offers it. Named with default_after or not at all: without both, a question of this part never takes a default and waits until it is answered."}
       - {name: default_after, type: duration, min: 0, summary: "How long a question waits for an answer, from the time it is asked, before its default is taken: its deadline. Named with default or not at all: without both, it waits until answered."}
+      - {name: decision_kind, type: string, summary: "The decision kind of the questions of this part, by its name under the architecture's decision_kinds, whose rules the policy sets: whether a question of it ever takes a default (no_default), and whether an answer after the deadline is still taken while no default was taken (answer_until_default). A kind with no_default takes no default setting."}
 
   - kind: process
     domain: agentic.process

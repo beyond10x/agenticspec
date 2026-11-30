@@ -77,7 +77,7 @@ architecture:
   sha256: sha256:b70807a8341d44d3cec3f862bdc46e7d57c610d6aa29f37f3199c2a0b167491b
 nested: {}
 contract:
-  digest: sha256:1cbda60661c4191f466b6b4cf3db312e15202dfb8198d6de3ada381cd6ad9c18
+  digest: sha256:e0e8b9f3067474075921b3e61a21a86732caa2d467c106216a2e3d314e22b052
   document:
     architecture: shared-board
     border: []
@@ -180,6 +180,8 @@ contract:
         name: agentic.model.Routes
       - kind: view
         name: agentic.principal.Principals
+      - kind: view
+        name: agentic.question.DecisionKinds
       - kind: view
         name: agentic.question.OpenQuestions
       - kind: view
@@ -324,6 +326,8 @@ contract:
         name: agentic.question.AnswerNotRead
       - kind: feed
         name: agentic.question.AnswerRevised
+      - kind: feed
+        name: agentic.question.DecisionKindRegistered
       - kind: feed
         name: agentic.question.DefaultTaken
       - kind: feed
@@ -506,7 +510,7 @@ contract:
       protocol: Propose (MergeProposal | RejectProposal | SupersedeProposal)
       settings:
         sharing: exclusive
-    ports_digest: cf4801de27e1bb2b3c3314e0d1ffc2e2a055f3f612d6e93ea68de0feace09930
+    ports_digest: c45d51a8bbf503e61ef820836f285929d32b47337302cb1a9f69f8ef0802424f
 binding:
   digest: sha256:b709a7de99fbb1d9d3343afdc2e9b8aee0a84caae8524bcbcdd5ff5d785d47dc
   document:
@@ -743,4 +747,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:9d71b4184ea76293472cb6cc064900ce5faa6ed07eabdd2c5c16da8f885fdb6f
+digest: sha256:83c0793158ec16796806faf47e88df4a1020c5718004fe0546dff67375f1eb16

@@ -10,6 +10,7 @@ mod common;
 mod contract;
 mod control_plane;
 mod corpus;
+mod decision_kinds;
 mod deploy;
 mod deploy_access;
 mod deploy_config;

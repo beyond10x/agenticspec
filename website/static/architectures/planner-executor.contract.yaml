@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: planner-executor
-ports_digest: cf4801de27e1bb2b3c3314e0d1ffc2e2a055f3f612d6e93ea68de0feace09930
+ports_digest: c45d51a8bbf503e61ef820836f285929d32b47337302cb1a9f69f8ef0802424f
 ports:
   - port: resource.claim
     part: builds
@@ -159,6 +159,7 @@ ingress:
       - {kind: view, name: agentic.model.Models}
       - {kind: view, name: agentic.model.Routes}
       - {kind: view, name: agentic.principal.Principals}
+      - {kind: view, name: agentic.question.DecisionKinds}
       - {kind: view, name: agentic.question.OpenQuestions}
       - {kind: view, name: agentic.question.Questions}
       - {kind: view, name: agentic.resource.Claims}
@@ -231,6 +232,7 @@ ingress:
       - {kind: feed, name: agentic.principal.PrincipalRetired}
       - {kind: feed, name: agentic.question.AnswerNotRead}
       - {kind: feed, name: agentic.question.AnswerRevised}
+      - {kind: feed, name: agentic.question.DecisionKindRegistered}
       - {kind: feed, name: agentic.question.DefaultTaken}
       - {kind: feed, name: agentic.question.QuestionAnswered}
       - {kind: feed, name: agentic.question.QuestionAsked}
