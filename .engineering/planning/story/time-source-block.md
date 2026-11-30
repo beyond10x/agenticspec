@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:time-source-block
 kind: story
-status: active
+status: implemented
 title: A time source a runtime reads without starting runs
 relations:
 - decomposes: epic:building-blocks
@@ -49,10 +49,11 @@ scope:
   path: docs/blocks/3-capability/time-source.md
 - confidence: inferred
   path: kpis/catalogue.yaml
-revision: 19
+revision: 20
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-30T00:20:47Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T01:25:38Z", actor: "human:operator", revision: 19}
+- {from: "active", to: "implemented", at: "2026-11-30T06:10:53Z", actor: "human:operator", revision: 20, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

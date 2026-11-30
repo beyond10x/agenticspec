@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:derivation-record
 kind: story
-status: proposed
+status: implemented
 title: A block records what a draft or run was derived from, and marks it when that changes
 relations:
 - decomposes: epic:building-blocks
@@ -11,9 +11,11 @@ scope:
   path: blocks
 - confidence: cited
   path: docs/blocks
-revision: 4
+revision: 6
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T22:53:01Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T06:10:46Z", actor: "human:operator", revision: 5}
+- {from: "active", to: "implemented", at: "2026-11-30T06:10:50Z", actor: "human:operator", revision: 6, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

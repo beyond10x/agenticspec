@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:sim-woken-and-handed
 kind: story
-status: active
+status: implemented
 title: The simulator runs a part that is both woken by triggers and handed tasks
 relations:
 - decomposes: epic:simulator-and-search
@@ -13,10 +13,11 @@ scope:
   path: crates/agenticspec-sim/src/sim/swarm.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 6
+revision: 7
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T22:52:59Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T22:52:59Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-30T06:10:51Z", actor: "human:operator", revision: 7, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

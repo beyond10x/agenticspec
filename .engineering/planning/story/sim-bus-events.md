@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:sim-bus-events
 kind: story
-status: active
+status: implemented
 title: The simulator delivers events over an event bus to on_event triggers
 relations:
 - decomposes: epic:events-and-storage
@@ -15,10 +15,11 @@ scope:
   path: crates/agenticspec-sim/src/sim/swarm.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 7
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T22:53:00Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T22:53:00Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-30T06:10:51Z", actor: "human:operator", revision: 8, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

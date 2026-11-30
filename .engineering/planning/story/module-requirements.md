@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:module-requirements
 kind: story
-status: active
+status: implemented
 title: A requirement on a nested module reads the sum over its parts
 relations:
 - decomposes: epic:simulator-and-search
@@ -21,10 +21,11 @@ scope:
   path: crates/agenticspec-sim/tests
 - confidence: inferred
   path: kpis/catalogue.yaml
-revision: 13
+revision: 14
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:22:43Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T01:23:52Z", actor: "human:operator", revision: 11}
+- {from: "active", to: "implemented", at: "2026-11-30T06:10:52Z", actor: "human:operator", revision: 14, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

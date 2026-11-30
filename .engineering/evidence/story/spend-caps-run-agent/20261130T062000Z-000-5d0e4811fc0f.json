@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-30T06:20:00Z",
+  "actor": "human:operator",
+  "artifact": "story:spend-caps-run-agent",
+  "kind": "story",
+  "revision": 7,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "task check on release/0.7.0 (1033 tests passed)",
+    "reference": "https://github.com/beyond10x/agenticspec/commit/91d243b7"
+  }
+}
