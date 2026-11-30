@@ -189,6 +189,47 @@ fn durable_state_with_outside_writers_is_one_volume_that_names_them_and_no_works
     // before.
     let plain = bundle_text(&dir, &architecture(), &base()).unwrap();
     assert!(!plain.contains("writers"), "{plain}");
+    assert!(!plain.contains("readers"), "{plain}");
+    // Writers alone give no `readers` key either.
+    for volume in unit(&v, "flow")["claims"]["volumes"].as_array().unwrap() {
+        assert!(volume.get("readers").is_none(), "{volume}");
+    }
+}
+
+/// R158: the programs outside the runtime that read its durable state (`state_readers`) are named
+/// in the claim as `readers`, after the `writers`; the claim's access and mount are unchanged, the
+/// architecture the bundle carries names them, and `deploy check` admits the bundle read back.
+#[test]
+fn durable_state_with_outside_readers_names_them_in_its_one_volume_claim() {
+    let dir = scratch("deploy-state-readers");
+    let text = std::fs::read_to_string(architecture()).unwrap().replace(
+        "durable_state: true",
+        "durable_state: true, state_writers: [backup], state_readers: [chat-follower, post-guard]",
+    );
+    let file = write(&dir, "readers.yaml", &text);
+    let bundle =
+        bundle_text(&dir, &file, &base()).unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+    let v = parse_yaml(&bundle).unwrap();
+    assert_eq!(
+        unit(&v, "flow")["claims"]["volumes"],
+        json!([{
+            "name": "flow-state",
+            "access": "read_write_once",
+            "per_instance": false,
+            "writers": ["backup"],
+            "readers": ["chat-follower", "post-guard"],
+            "mount": "/var/lib/flow",
+        }])
+    );
+    assert_eq!(unit(&v, "core")["claims"]["volumes"], json!([]));
+    assert_eq!(
+        v["architecture"]["document"]["parts"]["flow"]["state_readers"],
+        json!(["chat-follower", "post-guard"])
+    );
+    let accepts = repo_root().join("bundles/cloudspec-accepts.yaml");
+    let checked = write(&dir, "bundle.yaml", &bundle);
+    cli::deploy_check(&checked, Some(&accepts))
+        .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
 }
 
 #[test]
