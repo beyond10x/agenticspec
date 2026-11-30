@@ -701,9 +701,9 @@
           "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 4314250,
-          "tolerance": 21571,
-          "decision": "batch p (R145-R147, M20-M28): the block pages gain model policies, run and claim fields and the trigger grammar; decision D-p2, 2026-11-30: taken on default"
+          "value": 4366011,
+          "tolerance": 21830,
+          "decision": "batch q (R142-R144): the authority, resource and work pages gain reservations, units, wait limits and step terms; decision D-q1, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {
