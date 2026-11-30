@@ -22,7 +22,7 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 3
+revision: 4
 ---
 ## Problem
 
@@ -39,8 +39,10 @@ terms in the source-control pack; this part is the core workspace block's.
 
 ## Outcome
 
-- `Workspace` gains the terminal state `Removed` and the transition `remove` from `[Ready]`. A
-  `Held` workspace has a live lease, which the refusal below answers first.
+- `Workspace` gains the terminal state `Removed` and the transition `remove` from
+  `[Ready, Held]`. A `Held` workspace always has a live lease, so `leases-live` refuses it; the
+  transition names `Held` so that `leases-live`, not `wrong-state`, answers on a held workspace.
+  Only a `Removed` workspace reaches `wrong-state`.
 - `Workspace.archive: Optional<agentic.shared.RecordId>` (relation `references`
   `agentic.store.Record`, as `Proposal.handback`): the record of an artifact store that holds the
   archive the workspace can be recovered from. The `Workspaces` view gains `archive`.

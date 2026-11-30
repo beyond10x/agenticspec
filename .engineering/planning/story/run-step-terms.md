@@ -22,7 +22,7 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 7
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:38Z", actor: "human:operator", revision: 2}
 ---
@@ -78,11 +78,17 @@ unset. No guard here reads an M22 field.
     (the submitter switched the approval to none for this run), both optional inputs of
     `RecordStep` and fields of the `Steps` view;
   - `RecordStep` refuses a step whose switch is `Never` and that was switched off: outcome
-    `person-not-switchable`, error `PersonNotSwitchable` (fields `step_id`, `action`), declared
-    after `run-ended` and before `recorded`, `when:` over
-    `all: [defined(person_switch), defined(person_switched_off), person_switch == Never,
-    person_switched_off == true]`, two inputs.
+    `person-not-switchable`, error `PersonNotSwitchable` (fields `step_id`, `action`), `when:`
+    over `all: [defined(person_switch), defined(person_switched_off), person_switch == Never,
+    person_switched_off == true]`, two inputs. It is declared first, before `no-such-run`: an
+    input-only `when:` answers ahead of every related read (ESS-COMMAND-004), so a switched-off
+    `Never` step is refused whatever its run.
   - Required and not required stay M22's flag; `PersonSwitch` adds only "may it be switched off".
+- How the switch relates to M22's flag: this story only records the switch. A step whose approval
+  was switched off is recorded with M22's person-required flag unset, since no person is required
+  for it in this run, so M22's refusal (a required step ended without a person's record) does not
+  answer for it. Nothing ties the two fields: no guard here reads M22's flag, and M22 cannot read
+  these fields (it lands first, edge `depends_on` from this story).
 
 ## Scope
 
@@ -108,6 +114,10 @@ neither story reads the other.
   runtime (layer 8), which the work block (layer 5) may not read (`scripts/check-layers.sh` rule
   1), and no block holds it today. Dropped here: a runtime whose ceiling forbids the switch records
   the step with `person_switch: Never`, and `PersonNotSwitchable` refuses the switched-off record.
+- Exempting a switched-off step from M22's person refusal, or refusing a step that M22 marks
+  required and that was switched off without a person's record. Either needs one guard over M22's
+  flag and this story's switch; M22 cannot read the switch, and this story keeps to recording it.
+  If the adopter's R144 needs the tie, it is a follow-up story that depends on both.
 - A check that `failed_step` names a step of this run, and that `started_at` is not after the
   step's `at`: the cause is reported, not judged.
 - The simulator modelling end causes, step terms or the person switch.

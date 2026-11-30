@@ -22,7 +22,7 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 7
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:39Z", actor: "human:operator", revision: 2}
 ---
@@ -69,8 +69,17 @@ once the first has ended.
   `started`: a row-set guard over `ArchitectureRun` with
   `all: [defined(serial_key), serial_key == subject.serial_key, run_id != subject.run_id,
   any: [state == Running, state == Waiting]]`, `exists: true` (the `subject.<field>` form of
-  `blocks/7-collaboration/channel.yaml:1398-1406`). New error `KeyHeld` (fields `run_id`,
-  `serial_key: Optional<String>` from the subject). The refused run stays `Queued`.
+  `blocks/7-collaboration/channel.yaml:1398-1406`). New error `KeyHeld` (field `run_id`, from the
+  input). A row-set outcome cannot carry a field of the subject (ESS-COMMAND-001), and `StartRun`
+  has no key input, so the error names no key; the key is on the run's row. The refused run stays
+  `Queued`.
+- A run without a key must start: the existing scenarios start runs that carry none
+  (`install-drain-roll-back.yaml`). For an absent `subject.serial_key` the comparison is Unknown and
+  the interpreter marks the scenario unsupported, so the `key-held` branch is also guarded by
+  `defined(serial_key)` of the subject, which is false, never Unknown, for a run without a key.
+  Taken: `defined(subject.serial_key)` as the first term of the `where`; if ESS 0.99.22 refuses
+  that term, a `when_subject` predicate `defined(serial_key)` on the same outcome. The implementor
+  measures which form ESS accepts before writing the scenarios.
 - What a queued run waits on is told by `KeyHeld` and the run's `Queued` state, not by a
   `WaitReason`: `WaitReason` is unchanged.
 
@@ -111,25 +120,26 @@ outcome, error or event; a view item holds at the end of its scenario. Steps 1-6
 on 2026-12-01 from 09:00:00Z: `CreateArchitecture` `review-desk`; `AddPart` `owner`;
 `CommitRevision` twice (revisions 1 and 2); `RegisterRuntime` `desk-runtime` (runtime T);
 `InstallRevision` revision 1 on T with binding `sha256-binding-1`: `installed` (installation I1).
-K is the serial key `merge:change-c:head-h`.
+K is the serial key `merge:change-c:head-h`, L the serial key `merge:change-d:head-h`. Every run
+in these scenarios carries a key.
 
 1. Scenario `serial-key-waits` (steps from 10:00:00Z: 7 `QueueRun`
    `00000000-0000-4000-8000-0000000008a1` (A) on I1, serial_key K, subject_key `click-1`; 8
    `StartRun` A; 9 `QueueRun` `00000000-0000-4000-8000-0000000008a2` (B) on I1, serial_key K,
    subject_key `sweep-1`; 10 `StartRun` B; 11 `StartRun` A; 12 `QueueRun`
-   `00000000-0000-4000-8000-0000000008a3` (C) on I1 without serial_key; 13 `StartRun` C; 14
+   `00000000-0000-4000-8000-0000000008a3` (C) on I1, serial_key L; 13 `StartRun` C; 14
    `WaitRun` A reason `Answer`; 15 `StartRun` B; 16 `ResumeRun` A; 17 `FinishRun` A; 18 `StartRun`
    B), step 10, A Running: refused `KeyHeld`.
-2. Same scenario, step 10: the `KeyHeld` error has `serial_key: merge:change-c:head-h`.
+2. Same scenario, step 10: the `KeyHeld` error has `run_id: 00000000-0000-4000-8000-0000000008a2`.
 3. Same scenario, step 11, A Running: refused `RunStateConflict`; A's own key does not hold A.
-4. Same scenario, step 13, C without a key beside A: outcome `started`.
+4. Same scenario, step 13, C with key L beside A with key K: outcome `started`.
 5. Same scenario, step 15, A Waiting: refused `KeyHeld`.
 6. Same scenario, step 18, A Done: outcome `started`.
 7. At the end of `serial-key-waits`: the `ArchitectureRuns` row of B has `state: Running`.
 8. At the end of `serial-key-waits`: the `ArchitectureRuns` row of B has
    `serial_key: merge:change-c:head-h`.
 9. Scenario `run-names-its-origin` (steps from 10:00:00Z: 7 `QueueRun`
-   `00000000-0000-4000-8000-0000000008b1` (X) on I1, requested_by
+   `00000000-0000-4000-8000-0000000008b1` (X) on I1, serial_key `origin-x`, requested_by
    `00000000-0000-4000-8000-0000000008d1`, process_id `00000000-0000-4000-8000-0000000008c1`,
    workspace_id `00000000-0000-4000-8000-0000000008e1`, firing_id
    `00000000-0000-4000-8000-0000000008f1`; 8 `StartRun` X; 9 `FinishRun` X; 10
@@ -146,6 +156,9 @@ K is the serial key `merge:change-c:head-h`.
     `workspace_id: 00000000-0000-4000-8000-0000000008e1`.
 15. At the end of `run-names-its-origin`: the row of X has
     `firing_id: 00000000-0000-4000-8000-0000000008f1`.
-16. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`),
+16. Scenario `install-drain-roll-back` (unchanged; its runs carry no serial key), step at
+    2026-11-27T10:00:02Z (`StartRun` `00000000-0000-4000-8000-0000000006c1`): outcome `started`,
+    and the scenario is run, not marked unsupported.
+17. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`),
     with the existing deployment scenarios unchanged.
-17. The test step: no test over 60 s, the step within 120 s.
+18. The test step: no test over 60 s, the step within 120 s.

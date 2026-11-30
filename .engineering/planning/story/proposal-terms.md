@@ -12,6 +12,8 @@ scope:
 - confidence: inferred
   path: docs/packs/source-control/change.md
 - confidence: cited
+  path: ess-inputs.yaml
+- confidence: cited
   path: packs/source-control/blocks/change.yaml
 - confidence: cited
   path: packs/source-control/kpis.yaml
@@ -19,7 +21,7 @@ scope:
   path: packs/source-control/pack.yaml
 - confidence: cited
   path: packs/source-control/scenarios
-revision: 7
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:39Z", actor: "human:operator", revision: 2}
 ---
@@ -67,7 +69,7 @@ In `agentic.scm.change` (`packs/source-control/blocks/change.yaml`):
     `draft-set`, sets `draft`, emits `DraftSet` (`change_request_id`, `draft`, `at`);
   - `RequestReview` (actor `Contributor`; `change_request_id`, `at`): outcome `review-requested`,
     sets `review_requested: true`, emits `ReviewRequested` (`change_request_id`, `at`);
-  - `ArmMerge` (actor `Merger`; `change_request_id`, `armed_by`, `at`): refused on a draft
+  - `ArmMerge` (actor `Merger`; `change_request_id`, `armed_by`, `at`): after `not-open`, refused on a draft
     (`draft`, `when_subject` `draft == true`, new error `ChangeRequestIsDraft`); outcome `armed`
     sets `armed: true` and `armed_by`, emits `MergeArmed` (`change_request_id`, `armed_by`, `at`);
   - `DisarmMerge` (actor `Merger`; `change_request_id`, `at`): outcome `disarmed` sets
@@ -92,7 +94,8 @@ In `agentic.scm.change` (`packs/source-control/blocks/change.yaml`):
 - `packs/source-control/blocks/change.yaml`: the fields, inputs, commands, outcomes, error, events,
   enum variant and view fields above; the actors' `may` lists.
 - Authored scenarios under `packs/source-control/scenarios`, listed in
-  `packs/source-control/pack.yaml`.
+  `packs/source-control/pack.yaml` and in the root `ess-inputs.yaml`, the only list
+  `task check:fields` reads.
 - `packs/source-control/kpis.yaml`: a KPI for `ChangeRequestIsDraft` where `scripts/check-kpis.sh`
   requires it.
 - Generated pages through `task docs:generate` (`docs/packs/source-control/change.md`).
@@ -164,7 +167,21 @@ opened by `...0c02` with source_reference `agent/fix-42`, target_reference `main
 23. At the end of `disarmed-merge-not-due`: the `ChangeRequests` row has `armed: false`.
 24. At the end of `disarmed-merge-not-due`: the `ChangeRequests` view, which holds that one change
     request, satisfies `not defined(armed_by)`.
-25. `task check:fields` passes (it validates the core with the packs and runs the packs' authored
+25. Scenario `push-keeps-armed` (6 `OpenChangeRequest` `00000000-0000-4000-8000-000000000c80`; 7
+    `ArmMerge` armed_by `...0c02`; 8 `PushHead` head `rev-2`), step 8: outcome `pushed`.
+26. At the end of `push-keeps-armed`: the `ChangeRequests` row has `armed: true`.
+27. At the end of `push-keeps-armed`: the `ChangeRequests` row has `head: rev-2`.
+28. Scenario `commands-on-closed` (6 `OpenChangeRequest` `00000000-0000-4000-8000-000000000c90`; 7
+    `CloseChangeRequest`; 8 `SetDraft` draft true; 9 `RequestReview`; 10 `ArmMerge` armed_by
+    `...0c02`; 11 `DisarmMerge`), step 8: refused `ChangeRequestNotOpen`.
+29. Same scenario, step 9: refused `ChangeRequestNotOpen`.
+30. Same scenario, step 10: refused `ChangeRequestNotOpen`; `not-open` is declared before `draft`.
+31. Same scenario, step 11: refused `ChangeRequestNotOpen`.
+32. The root `ess-inputs.yaml` lists the five new scenarios (`change-request-terms`,
+    `armed-merge-is-due`, `disarmed-merge-not-due`, `push-keeps-armed`, `commands-on-closed`) beside
+    `packs/source-control/scenarios/merge-needs-approval-of-head.yaml`, and `task check:fields`
+    runs each of them.
+33. `task check:fields` passes (it validates the core with the packs and runs the packs' authored
     scenarios), with `merge-needs-approval-of-head` and the pack's other scenarios unchanged.
-26. `task check:blocks` passes.
-27. The test step: no test over 60 s, the step within 120 s.
+34. `task check:blocks` passes.
+35. The test step: no test over 60 s, the step within 120 s.
