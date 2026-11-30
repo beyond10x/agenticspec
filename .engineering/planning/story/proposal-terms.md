@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:proposal-terms
 kind: story
-status: active
+status: implemented
 title: A change request's review reference, draft, review request, dependencies and armed merge, in the source-control pack
 relations:
 - decomposes: epic:building-blocks
@@ -21,10 +21,11 @@ scope:
   path: packs/source-control/pack.yaml
 - confidence: cited
   path: packs/source-control/scenarios
-revision: 11
+revision: 12
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:39Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T07:04:08Z", actor: "human:operator", revision: 11}
+- {from: "active", to: "implemented", at: "2026-11-30T09:24:29Z", actor: "human:operator", revision: 12, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:workspace-removed
 kind: story
-status: active
+status: implemented
 title: A removed workspace, with the archive it can be recovered from
 relations:
 - decomposes: epic:building-blocks
@@ -22,10 +22,11 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 7
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-30T07:04:08Z", actor: "human:operator", revision: 6}
 - {from: "proposed", to: "active", at: "2026-11-30T07:04:09Z", actor: "human:operator", revision: 7}
+- {from: "active", to: "implemented", at: "2026-11-30T09:24:29Z", actor: "human:operator", revision: 8, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

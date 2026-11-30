@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:run-prestart-and-serial-key
 kind: story
-status: active
+status: implemented
 title: 'A run before it starts: requester, process, workspace, firing, and one live run per serial key'
 relations:
 - decomposes: epic:building-blocks
@@ -22,10 +22,11 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 10
+revision: 11
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:39Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T07:04:08Z", actor: "human:operator", revision: 10}
+- {from: "active", to: "implemented", at: "2026-11-30T09:24:29Z", actor: "human:operator", revision: 11, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

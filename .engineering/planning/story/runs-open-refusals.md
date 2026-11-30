@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:runs-open-refusals
 kind: story
-status: active
+status: implemented
 title: No install while runs on the runtime are open; runs ended by a forced stop are orphaned
 relations:
 - decomposes: epic:building-blocks
@@ -22,10 +22,11 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 9
+revision: 10
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:39Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T07:04:08Z", actor: "human:operator", revision: 9}
+- {from: "active", to: "implemented", at: "2026-11-30T09:24:28Z", actor: "human:operator", revision: 10, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 
