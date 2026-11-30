@@ -14,6 +14,7 @@ import AgenticChannelControlActs from '../widgets/AgenticChannelControlActs.vue'
 import AgenticChannelEventPosts from '../widgets/AgenticChannelEventPosts.vue';
 import AgenticChannelMessages from '../widgets/AgenticChannelMessages.vue';
 import AgenticChannelPosts from '../widgets/AgenticChannelPosts.vue';
+import AgenticChannelProofChecks from '../widgets/AgenticChannelProofChecks.vue';
 import AgenticChannelSubscriptions from '../widgets/AgenticChannelSubscriptions.vue';
 import AgenticHarnessHarnessSessions from '../widgets/AgenticHarnessHarnessSessions.vue';
 import AgenticHarnessHarnesses from '../widgets/AgenticHarnessHarnesses.vue';
@@ -118,6 +119,9 @@ const c_part_operator_send_message = useCommand('agentic.channel.SendMessage', (
           </KitPanel>
           <KitPanel name="channel_posts" title="Posts" collapsible>
             <AgenticChannelPosts :architecture="'workstation'" :channel="'level'" :part="'operator'" />
+          </KitPanel>
+          <KitPanel name="channel_proof_checks" title="Proof checks" collapsible>
+            <AgenticChannelProofChecks :architecture="'workstation'" :channel="'level'" :part="'operator'" />
           </KitPanel>
           <KitPanel name="channel_subscriptions" title="Subscriptions" collapsible>
             <AgenticChannelSubscriptions :architecture="'workstation'" :channel="'level'" :part="'operator'" />

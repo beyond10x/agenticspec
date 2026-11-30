@@ -507,6 +507,16 @@ components:
       type: object
       x-ess-kind: view-row
       x-ess-name: agentic.channel.ControlActs
+    agentic.channel.DelegationNotActive.Error:
+      additionalProperties: false
+      description: The delegation was revoked or has expired; nothing was sent.
+      properties:
+        delegation_id:
+          $ref: '#/components/schemas/agentic.shared.DelegationId'
+      title: DelegationNotActive payload
+      type: object
+      x-ess-kind: error-payload
+      x-ess-name: agentic.channel.DelegationNotActive
     agentic.channel.Distribution:
       description: Direct joins two fixed parties. Topic delivers each post to every subscriber; Queue gives each post to the one subscriber that takes it; Board holds typed entries every subscriber reads, each entry kind with a length limit.
       enum:
@@ -711,6 +721,8 @@ components:
         read_at:
           format: date-time
           type: string
+        received_in_turn:
+          $ref: '#/components/schemas/agentic.shared.TurnId'
         sent_at:
           format: date-time
           type: string
@@ -825,7 +837,7 @@ components:
       x-ess-kind: view-row
       x-ess-name: agentic.channel.Posts
     agentic.channel.Proof:
-      description: 'How a message or post is shown to come from the party it names. None: nothing beyond the channel. ClientRecord: the record carries marks only the party''s own client writes (a user and a client message id, and no application or bot id). ProcessIdentity: the sending process was checked to be the party''s session. Passkey: the party confirmed the act with a passkey. UNMAPPED: the four kinds come from one consumer''s setup (consumer gap G1); other kinds (a signature) may be needed.'
+      description: 'How a message or post is shown to come from the party it names. None: nothing beyond the channel. ClientRecord: the record carries marks only the party''s own client writes (a user and a client message id, and no application or bot id). ProcessIdentity: the sending process was checked to be the party''s session. Passkey: the party confirmed the act with a passkey. On a message or post the proof is the sender''s claim; a ProofCheck of it says a verifier checked it. UNMAPPED: the four kinds come from one consumer''s setup (consumer gap G1); other kinds (a signature) may be needed.'
       enum:
       - None
       - ClientRecord
@@ -835,6 +847,58 @@ components:
       type: string
       x-ess-kind: enum
       x-ess-name: agentic.channel.Proof
+    agentic.channel.ProofCheck.State:
+      enum:
+      - Recorded
+      title: State
+      type: string
+      x-ess-kind: enum
+      x-ess-name: agentic.channel.ProofCheck.State
+    agentic.channel.ProofChecks.Response:
+      additionalProperties: false
+      description: The rows of `agentic.channel.ProofChecks`.
+      properties:
+        rows:
+          description: Every row the projection holds, in the order it holds them.
+          items:
+            $ref: '#/components/schemas/agentic.channel.ProofChecks.Row'
+          type: array
+      required:
+      - rows
+      type: object
+    agentic.channel.ProofChecks.Row:
+      additionalProperties: false
+      properties:
+        checked_at:
+          format: date-time
+          type: string
+        checked_by:
+          $ref: '#/components/schemas/agentic.shared.PrincipalId'
+        marks:
+          items:
+            $ref: '#/components/schemas/agentic.shared.Name'
+          type: array
+        message_id:
+          $ref: '#/components/schemas/agentic.shared.MessageId'
+        post_id:
+          $ref: '#/components/schemas/agentic.shared.PostId'
+        proof:
+          $ref: '#/components/schemas/agentic.channel.Proof'
+        proof_check_id:
+          $ref: '#/components/schemas/agentic.shared.ProofCheckId'
+        state:
+          $ref: '#/components/schemas/agentic.channel.ProofCheck.State'
+      required:
+      - proof_check_id
+      - proof
+      - marks
+      - checked_by
+      - checked_at
+      - state
+      title: Proof checks row
+      type: object
+      x-ess-kind: view-row
+      x-ess-name: agentic.channel.ProofChecks
     agentic.channel.SendMessage.Input:
       additionalProperties: false
       description: The caller sends one message to the other party of an open direct channel.
@@ -853,6 +917,9 @@ components:
           $ref: '#/components/schemas/agentic.shared.MessageId'
         proof:
           $ref: '#/components/schemas/agentic.channel.Proof'
+        sender_principal:
+          $ref: '#/components/schemas/agentic.shared.PrincipalId'
+          description: 'The caller''s own principal, named with a delegation: it must be the caller''s and the delegation''s delegate.'
         sent_by_call:
           $ref: '#/components/schemas/agentic.shared.ToolCallId'
         to:
@@ -877,6 +944,69 @@ components:
           type: string
         outcome:
           const: channel-closed
+          description: Which declared outcome the command took.
+        published:
+          description: 'Every event this branch published, in publication order: its qualified name and its payload.'
+          maxItems: 0
+          type: array
+      required:
+      - outcome
+      - published
+      - error
+      type: object
+    agentic.channel.SendMessage.delegate-unnamed.Response:
+      additionalProperties: false
+      description: Taken when `(defined(delegation_id) and (not (defined(sender_principal)) or sender_principal != caller.principal))` holds of the input.
+      properties:
+        error:
+          const: agentic.channel.NotTheDelegate
+          description: A message or post sent under a delegation names, as the sender's principal, the caller's own principal, and that principal is the delegation's delegate; nothing was sent.
+          type: string
+        outcome:
+          const: delegate-unnamed
+          description: Which declared outcome the command took.
+        published:
+          description: 'Every event this branch published, in publication order: its qualified name and its payload.'
+          maxItems: 0
+          type: array
+      required:
+      - outcome
+      - published
+      - error
+      type: object
+    agentic.channel.SendMessage.delegation-not-active.Response:
+      additionalProperties: false
+      description: Taken when `input.delegation_id`, checked only when present, names a `agentic.delegation.Delegation` that exists and whose stored fields satisfy `state != Active`.
+      properties:
+        error:
+          const: agentic.channel.DelegationNotActive
+          description: The delegation was revoked or has expired; nothing was sent.
+          type: string
+        outcome:
+          const: delegation-not-active
+          description: Which declared outcome the command took.
+        payload:
+          $ref: '#/components/schemas/agentic.channel.DelegationNotActive.Error'
+        published:
+          description: 'Every event this branch published, in publication order: its qualified name and its payload.'
+          maxItems: 0
+          type: array
+      required:
+      - outcome
+      - published
+      - error
+      - payload
+      type: object
+    agentic.channel.SendMessage.not-the-delegate.Response:
+      additionalProperties: false
+      description: Taken when `input.delegation_id`, checked only when present, names a `agentic.delegation.Delegation` that exists and whose stored fields satisfy `delegate != input.sender_principal`.
+      properties:
+        error:
+          const: agentic.channel.NotTheDelegate
+          description: A message or post sent under a delegation names, as the sender's principal, the caller's own principal, and that principal is the delegation's delegate; nothing was sent.
+          type: string
+        outcome:
+          const: not-the-delegate
           description: Which declared outcome the command took.
         published:
           description: 'Every event this branch published, in publication order: its qualified name and its payload.'
@@ -1025,6 +1155,29 @@ components:
       - error
       - payload
       type: object
+    agentic.channel.SendMessage.unknown-delegation.Response:
+      additionalProperties: false
+      description: Taken when `input.delegation_id`, checked only when present, names an identity no `agentic.delegation.Delegation` carries.
+      properties:
+        error:
+          const: agentic.channel.UnknownDelegation
+          description: No delegation of this identity was granted; nothing was opened.
+          type: string
+        outcome:
+          const: unknown-delegation
+          description: Which declared outcome the command took.
+        payload:
+          $ref: '#/components/schemas/agentic.channel.UnknownDelegation.Error'
+        published:
+          description: 'Every event this branch published, in publication order: its qualified name and its payload.'
+          maxItems: 0
+          type: array
+      required:
+      - outcome
+      - published
+      - error
+      - payload
+      type: object
     agentic.channel.Subscription.State:
       enum:
       - Active
@@ -1099,6 +1252,16 @@ components:
       type: object
       x-ess-kind: error-payload
       x-ess-name: agentic.channel.UnknownChannel
+    agentic.channel.UnknownDelegation.Error:
+      additionalProperties: false
+      description: No delegation of this identity was granted; nothing was opened.
+      properties:
+        delegation_id:
+          $ref: '#/components/schemas/agentic.shared.DelegationId'
+      title: UnknownDelegation payload
+      type: object
+      x-ess-kind: error-payload
+      x-ess-name: agentic.channel.UnknownDelegation
     agentic.harness.Harness.State:
       enum:
       - Active
@@ -2430,6 +2593,13 @@ components:
       type: string
       x-ess-kind: newtype
       x-ess-name: agentic.shared.PrincipalId
+    agentic.shared.ProofCheckId:
+      format: uuid
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      title: ProofCheckId
+      type: string
+      x-ess-kind: newtype
+      x-ess-name: agentic.shared.ProofCheckId
     agentic.shared.ProviderId:
       format: uuid
       pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
@@ -2549,7 +2719,7 @@ info:
     authenticated: true
     ingress: user
   x-ess-provenance:
-    contract_digest: slice-sha256/2:fdcf38de1d55fe9681648b265d79e932ec3e1193051c4de48d3f2f3d7910bc55
+    contract_digest: slice-sha256/2:9b5bc809b465b33da0ad824ab9b38f1f3e49376218bacc3915b2c1e99015c6b3
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -2689,7 +2859,14 @@ paths:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/agentic.channel.SendMessage.not-the-sender.Response'
+                - discriminator:
+                    mapping:
+                      delegate-unnamed: '#/components/schemas/agentic.channel.SendMessage.delegate-unnamed.Response'
+                      not-the-sender: '#/components/schemas/agentic.channel.SendMessage.not-the-sender.Response'
+                    propertyName: outcome
+                  oneOf:
+                  - $ref: '#/components/schemas/agentic.channel.SendMessage.not-the-sender.Response'
+                  - $ref: '#/components/schemas/agentic.channel.SendMessage.delegate-unnamed.Response'
                 - additionalProperties: false
                   properties:
                     actor:
@@ -2706,7 +2883,7 @@ paths:
                   - refused
                   - actor
                   type: object
-          description: 'Outcome `not-the-sender`: the caller is not one this branch admits: its guard compares the authenticated caller with the input or the record. The same request from an admitted caller is accepted. Or: the standard refusal for an actor no grant admits: the request was authenticated as no actor, or as one `x-ess-may-invoke` does not list. It is checked before the command runs, so nothing was read, written or published, and the same request from a granted actor is decided by the command. Its body carries `refused` and `actor`, never the `outcome` and `error` a declared branch carries.'
+          description: 'Outcomes `not-the-sender` and `delegate-unnamed`: the caller is not one this branch admits: its guard compares the authenticated caller with the input or the record. The same request from an admitted caller is accepted. Or: the standard refusal for an actor no grant admits: the request was authenticated as no actor, or as one `x-ess-may-invoke` does not list. It is checked before the command runs, so nothing was read, written or published, and the same request from a granted actor is decided by the command. Its body carries `refused` and `actor`, never the `outcome` and `error` a declared branch carries.'
         '409':
           content:
             application/json:
@@ -2714,18 +2891,24 @@ paths:
                 discriminator:
                   mapping:
                     channel-closed: '#/components/schemas/agentic.channel.SendMessage.channel-closed.Response'
+                    delegation-not-active: '#/components/schemas/agentic.channel.SendMessage.delegation-not-active.Response'
+                    not-the-delegate: '#/components/schemas/agentic.channel.SendMessage.not-the-delegate.Response'
                     recipient-not-a-party: '#/components/schemas/agentic.channel.SendMessage.recipient-not-a-party.Response'
                     sender-not-a-party: '#/components/schemas/agentic.channel.SendMessage.sender-not-a-party.Response'
                     shared-channel: '#/components/schemas/agentic.channel.SendMessage.shared-channel.Response'
                     unknown-channel: '#/components/schemas/agentic.channel.SendMessage.unknown-channel.Response'
+                    unknown-delegation: '#/components/schemas/agentic.channel.SendMessage.unknown-delegation.Response'
                   propertyName: outcome
                 oneOf:
                 - $ref: '#/components/schemas/agentic.channel.SendMessage.unknown-channel.Response'
+                - $ref: '#/components/schemas/agentic.channel.SendMessage.unknown-delegation.Response'
                 - $ref: '#/components/schemas/agentic.channel.SendMessage.shared-channel.Response'
                 - $ref: '#/components/schemas/agentic.channel.SendMessage.sender-not-a-party.Response'
                 - $ref: '#/components/schemas/agentic.channel.SendMessage.recipient-not-a-party.Response'
                 - $ref: '#/components/schemas/agentic.channel.SendMessage.channel-closed.Response'
-          description: 'Outcomes `unknown-channel`, `shared-channel`, `sender-not-a-party`, `recipient-not-a-party` and `channel-closed`: the input was acceptable and the subject is in a state this command does not act from. Resending the same request changes nothing until something else moves it.'
+                - $ref: '#/components/schemas/agentic.channel.SendMessage.not-the-delegate.Response'
+                - $ref: '#/components/schemas/agentic.channel.SendMessage.delegation-not-active.Response'
+          description: 'Outcomes `unknown-channel`, `unknown-delegation`, `shared-channel`, `sender-not-a-party`, `recipient-not-a-party`, `channel-closed`, `not-the-delegate` and `delegation-not-active`: the input was acceptable and the subject is in a state this command does not act from. Resending the same request changes nothing until something else moves it.'
         '501':
           content:
             application/json:
@@ -2748,6 +2931,7 @@ paths:
       - channel
       x-ess-caller:
       - party
+      - principal
       x-ess-may-invoke:
       - agentic.channel.Participant
   /channel/views/channel-events:
@@ -2880,6 +3064,20 @@ paths:
                 $ref: '#/components/schemas/agentic.channel.Posts.Response'
           description: 'Every row of `agentic.channel.Posts`, a projection of `agentic.channel.Post`. Contains every instance. Read-your-writes: a caller that has just issued a command sees its effect here.'
       summary: Posts
+      tags:
+      - channel
+      x-ess-consistency: read_your_writes
+  /channel/views/proof-checks:
+    get:
+      operationId: agentic.channel.ProofChecks
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentic.channel.ProofChecks.Response'
+          description: 'Every row of `agentic.channel.ProofChecks`, a projection of `agentic.channel.ProofCheck`. Contains every instance. Read-your-writes: a caller that has just issued a command sees its effect here.'
+      summary: Proof checks
       tags:
       - channel
       x-ess-consistency: read_your_writes
@@ -3180,7 +3378,7 @@ paths:
 tags:
 - description: 'The definition of an agent. An agent is a principal of kind Agent with a name. Its behaviour is fixed by an immutable revision: a role, instructions held as content, a model or route for each use, the tools it may call, the knowledge it is given and its budget limits. A change is a new revision, never an edit. A revision is published, may be retired, and a retired revision is refused wherever it would be used.'
   name: agent
-- description: 'How parties exchange messages. A direct channel joins exactly two parties, each a principal or a harness session, and carries messages from one to the other. A shared channel (a topic, a queue or a board) has the parties that subscribe to it, and carries posts. A channel says how it delivers: in order or not, and whether it may lose a message. Only a party sends, only while the channel is open, and every message and post says whether it requests an action or informs, how its sender is proven, and the delegation it is sent under when it is sent for another party. A subscription may relay a principal''s posts into a session, carries a heartbeat and may state how long after it its party counts as online. A control act joins a control post a party clicked to the task, run or decision the click produced, or says it asked a question. An event channel, a topic or a queue, is a named bus: the runtime publishes the events of the blocks on it by their identity in its log, no party sends, and each subscription keeps a cursor; a resume from a cursor older than the channel''s retention is refused, never skipped. The message sequences over a channel are protocols of their own; this block is the contract they run on.'
+- description: 'How parties exchange messages. A direct channel joins exactly two parties, each a principal or a harness session, and carries messages from one to the other. A shared channel (a topic, a queue or a board) has the parties that subscribe to it, and carries posts. A channel says how it delivers: in order or not, and whether it may lose a message. Only a party sends, only while the channel is open, and every message and post says whether it requests an action or informs, how its sender claims to be proven, and the delegation it is sent under when it is sent for another party; a delegation counts only when it is active and the caller names its own principal as the delegate. A verifier records that it checked the proof a message or post claims. A session records the turn it read a message in only with a turn of its own. A subscription may relay a principal''s posts into a session, carries a heartbeat and may state how long after it its party counts as online. A control act joins a control post a party clicked to the task, run or decision the click produced, or says it asked a question. An event channel, a topic or a queue, is a named bus: the runtime publishes the events of the blocks on it by their identity in its log, no party sends, and each subscription keeps a cursor; a resume from a cursor older than the channel''s retention is refused, never skipped. The message sequences over a channel are protocols of their own; this block is the contract they run on.'
   name: channel
 - description: 'The loop that turns a model into an agent: it sends the context to a model, takes the answer, runs tools, compacts the context when it grows, and stops. A harness is of one kind: a vendor''s loop run as it ships, a loop driven from outside, or a loop native to this system. A harness session is one agent revision running in a harness for a principal. A sub-agent is a session whose parent is another session, so sessions form a tree with a depth that the harness bounds. Every model call of a session is a turn, with the inference it made and its usage. Every call of a tool by a session is a tool call: requested, decided by the authority (allowed or denied, with who decided), and then completed, failed, or recorded as could not read when its result could not be read; a call of a withdrawn tool, of a tool the agent revision does not list, or for a retired agent revision, is refused, and a call that was not allowed cannot complete. A session opens in a permission mode a field of work or a binding registered; the core names no mode. A mode may name the decider of every call, such as a classifier. A session may open under a named model policy, which ranks routes and names a ceiling: a route above it is refused. The policy may name the route its sessions'' sub-agents take. No two open sessions share a name. A session that restarts an ended one names it, and the chain of restarts is its lineage.'
   name: harness

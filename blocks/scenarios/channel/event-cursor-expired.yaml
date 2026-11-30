@@ -22,7 +22,7 @@ timeline:
   - at: 2026-11-27T09:00:00Z
     command: agentic.channel.OpenSharedChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000a1}
     input: {kind: Event, distribution: Topic, ordered: true, may_lose: false, retention_seconds: 60}
     outcome: opened
     capture: {instance: bus, event: agentic.channel.SharedChannelOpened, field: channel_id}
@@ -30,7 +30,7 @@ timeline:
   - at: 2026-11-27T09:00:01Z
     command: agentic.channel.Subscribe
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000c1}
     input: {channel_id: {$instance: bus}, party: 00000000-0000-4000-8000-0000000000c1}
     outcome: subscribed
     capture: {instance: s1, event: agentic.channel.Subscribed, field: subscription_id}
@@ -91,7 +91,7 @@ timeline:
   - at: 2026-11-27T09:02:07Z
     command: agentic.channel.ResumeSubscription
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000c1}
     input: {channel_id: {$instance: bus}, subscription_id: {$instance: s1}, party: 00000000-0000-4000-8000-0000000000c1, cursor: 1}
     outcome: cursor-expired
     error:
@@ -101,7 +101,7 @@ timeline:
   - at: 2026-11-27T09:02:08Z
     command: agentic.channel.ResumeSubscription
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000c1}
     input: {channel_id: {$instance: bus}, subscription_id: {$instance: s1}, party: 00000000-0000-4000-8000-0000000000c1, cursor: 2}
     outcome: resumed
     events:
@@ -111,7 +111,7 @@ timeline:
   - at: 2026-11-27T09:02:09Z
     command: agentic.channel.ReceiveEvent
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000c1}
     input: {channel_id: {$instance: bus}, subscription_id: {$instance: s1}, party: 00000000-0000-4000-8000-0000000000c1, sequence: 2}
     outcome: unknown-event
     error:

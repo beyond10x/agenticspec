@@ -1,0 +1,228 @@
+# The proof a message or post carries is its sender's claim; a verifier records that it checked
+# it (agentic.channel, RecordProofCheck; R140). A check names one message or one post, and only
+# the proof that message or post claims: a message with no proof, a proof other than the claimed
+# one, neither or both, and a message or post nobody sent are refused.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: proof-checked
+summary: A verifier records a check of the proof a message or post claims; a check of another proof, of nothing, of both or of an unknown message or post is refused.
+
+arrange:
+  - instance: direct
+    entity: agentic.channel.Channel
+  - instance: claimed
+    entity: agentic.channel.Message
+  - instance: unclaimed
+    entity: agentic.channel.Message
+  - instance: topic
+    entity: agentic.channel.Channel
+  - instance: post
+    entity: agentic.channel.Post
+
+timeline:
+  - at: 2026-12-02T10:00:00Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140b1}
+    input:
+      kind: AgentMessage
+      peer: 00000000-0000-4000-8000-0000000140b2
+      peer_kind: Principal
+      ordered: true
+      may_lose: false
+    outcome: opened
+    capture: {instance: direct, event: agentic.channel.ChannelOpened, field: channel_id}
+  - at: 2026-12-02T10:00:01Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140b1}
+    input:
+      channel_id: {$instance: direct}
+      from: 00000000-0000-4000-8000-0000000140b1
+      to: 00000000-0000-4000-8000-0000000140b2
+      act: Inform
+      content: {digest: sha256-claimed, length: 120, class: message}
+      proof: ClientRecord
+    outcome: sent
+    capture: {instance: claimed, event: agentic.channel.MessageSent, field: message_id}
+  - at: 2026-12-02T10:00:02Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140b1}
+    input:
+      channel_id: {$instance: direct}
+      from: 00000000-0000-4000-8000-0000000140b1
+      to: 00000000-0000-4000-8000-0000000140b2
+      act: Inform
+      content: {digest: sha256-unclaimed, length: 120, class: message}
+    outcome: sent
+    capture: {instance: unclaimed, event: agentic.channel.MessageSent, field: message_id}
+  - at: 2026-12-02T10:00:03Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140b1}
+    input: {kind: AgentMessage, distribution: Topic, ordered: true, may_lose: false}
+    outcome: opened
+    capture: {instance: topic, event: agentic.channel.SharedChannelOpened, field: channel_id}
+  - at: 2026-12-02T10:00:04Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140b1}
+    input: {channel_id: {$instance: topic}, party: 00000000-0000-4000-8000-0000000140b1}
+    outcome: subscribed
+  - at: 2026-12-02T10:00:05Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140b1}
+    input:
+      channel_id: {$instance: topic}
+      from: 00000000-0000-4000-8000-0000000140b1
+      act: Inform
+      content: {digest: sha256-post, length: 120, class: message}
+      proof: Passkey
+    outcome: posted
+    capture: {instance: post, event: agentic.channel.Posted, field: post_id}
+
+  # the claimed proof of M1, checked
+  - at: 2026-12-02T10:00:06Z
+    command: agentic.channel.RecordProofCheck
+    actor: agentic.channel.Verifier
+    caller: {principal: 00000000-0000-4000-8000-0000000140c1}
+    input:
+      message_id: {$instance: claimed}
+      proof: ClientRecord
+      marks: [user_id, client_msg_id]
+    outcome: checked
+    events:
+      - event: agentic.channel.ProofChecked
+        payload:
+          message_id: {$instance: claimed}
+          proof: ClientRecord
+          checked_by: 00000000-0000-4000-8000-0000000140c1
+
+  # a proof M1 does not claim
+  - at: 2026-12-02T10:00:07Z
+    command: agentic.channel.RecordProofCheck
+    actor: agentic.channel.Verifier
+    caller: {principal: 00000000-0000-4000-8000-0000000140c1}
+    input:
+      message_id: {$instance: claimed}
+      proof: Passkey
+      marks: []
+    outcome: message-claims-other
+    error:
+      name: agentic.channel.ProofNotClaimed
+    no_events: [agentic.channel.ProofChecked]
+
+  # M2 claims no proof
+  - at: 2026-12-02T10:00:08Z
+    command: agentic.channel.RecordProofCheck
+    actor: agentic.channel.Verifier
+    caller: {principal: 00000000-0000-4000-8000-0000000140c1}
+    input:
+      message_id: {$instance: unclaimed}
+      proof: ClientRecord
+      marks: []
+    outcome: message-claims-other
+    error:
+      name: agentic.channel.ProofNotClaimed
+    no_events: [agentic.channel.ProofChecked]
+
+  # neither a message nor a post
+  - at: 2026-12-02T10:00:09Z
+    command: agentic.channel.RecordProofCheck
+    actor: agentic.channel.Verifier
+    caller: {principal: 00000000-0000-4000-8000-0000000140c1}
+    input:
+      proof: ClientRecord
+      marks: []
+    outcome: names-neither
+    error:
+      name: agentic.channel.ProofCheckNamesOne
+    no_events: [agentic.channel.ProofChecked]
+
+  # both a message and a post
+  - at: 2026-12-02T10:00:10Z
+    command: agentic.channel.RecordProofCheck
+    actor: agentic.channel.Verifier
+    caller: {principal: 00000000-0000-4000-8000-0000000140c1}
+    input:
+      message_id: {$instance: claimed}
+      post_id: {$instance: post}
+      proof: ClientRecord
+      marks: []
+    outcome: names-both
+    error:
+      name: agentic.channel.ProofCheckNamesOne
+    no_events: [agentic.channel.ProofChecked]
+
+  # a message nobody sent
+  - at: 2026-12-02T10:00:11Z
+    command: agentic.channel.RecordProofCheck
+    actor: agentic.channel.Verifier
+    caller: {principal: 00000000-0000-4000-8000-0000000140c1}
+    input:
+      message_id: 00000000-0000-4000-8000-0000000140f9
+      proof: ClientRecord
+      marks: []
+    outcome: unknown-message
+    error:
+      name: agentic.channel.UnknownMessage
+      fields: {message_id: 00000000-0000-4000-8000-0000000140f9}
+    no_events: [agentic.channel.ProofChecked]
+
+  # the claimed proof of P1, checked
+  - at: 2026-12-02T10:00:12Z
+    command: agentic.channel.RecordProofCheck
+    actor: agentic.channel.Verifier
+    caller: {principal: 00000000-0000-4000-8000-0000000140c1}
+    input:
+      post_id: {$instance: post}
+      proof: Passkey
+      marks: [passkey]
+    outcome: checked
+    events:
+      - event: agentic.channel.ProofChecked
+        payload:
+          post_id: {$instance: post}
+          proof: Passkey
+
+  # a post nobody posted
+  - at: 2026-12-02T10:00:13Z
+    command: agentic.channel.RecordProofCheck
+    actor: agentic.channel.Verifier
+    caller: {principal: 00000000-0000-4000-8000-0000000140c1}
+    input:
+      post_id: 00000000-0000-4000-8000-0000000140f8
+      proof: Passkey
+      marks: []
+    outcome: unknown-post
+    error:
+      name: agentic.channel.UnknownPost
+      fields: {post_id: 00000000-0000-4000-8000-0000000140f8}
+    no_events: [agentic.channel.ProofChecked]
+
+  # a proof P1 does not claim
+  - at: 2026-12-02T10:00:14Z
+    command: agentic.channel.RecordProofCheck
+    actor: agentic.channel.Verifier
+    caller: {principal: 00000000-0000-4000-8000-0000000140c1}
+    input:
+      post_id: {$instance: post}
+      proof: ClientRecord
+      marks: []
+    outcome: post-claims-other
+    error:
+      name: agentic.channel.ProofNotClaimed
+    no_events: [agentic.channel.ProofChecked]
+
+assert:
+  - view: agentic.channel.ProofChecks
+    contains:
+      message_id: {$instance: claimed}
+      proof: ClientRecord
+      checked_by: 00000000-0000-4000-8000-0000000140c1
+  - view: agentic.channel.ProofChecks
+    contains:
+      post_id: {$instance: post}
+      proof: Passkey

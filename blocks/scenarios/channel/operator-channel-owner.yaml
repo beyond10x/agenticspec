@@ -49,7 +49,7 @@ timeline:
   - at: 2026-11-29T14:00:05Z
     command: agentic.channel.OpenChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000009a1}
     input:
       kind: Operator
       peer: 00000000-0000-4000-8000-0000000009a3
@@ -67,7 +67,7 @@ timeline:
   - at: 2026-11-29T14:00:06Z
     command: agentic.channel.OpenChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000009a1}
     input:
       kind: Operator
       peer: 00000000-0000-4000-8000-0000000009a3
@@ -85,7 +85,7 @@ timeline:
   - at: 2026-11-29T14:00:07Z
     command: agentic.channel.OpenChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000009a1}
     input:
       kind: Operator
       peer: 00000000-0000-4000-8000-0000000009a3
@@ -103,7 +103,7 @@ timeline:
   - at: 2026-11-29T14:00:08Z
     command: agentic.channel.OpenChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000009a1}
     input:
       kind: Operator
       peer: 00000000-0000-4000-8000-0000000009a3
@@ -121,7 +121,7 @@ timeline:
   - at: 2026-11-29T14:00:09Z
     command: agentic.channel.OpenChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000009a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000009a1}
     input:
       kind: Operator
       peer: 00000000-0000-4000-8000-0000000009a3

@@ -6,7 +6,7 @@ format: agenticspec-tools/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:9ac6db582d137539db241f319a0c01828fa185a1f9810b8474719060aaf8da2a
+  source_digest: sha256:fdc4b6e252cdb3a762f6d621835e61303bc3a2222f417d8012e2a42fa3f78146
 ingress:
   architecture: workstation-ingress
   audience: admin
@@ -223,6 +223,15 @@ tools:
   - name: posts
     description: Posts
     operation: agentic.channel.Posts
+    annotations:
+      readOnlyHint: true
+    inputSchema:
+      additionalProperties: false
+      properties: {}
+      type: object
+  - name: proof-checks
+    description: Proof checks
+    operation: agentic.channel.ProofChecks
     annotations:
       readOnlyHint: true
     inputSchema:

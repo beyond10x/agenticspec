@@ -14,6 +14,7 @@ import AgenticChannelControlActs from '../widgets/AgenticChannelControlActs.vue'
 import AgenticChannelEventPosts from '../widgets/AgenticChannelEventPosts.vue';
 import AgenticChannelMessages from '../widgets/AgenticChannelMessages.vue';
 import AgenticChannelPosts from '../widgets/AgenticChannelPosts.vue';
+import AgenticChannelProofChecks from '../widgets/AgenticChannelProofChecks.vue';
 import AgenticChannelSubscriptions from '../widgets/AgenticChannelSubscriptions.vue';
 import AgenticGatewayCalls from '../widgets/AgenticGatewayCalls.vue';
 import AgenticGatewayGateways from '../widgets/AgenticGatewayGateways.vue';
@@ -132,6 +133,9 @@ const shell = useShell();
           </KitPanel>
           <KitPanel name="channel_posts" title="Posts" collapsible>
             <AgenticChannelPosts :architecture="'large-37'" :channel="'level'" :part="'architect'" />
+          </KitPanel>
+          <KitPanel name="channel_proof_checks" title="Proof checks" collapsible>
+            <AgenticChannelProofChecks :architecture="'large-37'" :channel="'level'" :part="'architect'" />
           </KitPanel>
           <KitPanel name="channel_subscriptions" title="Subscriptions" collapsible>
             <AgenticChannelSubscriptions :architecture="'large-37'" :channel="'level'" :part="'architect'" />

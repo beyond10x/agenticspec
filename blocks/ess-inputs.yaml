@@ -202,3 +202,7 @@ scenarios:
   - scenarios/channel/online-window-refused.yaml
   - scenarios/channel/online-window-absent.yaml
   - scenarios/channel/click-joins-run.yaml
+  - scenarios/channel/delegation-not-the-callers.yaml
+  - scenarios/channel/read-in-another-turn.yaml
+  - scenarios/channel/proof-checked.yaml
+  - scenarios/channel/message-lifecycle.yaml

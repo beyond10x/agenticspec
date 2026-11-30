@@ -79,9 +79,15 @@
       "agentic.channel.ExpireEvent",
       "agentic.channel.PublishEvent"
     ],
+    "agentic.channel.ReadingSession": [
+      "agentic.channel.MarkReadInTurn"
+    ],
     "agentic.channel.Transport": [
       "agentic.channel.MarkDelivered",
       "agentic.channel.MarkLost"
+    ],
+    "agentic.channel.Verifier": [
+      "agentic.channel.RecordProofCheck"
     ],
     "agentic.delegation.Viewer": [],
     "agentic.deployment.Deployer": [
@@ -442,12 +448,14 @@
         "agentic.channel.MarkDelivered": "report",
         "agentic.channel.MarkLost": "report",
         "agentic.channel.MarkRead": "report",
+        "agentic.channel.MarkReadInTurn": "report",
         "agentic.channel.OpenChannel": "configuration",
         "agentic.channel.OpenSharedChannel": "configuration",
         "agentic.channel.PostMessage": "intent",
         "agentic.channel.PublishEvent": "intent",
         "agentic.channel.ReceiveEvent": "report",
         "agentic.channel.RecordControlAct": "configuration",
+        "agentic.channel.RecordProofCheck": "configuration",
         "agentic.channel.ResumeSubscription": "report",
         "agentic.channel.SendMessage": "intent",
         "agentic.channel.Subscribe": "intent",
@@ -469,6 +477,7 @@
         "agentic.channel.MessageSent",
         "agentic.channel.PostTaken",
         "agentic.channel.Posted",
+        "agentic.channel.ProofChecked",
         "agentic.channel.SharedChannelOpened",
         "agentic.channel.Subscribed",
         "agentic.channel.SubscriptionEnded",
@@ -483,6 +492,7 @@
         "agentic.channel.EventPosts",
         "agentic.channel.Messages",
         "agentic.channel.Posts",
+        "agentic.channel.ProofChecks",
         "agentic.channel.Subscriptions"
       ]
     },
@@ -1210,11 +1220,12 @@
       "intent_event": "agentic.channel.MessageSent",
       "kind": "Outbound",
       "name": "channel.message",
-      "protocol": "SendMessage (MarkDelivered MarkRead? | MarkLost)",
+      "protocol": "SendMessage (MarkDelivered (MarkRead | MarkReadInTurn)? | MarkLost)",
       "reports": [
         "agentic.channel.MarkDelivered",
         "agentic.channel.MarkLost",
-        "agentic.channel.MarkRead"
+        "agentic.channel.MarkRead",
+        "agentic.channel.MarkReadInTurn"
       ],
       "waiting_state": "agentic.channel.Message.Sent"
     },
@@ -1656,5 +1667,5 @@
       "waiting_state": "agentic.workspace.Workspace.Ready"
     }
   ],
-  "sources_sha256": "2097db2b48fc3e695ea16631ffcea85893f750348e0f07a937292f55229458cc"
+  "sources_sha256": "be9d0ff24efa716c463c6630e0c187b31b5ba2e5c6a2a44ff00dd44393b23a84"
 }

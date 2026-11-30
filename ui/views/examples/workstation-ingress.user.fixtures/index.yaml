@@ -12,6 +12,7 @@ views:
   agentic.channel.EventPosts: ../../fixtures/agentic.channel.EventPosts.json
   agentic.channel.Messages: ../../fixtures/agentic.channel.Messages.json
   agentic.channel.Posts: ../../fixtures/agentic.channel.Posts.json
+  agentic.channel.ProofChecks: ../../fixtures/agentic.channel.ProofChecks.json
   agentic.channel.Subscriptions: ../../fixtures/agentic.channel.Subscriptions.json
   agentic.harness.HarnessSessions: ../../fixtures/agentic.harness.HarnessSessions.json
   agentic.harness.Harnesses: ../../fixtures/agentic.harness.Harnesses.json

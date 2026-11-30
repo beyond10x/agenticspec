@@ -12,6 +12,7 @@ import AgenticChannelControlActs from '../widgets/AgenticChannelControlActs.vue'
 import AgenticChannelEventPosts from '../widgets/AgenticChannelEventPosts.vue';
 import AgenticChannelMessages from '../widgets/AgenticChannelMessages.vue';
 import AgenticChannelPosts from '../widgets/AgenticChannelPosts.vue';
+import AgenticChannelProofChecks from '../widgets/AgenticChannelProofChecks.vue';
 import AgenticChannelSubscriptions from '../widgets/AgenticChannelSubscriptions.vue';
 import AgenticPrincipalPrincipals from '../widgets/AgenticPrincipalPrincipals.vue';
 import AgenticQuestionDecisionKinds from '../widgets/AgenticQuestionDecisionKinds.vue';
@@ -61,6 +62,9 @@ const c_question_open_questions_answer = useCommand('agentic.question.Answer', (
           </KitPanel>
           <KitPanel name="channel_posts" title="Posts" collapsible>
             <AgenticChannelPosts :architecture="'workstation'" :channel="'level'" :part="'owner'" />
+          </KitPanel>
+          <KitPanel name="channel_proof_checks" title="Proof checks" collapsible>
+            <AgenticChannelProofChecks :architecture="'workstation'" :channel="'level'" :part="'owner'" />
           </KitPanel>
           <KitPanel name="channel_subscriptions" title="Subscriptions" collapsible>
             <AgenticChannelSubscriptions :architecture="'workstation'" :channel="'level'" :part="'owner'" />

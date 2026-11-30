@@ -186,6 +186,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_proof_checks",
+                  "part": "chat",
+                  "row_actions": [],
+                  "title": "Proof checks",
+                  "widget": "agentic.channel.ProofChecks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_subscriptions",
                   "part": "chat",
                   "row_actions": [],
@@ -567,6 +577,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_proof_checks",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Proof checks",
+                  "widget": "agentic.channel.ProofChecks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_subscriptions",
                   "part": "operator",
                   "row_actions": [],
@@ -723,6 +743,16 @@
                   "row_actions": [],
                   "title": "Posts",
                   "widget": "agentic.channel.Posts"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_proof_checks",
+                  "part": "owner",
+                  "row_actions": [],
+                  "title": "Proof checks",
+                  "widget": "agentic.channel.ProofChecks"
                 },
                 {
                   "args": {

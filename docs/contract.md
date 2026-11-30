@@ -100,8 +100,8 @@ agenticspec sim ports --expect <expected.yaml>          # one line per differenc
 
 A protocol is a regular expression over command names: names separated by spaces follow each
 other, `|` separates alternatives, `*` repeats zero or more times, `+` one or more, `?` makes
-optional, and parentheses group. `SendMessage (MarkDelivered MarkRead? | MarkLost)` is the
-protocol of a direct message.
+optional, and parentheses group. The protocol of a direct message is
+`SendMessage (MarkDelivered (MarkRead | MarkReadInTurn)? | MarkLost)`.
 
 ## The contract
 

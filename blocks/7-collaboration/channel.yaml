@@ -6,9 +6,12 @@ summary: >-
   or a board) has the parties that subscribe to it, and carries posts. A channel says how it
   delivers: in order or not, and whether it may lose a message. Only a party sends, only while the
   channel is open, and every message and post says whether it requests an action or informs, how
-  its sender is proven, and the delegation it is sent under when it is sent for another party. A
-  subscription may relay a principal's posts into a session, carries a heartbeat and may state
-  how long after it its party counts as online. A control act joins a control post a party clicked
+  its sender claims to be proven, and the delegation it is sent under when it is sent for another
+  party; a delegation counts only when it is active and the caller names its own principal as the
+  delegate. A verifier records that it checked the proof a message or post claims. A session
+  records the turn it read a message in only with a turn of its own. A subscription may relay a
+  principal's posts into a session, carries a heartbeat and may state how long after it its party
+  counts as online. A control act joins a control post a party clicked
   to the task, run or decision the click produced, or says it asked a question. An event
   channel, a topic or a queue, is a named bus: the runtime publishes the events of the blocks on
   it by their identity in its log, no party sends, and each subscription keeps a cursor; a resume
@@ -73,7 +76,8 @@ types:
         channel. ClientRecord: the record carries marks only the party's own client writes (a user
         and a client message id, and no application or bot id). ProcessIdentity: the sending
         process was checked to be the party's session. Passkey: the party confirmed the act with
-        a passkey.
+        a passkey. On a message or post the proof is the sender's claim; a ProofCheck of it says
+        a verifier checked it.
         UNMAPPED: the four kinds come from one consumer's setup (consumer gap G1); other kinds
         (a signature) may be needed.
 
@@ -209,9 +213,13 @@ entities:
         type: Optional<agentic.shared.DelegationId>
         summary: >-
           The delegation under which the sender sends for its delegator; the message then counts as
-          the delegator's, and absent it counts as the sender's own.
+          the delegator's, and absent it counts as the sender's own. SendMessage records it only
+          when it is active and its delegate is the principal the caller names as its own.
       - name: proof
         type: Optional<agentic.channel.Proof>
+        summary: >-
+          How the sender claims the message is proven. It is the sender's claim; only a ProofCheck
+          of this message shows a verifier checked it.
       - name: sent_by_call
         type: Optional<agentic.shared.ToolCallId>
         summary: The tool call of the sending session that sent the message, so the two records join.
@@ -222,7 +230,8 @@ entities:
         type: Optional<agentic.shared.TurnId>
         summary: >-
           The turn of the receiving session that read the message, when the recipient is a
-          session; it joins the message to what that turn did.
+          session; it joins the message to what that turn did. Of the commands, only MarkReadInTurn
+          sets it, after checking the turn is one of the reading session's.
     relations:
       - name: channel
         kind: references
@@ -382,9 +391,13 @@ entities:
         type: Optional<agentic.shared.DelegationId>
         summary: >-
           The delegation under which the poster posts for its delegator: in the delegator's name, a
-          person's own account for instance. Absent, it posts in its own name.
+          person's own account for instance. Absent, it posts in its own name. PostMessage records
+          it only when it is active and its delegate is the principal the caller names as its own.
       - name: proof
         type: Optional<agentic.channel.Proof>
+        summary: >-
+          How the poster claims the post is proven. It is the poster's claim; only a ProofCheck of
+          this post shows a verifier checked it.
     relations:
       - name: channel
         kind: references
@@ -470,6 +483,54 @@ entities:
       states: [Recorded]
       terminal: [Recorded]
 
+  # A verifier's record that it checked the proof one message or one post claims, and which marks
+  # it found. The proof of a message or post is its sender's claim; this record is what shows it
+  # was checked. A check of an answer belongs to agentic.question, which reads this block.
+  - name: agentic.channel.ProofCheck
+    naming:
+      summary: A verifier checked the proof one message or one post claims.
+    identity:
+      name: proof_check_id
+      type: agentic.shared.ProofCheckId
+    fields:
+      - name: message_id
+        type: Optional<agentic.shared.MessageId>
+        summary: The message checked; absent when a post was.
+      - name: post_id
+        type: Optional<agentic.shared.PostId>
+        summary: The post checked; absent when a message was.
+      - name: proof
+        type: agentic.channel.Proof
+        summary: The proof checked, the one the message or post claims.
+      - name: marks
+        type: List<agentic.shared.Name>
+        summary: The marks the verifier found, such as a user id and a client message id.
+      - name: checked_by
+        type: agentic.shared.PrincipalId
+        summary: The verifier's principal.
+      - name: checked_at
+        type: Timestamp
+    relations:
+      - name: message
+        kind: references
+        target: agentic.channel.Message
+        cardinality: one
+        via: message_id
+      - name: post
+        kind: references
+        target: agentic.channel.Post
+        cardinality: one
+        via: post_id
+      - name: verifier
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: checked_by
+    lifecycle:
+      initial: Recorded
+      states: [Recorded]
+      terminal: [Recorded]
+
   # A post on an event channel: one event of the blocks, by its identity in the runtime's log, in
   # place of a message's act, content and proof. No party sends it; the publisher (the runtime)
   # publishes it. Held apart from Post for the reason Post is held apart from Message: two commands
@@ -544,10 +605,20 @@ actors:
   - name: agentic.channel.Participant
     naming:
       display: Participant
-      summary: A party of a channel; its credential names the party it is.
+      summary: >-
+        A party of a channel; its credential names the party it is and the principal it is or
+        acts for.
+    # UNMAPPED: that `principal` is the party's own principal, or the one its session acts for, is
+    # not checked. It compares the party, an agentic.channel.PartyId, with an
+    # agentic.shared.PrincipalId, or reads the session's principal through a caller attribute in a
+    # `when_related` guard; ESS 0.99.22 compares no two identifier types and reads no caller
+    # attribute there (ESS-COMMAND-003). The credential states it.
     attributes:
       - {name: party, type: agentic.channel.PartyId}
       - {name: party_kind, type: agentic.channel.PartyKind}
+      - name: principal
+        type: agentic.shared.PrincipalId
+        summary: The principal the party is, or the principal its session acts for.
     may:
       - agentic.channel.OpenChannel
       - agentic.channel.OpenSharedChannel
@@ -583,6 +654,29 @@ actors:
       - agentic.channel.MarkDelivered
       - agentic.channel.MarkLost
 
+  - name: agentic.channel.ReadingSession
+    naming:
+      display: Reading session
+      summary: >-
+        A harness session that reads a message addressed to it in one of its turns; its credential
+        names the party it is and its own session.
+    attributes:
+      - {name: party, type: agentic.channel.PartyId}
+      - {name: session, type: agentic.shared.HarnessSessionId}
+    may:
+      - agentic.channel.MarkReadInTurn
+
+  - name: agentic.channel.Verifier
+    naming:
+      display: Verifier
+      summary: >-
+        What checks the proof a message or post claims (a client's record marks, a process
+        identity, a passkey) and records the check; its credential names its principal.
+    attributes:
+      - {name: principal, type: agentic.shared.PrincipalId}
+    may:
+      - agentic.channel.RecordProofCheck
+
 errors:
   - name: agentic.channel.SameParty
     summary: Both ends of the channel are the same party.
@@ -615,6 +709,34 @@ errors:
     fields:
       - name: delegation_id
         type: Optional<agentic.shared.DelegationId>
+
+  - name: agentic.channel.NotTheDelegate
+    summary: >-
+      A message or post sent under a delegation names, as the sender's principal, the caller's own
+      principal, and that principal is the delegation's delegate; nothing was sent.
+
+  - name: agentic.channel.DelegationNotActive
+    summary: The delegation was revoked or has expired; nothing was sent.
+    fields:
+      - name: delegation_id
+        type: Optional<agentic.shared.DelegationId>
+
+  - name: agentic.channel.TurnNotTheReaders
+    summary: >-
+      The turn is not one of the reading session's, or the session named is not the caller's;
+      nothing was read.
+
+  - name: agentic.channel.UnknownTurn
+    summary: No turn of this identity was recorded; nothing was read.
+    fields:
+      - name: turn_id
+        type: agentic.shared.TurnId
+
+  - name: agentic.channel.ProofCheckNamesOne
+    summary: A proof check names exactly one message or one post.
+
+  - name: agentic.channel.ProofNotClaimed
+    summary: The message or post claims no proof, or another one than the proof checked.
 
   - name: agentic.channel.DirectIsNotShared
     summary: A shared channel is a topic, a queue or a board; a direct channel is opened with its other party.
@@ -1013,6 +1135,11 @@ commands:
         type: Optional<agentic.shared.MessageId>
       - name: delegation_id
         type: Optional<agentic.shared.DelegationId>
+      - name: sender_principal
+        type: Optional<agentic.shared.PrincipalId>
+        summary: >-
+          The caller's own principal, named with a delegation: it must be the caller's and the
+          delegation's delegate.
       - name: proof
         type: Optional<agentic.channel.Proof>
       - name: sent_by_call
@@ -1021,6 +1148,14 @@ commands:
       - name: not-the-sender
         when: from != caller.party
         error: agentic.channel.NotTheSender
+      # The delegate is matched in two steps, as the sender is: the named principal to the
+      # caller's, then to the delegation's delegate.
+      - name: delegate-unnamed
+        when:
+          all:
+            - defined(delegation_id)
+            - any: [not defined(sender_principal), sender_principal != caller.principal]
+        error: agentic.channel.NotTheDelegate
       # A send to oneself (`to == from`) is not refused: with that refusal synthesis sends the
       # message and marks it read as one caller, and no MarkRead scenario can be arranged
       # (ESS-SYNTH-003). The two parties of a channel differ (OpenChannel), and `to` must be one.
@@ -1032,6 +1167,11 @@ commands:
         payload:
           agentic.channel.UnknownChannel:
             channel_id: input.channel_id
+      - name: unknown-delegation
+        when_related: {via: input.delegation_id, exists: false}
+        error: agentic.channel.UnknownDelegation
+        payload:
+          agentic.channel.UnknownDelegation: {delegation_id: input.delegation_id}
       - name: shared-channel
         when_related:
           via: input.channel_id
@@ -1060,6 +1200,23 @@ commands:
           via: input.channel_id
           predicate: state == Closed
         error: agentic.channel.ChannelIsClosed
+      # Since this guard, synthesis (ESS 0.99.22) arranges no sent message for the commands that
+      # read one: every MarkDelivered, MarkRead, MarkReadInTurn and MarkLost scenario is refused
+      # (ESS-SYNTH-004). With a presence test of `sender_principal` beside the comparison it
+      # arranges them on a delegation whose delegate is not the sender, and they fail. The
+      # authored scenario channel/message-lifecycle walks those paths.
+      - name: not-the-delegate
+        when_related:
+          via: input.delegation_id
+          predicate: delegate != input.sender_principal
+        error: agentic.channel.NotTheDelegate
+      - name: delegation-not-active
+        when_related:
+          via: input.delegation_id
+          predicate: state != Active
+        error: agentic.channel.DelegationNotActive
+        payload:
+          agentic.channel.DelegationNotActive: {delegation_id: input.delegation_id}
       - name: sent
         creates: agentic.channel.Message
         instance: message_id
@@ -1127,9 +1284,6 @@ commands:
         type: agentic.shared.MessageId
       - name: reader
         type: agentic.channel.PartyId
-      - name: turn_id
-        type: Optional<agentic.shared.TurnId>
-        summary: The turn in which a reading session read the message.
     outcomes:
       - name: reader-not-the-caller
         when: reader != caller.party
@@ -1144,6 +1298,69 @@ commands:
         when_subject:
           predicate: to != input.reader
         error: agentic.channel.NotTheRecipient
+      # MarkRead records no turn. The event's turn is read from the row, where only
+      # MarkReadInTurn sets one and leaves the message Read, so it is absent here.
+      - name: read
+        moves: agentic.channel.Message.read
+        instance: message_id
+        sets:
+          read_at: {generated: true}
+        emits: [agentic.channel.MessageRead]
+        payload:
+          agentic.channel.MessageRead:
+            message_id: input.message_id
+            turn_id: {subject: received_in_turn}
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.channel.MessageStateConflict
+        payload:
+          agentic.channel.MessageStateConflict:
+            state: {subject: state}
+
+  # A reading session names the turn it read a message in. The session is matched in two steps, as
+  # a sender is: the named session to the caller's, then to the session of the turn.
+  - name: agentic.channel.MarkReadInTurn
+    naming:
+      wire: mark-read-in-turn
+      display: Mark a message read in a turn
+      summary: The recipient session marks a message read in one of its own recorded turns.
+    input:
+      - name: message_id
+        type: agentic.shared.MessageId
+      - name: reader
+        type: agentic.channel.PartyId
+      - name: reader_session
+        type: agentic.shared.HarnessSessionId
+      - name: turn_id
+        type: agentic.shared.TurnId
+        summary: The turn of the reading session in which it read the message.
+    outcomes:
+      - name: reader-not-the-caller
+        when: reader != caller.party
+        error: agentic.channel.NotTheRecipient
+      - name: session-not-the-callers
+        when: reader_session != caller.session
+        error: agentic.channel.TurnNotTheReaders
+      - name: unknown
+        unknown_instance: true
+        error: agentic.channel.UnknownMessage
+        payload:
+          agentic.channel.UnknownMessage:
+            message_id: input.message_id
+      - name: not-the-recipient
+        when_subject:
+          predicate: to != input.reader
+        error: agentic.channel.NotTheRecipient
+      - name: unknown-turn
+        when_related: {via: input.turn_id, exists: false}
+        error: agentic.channel.UnknownTurn
+        payload:
+          agentic.channel.UnknownTurn: {turn_id: input.turn_id}
+      - name: turn-not-the-readers
+        when_related:
+          via: input.turn_id
+          predicate: harness_session_id != input.reader_session
+        error: agentic.channel.TurnNotTheReaders
       - name: read
         moves: agentic.channel.Message.read
         instance: message_id
@@ -1372,12 +1589,23 @@ commands:
         type: Optional<agentic.shared.PostId>
       - name: delegation_id
         type: Optional<agentic.shared.DelegationId>
+      - name: sender_principal
+        type: Optional<agentic.shared.PrincipalId>
+        summary: >-
+          The caller's own principal, named with a delegation: it must be the caller's and the
+          delegation's delegate.
       - name: proof
         type: Optional<agentic.channel.Proof>
     outcomes:
       - name: not-the-sender
         when: from != caller.party
         error: agentic.channel.NotTheSender
+      - name: delegate-unnamed
+        when:
+          all:
+            - defined(delegation_id)
+            - any: [not defined(sender_principal), sender_principal != caller.principal]
+        error: agentic.channel.NotTheDelegate
       - name: unknown-channel
         when_related:
           via: input.channel_id
@@ -1386,6 +1614,11 @@ commands:
         payload:
           agentic.channel.UnknownChannel:
             channel_id: input.channel_id
+      - name: unknown-delegation
+        when_related: {via: input.delegation_id, exists: false}
+        error: agentic.channel.UnknownDelegation
+        payload:
+          agentic.channel.UnknownDelegation: {delegation_id: input.delegation_id}
       - name: direct-channel
         when_related:
           via: input.channel_id
@@ -1401,6 +1634,18 @@ commands:
           via: input.channel_id
           predicate: state == Closed
         error: agentic.channel.ChannelIsClosed
+      - name: not-the-delegate
+        when_related:
+          via: input.delegation_id
+          predicate: delegate != input.sender_principal
+        error: agentic.channel.NotTheDelegate
+      - name: delegation-not-active
+        when_related:
+          via: input.delegation_id
+          predicate: state != Active
+        error: agentic.channel.DelegationNotActive
+        payload:
+          agentic.channel.DelegationNotActive: {delegation_id: input.delegation_id}
       # The input test stands beside the row test: inside the row predicate, synthesis filled the
       # entry and the scenario contradicted its own outcome.
       - name: entry-missing
@@ -1576,6 +1821,72 @@ commands:
             task_id: input.task_id
             run_id: input.run_id
             decision_id: input.decision_id
+
+  # A verifier records that it checked the proof one message or one post claims. Only the claimed
+  # proof is checked: a check of a message or post that claims none, or another one, is refused.
+  - name: agentic.channel.RecordProofCheck
+    naming:
+      wire: record-proof-check
+      display: Record a proof check
+      summary: A verifier records that it checked the proof one message or one post claims, and the marks it found.
+    input:
+      - name: message_id
+        type: Optional<agentic.shared.MessageId>
+      - name: post_id
+        type: Optional<agentic.shared.PostId>
+      - name: proof
+        type: agentic.channel.Proof
+      - name: marks
+        type: List<agentic.shared.Name>
+    outcomes:
+      - name: names-neither
+        when:
+          all: [not defined(message_id), not defined(post_id)]
+        error: agentic.channel.ProofCheckNamesOne
+      - name: names-both
+        when:
+          all: [defined(message_id), defined(post_id)]
+        error: agentic.channel.ProofCheckNamesOne
+      - name: unknown-message
+        when_related: {via: input.message_id, exists: false}
+        error: agentic.channel.UnknownMessage
+        payload:
+          agentic.channel.UnknownMessage: {message_id: input.message_id}
+      - name: unknown-post
+        when_related: {via: input.post_id, exists: false}
+        error: agentic.channel.UnknownPost
+        payload:
+          agentic.channel.UnknownPost: {post_id: input.post_id}
+      - name: message-claims-other
+        when_related:
+          via: input.message_id
+          predicate:
+            any: [not defined(proof), proof != input.proof]
+        error: agentic.channel.ProofNotClaimed
+      - name: post-claims-other
+        when_related:
+          via: input.post_id
+          predicate:
+            any: [not defined(proof), proof != input.proof]
+        error: agentic.channel.ProofNotClaimed
+      - name: checked
+        creates: agentic.channel.ProofCheck
+        instance: proof_check_id
+        sets:
+          message_id: input.message_id
+          post_id: input.post_id
+          proof: input.proof
+          marks: input.marks
+          checked_by: {caller: principal}
+          checked_at: {generated: true}
+        emits: [agentic.channel.ProofChecked]
+        payload:
+          agentic.channel.ProofChecked:
+            proof_check_id: {generated: true}
+            message_id: input.message_id
+            post_id: input.post_id
+            proof: input.proof
+            checked_by: {caller: principal}
 
   # The runtime publishes one event of its log on an event channel, by the event's identity.
   - name: agentic.channel.PublishEvent
@@ -1984,6 +2295,14 @@ events:
       - {name: run_id, type: Optional<agentic.shared.RunId>}
       - {name: decision_id, type: Optional<agentic.shared.DecisionId>}
 
+  - name: agentic.channel.ProofChecked
+    fields:
+      - {name: proof_check_id, type: agentic.shared.ProofCheckId}
+      - {name: message_id, type: Optional<agentic.shared.MessageId>}
+      - {name: post_id, type: Optional<agentic.shared.PostId>}
+      - {name: proof, type: agentic.channel.Proof}
+      - {name: checked_by, type: agentic.shared.PrincipalId}
+
   - name: agentic.channel.EventPublished
     fields:
       - {name: event_post_id, type: agentic.shared.EventPostId}
@@ -2057,6 +2376,7 @@ views:
       - {name: delegation_id, type: Optional<agentic.shared.DelegationId>}
       - {name: proof, type: Optional<agentic.channel.Proof>}
       - {name: sent_by_call, type: Optional<agentic.shared.ToolCallId>}
+      - {name: received_in_turn, type: Optional<agentic.shared.TurnId>}
       - {name: state, type: agentic.channel.Message.State}
     naming:
       wire: messages
@@ -2155,6 +2475,22 @@ views:
     naming:
       wire: control-acts
       display: Control acts
+
+  - name: agentic.channel.ProofChecks
+    source: agentic.channel.ProofCheck
+    consistency: read_your_writes
+    fields:
+      - {name: proof_check_id, type: agentic.shared.ProofCheckId}
+      - {name: message_id, type: Optional<agentic.shared.MessageId>}
+      - {name: post_id, type: Optional<agentic.shared.PostId>}
+      - {name: proof, type: agentic.channel.Proof}
+      - {name: marks, type: List<agentic.shared.Name>}
+      - {name: checked_by, type: agentic.shared.PrincipalId}
+      - {name: checked_at, type: Timestamp}
+      - {name: state, type: agentic.channel.ProofCheck.State}
+    naming:
+      wire: proof-checks
+      display: Proof checks
 
   - name: agentic.channel.EventPosts
     source: agentic.channel.EventPost

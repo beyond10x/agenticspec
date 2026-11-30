@@ -188,6 +188,11 @@
     {
       "architecture": "workstation",
       "channel": "level",
+      "event": "agentic.channel.ProofChecked"
+    },
+    {
+      "architecture": "workstation",
+      "channel": "level",
       "event": "agentic.channel.SharedChannelOpened"
     },
     {

@@ -864,13 +864,29 @@
         },
         {
           "name": "reader"
+        }
+      ],
+      "naming": {
+        "display": "Mark a message read"
+      }
+    },
+    "agentic.channel.MarkReadInTurn": {
+      "input": [
+        {
+          "name": "message_id"
+        },
+        {
+          "name": "reader"
+        },
+        {
+          "name": "reader_session"
         },
         {
           "name": "turn_id"
         }
       ],
       "naming": {
-        "display": "Mark a message read"
+        "display": "Mark a message read in a turn"
       }
     },
     "agentic.channel.OpenChannel": {
@@ -954,6 +970,9 @@
         },
         {
           "name": "delegation_id"
+        },
+        {
+          "name": "sender_principal"
         },
         {
           "name": "proof"
@@ -1044,6 +1063,25 @@
         "display": "Record a control act"
       }
     },
+    "agentic.channel.RecordProofCheck": {
+      "input": [
+        {
+          "name": "message_id"
+        },
+        {
+          "name": "post_id"
+        },
+        {
+          "name": "proof"
+        },
+        {
+          "name": "marks"
+        }
+      ],
+      "naming": {
+        "display": "Record a proof check"
+      }
+    },
     "agentic.channel.ResumeSubscription": {
       "input": [
         {
@@ -1085,6 +1123,9 @@
         },
         {
           "name": "delegation_id"
+        },
+        {
+          "name": "sender_principal"
         },
         {
           "name": "proof"
@@ -4308,6 +4349,7 @@
     "agentic.channel.EventPost": {},
     "agentic.channel.Message": {},
     "agentic.channel.Post": {},
+    "agentic.channel.ProofCheck": {},
     "agentic.channel.Subscription": {},
     "agentic.delegation.Delegation": {},
     "agentic.deployment.ArchitectureRun": {},
@@ -4840,6 +4882,13 @@
           "ClientRecord",
           "ProcessIdentity",
           "Passkey"
+        ]
+      }
+    },
+    "agentic.channel.ProofCheck.State": {
+      "body": {
+        "variants": [
+          "Recorded"
         ]
       }
     },
@@ -6137,6 +6186,9 @@
     },
     "agentic.channel.Posts": {
       "source": "agentic.channel.Post"
+    },
+    "agentic.channel.ProofChecks": {
+      "source": "agentic.channel.ProofCheck"
     },
     "agentic.channel.Subscriptions": {
       "source": "agentic.channel.Subscription"

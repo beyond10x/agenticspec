@@ -20,7 +20,7 @@ timeline:
   - at: 2026-11-27T09:00:00Z
     command: agentic.channel.OpenSharedChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000a1}
     input: {kind: Event, distribution: Queue, ordered: true, may_lose: false}
     outcome: opened
     capture: {instance: q, event: agentic.channel.SharedChannelOpened, field: channel_id}
@@ -28,14 +28,14 @@ timeline:
   - at: 2026-11-27T09:00:01Z
     command: agentic.channel.Subscribe
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000c1}
     input: {channel_id: {$instance: q}, party: 00000000-0000-4000-8000-0000000000c1}
     outcome: subscribed
     capture: {instance: s1, event: agentic.channel.Subscribed, field: subscription_id}
   - at: 2026-11-27T09:00:02Z
     command: agentic.channel.Subscribe
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000c2, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000c2, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000c2}
     input: {channel_id: {$instance: q}, party: 00000000-0000-4000-8000-0000000000c2}
     outcome: subscribed
     capture: {instance: s2, event: agentic.channel.Subscribed, field: subscription_id}
@@ -57,7 +57,7 @@ timeline:
   - at: 2026-11-27T09:00:04Z
     command: agentic.channel.ReceiveEvent
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000c1}
     input: {channel_id: {$instance: q}, subscription_id: {$instance: s1}, party: 00000000-0000-4000-8000-0000000000c1, sequence: 1}
     outcome: not-a-topic
     error:
@@ -67,7 +67,7 @@ timeline:
   - at: 2026-11-27T09:00:05Z
     command: agentic.channel.TakeEvent
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000c1}
     input: {event_post_id: {$instance: evt}, subscription_id: {$instance: s1}, party: 00000000-0000-4000-8000-0000000000c1}
     outcome: taken
     events:
@@ -77,7 +77,7 @@ timeline:
   - at: 2026-11-27T09:00:06Z
     command: agentic.channel.TakeEvent
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000c2, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000c2, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000c2}
     input: {event_post_id: {$instance: evt}, subscription_id: {$instance: s2}, party: 00000000-0000-4000-8000-0000000000c2}
     outcome: already-taken
     error:

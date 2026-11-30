@@ -79,7 +79,7 @@ the derivation, checked against it, and not a source. Read by hand from `blocks/
 | `agent.session` | harness | `OpenSession (RecordTurn \| CompactContext)* EndSession` |
 | `agent.spawn` | harness | `SpawnSubAgent` (then a session of the child) |
 | `tool.invoke` | harness | `RequestToolCall DecideToolCall CompleteToolCall?` |
-| `channel.deliver` | channel | `SendMessage (MarkDelivered MarkRead? \| MarkLost)` |
+| `channel.deliver` | channel | `SendMessage (MarkDelivered (MarkRead \| MarkReadInTurn)? \| MarkLost)` |
 | `board.post` | channel | `PostMessage TakePost?` |
 | `principal.answer` | question | `Ask (Answer \| TakeDefault \| Withdraw)` |
 | `principal.decide` | authority | `DecideRequest (ApproveDecision \| RejectDecision \| DenyRequest)` |

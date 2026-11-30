@@ -192,6 +192,17 @@
     },
     {
       "at": "20s",
+      "event": "agentic.channel.ProofChecked",
+      "payload": {
+        "checked_by": "00000000-0000-4000-8000-322d9f1c0000",
+        "message_id": "00000000-0000-4000-8000-783eb9330000",
+        "post_id": "00000000-0000-4000-8000-936344e80000",
+        "proof": "None",
+        "proof_check_id": "00000000-0000-4000-8000-2e5536370000"
+      }
+    },
+    {
+      "at": "21s",
       "event": "agentic.channel.SharedChannelOpened",
       "payload": {
         "channel_id": "00000000-0000-4000-8000-f4f3536e0000",
@@ -201,7 +212,7 @@
       }
     },
     {
-      "at": "21s",
+      "at": "22s",
       "event": "agentic.channel.Subscribed",
       "payload": {
         "channel_id": "00000000-0000-4000-8000-f4f3536e0000",
@@ -212,14 +223,14 @@
       }
     },
     {
-      "at": "22s",
+      "at": "23s",
       "event": "agentic.channel.SubscriptionEnded",
       "payload": {
         "subscription_id": "00000000-0000-4000-8000-f489e8720000"
       }
     },
     {
-      "at": "23s",
+      "at": "24s",
       "event": "agentic.channel.SubscriptionResumed",
       "payload": {
         "cursor": 1,
@@ -227,7 +238,7 @@
       }
     },
     {
-      "at": "24s",
+      "at": "25s",
       "event": "agentic.gateway.CallCompleted",
       "payload": {
         "inference_id": "00000000-0000-4000-8000-d56952c90000",
@@ -241,7 +252,7 @@
       }
     },
     {
-      "at": "25s",
+      "at": "26s",
       "event": "agentic.gateway.CallDecided",
       "payload": {
         "admission": "Admitted",
@@ -258,14 +269,14 @@
       }
     },
     {
-      "at": "26s",
+      "at": "27s",
       "event": "agentic.gateway.GatewayDrained",
       "payload": {
         "gateway_id": "00000000-0000-4000-8000-9121f2990000"
       }
     },
     {
-      "at": "27s",
+      "at": "28s",
       "event": "agentic.gateway.GatewayOpened",
       "payload": {
         "gateway_id": "00000000-0000-4000-8000-9121f2990000",
@@ -273,14 +284,14 @@
       }
     },
     {
-      "at": "28s",
+      "at": "29s",
       "event": "agentic.gateway.GatewayStopped",
       "payload": {
         "gateway_id": "00000000-0000-4000-8000-9121f2990000"
       }
     },
     {
-      "at": "29s",
+      "at": "30s",
       "event": "agentic.gateway.UpstreamAttached",
       "payload": {
         "endpoint_id": "00000000-0000-4000-8000-b24dcd040000",
@@ -289,28 +300,28 @@
       }
     },
     {
-      "at": "30s",
+      "at": "31s",
       "event": "agentic.gateway.UpstreamDetached",
       "payload": {
         "upstream_id": "00000000-0000-4000-8000-0085ef940000"
       }
     },
     {
-      "at": "31s",
+      "at": "32s",
       "event": "agentic.gateway.UpstreamRestored",
       "payload": {
         "upstream_id": "00000000-0000-4000-8000-0085ef940000"
       }
     },
     {
-      "at": "32s",
+      "at": "33s",
       "event": "agentic.gateway.UpstreamSaturated",
       "payload": {
         "upstream_id": "00000000-0000-4000-8000-0085ef940000"
       }
     },
     {
-      "at": "33s",
+      "at": "34s",
       "event": "agentic.harness.HarnessRegistered",
       "payload": {
         "at": "2026-11-20T09:04:00Z",
@@ -321,7 +332,7 @@
       }
     },
     {
-      "at": "34s",
+      "at": "35s",
       "event": "agentic.harness.HarnessRetired",
       "payload": {
         "at": "2026-11-20T09:01:00Z",
@@ -329,7 +340,7 @@
       }
     },
     {
-      "at": "35s",
+      "at": "36s",
       "event": "agentic.harness.ModelPolicyRegistered",
       "payload": {
         "at": "2026-11-20T09:04:00Z",
@@ -340,7 +351,7 @@
       }
     },
     {
-      "at": "36s",
+      "at": "37s",
       "event": "agentic.harness.PermissionModeRegistered",
       "payload": {
         "at": "2026-11-20T09:03:00Z",
@@ -350,7 +361,7 @@
       }
     },
     {
-      "at": "37s",
+      "at": "38s",
       "event": "agentic.harness.PermissionModeRetired",
       "payload": {
         "at": "2026-11-20T09:01:00Z",
@@ -358,7 +369,7 @@
       }
     },
     {
-      "at": "38s",
+      "at": "39s",
       "event": "agentic.harness.RouteRequested",
       "payload": {
         "harness_session_id": "00000000-0000-4000-8000-a83fcb5e0000",
@@ -366,7 +377,7 @@
       }
     },
     {
-      "at": "39s",
+      "at": "40s",
       "event": "agentic.harness.SessionEnded",
       "payload": {
         "at": "2026-11-20T09:02:00Z",
@@ -375,7 +386,7 @@
       }
     },
     {
-      "at": "40s",
+      "at": "41s",
       "event": "agentic.harness.SessionNamed",
       "payload": {
         "harness_session_id": "00000000-0000-4000-8000-a83fcb5e0000",
@@ -383,7 +394,7 @@
       }
     },
     {
-      "at": "41s",
+      "at": "42s",
       "event": "agentic.harness.SessionOpened",
       "payload": {
         "agent_revision_id": "00000000-0000-4000-8000-125c3a0c0000",
@@ -396,7 +407,7 @@
       }
     },
     {
-      "at": "42s",
+      "at": "43s",
       "event": "agentic.harness.SessionRestarted",
       "payload": {
         "brief": {
@@ -412,7 +423,7 @@
       }
     },
     {
-      "at": "43s",
+      "at": "44s",
       "event": "agentic.harness.SubAgentSpawned",
       "payload": {
         "agent_revision_id": "00000000-0000-4000-8000-125c3a0c0000",
@@ -424,7 +435,7 @@
       }
     },
     {
-      "at": "44s",
+      "at": "45s",
       "event": "agentic.harness.ToolCallCompleted",
       "payload": {
         "ok": true,
@@ -437,7 +448,7 @@
       }
     },
     {
-      "at": "45s",
+      "at": "46s",
       "event": "agentic.harness.ToolCallDecided",
       "payload": {
         "attribution": "Known",
@@ -447,7 +458,7 @@
       }
     },
     {
-      "at": "46s",
+      "at": "47s",
       "event": "agentic.harness.ToolCallRequested",
       "payload": {
         "harness_session_id": "00000000-0000-4000-8000-a83fcb5e0000",
@@ -461,7 +472,7 @@
       }
     },
     {
-      "at": "47s",
+      "at": "48s",
       "event": "agentic.harness.ToolResultNotRead",
       "payload": {
         "read_failure": "read failure 1",
@@ -469,7 +480,7 @@
       }
     },
     {
-      "at": "48s",
+      "at": "49s",
       "event": "agentic.harness.TurnRecorded",
       "payload": {
         "at": "2026-11-20T09:05:00Z",
@@ -486,14 +497,14 @@
       }
     },
     {
-      "at": "49s",
+      "at": "50s",
       "event": "agentic.model.EndpointClosed",
       "payload": {
         "endpoint_id": "00000000-0000-4000-8000-b24dcd040000"
       }
     },
     {
-      "at": "50s",
+      "at": "51s",
       "event": "agentic.model.EndpointOpened",
       "payload": {
         "address": "address 1",
@@ -504,7 +515,7 @@
       }
     },
     {
-      "at": "51s",
+      "at": "52s",
       "event": "agentic.model.InferenceFinished",
       "payload": {
         "inference_id": "00000000-0000-4000-8000-d56952c90000",
@@ -522,7 +533,7 @@
       }
     },
     {
-      "at": "52s",
+      "at": "53s",
       "event": "agentic.model.InferenceStarted",
       "payload": {
         "inference_id": "00000000-0000-4000-8000-d56952c90000",
@@ -535,7 +546,7 @@
       }
     },
     {
-      "at": "53s",
+      "at": "54s",
       "event": "agentic.model.ModelDeclared",
       "payload": {
         "context_window": 1,
@@ -545,14 +556,14 @@
       }
     },
     {
-      "at": "54s",
+      "at": "55s",
       "event": "agentic.model.ModelRetired",
       "payload": {
         "model_id": "00000000-0000-4000-8000-83c6d66d0000"
       }
     },
     {
-      "at": "55s",
+      "at": "56s",
       "event": "agentic.model.RouteDefined",
       "payload": {
         "auth": "None",
@@ -564,14 +575,14 @@
       }
     },
     {
-      "at": "56s",
+      "at": "57s",
       "event": "agentic.model.RouteRetired",
       "payload": {
         "route_id": "00000000-0000-4000-8000-176f59df0000"
       }
     },
     {
-      "at": "57s",
+      "at": "58s",
       "event": "agentic.principal.PrincipalRegistered",
       "payload": {
         "at": "2026-11-20T09:03:00Z",
@@ -581,7 +592,7 @@
       }
     },
     {
-      "at": "58s",
+      "at": "59s",
       "event": "agentic.principal.PrincipalRetired",
       "payload": {
         "at": "2026-11-20T09:01:00Z",
@@ -589,7 +600,7 @@
       }
     },
     {
-      "at": "59s",
+      "at": "60s",
       "event": "agentic.question.AnswerNotRead",
       "payload": {
         "answered_by": "00000000-0000-4000-8000-761908b00000",
@@ -599,7 +610,7 @@
       }
     },
     {
-      "at": "60s",
+      "at": "61s",
       "event": "agentic.question.AnswerRevised",
       "payload": {
         "answered_by": "00000000-0000-4000-8000-761908b00000",
@@ -610,7 +621,7 @@
       }
     },
     {
-      "at": "61s",
+      "at": "62s",
       "event": "agentic.question.DecisionKindRegistered",
       "payload": {
         "answer_until_default": true,
@@ -622,7 +633,7 @@
       }
     },
     {
-      "at": "62s",
+      "at": "63s",
       "event": "agentic.question.DefaultTaken",
       "payload": {
         "option": "option 1",
@@ -630,7 +641,7 @@
       }
     },
     {
-      "at": "63s",
+      "at": "64s",
       "event": "agentic.question.QuestionAnswered",
       "payload": {
         "answered_by": "00000000-0000-4000-8000-761908b00000",
@@ -640,7 +651,7 @@
       }
     },
     {
-      "at": "64s",
+      "at": "65s",
       "event": "agentic.question.QuestionAsked",
       "payload": {
         "addressee": "00000000-0000-4000-8000-761908b00000",
@@ -656,14 +667,14 @@
       }
     },
     {
-      "at": "65s",
+      "at": "66s",
       "event": "agentic.question.QuestionWithdrawn",
       "payload": {
         "question_id": "00000000-0000-4000-8000-d74009500000"
       }
     },
     {
-      "at": "66s",
+      "at": "67s",
       "event": "agentic.resource.ClaimExpired",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000",
@@ -671,7 +682,7 @@
       }
     },
     {
-      "at": "67s",
+      "at": "68s",
       "event": "agentic.resource.ClaimGranted",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000",
@@ -680,7 +691,7 @@
       }
     },
     {
-      "at": "68s",
+      "at": "69s",
       "event": "agentic.resource.ClaimKilled",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000",
@@ -688,7 +699,7 @@
       }
     },
     {
-      "at": "69s",
+      "at": "70s",
       "event": "agentic.resource.ClaimQueued",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000",
@@ -698,7 +709,7 @@
       }
     },
     {
-      "at": "70s",
+      "at": "71s",
       "event": "agentic.resource.ClaimReleased",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000",
@@ -706,7 +717,7 @@
       }
     },
     {
-      "at": "71s",
+      "at": "72s",
       "event": "agentic.resource.ClaimWaitExpired",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000",
@@ -714,14 +725,14 @@
       }
     },
     {
-      "at": "72s",
+      "at": "73s",
       "event": "agentic.resource.ClaimWithdrawn",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000"
       }
     },
     {
-      "at": "73s",
+      "at": "74s",
       "event": "agentic.resource.PoolCreated",
       "payload": {
         "capacity": 1,
@@ -730,7 +741,7 @@
       }
     },
     {
-      "at": "74s",
+      "at": "75s",
       "event": "agentic.sandbox.SandboxDefined",
       "payload": {
         "isolation": "None",
@@ -738,14 +749,14 @@
       }
     },
     {
-      "at": "75s",
+      "at": "76s",
       "event": "agentic.sandbox.SandboxRetired",
       "payload": {
         "sandbox_id": "00000000-0000-4000-8000-df1af3610000"
       }
     },
     {
-      "at": "76s",
+      "at": "77s",
       "event": "agentic.workspace.ChangeProposed",
       "payload": {
         "base_revision": "base revision 1",
@@ -757,14 +768,14 @@
       }
     },
     {
-      "at": "77s",
+      "at": "78s",
       "event": "agentic.workspace.LeaseExpired",
       "payload": {
         "lease_id": "00000000-0000-4000-8000-33e91c530000"
       }
     },
     {
-      "at": "78s",
+      "at": "79s",
       "event": "agentic.workspace.LeaseGranted",
       "payload": {
         "lease_id": "00000000-0000-4000-8000-33e91c530000",
@@ -772,14 +783,14 @@
       }
     },
     {
-      "at": "79s",
+      "at": "80s",
       "event": "agentic.workspace.LeaseReleased",
       "payload": {
         "lease_id": "00000000-0000-4000-8000-33e91c530000"
       }
     },
     {
-      "at": "80s",
+      "at": "81s",
       "event": "agentic.workspace.LeaseRequested",
       "payload": {
         "expires_at": "2026-11-20T09:03:00Z",
@@ -789,7 +800,7 @@
       }
     },
     {
-      "at": "81s",
+      "at": "82s",
       "event": "agentic.workspace.PathWritten",
       "payload": {
         "lease_id": "00000000-0000-4000-8000-33e91c530000",
@@ -798,7 +809,7 @@
       }
     },
     {
-      "at": "82s",
+      "at": "83s",
       "event": "agentic.workspace.ProposalMerged",
       "payload": {
         "merged_revision": "merged revision 1",
@@ -807,14 +818,14 @@
       }
     },
     {
-      "at": "83s",
+      "at": "84s",
       "event": "agentic.workspace.ProposalRejected",
       "payload": {
         "proposal_id": "00000000-0000-4000-8000-87b5c6d60000"
       }
     },
     {
-      "at": "84s",
+      "at": "85s",
       "event": "agentic.workspace.ProposalSuperseded",
       "payload": {
         "proposal_id": "00000000-0000-4000-8000-87b5c6d60000",
@@ -822,7 +833,7 @@
       }
     },
     {
-      "at": "85s",
+      "at": "86s",
       "event": "agentic.workspace.WorkspaceCreated",
       "payload": {
         "base_revision": "base revision 1",
@@ -832,7 +843,7 @@
       }
     },
     {
-      "at": "86s",
+      "at": "87s",
       "event": "agentic.workspace.WorkspaceRemoved",
       "payload": {
         "archive": "00000000-0000-4000-8000-ad68d5e40000",

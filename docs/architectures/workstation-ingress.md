@@ -47,14 +47,14 @@ The ports a runtime implements to run this architecture: each port's protocol, t
 |---|---|---|---|---|---|---|
 | `sandbox.sandbox` | `Outbound` | `sandbox` | `DefineSandbox (CheckEgress \| CheckSecretRead \| CheckWrite)*` | `box` | `egress: [gateway]`, `isolation: process` | 12 |
 | `resource.claim` | `Outbound` | `resource` | `RequestClaim (ExpireWait \| GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `builds` | `capacity: 16`, `job_limit: 10m`, `kind: build_slots` | 1 |
-| `channel.message` | `Outbound` | `channel` | `SendMessage (MarkDelivered MarkRead? \| MarkLost)` | `chat` | `kind: operator` | 1 |
+| `channel.message` | `Outbound` | `channel` | `SendMessage (MarkDelivered (MarkRead \| MarkReadInTurn)? \| MarkLost)` | `chat` | `kind: operator` | 1 |
 | `gateway.call` | `Outbound` | `gateway` | `AdmitCall CompleteCall` | `gateway` | `rate_limit_per_minute: 120` | 1 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `model` | `route: frontier` | 1 |
-| `channel.message` | `Outbound` | `channel` | `SendMessage (MarkDelivered MarkRead? \| MarkLost)` | `operator` | none | 1 |
+| `channel.message` | `Outbound` | `channel` | `SendMessage (MarkDelivered (MarkRead \| MarkReadInTurn)? \| MarkLost)` | `operator` | none | 1 |
 | `harness.session` | `Outbound` | `harness` | `(OpenSession \| SpawnSubAgent) (CompactContext \| NameSession \| RecordRestart \| RecordTurn \| RequestRoute)* EndSession` | `operator` | `acts_for: owner`, `harness: coding`, `role: operator` | 1 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `operator` | none | 1 |
 | `question.question` | `Principal` | `question` | `Ask (Answer \| RecordUnreadableAnswer \| TakeDefault ReviseAnswer? \| Withdraw)` | `operator` | none | 1 |
-| `channel.message` | `Outbound` | `channel` | `SendMessage (MarkDelivered MarkRead? \| MarkLost)` | `owner` | none | 1 |
+| `channel.message` | `Outbound` | `channel` | `SendMessage (MarkDelivered (MarkRead \| MarkReadInTurn)? \| MarkLost)` | `owner` | none | 1 |
 | `question.question` | `Principal` | `question` | `Ask (Answer \| RecordUnreadableAnswer \| TakeDefault ReviseAnswer? \| Withdraw)` | `owner` | `kind: human` | 1 |
 | `workspace.lease` | `Outbound` | `workspace` | `RequestLease GrantLease RecordWrite* (ExpireLease \| ReleaseLease)` | `tree` | `sharing: exclusive` | 12 |
 | `workspace.proposal` | `Outbound` | `workspace` | `Propose (MergeProposal \| RejectProposal \| SupersedeProposal)` | `tree` | `sharing: exclusive` | 12 |
@@ -80,8 +80,8 @@ Ingresses: who reaches the architecture from outside, what each audience may use
 | ingress | audience | authenticated | exports | commands | views | feeds | metrics |
 |---|---|---|---|---|---|---|---|
 | **metrics** | `monitor` | no | `metrics_scrape` | 0 | 0 | 0 | 5 |
-| **operator** | `admin` | yes | `http`, `event_stream`, `ui`, `tool` | 3 | 36 | 88 | 0 |
-| **user** | `owner` | yes | `http`, `event_stream`, `ui` | 2 | 25 | 56 | 0 |
+| **operator** | `admin` | yes | `http`, `event_stream`, `ui`, `tool` | 3 | 37 | 89 | 0 |
+| **user** | `owner` | yes | `http`, `event_stream`, `ui` | 2 | 26 | 57 | 0 |
 
 - **metrics**: `cost_usd`, `owner_wait_share`, `pool_utilization`, `queue_wait_p90_seconds`, `rate_limited_seconds`
 - **operator**: `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`

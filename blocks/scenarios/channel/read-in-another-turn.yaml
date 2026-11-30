@@ -1,0 +1,234 @@
+# A session reads a message in a turn of its own (agentic.channel, MarkReadInTurn; R140). Two
+# sessions S and S' of one principal are open, as in harness/restart-lineage, and each records a
+# turn. A message to S is read by S in the turn of S': refused. S names the session S' as its own:
+# refused. S names a turn nobody recorded: refused. S reads it in its own turn T, and the message
+# names T. A second message is read without a turn through MarkRead, which records none.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: read-in-another-turn
+summary: A message is read in a turn only by the reading session, in a recorded turn of that session; a read without a turn names none.
+
+arrange:
+  - instance: direct
+    entity: agentic.channel.Channel
+  - instance: request
+    entity: agentic.channel.Message
+  - instance: note
+    entity: agentic.channel.Message
+
+timeline:
+  # steps 1-7 of harness/restart-lineage: a principal, an agent revision, a harness, a permission
+  # mode and two open sessions S and S'
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000007a1, kind: Agent, name: coder, at: 2026-11-27T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000007a2, principal_id: 00000000-0000-4000-8000-0000000007a1, name: coder, at: 2026-11-27T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000007a3
+      agent_id: 00000000-0000-4000-8000-0000000007a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000007a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-27T09:00:02Z
+    outcome: published
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.harness.RegisterHarness
+    input: {harness_id: 00000000-0000-4000-8000-0000000007b1, kind: Vendor, name: coding, context_window: 200000, max_depth: 2, at: 2026-11-27T09:00:03Z}
+    outcome: registered
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.harness.RegisterPermissionMode
+    input: {permission_mode_id: 00000000-0000-4000-8000-0000000007c1, name: ask, summary: Asks before every action., at: 2026-11-27T09:00:04Z}
+    outcome: registered
+  - at: 2026-11-27T10:00:00Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-0000000007d1
+      harness_id: 00000000-0000-4000-8000-0000000007b1
+      agent_revision_id: 00000000-0000-4000-8000-0000000007a3
+      principal_id: 00000000-0000-4000-8000-0000000007a1
+      permission_mode: 00000000-0000-4000-8000-0000000007c1
+      context_window: 100000
+      max_depth: 1
+      at: 2026-11-27T10:00:00Z
+    outcome: opened
+  - at: 2026-11-27T10:30:00Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-0000000007d2
+      harness_id: 00000000-0000-4000-8000-0000000007b1
+      agent_revision_id: 00000000-0000-4000-8000-0000000007a3
+      principal_id: 00000000-0000-4000-8000-0000000007a1
+      permission_mode: 00000000-0000-4000-8000-0000000007c1
+      context_window: 100000
+      max_depth: 1
+      at: 2026-11-27T10:30:00Z
+    outcome: opened
+
+  # a turn T' of S' and a turn T of S
+  - at: 2026-11-27T10:30:01Z
+    command: agentic.harness.RecordTurn
+    input:
+      turn_id: 00000000-0000-4000-8000-0000000140e2
+      harness_session_id: 00000000-0000-4000-8000-0000000007d2
+      inference_id: 00000000-0000-4000-8000-0000000140f2
+      usage: {input_tokens: 1000, cache_read_tokens: 0, cache_write_tokens: 0, output_tokens: 100}
+      context_tokens: 1000
+      at: 2026-11-27T10:30:01Z
+    outcome: recorded
+  - at: 2026-11-27T10:30:02Z
+    command: agentic.harness.RecordTurn
+    input:
+      turn_id: 00000000-0000-4000-8000-0000000140e1
+      harness_session_id: 00000000-0000-4000-8000-0000000007d1
+      inference_id: 00000000-0000-4000-8000-0000000140f1
+      usage: {input_tokens: 1000, cache_read_tokens: 0, cache_write_tokens: 0, output_tokens: 100}
+      context_tokens: 1000
+      at: 2026-11-27T10:30:02Z
+    outcome: recorded
+
+  # a principal opens a channel to S and sends it a request
+  - at: 2026-11-27T10:30:03Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140b1}
+    input:
+      kind: AgentMessage
+      peer: 00000000-0000-4000-8000-0000000007d1
+      peer_kind: Session
+      ordered: true
+      may_lose: false
+    outcome: opened
+    capture: {instance: direct, event: agentic.channel.ChannelOpened, field: channel_id}
+  - at: 2026-11-27T10:30:04Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140b1}
+    input:
+      channel_id: {$instance: direct}
+      from: 00000000-0000-4000-8000-0000000140b1
+      to: 00000000-0000-4000-8000-0000000007d1
+      act: Request
+      content: {digest: sha256-request, length: 120, class: message}
+    outcome: sent
+    capture: {instance: request, event: agentic.channel.MessageSent, field: message_id}
+  - at: 2026-11-27T10:30:05Z
+    command: agentic.channel.MarkDelivered
+    actor: agentic.channel.Transport
+    input: {message_id: {$instance: request}}
+    outcome: delivered
+
+  # S reads it in the turn of S'
+  - at: 2026-11-27T10:30:06Z
+    command: agentic.channel.MarkReadInTurn
+    actor: agentic.channel.ReadingSession
+    caller: {party: 00000000-0000-4000-8000-0000000007d1, session: 00000000-0000-4000-8000-0000000007d1}
+    input:
+      message_id: {$instance: request}
+      reader: 00000000-0000-4000-8000-0000000007d1
+      reader_session: 00000000-0000-4000-8000-0000000007d1
+      turn_id: 00000000-0000-4000-8000-0000000140e2
+    outcome: turn-not-the-readers
+    error:
+      name: agentic.channel.TurnNotTheReaders
+    no_events: [agentic.channel.MessageRead]
+
+  # S names S' as its session
+  - at: 2026-11-27T10:30:07Z
+    command: agentic.channel.MarkReadInTurn
+    actor: agentic.channel.ReadingSession
+    caller: {party: 00000000-0000-4000-8000-0000000007d1, session: 00000000-0000-4000-8000-0000000007d1}
+    input:
+      message_id: {$instance: request}
+      reader: 00000000-0000-4000-8000-0000000007d1
+      reader_session: 00000000-0000-4000-8000-0000000007d2
+      turn_id: 00000000-0000-4000-8000-0000000140e2
+    outcome: session-not-the-callers
+    error:
+      name: agentic.channel.TurnNotTheReaders
+    no_events: [agentic.channel.MessageRead]
+
+  # S names a turn nobody recorded
+  - at: 2026-11-27T10:30:08Z
+    command: agentic.channel.MarkReadInTurn
+    actor: agentic.channel.ReadingSession
+    caller: {party: 00000000-0000-4000-8000-0000000007d1, session: 00000000-0000-4000-8000-0000000007d1}
+    input:
+      message_id: {$instance: request}
+      reader: 00000000-0000-4000-8000-0000000007d1
+      reader_session: 00000000-0000-4000-8000-0000000007d1
+      turn_id: 00000000-0000-4000-8000-0000000140e9
+    outcome: unknown-turn
+    error:
+      name: agentic.channel.UnknownTurn
+      fields: {turn_id: 00000000-0000-4000-8000-0000000140e9}
+    no_events: [agentic.channel.MessageRead]
+
+  # S reads it in its own turn T
+  - at: 2026-11-27T10:30:09Z
+    command: agentic.channel.MarkReadInTurn
+    actor: agentic.channel.ReadingSession
+    caller: {party: 00000000-0000-4000-8000-0000000007d1, session: 00000000-0000-4000-8000-0000000007d1}
+    input:
+      message_id: {$instance: request}
+      reader: 00000000-0000-4000-8000-0000000007d1
+      reader_session: 00000000-0000-4000-8000-0000000007d1
+      turn_id: 00000000-0000-4000-8000-0000000140e1
+    outcome: read
+    events:
+      - event: agentic.channel.MessageRead
+        payload:
+          message_id: {$instance: request}
+          turn_id: 00000000-0000-4000-8000-0000000140e1
+    no_events: [agentic.channel.MessageSent, agentic.channel.MessageDelivered, agentic.channel.MessageLost]
+
+  # a second message, read without a turn
+  - at: 2026-11-27T10:30:10Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140b1}
+    input:
+      channel_id: {$instance: direct}
+      from: 00000000-0000-4000-8000-0000000140b1
+      to: 00000000-0000-4000-8000-0000000007d1
+      act: Inform
+      content: {digest: sha256-note, length: 120, class: message}
+    outcome: sent
+    capture: {instance: note, event: agentic.channel.MessageSent, field: message_id}
+  - at: 2026-11-27T10:30:11Z
+    command: agentic.channel.MarkDelivered
+    actor: agentic.channel.Transport
+    input: {message_id: {$instance: note}}
+    outcome: delivered
+  - at: 2026-11-27T10:30:12Z
+    command: agentic.channel.MarkRead
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000007d1, party_kind: Session, principal: 00000000-0000-4000-8000-0000000007a1}
+    input:
+      message_id: {$instance: note}
+      reader: 00000000-0000-4000-8000-0000000007d1
+    outcome: read
+    events:
+      - event: agentic.channel.MessageRead
+        payload:
+          message_id: {$instance: note}
+
+assert:
+  - view: agentic.channel.Messages
+    contains:
+      message_id: {$instance: request}
+      received_in_turn: 00000000-0000-4000-8000-0000000140e1
+      state: Read
+  - view: agentic.channel.Messages
+    contains:
+      message_id: {$instance: note}
+      state: Read

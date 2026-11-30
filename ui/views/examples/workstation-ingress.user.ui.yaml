@@ -51,6 +51,7 @@ channels:
         - agentic.channel.MessageSent
         - agentic.channel.PostTaken
         - agentic.channel.Posted
+        - agentic.channel.ProofChecked
         - agentic.channel.SharedChannelOpened
         - agentic.channel.Subscribed
         - agentic.channel.SubscriptionEnded
@@ -702,6 +703,7 @@ widgets:
           - delegation_id
           - {field: proof, as: badge}
           - sent_by_call
+          - received_in_turn
           - {field: state, as: badge}
   agentic.channel.Posts:
     summary: "Rows of the view agentic.channel.Posts over Post, keyed by post_id."
@@ -736,6 +738,34 @@ widgets:
           - {field: taken_at, as: timestamp}
           - delegation_id
           - {field: proof, as: badge}
+          - {field: state, as: badge}
+  agentic.channel.ProofChecks:
+    summary: "Rows of the view agentic.channel.ProofChecks over ProofCheck, keyed by proof_check_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.channel.ProofChecks, key: proof_check_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.channel.ProofChecked
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - proof_check_id
+          - message_id
+          - post_id
+          - {field: proof, as: badge}
+          - {field: marks, as: list}
+          - checked_by
+          - {field: checked_at, as: timestamp}
           - {field: state, as: badge}
   agentic.channel.Subscriptions:
     summary: "Rows of the view agentic.channel.Subscriptions over Subscription, keyed by subscription_id."
@@ -927,7 +957,7 @@ pages:
         grid: [[area_instances], [area_channel]]
         place:
           area_instances: [channel_channels]
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
     sections:
       - name: channel_channels
         title: Channels
@@ -960,6 +990,10 @@ pages:
       - name: channel_posts
         title: Posts
         component: agentic.channel.Posts
+        args: {architecture: "'workstation-ingress'", part: "'chat'", channel: level}
+      - name: channel_proof_checks
+        title: Proof checks
+        component: agentic.channel.ProofChecks
         args: {architecture: "'workstation-ingress'", part: "'chat'", channel: level}
       - name: channel_subscriptions
         title: Subscriptions
@@ -1007,7 +1041,7 @@ pages:
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_model: {sections: [model_endpoints, model_inferences, model_models, model_routes], frame: shared, title: Model, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
     sections:
       - name: agent_agents
@@ -1094,6 +1128,10 @@ pages:
         title: Posts
         component: agentic.channel.Posts
         args: {architecture: "'workstation-ingress'", part: "'operator'", channel: level}
+      - name: channel_proof_checks
+        title: Proof checks
+        component: agentic.channel.ProofChecks
+        args: {architecture: "'workstation-ingress'", part: "'operator'", channel: level}
       - name: channel_subscriptions
         title: Subscriptions
         component: agentic.channel.Subscriptions
@@ -1118,7 +1156,7 @@ pages:
       areas:
         grid: [[area_channel], [area_question]]
         place:
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question}
     sections:
       - name: channel_channel_events
@@ -1152,6 +1190,10 @@ pages:
       - name: channel_posts
         title: Posts
         component: agentic.channel.Posts
+        args: {architecture: "'workstation-ingress'", part: "'owner'", channel: level}
+      - name: channel_proof_checks
+        title: Proof checks
+        component: agentic.channel.ProofChecks
         args: {architecture: "'workstation-ingress'", part: "'owner'", channel: level}
       - name: channel_subscriptions
         title: Subscriptions

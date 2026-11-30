@@ -1,0 +1,249 @@
+# A message or post sent under a delegation names the caller's principal as `sender_principal`,
+# and that principal is the delegation's delegate (agentic.channel, SendMessage and PostMessage,
+# `delegate-unnamed`, `unknown-delegation`, `not-the-delegate` and `delegation-not-active`; R140).
+# The owner O delegates to D twice and revokes the second delegation. P sends under O's
+# delegation to D naming itself, then naming D, then naming nobody: each is refused. D sends under
+# the revoked delegation and under one nobody granted: both are refused. D sends under its own
+# active delegation, and posts under it on a topic where P's post under it was refused.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: delegation-not-the-callers
+summary: A send or post under a delegation is refused unless the caller names its own principal and that principal is the active delegation's delegate.
+
+arrange:
+  - instance: direct
+    entity: agentic.channel.Channel
+  - instance: topic
+    entity: agentic.channel.Channel
+
+timeline:
+  - at: 2026-12-02T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000140a1, kind: Human, name: owner, at: 2026-12-02T09:00:00Z}
+    outcome: registered
+  - at: 2026-12-02T09:00:01Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000140a2, kind: Agent, name: delegate, at: 2026-12-02T09:00:01Z}
+    outcome: registered
+  - at: 2026-12-02T09:00:02Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000140a3, kind: Agent, name: peer, at: 2026-12-02T09:00:02Z}
+    outcome: registered
+  - at: 2026-12-02T09:00:03Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000140d1
+      delegator: 00000000-0000-4000-8000-0000000140a1
+      delegate: 00000000-0000-4000-8000-0000000140a2
+      action: Publish
+      excludes: []
+      at: 2026-12-02T09:00:03Z
+    outcome: granted
+  - at: 2026-12-02T09:00:04Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000140d2
+      delegator: 00000000-0000-4000-8000-0000000140a1
+      delegate: 00000000-0000-4000-8000-0000000140a2
+      action: Publish
+      excludes: []
+      at: 2026-12-02T09:00:04Z
+    outcome: granted
+  - at: 2026-12-02T09:00:05Z
+    command: agentic.delegation.RevokeDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000140d2
+      principal_id: 00000000-0000-4000-8000-0000000140a1
+      at: 2026-12-02T09:00:05Z
+    outcome: revoked
+
+  - at: 2026-12-02T09:00:06Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a2, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a2}
+    input:
+      kind: AgentMessage
+      peer: 00000000-0000-4000-8000-0000000140a3
+      peer_kind: Principal
+      ordered: true
+      may_lose: false
+    outcome: opened
+    capture: {instance: direct, event: agentic.channel.ChannelOpened, field: channel_id}
+
+  # P names itself; the delegation's delegate is D
+  - at: 2026-12-02T09:00:07Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a3, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a3}
+    input:
+      channel_id: {$instance: direct}
+      from: 00000000-0000-4000-8000-0000000140a3
+      to: 00000000-0000-4000-8000-0000000140a2
+      act: Inform
+      content: {digest: sha256-owner-note, length: 120, class: message}
+      delegation_id: 00000000-0000-4000-8000-0000000140d1
+      sender_principal: 00000000-0000-4000-8000-0000000140a3
+    outcome: not-the-delegate
+    error:
+      name: agentic.channel.NotTheDelegate
+    no_events: [agentic.channel.MessageSent]
+
+  # P names D, which is not the caller's principal
+  - at: 2026-12-02T09:00:08Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a3, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a3}
+    input:
+      channel_id: {$instance: direct}
+      from: 00000000-0000-4000-8000-0000000140a3
+      to: 00000000-0000-4000-8000-0000000140a2
+      act: Inform
+      content: {digest: sha256-owner-note, length: 120, class: message}
+      delegation_id: 00000000-0000-4000-8000-0000000140d1
+      sender_principal: 00000000-0000-4000-8000-0000000140a2
+    outcome: delegate-unnamed
+    error:
+      name: agentic.channel.NotTheDelegate
+    no_events: [agentic.channel.MessageSent]
+
+  # P names no principal
+  - at: 2026-12-02T09:00:09Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a3, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a3}
+    input:
+      channel_id: {$instance: direct}
+      from: 00000000-0000-4000-8000-0000000140a3
+      to: 00000000-0000-4000-8000-0000000140a2
+      act: Inform
+      content: {digest: sha256-owner-note, length: 120, class: message}
+      delegation_id: 00000000-0000-4000-8000-0000000140d1
+    outcome: delegate-unnamed
+    error:
+      name: agentic.channel.NotTheDelegate
+    no_events: [agentic.channel.MessageSent]
+
+  # D sends under the revoked delegation
+  - at: 2026-12-02T09:00:10Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a2, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a2}
+    input:
+      channel_id: {$instance: direct}
+      from: 00000000-0000-4000-8000-0000000140a2
+      to: 00000000-0000-4000-8000-0000000140a3
+      act: Inform
+      content: {digest: sha256-owner-note, length: 120, class: message}
+      delegation_id: 00000000-0000-4000-8000-0000000140d2
+      sender_principal: 00000000-0000-4000-8000-0000000140a2
+    outcome: delegation-not-active
+    error:
+      name: agentic.channel.DelegationNotActive
+      fields: {delegation_id: 00000000-0000-4000-8000-0000000140d2}
+    no_events: [agentic.channel.MessageSent]
+
+  # D sends under a delegation nobody granted
+  - at: 2026-12-02T09:00:11Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a2, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a2}
+    input:
+      channel_id: {$instance: direct}
+      from: 00000000-0000-4000-8000-0000000140a2
+      to: 00000000-0000-4000-8000-0000000140a3
+      act: Inform
+      content: {digest: sha256-owner-note, length: 120, class: message}
+      delegation_id: 00000000-0000-4000-8000-0000000140d9
+      sender_principal: 00000000-0000-4000-8000-0000000140a2
+    outcome: unknown-delegation
+    error:
+      name: agentic.channel.UnknownDelegation
+      fields: {delegation_id: 00000000-0000-4000-8000-0000000140d9}
+    no_events: [agentic.channel.MessageSent]
+
+  # D sends under its active delegation
+  - at: 2026-12-02T09:00:12Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a2, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a2}
+    input:
+      channel_id: {$instance: direct}
+      from: 00000000-0000-4000-8000-0000000140a2
+      to: 00000000-0000-4000-8000-0000000140a3
+      act: Inform
+      content: {digest: sha256-owner-note, length: 120, class: message}
+      delegation_id: 00000000-0000-4000-8000-0000000140d1
+      sender_principal: 00000000-0000-4000-8000-0000000140a2
+    outcome: sent
+    events:
+      - event: agentic.channel.MessageSent
+        payload:
+          channel_id: {$instance: direct}
+          from: 00000000-0000-4000-8000-0000000140a2
+          to: 00000000-0000-4000-8000-0000000140a3
+          delegation_id: 00000000-0000-4000-8000-0000000140d1
+
+  # the same checks on a topic
+  - at: 2026-12-02T09:00:13Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a2, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a2}
+    input: {kind: AgentMessage, distribution: Topic, ordered: true, may_lose: false}
+    outcome: opened
+    capture: {instance: topic, event: agentic.channel.SharedChannelOpened, field: channel_id}
+  - at: 2026-12-02T09:00:14Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a3, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a3}
+    input: {channel_id: {$instance: topic}, party: 00000000-0000-4000-8000-0000000140a3}
+    outcome: subscribed
+  - at: 2026-12-02T09:00:15Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a3, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a3}
+    input:
+      channel_id: {$instance: topic}
+      from: 00000000-0000-4000-8000-0000000140a3
+      act: Inform
+      content: {digest: sha256-owner-note, length: 120, class: message}
+      delegation_id: 00000000-0000-4000-8000-0000000140d1
+      sender_principal: 00000000-0000-4000-8000-0000000140a3
+    outcome: not-the-delegate
+    error:
+      name: agentic.channel.NotTheDelegate
+    no_events: [agentic.channel.Posted]
+  - at: 2026-12-02T09:00:16Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a2, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a2}
+    input: {channel_id: {$instance: topic}, party: 00000000-0000-4000-8000-0000000140a2}
+    outcome: subscribed
+  - at: 2026-12-02T09:00:17Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000140a2, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000140a2}
+    input:
+      channel_id: {$instance: topic}
+      from: 00000000-0000-4000-8000-0000000140a2
+      act: Inform
+      content: {digest: sha256-owner-note, length: 120, class: message}
+      delegation_id: 00000000-0000-4000-8000-0000000140d1
+      sender_principal: 00000000-0000-4000-8000-0000000140a2
+    outcome: posted
+    events:
+      - event: agentic.channel.Posted
+        payload:
+          channel_id: {$instance: topic}
+          from: 00000000-0000-4000-8000-0000000140a2
+          delegation_id: 00000000-0000-4000-8000-0000000140d1
+
+assert:
+  - view: agentic.channel.Messages
+    counts:
+      at_least: 1
+      at_most: 1
+  - view: agentic.channel.Messages
+    contains:
+      channel_id: {$instance: direct}
+      from: 00000000-0000-4000-8000-0000000140a2
+      delegation_id: 00000000-0000-4000-8000-0000000140d1

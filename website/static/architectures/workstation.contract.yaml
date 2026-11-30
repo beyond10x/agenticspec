@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: workstation
-ports_digest: 2097db2b48fc3e695ea16631ffcea85893f750348e0f07a937292f55229458cc
+ports_digest: be9d0ff24efa716c463c6630e0c187b31b5ba2e5c6a2a44ff00dd44393b23a84
 ports:
   - port: sandbox.sandbox
     part: box
@@ -14,7 +14,7 @@ ports:
     settings: {capacity: 16, job_limit: 10m, kind: build_slots}
   - port: channel.message
     part: chat
-    protocol: "SendMessage (MarkDelivered MarkRead? | MarkLost)"
+    protocol: "SendMessage (MarkDelivered (MarkRead | MarkReadInTurn)? | MarkLost)"
     instances: 1
     settings: {kind: operator}
   - port: gateway.call
@@ -29,7 +29,7 @@ ports:
     settings: {route: frontier}
   - port: channel.message
     part: operator
-    protocol: "SendMessage (MarkDelivered MarkRead? | MarkLost)"
+    protocol: "SendMessage (MarkDelivered (MarkRead | MarkReadInTurn)? | MarkLost)"
     instances: 1
     settings: {}
   - port: harness.session
@@ -49,7 +49,7 @@ ports:
     settings: {}
   - port: channel.message
     part: owner
-    protocol: "SendMessage (MarkDelivered MarkRead? | MarkLost)"
+    protocol: "SendMessage (MarkDelivered (MarkRead | MarkReadInTurn)? | MarkLost)"
     instances: 1
     settings: {}
   - port: question.question
@@ -151,6 +151,7 @@ ingress:
       - {kind: view, name: agentic.channel.EventPosts}
       - {kind: view, name: agentic.channel.Messages}
       - {kind: view, name: agentic.channel.Posts}
+      - {kind: view, name: agentic.channel.ProofChecks}
       - {kind: view, name: agentic.channel.Subscriptions}
       - {kind: view, name: agentic.gateway.Calls}
       - {kind: view, name: agentic.gateway.Gateways}
@@ -195,6 +196,7 @@ ingress:
       - {kind: feed, name: agentic.channel.MessageSent}
       - {kind: feed, name: agentic.channel.PostTaken}
       - {kind: feed, name: agentic.channel.Posted}
+      - {kind: feed, name: agentic.channel.ProofChecked}
       - {kind: feed, name: agentic.channel.SharedChannelOpened}
       - {kind: feed, name: agentic.channel.Subscribed}
       - {kind: feed, name: agentic.channel.SubscriptionEnded}
