@@ -2,14 +2,17 @@
 format: aep.planning-md/3
 id: story:sim-live-stream
 kind: story
-status: draft
+status: active
 title: sim run streams its events to the replay page while it runs
-summary: A --live run serves the replay page and streams the shown run's events in seq order; result.json unchanged.
+summary: A --live run streams the baseline before the search and the shown run after it, with their replay records, through the ui serve feed; result.json unchanged.
 relations:
 - decomposes: epic:simulator-and-search
 - depends_on: story:sim-replay-page
 - depends_on: story:sim-event-log
-revision: 3
+revision: 6
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-30T02:41:04Z", actor: "human:operator", revision: 5}
+- {from: "proposed", to: "active", at: "2026-11-30T02:41:04Z", actor: "human:operator", revision: 6}
 ---
 ## Outcome
 
