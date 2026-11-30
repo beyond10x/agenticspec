@@ -311,18 +311,22 @@ order of the table, and writes nothing.
 
 The **accepted list** (`bundles/cloudspec-accepts.yaml`, `agenticspec-cloudspec-accepts/1`) is
 the copy of what the translator accepts, with the commit it was copied from (`cloudspec_commit`,
-`af104709c228e89942a128b370e536a391ff5a5b` today; `null` when a list is not copied from a commit).
-It states the unit kinds (`unit_kinds`: `core`, `service`, `agent`), the shapes of an agent unit
-(`shapes`: `service`, `job`, `scheduled`, the last with a five-field cron `schedule`) and the roles
-(`roles`: `agent-runtime`, `model-route`, `operator-ui`, `control-plane-ui`, `ui`), whether the
+`e5c5c62dc9533451b0500b69af6323748b282ce4` today; `null` when a list is not copied from a commit).
+It states the unit kinds (`unit_kinds`: `core`, `service`, `agent`, `model`), the shapes of an
+agent unit (`shapes`: `service`, `job`, `scheduled`, the last with a five-field cron `schedule`)
+and the roles (`roles`: `agent-runtime`, `model-route`, `model-server`, `operator-ui`,
+`control-plane-ui`, `ui`), whether the
 translator maps a unit's Interface ports (`interface_ports`, a boolean), the forms of an `env`
 value beyond text it accepts (`env_forms`: `served_names`) and the keys of a UI's `upstream` it
 accepts (`ui_upstream_keys`: `unit`, `port`, `path`). The translator has no construct that
 presents an upstream credential, so the committed copy lacks `secret` there: `deploy bundle` and
 `deploy check` refuse a UI with `upstream.secret` as `unit_not_hosted`, naming the UI (`ui:
-operator: upstream.secret is not in the accepted list`). cloudspec maps no `job` or `scheduled`
-unit kind (an agent unit takes that shape instead, as the bundle writes it), no `store` or `model`
-unit and no core runtime by role: against the copy a core or service unit runs an image the
+operator: upstream.secret is not in the accepted list`). cloudspec maps a `model` unit to a
+stateless service whose bundle writes `code: {role: model-server}`: cloudspec's deployment
+binding binds an image to the role `model-server`, and cloudspec refuses a model unit when none is
+bound (`role_runtime_unbound`). It maps no `job`
+or `scheduled` unit kind (an agent unit takes that shape instead, as the bundle writes it), no
+`store` unit and no core runtime by role: against the copy a core or service unit runs an image the
 binding names (`runtimes.core`, the unit's or its parts'), and the core of a packing with a job
 unit is refused for the role `start-jobs`. The file is a committed copy; nothing reads the
 translator's own file at build or test time. A file without `shapes` or one of the three keys

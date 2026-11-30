@@ -284,16 +284,12 @@ fn durable_state_without_an_absolute_mount_is_refused_as_a_workspace_is() {
 #[test]
 fn durable_state_in_a_unit_that_holds_no_volume_is_refused() {
     let dir = scratch("deploy-state-unplaceable");
-    // A job unit's core needs `start-jobs`; a model unit is of a kind, and needs a role
-    // (`model-server`), cloudspec does not hold (`deploy_kinds`): a list that holds them.
+    // A job unit's core needs `start-jobs`, which cloudspec does not hold (`deploy_kinds`): a
+    // list that holds it. The copy holds the model kind and its role `model-server`.
     let hosting = write(
         &dir,
         "accepts.yaml",
-        &accepts_text_hosting(&["core-runtime", "start-jobs", "model-server"]).replacen(
-            "unit_kinds: [",
-            "unit_kinds: [model, ",
-            1,
-        ),
+        &accepts_text_hosting(&["core-runtime", "start-jobs"]),
     );
     for kind in ["job", "model"] {
         let mut b = base();

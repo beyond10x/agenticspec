@@ -934,7 +934,7 @@ fn the_copy_names_its_cloudspec_commit_and_states_what_it_accepts_of_the_interfa
     .unwrap();
     assert_eq!(
         a.cloudspec_commit.as_deref(),
-        Some("af104709c228e89942a128b370e536a391ff5a5b")
+        Some("e5c5c62dc9533451b0500b69af6323748b282ce4")
     );
     assert!(a.interface_ports);
     assert!(a.env_forms.contains("served_names"));

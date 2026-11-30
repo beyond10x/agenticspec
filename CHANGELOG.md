@@ -36,6 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- A `model` unit is admitted. The copy of what the cloudspec translator accepts (`bundles/cloudspec-accepts.yaml`) now matches cloudspec commit `e5c5c62dc9533451b0500b69af6323748b282ce4`: `unit_kinds` gains `model` and `roles` gains `model-server`. `deploy bundle` and `deploy check` against the copy admit a packing unit of kind `model`, whose bundle writes `code: {role: model-server}`; cloudspec maps it to a stateless service and runs the image its deployment binding binds to that role. A `store` unit is still refused as `unit_not_hosted`. Docs: the accepted list in `docs/deployment.md`.
 - **Breaking:** `agenticspec sim check` reads a link's `as`: a document whose link names under `as` no part, or a part that is not a principal, was accepted and is refused (`unknown_link_parts`, `as_not_principal`) (R141).
 - **Breaking:** every `agentic.channel.Participant` credential names the required attribute `principal`, the principal the party is or its session acts for (R140).
 - **Breaking:** `agentic.channel.MarkRead` no longer takes `turn_id` and no longer records `received_in_turn`; its `MessageRead` carries no `turn_id`. A reader that names its turn calls `MarkReadInTurn` as a `ReadingSession`, which checks the turn is one of its own (R140).

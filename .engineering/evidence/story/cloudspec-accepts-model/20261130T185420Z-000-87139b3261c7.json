@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-30T18:54:20Z",
+  "actor": "human:operator",
+  "artifact": "story:cloudspec-accepts-model",
+  "kind": "story",
+  "revision": 8,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "task test 1084 passed; check:bundles, check:docs, check:rust, check:site green",
+    "reference": "5efced24bf3387c861b537ac022867c82d51f6d7"
+  }
+}
