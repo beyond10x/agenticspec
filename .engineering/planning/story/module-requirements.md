@@ -21,7 +21,7 @@ scope:
   path: crates/agenticspec-sim/tests
 - confidence: inferred
   path: kpis/catalogue.yaml
-revision: 11
+revision: 13
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:22:43Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T01:23:52Z", actor: "human:operator", revision: 11}
@@ -47,7 +47,9 @@ variants.
 
 1. With a verifier: a requirement `cost_usd <= 150` on the module part `work` is evaluated on the
    variant with a verifier; its value equals the sum of the `cost_usd` of the module's flattened
-   parts in that variant's `result.json`.
+   parts in that variant's `result.json`, each call counted once: for a KPI the simulator books on
+   both the caller and the model or gateway (`cost_usd`, `rate_limited_seconds`), parts of block model and
+   gateway are left out of the sum.
 2. Without a verifier: the same requirement is evaluated (not refused) on the variant without a
    verifier; its value equals the same sum for that variant.
 3. Refusal: a requirement on the module part with a non-additive KPI (`queue_wait_p50_seconds`) is refused

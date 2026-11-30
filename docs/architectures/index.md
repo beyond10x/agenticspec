@@ -141,7 +141,7 @@ requirements:
 
 - `kpi` is the id of a KPI of the [KPI catalogue](../kpis-catalogue.md) or of the simulator, or `cloudspec:<id>` for a KPI cloudspec evaluates (node count, cost per hour).
 - Exactly one target, a number: `at_least`, `at_most` or `equals`.
-- `part` (optional) is a part the KPI is read for, a nested one as `<part>.<inner part>`; a KPI of the architecture as a whole takes none.
+- `part` (optional) is a part the KPI is read for, a nested one as `<part>.<inner part>`; a KPI of the architecture as a whole takes none. A `part` that is a nested architecture (`part: work`) reads the sum of the KPI over every part inside it, so it takes only a KPI that adds up over parts, a count or a sum such as `cost_usd` or `tasks_done` (marked `additive` in the KPI catalogue); a share, a ratio or a percentile is refused there. Each model call counts once: the cost of a call and the time it waited at a rate limit are booked on the agent that made it and again on the model or gateway that served it, so for `cost_usd` and `rate_limited_seconds` the sum leaves out the model and gateway parts. `{ kpi: cost_usd, at_most: 150, part: work }` caps what the nested architecture `work` spends as a whole, whichever parts it has.
 - `window` (optional) is a duration (`1h`) the KPI is read over in operation; the check and a simulated run read the whole document or horizon.
 
 The key is outside the digest a nesting part pins and outside the revision digest of a bundle, like `ingress:`: a requirement changes no pin. A nested document's requirements do not apply in the document that nests it.
@@ -160,7 +160,7 @@ A requirement is decided when its KPI can be read, its stage:
 | rule | refused |
 |---|---|
 | `requirement_kpi_unknown` | a KPI id that is in neither the KPI catalogue nor the simulator and is not `cloudspec:<id>` |
-| `requirement_invalid` | `requirements:` that is not a list of maps; an entry without `kpi`, without exactly one number of `at_least`, `at_most`, `equals`, with a `part` the document does not have or on a KPI of the architecture as a whole, with a `window` that is no duration, or with another key |
+| `requirement_invalid` | `requirements:` that is not a list of maps; an entry without `kpi`, without exactly one number of `at_least`, `at_most`, `equals`, with a `part` the document does not have or on a KPI of the architecture as a whole, with a nested architecture as `part` and a KPI that is not additive (named, "not additive"), with a `window` that is no duration, or with another key |
 
 The search of an experiment treats requirements as constraints before weights: a feasible variant that misses fewer requirements ranks above one that misses more, whatever their fitness, and `fit` stops after the round in which a variant first meets every requirement it can decide. The result carries each requirement's state under `requirements` (of the variant shown) and under `baseline` and `best`, and each variant's `requirements_missed`. A target is never searched, also under `optimize: all`. A bundle carries the requirements with their state ([the bundle](../deployment.md#the-bundle)).
 

@@ -593,3 +593,21 @@ fn a_trigger_source_off_the_nested_border_is_refused() {
         vec![("nested_not_in_border".into(), "console.helper".into())]
     );
 }
+
+#[test]
+fn the_parts_of_a_module_are_its_flattened_parts() {
+    let team = pair("module-parts", INNER, |o| o);
+    let flat = nest::flatten(&nest::load(&team).unwrap());
+    assert_eq!(
+        nest::module_parts(&flat, "console"),
+        Some(vec![
+            "console.helper".to_string(),
+            "console.model".to_string(),
+            "console.steward".to_string(),
+        ])
+    );
+    // A part that is no nested architecture, and a name that is no part, have none.
+    assert_eq!(nest::module_parts(&flat, "worker"), None);
+    assert_eq!(nest::module_parts(&flat, "console.steward"), None);
+    assert_eq!(nest::module_parts(&flat, "nobody"), None);
+}
