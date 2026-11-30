@@ -125,8 +125,9 @@ default. The check refuses a setting the block does not declare (`setting_unknow
 outside its type or range (`setting_invalid`, for example `capacity: many` on a pool), each naming
 the part, the setting and what was expected. A setting marked `required` has no default and the part
 must name it: a pool names its `capacity` and its `job_limit` (the time limit of every claim on
-it), a question its `default` and `default_after`, and a part without one is refused
-(`setting_invalid`). A workspace's `kind` is `checkout`, `scratch_copy` or `worktree`. A setting whose values are a block's own enum takes
+it), and a part without one is refused (`setting_invalid`). A question part names its `default`
+and `default_after` together or not at all: without both its questions never take a default and
+wait until answered, and one without the other is refused (`setting_invalid`). A workspace's `kind` is `checkout`, `scratch_copy` or `worktree`. A setting whose values are a block's own enum takes
 the word (`sharing: shared_read_only`) or the variant as the block writes it (`SharedReadOnly`);
 both are one value, and what the simulator, the contract and the deployment bundle write carries
 the word. A `model_share` names only model parts the part reaches over `model_call`, and gives at

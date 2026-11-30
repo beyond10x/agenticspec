@@ -556,8 +556,8 @@ fn settings(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec
                 });
             }
         }
-        // A setting its block requires (a pool's capacity and claim time limit, a question's
-        // default and deadline) is named by the part.
+        // A setting its block requires (a pool's capacity and claim time limit) is named by the
+        // part.
         for setting in table.block(b).into_iter().flat_map(|k| &k.settings) {
             if setting.required && value(&p[setting.name.as_str()]).is_null() {
                 out.push(Refusal::SettingInvalid {
@@ -568,8 +568,34 @@ fn settings(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec
                 });
             }
         }
+        out.extend(question_default(name, b, p));
     }
     out
+}
+
+/// A question part names its default and its deadline together or neither, as the block refuses
+/// a question with one of them alone (`IncompleteDefault`); without both it never defaults.
+fn question_default(name: &str, block: &str, p: &Value) -> Option<Refusal> {
+    const PAIR: [&str; 2] = ["default", "default_after"];
+    if block != "question" {
+        return None;
+    }
+    let named = PAIR.map(|s| !value(&p[s]).is_null());
+    let (lacks, beside) = match named {
+        [true, false] => (PAIR[1], PAIR[0]),
+        [false, true] => (PAIR[0], PAIR[1]),
+        _ => return None,
+    };
+    let ty = crate::settings::table()
+        .setting(block, lacks)?
+        .ty
+        .describe();
+    Some(Refusal::SettingInvalid {
+        part: name.to_string(),
+        setting: lacks.to_string(),
+        value: "missing".to_string(),
+        expected: format!("{ty}, which the block requires beside `{beside}`"),
+    })
 }
 
 /// Why shares `v` of part `name` do not fit the architecture, as `sim run` would refuse them:

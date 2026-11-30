@@ -1,11 +1,17 @@
 domain: agentic.question
 
 summary: >-
-  A message that needs an answer. A question offers lettered options, names the option it takes by
-  default and a deadline; past the deadline the default is taken. Only the addressee, or a delegate
+  A message that needs an answer. A question offers lettered options and names either the option it
+  takes by default and a deadline, past which the default is taken, or neither: a question without
+  a default never takes one and waits until it is answered. Only the addressee, or a delegate
   acting for it, answers. A reply that could not be read is recorded as could not read, and the
   default is not taken in its place. An approval is a question whose two options are approve and
   reject.
+
+conversions:
+  - from: Optional<agentic.question.OptionLetter>
+    to: agentic.question.OptionLetter
+    because: TakeDefault refuses a question without a default option before it takes one.
 
 naming:
   wire: question
@@ -64,9 +70,11 @@ entities:
       - name: options
         type: List<agentic.question.AnswerOption>
       - name: default_option
-        type: agentic.question.OptionLetter
+        type: Optional<agentic.question.OptionLetter>
+        summary: The option taken once the deadline passes; absent, the question never defaults.
       - name: deadline
-        type: Timestamp
+        type: Optional<Timestamp>
+        summary: When the default is taken; present exactly when the default option is.
       - name: chosen
         type: Optional<agentic.question.OptionLetter>
         summary: The option answered, or the default once taken.
@@ -164,6 +172,16 @@ errors:
       - name: default_option
         type: agentic.question.OptionLetter
 
+  - name: agentic.question.IncompleteDefault
+    summary: >-
+      A question names its default option and its deadline together, or neither; nothing was
+      recorded.
+
+  - name: agentic.question.NoDefault
+    summary: >-
+      The question was asked without a default, so none is ever taken; it stays Open until it is
+      answered, withdrawn or recorded as could not read.
+
   - name: agentic.question.NotAnApproval
     summary: An approval offers exactly two options, one meaning Approve and one meaning Reject.
 
@@ -231,11 +249,13 @@ commands:
         example:
           - {letter: A, label: approve, meaning: Approve}
           - {letter: B, label: reject, meaning: Reject}
+      # A decision that must never take a default on silence names neither; one without the other
+      # is refused (IncompleteDefault).
       - name: default_option
-        type: agentic.question.OptionLetter
+        type: Optional<agentic.question.OptionLetter>
         example: A
       - name: deadline
-        type: Timestamp
+        type: Optional<Timestamp>
       - name: topic
         type: Optional<agentic.shared.Name>
       - name: run_id
@@ -247,8 +267,17 @@ commands:
       - name: duplicate-option
         when: {not: {distinct: {in: options, as: o, by: o.letter}}}
         error: agentic.question.DuplicateOption
+      - name: incomplete-default
+        when:
+          any:
+            - {all: [defined(default_option), not defined(deadline)]}
+            - {all: [not defined(default_option), defined(deadline)]}
+        error: agentic.question.IncompleteDefault
       - name: default-not-offered
-        when: {not: {exists: {in: options, as: o, that: o.letter == default_option}}}
+        when:
+          all:
+            - defined(default_option)
+            - {not: {exists: {in: options, as: o, that: o.letter == default_option}}}
         error: agentic.question.DefaultNotOffered
         payload:
           agentic.question.DefaultNotOffered:
@@ -339,7 +368,7 @@ commands:
       # stays Open for the clock.
       - name: deadline-passed
         when_subject:
-          predicate: deadline <= now
+          predicate: {all: [defined(deadline), deadline <= now]}
         error: agentic.question.DeadlinePassed
       - name: unknown-delegation
         when_related: {via: input.delegation_id, exists: false}
@@ -406,7 +435,7 @@ commands:
       # be read is refused too and the question stays Open for the clock.
       - name: deadline-passed
         when_subject:
-          predicate: deadline <= now
+          predicate: {all: [defined(deadline), deadline <= now]}
         error: agentic.question.DeadlinePassed
       - name: unknown-delegation
         when_related: {via: input.delegation_id, exists: false}
@@ -449,7 +478,7 @@ commands:
     naming:
       wire: take-default
       display: Take the default
-      summary: Past its deadline an Open question takes its default option.
+      summary: Past its deadline an Open question takes its default option; a question without one is refused.
     input:
       - name: question_id
         type: agentic.shared.QuestionId
@@ -460,9 +489,14 @@ commands:
         payload:
           agentic.question.UnknownQuestion:
             question_id: input.question_id
+      # A question asked without a default never takes one, however late the clock comes.
+      - name: no-default
+        when_subject:
+          predicate: not defined(default_option)
+        error: agentic.question.NoDefault
       - name: not-yet
         when_subject:
-          predicate: deadline > now
+          predicate: {all: [defined(deadline), deadline > now]}
         error: agentic.question.DeadlineNotReached
       - name: taken
         moves: agentic.question.Question.take_default
@@ -503,7 +537,7 @@ commands:
       # withdraws it, so the default is not lost.
       - name: deadline-passed
         when_subject:
-          predicate: deadline <= now
+          predicate: {all: [defined(deadline), deadline <= now]}
         error: agentic.question.DeadlinePassed
       - name: withdrawn
         moves: agentic.question.Question.withdraw
@@ -526,8 +560,8 @@ events:
       - {name: kind, type: agentic.question.QuestionKind}
       - {name: asked_by, type: agentic.channel.PartyId}
       - {name: addressee, type: agentic.channel.PartyId}
-      - {name: default_option, type: agentic.question.OptionLetter}
-      - {name: deadline, type: Timestamp}
+      - {name: default_option, type: Optional<agentic.question.OptionLetter>}
+      - {name: deadline, type: Optional<Timestamp>}
       - {name: topic, type: Optional<agentic.shared.Name>}
       - {name: run_id, type: Optional<agentic.shared.RunId>}
 
@@ -565,8 +599,8 @@ views:
       - {name: addressee, type: agentic.channel.PartyId}
       - {name: text, type: agentic.shared.Content}
       - {name: options, type: List<agentic.question.AnswerOption>}
-      - {name: default_option, type: agentic.question.OptionLetter}
-      - {name: deadline, type: Timestamp}
+      - {name: default_option, type: Optional<agentic.question.OptionLetter>}
+      - {name: deadline, type: Optional<Timestamp>}
       - {name: chosen, type: Optional<agentic.question.OptionLetter>}
       - {name: answered_by, type: Optional<agentic.channel.PartyId>}
       - {name: answered_via, type: Optional<agentic.shared.DelegationId>}
@@ -589,8 +623,8 @@ views:
       - {name: question_id, type: agentic.shared.QuestionId}
       - {name: asked_by, type: agentic.channel.PartyId}
       - {name: kind, type: agentic.question.QuestionKind}
-      - {name: default_option, type: agentic.question.OptionLetter}
-      - {name: deadline, type: Timestamp}
+      - {name: default_option, type: Optional<agentic.question.OptionLetter>}
+      - {name: deadline, type: Optional<Timestamp>}
     naming:
       wire: open-questions
       display: Open questions of an addressee
