@@ -2470,7 +2470,7 @@ info:
     authenticated: true
     ingress: user
   x-ess-provenance:
-    contract_digest: slice-sha256/2:7e192ae228ae7f483242bf79a8d2d08f73652e4c5bfc0278b7383d53fd920b71
+    contract_digest: slice-sha256/2:9525d55760da03643daa8c7a3ca653bcbb0e616ede6b76924a56ef621ffa2cf3
     specification_version: v1
     system: agentic
   x-ess-reached-by: network

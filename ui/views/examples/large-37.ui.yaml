@@ -1775,6 +1775,8 @@ widgets:
           - subject_key
           - command
           - {field: subject_policy, as: badge}
+          - plan
+          - skip_reason
           - {field: state, as: badge}
   agentic.trigger.RecentFirings:
     summary: "Rows of the view agentic.trigger.RecentFirings over Firing, keyed by firing_id."

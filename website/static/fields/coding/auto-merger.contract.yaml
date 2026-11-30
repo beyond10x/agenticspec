@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: auto-merger
-ports_digest: 7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f
+ports_digest: 8aebfdb8a3931c9c21c3368febe2549153ab06bd9d547faea21914b64fca1166
 ports:
   - port: gateway.call
     part: gateway
