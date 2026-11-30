@@ -2,13 +2,16 @@
 format: aep.planning-md/3
 id: story:sim-replay-page
 kind: story
-status: draft
+status: active
 title: The sim run page replays its event log over the graph
 summary: Play, pause, speed, scrub, seed and variant; per-part queue, busy and spend; links mark items they carry.
 relations:
 - decomposes: epic:simulator-and-search
 - depends_on: story:sim-event-log
-revision: 2
+revision: 4
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-30T02:40:48Z", actor: "human:operator", revision: 3}
+- {from: "proposed", to: "active", at: "2026-11-30T02:40:48Z", actor: "human:operator", revision: 4}
 ---
 ## Outcome
 
