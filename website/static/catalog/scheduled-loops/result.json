@@ -306,6 +306,10 @@
         "kind": "Completeness",
         "value": 2.0
       },
+      "module_link_cycles": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
       "not_a_channel": {
         "kind": "Correctness",
         "value": 0.0
@@ -1035,6 +1039,10 @@
       "model_call_paths": {
         "kind": "Completeness",
         "value": 2.0
+      },
+      "module_link_cycles": {
+        "kind": "Correctness",
+        "value": 0.0
       },
       "not_a_channel": {
         "kind": "Correctness",
@@ -12744,6 +12752,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -13128,6 +13140,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -13514,6 +13530,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -13898,6 +13918,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -14284,6 +14308,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -14668,6 +14696,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -15054,6 +15086,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -15438,6 +15474,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -15824,6 +15864,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -16208,6 +16252,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -16594,6 +16642,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -16978,6 +17030,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -17364,6 +17420,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -17748,6 +17808,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -18134,6 +18198,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -18518,6 +18586,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -18904,6 +18976,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -19288,6 +19364,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -19674,6 +19754,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -20058,6 +20142,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -20444,6 +20532,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -20828,6 +20920,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -21214,6 +21310,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -21598,6 +21698,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -21984,6 +22088,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -22368,6 +22476,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -22754,6 +22866,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -23138,6 +23254,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -23524,6 +23644,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -23908,6 +24032,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -24294,6 +24422,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -24678,6 +24810,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -25064,6 +25200,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -25448,6 +25588,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -25834,6 +25978,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -26218,6 +26366,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -26604,6 +26756,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -26988,6 +27144,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -27374,6 +27534,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -27758,6 +27922,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -28144,6 +28312,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -28528,6 +28700,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -28914,6 +29090,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -29298,6 +29478,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -29684,6 +29868,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -30068,6 +30256,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -30454,6 +30646,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -30838,6 +31034,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -31224,6 +31424,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -31608,6 +31812,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -31994,6 +32202,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -32378,6 +32590,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -32764,6 +32980,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -33148,6 +33368,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -33534,6 +33758,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -33918,6 +34146,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -34304,6 +34536,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -34688,6 +34924,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -35074,6 +35314,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -35458,6 +35702,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -35844,6 +36092,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -36228,6 +36480,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -36614,6 +36870,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -36998,6 +37258,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -37384,6 +37648,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -37768,6 +38036,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -38154,6 +38426,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -38538,6 +38814,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -38924,6 +39204,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -39308,6 +39592,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -39694,6 +39982,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -40078,6 +40370,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -40464,6 +40760,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -40848,6 +41148,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -41234,6 +41538,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -41618,6 +41926,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -42004,6 +42316,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -42388,6 +42704,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -42774,6 +43094,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -43158,6 +43482,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -43544,6 +43872,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -43928,6 +44260,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -44314,6 +44650,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -44698,6 +45038,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -45084,6 +45428,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -45468,6 +45816,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -45854,6 +46206,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -46238,6 +46594,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -46624,6 +46984,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -47008,6 +47372,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -47394,6 +47762,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -47778,6 +48150,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -48164,6 +48540,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -48548,6 +48928,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -48934,6 +49318,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -49318,6 +49706,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -49704,6 +50096,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -50088,6 +50484,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -50474,6 +50874,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -50858,6 +51262,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -51244,6 +51652,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -51628,6 +52040,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -52014,6 +52430,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -52398,6 +52818,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -52784,6 +53208,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -53168,6 +53596,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",
@@ -53554,6 +53986,10 @@
           "kind": "Completeness",
           "value": 2.0
         },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "not_a_channel": {
           "kind": "Correctness",
           "value": 0.0
@@ -53938,6 +54374,10 @@
         "model_call_paths": {
           "kind": "Completeness",
           "value": 2.0
+        },
+        "module_link_cycles": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "not_a_channel": {
           "kind": "Correctness",

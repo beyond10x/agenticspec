@@ -168,7 +168,20 @@ pub enum Refusal {
         store: String,
         reacher: String,
     },
+    /// Under the policy `module_link_cycles: refuse`, a cycle of links runs through the borders
+    /// of two or more nested modules; `part` is the first of `modules`, `parts` the parts of the
+    /// links that form it.
+    ModuleLinkCycle {
+        part: String,
+        modules: Vec<String>,
+        parts: Vec<String>,
+    },
 }
+
+/// The architecture-level policy that refuses a cycle of links through nested modules.
+pub const MODULE_LINK_CYCLES: &str = "module_link_cycles";
+/// The values of the policy `module_link_cycles`; `allow` is the default.
+pub const MODULE_LINK_CYCLES_VALUES: &[&str] = &["allow", "refuse"];
 
 /// The values of `coordination` on an agent part (agentic.architecture.Coordination).
 pub const COORDINATIONS: &[&str] = &["orchestrator", "board", "mesh", "none"];
@@ -209,6 +222,7 @@ pub const GATE_KPIS: &[&str] = &[
     "bus_reach_not_event",
     "semantic_store_without_model",
     "external_store_not_in_egress",
+    "module_link_cycles",
 ];
 
 impl Refusal {
@@ -246,6 +260,7 @@ impl Refusal {
             Refusal::BusReachNotEvent { .. } => "bus_reach_not_event",
             Refusal::SemanticStoreWithoutModel { .. } => "semantic_store_without_model",
             Refusal::ExternalStoreNotInEgress { .. } => "external_store_not_in_egress",
+            Refusal::ModuleLinkCycle { .. } => MODULE_LINK_CYCLES,
         }
     }
 
@@ -281,7 +296,8 @@ impl Refusal {
             | Refusal::StoreReachNotRecordOrRead { part, .. }
             | Refusal::BusReachNotEvent { part, .. }
             | Refusal::SemanticStoreWithoutModel { part }
-            | Refusal::ExternalStoreNotInEgress { part, .. } => part,
+            | Refusal::ExternalStoreNotInEgress { part, .. }
+            | Refusal::ModuleLinkCycle { part, .. } => part,
         }
     }
 }
@@ -393,6 +409,11 @@ impl fmt::Display for Refusal {
             }
             Refusal::ExternalStoreNotInEgress { store, reacher, .. } => format!(
                 "the egress of the sandbox of `{reacher}` does not name external store `{store}`, which `{reacher}` reaches"
+            ),
+            Refusal::ModuleLinkCycle { modules, parts, .. } => format!(
+                "a cycle of links runs through the borders of modules {} over the parts {}; policies.module_link_cycles is refuse",
+                ticked(modules),
+                ticked(parts)
             ),
         };
         write!(f, "{}: part `{}`: {detail}", self.rule(), self.part())
@@ -961,6 +982,7 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
     }
     out.extend(block_rules(architecture, parts, &links));
     out.extend(store_rules(architecture, parts, &links));
+    out.extend(module_link_cycles(architecture, &links));
     out
 }
 
@@ -1187,6 +1209,99 @@ fn view_groups_at(doc: &Value, document: &str, out: &mut Vec<ViewGroupRefusal>) 
             view_groups_at(&p[crate::nest::INNER], &path, out);
         }
     }
+}
+
+fn ticked(names: &[String]) -> String {
+    let ticked: Vec<String> = names.iter().map(|n| format!("`{n}`")).collect();
+    ticked.join(", ")
+}
+
+/// The policy `module_link_cycles` of a flattened document: a value other than `allow` or
+/// `refuse` is refused; under `refuse`, each strongly connected set of parts over the links
+/// (`from` to `to`) that crosses the borders of two or more nested modules is one refusal. A
+/// set crosses the border of module `m` (an entry of `nested`, its parts named `m.<inner part>`)
+/// when it holds a part of `m` and a part outside `m`, so a cycle among the parts of one module
+/// and the parts around it is accepted.
+fn module_link_cycles(architecture: &Value, links: &[Value]) -> Vec<Refusal> {
+    let policy = value(&architecture["policies"][MODULE_LINK_CYCLES]);
+    match policy {
+        Value::Null => return Vec::new(),
+        Value::String(p) if p == "allow" => return Vec::new(),
+        Value::String(p) if p == "refuse" => {}
+        other => {
+            return vec![Refusal::SettingInvalid {
+                part: "policies".into(),
+                setting: MODULE_LINK_CYCLES.into(),
+                value: other.to_string(),
+                expected: MODULE_LINK_CYCLES_VALUES.join(" or "),
+            }];
+        }
+    }
+    let modules: BTreeSet<&str> = architecture["nested"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|e| s(&e["part"]))
+        .collect();
+    if modules.len() < 2 {
+        return Vec::new();
+    }
+    let parts: BTreeSet<&str> = architecture["parts"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .map(|(n, _)| n.as_str())
+        .collect();
+    let mut next: std::collections::BTreeMap<&str, BTreeSet<&str>> =
+        std::collections::BTreeMap::new();
+    for l in links {
+        if let (Some(from), Some(to)) = (s(&l["from"]), s(&l["to"]))
+            && from != to
+            && parts.contains(from)
+            && parts.contains(to)
+        {
+            next.entry(from).or_default().insert(to);
+        }
+    }
+    let reach = |start: &str| -> BTreeSet<&str> {
+        let mut seen: BTreeSet<&str> = BTreeSet::new();
+        let mut queue: VecDeque<&str> = next.get(start).into_iter().flatten().copied().collect();
+        while let Some(n) = queue.pop_front() {
+            if seen.insert(n) {
+                queue.extend(next.get(n).into_iter().flatten().copied());
+            }
+        }
+        seen
+    };
+    let reaches: std::collections::BTreeMap<&str, BTreeSet<&str>> =
+        parts.iter().map(|p| (*p, reach(p))).collect();
+    let inside = |m: &str, p: &str| p.strip_prefix(m).is_some_and(|r| r.starts_with('.'));
+    let mut placed: BTreeSet<&str> = BTreeSet::new();
+    let mut out = Vec::new();
+    for p in &parts {
+        if placed.contains(p) || !reaches[p].contains(p) {
+            continue;
+        }
+        let set: Vec<&str> = reaches[p]
+            .iter()
+            .copied()
+            .filter(|q| reaches[q].contains(p))
+            .collect();
+        placed.extend(set.iter().copied());
+        let crossed: Vec<String> = modules
+            .iter()
+            .filter(|m| set.iter().any(|q| inside(m, q)) && set.iter().any(|q| !inside(m, q)))
+            .map(|m| (*m).to_string())
+            .collect();
+        if crossed.len() >= 2 {
+            out.push(Refusal::ModuleLinkCycle {
+                part: crossed[0].clone(),
+                modules: crossed,
+                parts: set.iter().map(|q| (*q).to_string()).collect(),
+            });
+        }
+    }
+    out
 }
 
 /// The gate KPIs of an architecture: the count of refusals per rule, every rule present.
