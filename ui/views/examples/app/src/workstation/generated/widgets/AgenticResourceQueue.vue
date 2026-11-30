@@ -8,7 +8,7 @@ import { useRead, useWidget } from '../runtime';
 /** Rows of the view agentic.resource.Queue over Claim, keyed by claim_id. */
 const args = defineProps<{ architecture?: string; channel: string; instance?: number; part?: string; pool_id: string; source?: string }>();
 const client = useWidget(args);
-const r_rows = useRead('agentic.resource.Queue', () => ({ pool_id: args['pool_id'] }), { channel: args['channel'], on: ['agentic.resource.ClaimQueued', 'agentic.resource.ClaimWithdrawn'], coalesce: 1000 }, client);
+const r_rows = useRead('agentic.resource.Queue', () => ({ pool_id: args['pool_id'] }), { channel: args['channel'], on: ['agentic.resource.ClaimQueued', 'agentic.resource.ClaimWaitExpired', 'agentic.resource.ClaimWithdrawn'], coalesce: 1000 }, client);
 const fields_rows: FieldDef[] = [
   { field: 'claim_id', label: 'Claim id', as: 'text' },
   { field: 'holder', label: 'Holder', as: 'text' },

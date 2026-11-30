@@ -1,0 +1,48 @@
+# A queued claim whose wait deadline is still ahead keeps waiting (R143): the scheduler's expiry
+# of its wait is refused as WaitNotOver, and the claim stays queued. The interpreter decides `now`
+# at one fixed instant, not at a step's `at:`, so the deadline is an instant far after it.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: wait-not-over
+summary: A queued claim does not give up before its wait deadline.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+  - instance: claim
+    entity: agentic.resource.Claim
+
+timeline:
+  - at: 2026-12-01T08:59:59Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: build-slots, kind: BuildSlots, capacity: 1}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input:
+      pool_id: {$instance: pool}
+      time_limit_seconds: 600
+      wait_until: 2999-12-01T09:10:00Z
+    outcome: queued
+    capture: {instance: claim, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-12-01T09:09:59Z
+    command: agentic.resource.ExpireWait
+    actor: agentic.resource.Scheduler
+    input: {claim_id: {$instance: claim}}
+    outcome: wait-not-over
+    error:
+      name: agentic.resource.WaitNotOver
+    no_events: [agentic.resource.ClaimWaitExpired]
+
+assert:
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: claim}
+      state: Queued
+      wait_until: 2999-12-01T09:10:00Z

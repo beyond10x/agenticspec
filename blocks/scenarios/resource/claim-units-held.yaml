@@ -1,0 +1,50 @@
+# A claim holds several units of a pool (R143): a claim of three units, granted, makes the pool
+# count three units held and one free.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: claim-units-held
+summary: A granted claim of three units holds three of the pool's four units.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+  - instance: a
+    entity: agentic.resource.Claim
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: build-slots, kind: BuildSlots, capacity: 4}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600, units: 3}
+    outcome: queued
+    capture: {instance: a, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: a}
+      held_until: 2026-12-01T09:10:02Z
+      units: 3
+    outcome: granted
+
+assert:
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: a}
+      units: 3
+      state: Held
+  - view: agentic.resource.Pools
+    contains:
+      pool_id: {$instance: pool}
+      held: 3
+      free: 1

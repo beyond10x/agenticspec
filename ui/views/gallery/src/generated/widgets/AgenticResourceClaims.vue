@@ -8,13 +8,15 @@ import { useRead, useWidget } from '../runtime';
 /** Rows of the view agentic.resource.Claims over Claim, keyed by claim_id. */
 const args = defineProps<{ architecture?: string; channel: string; instance?: number; part?: string; source?: string }>();
 const client = useWidget(args);
-const r_rows = useRead('agentic.resource.Claims', () => ({}), { channel: args['channel'], on: ['agentic.resource.ClaimQueued', 'agentic.resource.ClaimWithdrawn'], coalesce: 1000 }, client);
+const r_rows = useRead('agentic.resource.Claims', () => ({}), { channel: args['channel'], on: ['agentic.resource.ClaimQueued', 'agentic.resource.ClaimWaitExpired', 'agentic.resource.ClaimWithdrawn'], coalesce: 1000 }, client);
 const fields_rows: FieldDef[] = [
   { field: 'claim_id', label: 'Claim id', as: 'text' },
   { field: 'pool_id', label: 'Pool id', as: 'text' },
   { field: 'holder', label: 'Holder', as: 'text' },
   { field: 'time_limit_seconds', label: 'Time limit seconds', as: 'number' },
+  { field: 'units', label: 'Units', as: 'number' },
   { field: 'held_until', label: 'Held until', as: 'timestamp' },
+  { field: 'wait_until', label: 'Wait until', as: 'timestamp' },
   { field: 'queued_at', label: 'Queued at', as: 'timestamp' },
   { field: 'run_id', label: 'Run id', as: 'text' },
   { field: 'step_id', label: 'Step id', as: 'text' },

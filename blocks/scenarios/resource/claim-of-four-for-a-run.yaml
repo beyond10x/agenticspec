@@ -1,0 +1,56 @@
+# A build job of a run holds 4 of 40 slots at priority 10 (R143): the claim names its units, its
+# priority and its run, and the grant leaves 36 slots free.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: claim-of-four-for-a-run
+summary: A claim of four units for a run, at priority 10, holds 4 of 40 slots.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+  - instance: claim
+    entity: agentic.resource.Claim
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: build-slots, kind: BuildSlots, capacity: 40, order: Priority}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input:
+      pool_id: {$instance: pool}
+      time_limit_seconds: 600
+      units: 4
+      priority: 10
+      run_id: 00000000-0000-4000-8000-0000000000c1
+    outcome: queued
+    capture: {instance: claim, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: claim}
+      held_until: 2026-12-01T09:10:02Z
+      units: 4
+    outcome: granted
+
+assert:
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: claim}
+      units: 4
+      run_id: 00000000-0000-4000-8000-0000000000c1
+      state: Held
+  - view: agentic.resource.Pools
+    contains:
+      pool_id: {$instance: pool}
+      held: 4
+      free: 36
