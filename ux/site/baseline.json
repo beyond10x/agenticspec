@@ -681,8 +681,9 @@
           "tolerance": 0
         },
         "bytes": {
-          "value": 183298,
-          "tolerance": 1024
+          "value": 185509,
+          "tolerance": 1024,
+          "decision": "adopter gap R161 (module-link-cycles): every catalog result.json carries the KPI module_link_cycles, 1300 lines over 6 files; decision D-l2, 2026-11-30: taken on default"
         }
       },
       "script": {
