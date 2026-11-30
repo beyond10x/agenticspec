@@ -16,7 +16,7 @@ scope:
   path: blocks/scenarios/authority
 - confidence: cited
   path: blocks/scenarios/delegation
-revision: 3
+revision: 4
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:37Z", actor: "human:operator", revision: 2}
 ---
@@ -37,23 +37,38 @@ recorded approver and the check that the issuer is the caller.
 
 ## Outcome
 
-- Enum `ApproverRule [NamedPrincipal, HumanNotRequester, NotAuthor]`; `Grant.approver_rule` and
+- Enum `ApproverRule [NamedPrincipal, HumanNotRequester, NotAuthor]`; `Grant.approver_rule`,
   `Grant.named_approver: Optional<PrincipalId>`; `Grant.attribution` (the existing `Attribution`
   enum).
-- `Decision.approved_by_principal`.
-- `ApproveDecision` refuses an approver who is the requester under `HumanNotRequester`, or not the
-  named principal under `NamedPrincipal` (`ApproverNotPermitted`).
-- `GrantAuthority`, `RevokeGrant` and `GrantDelegation` refuse a grantor, revoker or delegator
-  other than the caller.
+- `ApproveDecision` takes `approver_principal: PrincipalId`, the person or delegate who approves;
+  `Decision.approved_by_principal` records it.
+- `ApproveDecision` refuses with `ApproverNotPermitted`:
+  - under `HumanNotRequester`, an `approver_principal` equal to the request's `requester_id`;
+  - under `NamedPrincipal`, an `approver_principal` other than `named_approver`;
+  - under `NotAuthor`, an `approver_principal` equal to the request's `author_id` (a new optional
+    field of the request, the author of the subject).
+- These guards compare an input with stored rows, not a caller attribute, so no ESS limit applies.
 
-Blocked in part by an ESS limit: a caller attribute in a related-row guard (the issuer check, G33;
-the block's note at `delegation.yaml:15-19` names ESS-COMMAND-003); routed to ESS by the owner's
+This story owns `story:governance-types` gap 1 (the approver as a principal with exclusions); that
+gap's acceptance moves here. Gap 2 (a grant names an issuer who holds the right to grant it) stays
+with `story:governance-types`.
+
+Not in this story: refusing a grantor, revoker or delegator other than the caller
+(`GrantAuthority`, `RevokeGrant`, `GrantDelegation`). It needs a caller attribute in a guard, which
+ESS refuses (ESS-COMMAND-003; the note at `delegation.yaml:15-19`); routed to ESS by the owner's
 operator.
 
 ## Acceptance
 
-- Scenario `requester-cannot-approve`: grant G with `HumanNotRequester`; a request by agent A
-  approved by A as Delegate: refused `ApproverNotPermitted`; approved by human H other than A:
-  `approved`, `approved_by_principal = H`.
-- Scenario `named-approver`: rule `NamedPrincipal` P; approval by human Q other than P: refused.
-- `ess specify validate --path blocks --strict-requires` and `task check:blocks` pass.
+1. Scenario `requester-cannot-approve`, step 1: grant G with `HumanNotRequester`; a request by
+   human H1 under G; `ApproveDecision` with approver `Human` and `approver_principal: H1`: refused
+   `ApproverNotPermitted`.
+2. Same scenario, step 2: `ApproveDecision` with approver `Human` and `approver_principal: H2`:
+   `approved`, and the decision's `approved_by_principal` is H2.
+3. Scenario `named-approver`, step 1: grant G with `NamedPrincipal` and `named_approver: P`;
+   `ApproveDecision` with `approver_principal: Q` (Q ≠ P): refused `ApproverNotPermitted`.
+4. Same scenario, step 2: `ApproveDecision` with `approver_principal: P`: `approved`,
+   `approved_by_principal` is P.
+5. Scenario `author-cannot-approve`: grant G with `NotAuthor`; a request whose `author_id` is H3;
+   `ApproveDecision` with `approver_principal: H3`: refused `ApproverNotPermitted`.
+6. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`).
