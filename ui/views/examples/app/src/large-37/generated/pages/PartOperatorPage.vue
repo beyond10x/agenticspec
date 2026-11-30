@@ -10,6 +10,7 @@ import AgenticChannelChannelEvents from '../widgets/AgenticChannelChannelEvents.
 import AgenticChannelChannelMessages from '../widgets/AgenticChannelChannelMessages.vue';
 import AgenticChannelChannelPosts from '../widgets/AgenticChannelChannelPosts.vue';
 import AgenticChannelChannels from '../widgets/AgenticChannelChannels.vue';
+import AgenticChannelControlActs from '../widgets/AgenticChannelControlActs.vue';
 import AgenticChannelEventPosts from '../widgets/AgenticChannelEventPosts.vue';
 import AgenticChannelMessages from '../widgets/AgenticChannelMessages.vue';
 import AgenticChannelPosts from '../widgets/AgenticChannelPosts.vue';
@@ -88,6 +89,9 @@ const shell = useShell();
           </KitPanel>
           <KitPanel name="channel_channels" title="Channels" collapsible>
             <AgenticChannelChannels :architecture="'large-37'" :channel="'level'" :part="'operator'" />
+          </KitPanel>
+          <KitPanel name="channel_control_acts" title="Control acts" collapsible>
+            <AgenticChannelControlActs :architecture="'large-37'" :channel="'level'" :part="'operator'" />
           </KitPanel>
           <KitPanel name="channel_event_posts" title="Published events" collapsible>
             <AgenticChannelEventPosts :architecture="'large-37'" :channel="'level'" :part="'operator'" />

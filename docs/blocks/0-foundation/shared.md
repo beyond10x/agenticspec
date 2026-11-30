@@ -66,6 +66,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-condition" />`Condition` | a record | `all` list of [Comparison](#type-comparison), `any` list of [Comparison](#type-comparison) |
 | <Anchor id="type-content" />`Content` | a record | `digest` string, `length` integer, `class` string |
 | <Anchor id="type-contractid" />`ContractId` | an identifier or value | `uuid` |
+| <Anchor id="type-controlactid" />`ControlActId` | an identifier or value | `uuid` |
 | <Anchor id="type-decider" />`Decider` | one of | `PermissionMode`, `Classifier`, `Hook`, `Rule`, `Delegate`, `Human`, `NotRecorded` |
 | <Anchor id="type-decisionid" />`DecisionId` | an identifier or value | `uuid` |
 | <Anchor id="type-decisionkindid" />`DecisionKindId` | an identifier or value | `uuid` |

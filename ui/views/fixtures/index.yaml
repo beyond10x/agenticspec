@@ -45,6 +45,7 @@ views:
   agentic.channel.ChannelMessages: agentic.channel.ChannelMessages.json
   agentic.channel.ChannelPosts: agentic.channel.ChannelPosts.json
   agentic.channel.Channels: agentic.channel.Channels.json
+  agentic.channel.ControlActs: agentic.channel.ControlActs.json
   agentic.channel.EventPosts: agentic.channel.EventPosts.json
   agentic.channel.Messages: agentic.channel.Messages.json
   agentic.channel.Posts: agentic.channel.Posts.json

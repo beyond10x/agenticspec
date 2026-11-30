@@ -68,6 +68,7 @@
       "agentic.channel.OpenSharedChannel",
       "agentic.channel.PostMessage",
       "agentic.channel.ReceiveEvent",
+      "agentic.channel.RecordControlAct",
       "agentic.channel.ResumeSubscription",
       "agentic.channel.SendMessage",
       "agentic.channel.Subscribe",
@@ -443,6 +444,7 @@
         "agentic.channel.PostMessage": "intent",
         "agentic.channel.PublishEvent": "intent",
         "agentic.channel.ReceiveEvent": "report",
+        "agentic.channel.RecordControlAct": "configuration",
         "agentic.channel.ResumeSubscription": "report",
         "agentic.channel.SendMessage": "intent",
         "agentic.channel.Subscribe": "intent",
@@ -452,6 +454,7 @@
       "events": [
         "agentic.channel.ChannelClosed",
         "agentic.channel.ChannelOpened",
+        "agentic.channel.ControlActRecorded",
         "agentic.channel.EventExpired",
         "agentic.channel.EventPublished",
         "agentic.channel.EventReceived",
@@ -473,6 +476,7 @@
         "agentic.channel.ChannelMessages",
         "agentic.channel.ChannelPosts",
         "agentic.channel.Channels",
+        "agentic.channel.ControlActs",
         "agentic.channel.EventPosts",
         "agentic.channel.Messages",
         "agentic.channel.Posts",
@@ -1630,5 +1634,5 @@
       "waiting_state": "agentic.workspace.Workspace.Ready"
     }
   ],
-  "sources_sha256": "7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f"
+  "sources_sha256": "b0788fcce940bb9aba542e8c900cf602e08156957b36e515755ab177cb5d2d81"
 }

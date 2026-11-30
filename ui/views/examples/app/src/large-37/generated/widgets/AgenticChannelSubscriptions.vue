@@ -20,6 +20,7 @@ const fields_rows: FieldDef[] = [
   { field: 'subscribed_at', label: 'Subscribed at', as: 'timestamp' },
   { field: 'relays_for', label: 'Relays for', as: 'text' },
   { field: 'last_beat_at', label: 'Last beat at', as: 'timestamp' },
+  { field: 'online_for_seconds', label: 'Online for seconds', as: 'number' },
   { field: 'cursor', label: 'Cursor', as: 'number' },
   { field: 'state', label: 'State', as: 'badge' },
 ];

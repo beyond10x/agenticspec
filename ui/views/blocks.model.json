@@ -1016,6 +1016,34 @@
         "display": "Receive an event"
       }
     },
+    "agentic.channel.RecordControlAct": {
+      "input": [
+        {
+          "name": "post_id"
+        },
+        {
+          "name": "party"
+        },
+        {
+          "name": "task_id"
+        },
+        {
+          "name": "run_id"
+        },
+        {
+          "name": "decision_id"
+        },
+        {
+          "name": "asked_question"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Record a control act"
+      }
+    },
     "agentic.channel.ResumeSubscription": {
       "input": [
         {
@@ -1088,6 +1116,9 @@
         },
         {
           "name": "relays_for"
+        },
+        {
+          "name": "online_for_seconds"
         }
       ],
       "naming": {
@@ -2586,6 +2617,9 @@
         },
         {
           "name": "run_id"
+        },
+        {
+          "name": "control_act_id"
         },
         {
           "name": "decision_kind"
@@ -4171,6 +4205,7 @@
     "agentic.authority.Grant": {},
     "agentic.authority.Reservation": {},
     "agentic.channel.Channel": {},
+    "agentic.channel.ControlAct": {},
     "agentic.channel.EventPost": {},
     "agentic.channel.Message": {},
     "agentic.channel.Post": {},
@@ -4631,6 +4666,13 @@
           "Control",
           "Screen",
           "Event"
+        ]
+      }
+    },
+    "agentic.channel.ControlAct.State": {
+      "body": {
+        "variants": [
+          "Recorded"
         ]
       }
     },
@@ -5957,6 +5999,9 @@
     },
     "agentic.channel.Channels": {
       "source": "agentic.channel.Channel"
+    },
+    "agentic.channel.ControlActs": {
+      "source": "agentic.channel.ControlAct"
     },
     "agentic.channel.EventPosts": {
       "source": "agentic.channel.EventPost"

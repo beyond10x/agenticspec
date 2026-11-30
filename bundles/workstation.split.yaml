@@ -120,7 +120,7 @@ architecture:
   sha256: sha256:9f48c790a19597559396e9cb96d13e753d6d7b427c48eaf6bd9a91cd49fdfe99
 nested: {}
 contract:
-  digest: sha256:b6e224327ecf4f12c426171bbae51fc7ec5aea72bfaba8be3f0c3c1117745af7
+  digest: sha256:b9f5df571b27bfc80fe9b6d7f12780daae749358a2a3f0a076d7ccc0b6020c0a
   document:
     architecture: workstation
     border:
@@ -191,6 +191,8 @@ contract:
       - kind: view
         name: agentic.channel.Channels
       - kind: view
+        name: agentic.channel.ControlActs
+      - kind: view
         name: agentic.channel.EventPosts
       - kind: view
         name: agentic.channel.Messages
@@ -260,6 +262,8 @@ contract:
         name: agentic.channel.ChannelClosed
       - kind: feed
         name: agentic.channel.ChannelOpened
+      - kind: feed
+        name: agentic.channel.ControlActRecorded
       - kind: feed
         name: agentic.channel.EventExpired
       - kind: feed
@@ -546,7 +550,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: 7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f
+    ports_digest: b0788fcce940bb9aba542e8c900cf602e08156957b36e515755ab177cb5d2d81
 binding:
   digest: sha256:60262f82a7224f467a6b7c470ce13662691942fc39e2e15bd26687777a76da51
   document:
@@ -1101,4 +1105,4 @@ runtimes:
   sha256:0000000000000000000000000000000000000000000000000000000000000001:
     image: registry.example/agenticspec-core@sha256:0000000000000000000000000000000000000000000000000000000000000001
     name: core
-digest: sha256:988d96a99edc095d8beb8101e21c391917d96260bb7365eaf04e95166ae72949
+digest: sha256:f75af751abf9864ee9a02b8566165b2907c6afb268a74bea82590459a3355a7d

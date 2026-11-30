@@ -70,6 +70,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_control_acts",
+                  "part": "chat",
+                  "row_actions": [],
+                  "title": "Control acts",
+                  "widget": "agentic.channel.ControlActs"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_event_posts",
                   "part": "chat",
                   "row_actions": [],
@@ -390,6 +400,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_control_acts",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Control acts",
+                  "widget": "agentic.channel.ControlActs"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_event_posts",
                   "part": "operator",
                   "row_actions": [],
@@ -520,6 +540,16 @@
                   "row_actions": [],
                   "title": "Channels",
                   "widget": "agentic.channel.Channels"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_control_acts",
+                  "part": "owner",
+                  "row_actions": [],
+                  "title": "Control acts",
+                  "widget": "agentic.channel.ControlActs"
                 },
                 {
                   "args": {

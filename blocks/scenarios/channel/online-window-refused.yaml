@@ -1,0 +1,33 @@
+# An online window below one second is refused before the channel is looked up, and the party is
+# not subscribed.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: online-window-refused
+summary: A subscription with an online window of 0 s is refused and records nothing.
+
+arrange:
+  - instance: q
+    entity: agentic.channel.Channel
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input: {kind: AgentMessage, distribution: Topic, ordered: true, may_lose: false}
+    outcome: opened
+    capture: {instance: q, event: agentic.channel.SharedChannelOpened, field: channel_id}
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input:
+      channel_id: {$instance: q}
+      party: 00000000-0000-4000-8000-0000000016a1
+      online_for_seconds: 0
+    outcome: online-window-not-positive
+    error:
+      name: agentic.channel.OnlineWindowNotPositive
+      fields: {online_for_seconds: 0}
+    no_events: [agentic.channel.Subscribed]

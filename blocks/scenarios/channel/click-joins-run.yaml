@@ -1,0 +1,231 @@
+# A click on a control page is recorded as a control act that names the post clicked, the party
+# that clicked and what the click produced. The runtime carries the click out first (here a run
+# was started for a task) and records the act afterwards with the ids it got back. An act that
+# produced nothing, one on a post that was never posted and one for a party other than the caller
+# are refused. A click that asked a question is recorded first, and the question names the act.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: click-joins-run
+summary: A control act joins a control post to the task, run, decision or question the click produced.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: run
+    entity: agentic.work.Run
+  - instance: q
+    entity: agentic.channel.Channel
+  - instance: p
+    entity: agentic.channel.Post
+  - instance: asking
+    entity: agentic.channel.ControlAct
+
+timeline:
+  - at: 2026-11-29T10:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e5a1, kind: Agent, name: coder, at: 2026-11-29T10:00:00Z}
+    outcome: registered
+  - at: 2026-11-29T10:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e5a2, principal_id: 00000000-0000-4000-8000-00000000e5a1, name: coder, at: 2026-11-29T10:00:01Z}
+    outcome: defined
+  - at: 2026-11-29T10:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e501
+      agent_id: 00000000-0000-4000-8000-00000000e5a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e5a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-29T10:00:02Z
+    outcome: published
+  - at: 2026-11-29T10:00:03Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c501
+      name: release-notes
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-11-29T10:00:03Z
+    outcome: published
+  - at: 2026-11-29T10:00:04Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000005c1
+      process_id: 00000000-0000-4000-8000-00000000c501
+      at: 2026-11-29T10:00:04Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+  - at: 2026-11-29T10:00:05Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d501
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e501
+      on_behalf_of: 00000000-0000-4000-8000-0000000005c1
+      at: 2026-11-29T10:00:05Z
+    outcome: offered
+  - at: 2026-11-29T10:00:06Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input: {assignment_id: 00000000-0000-4000-8000-00000000d501, at: 2026-11-29T10:00:06Z}
+    outcome: activated
+  - at: 2026-11-29T10:00:07Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d501
+      harness_session_id: 00000000-0000-4000-8000-00000000f501
+      at: 2026-11-29T10:00:07Z
+    outcome: started
+    capture: {instance: run, event: agentic.work.RunStarted, field: run_id}
+
+  - at: 2026-11-29T10:00:08Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input: {kind: AgentMessage, distribution: Queue, ordered: true, may_lose: false}
+    outcome: opened
+    capture: {instance: q, event: agentic.channel.SharedChannelOpened, field: channel_id}
+  - at: 2026-11-29T10:00:09Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input: {channel_id: {$instance: q}, party: 00000000-0000-4000-8000-0000000016a1}
+    outcome: subscribed
+  - at: 2026-11-29T10:00:10Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input:
+      channel_id: {$instance: q}
+      from: 00000000-0000-4000-8000-0000000016a1
+      act: Request
+      content: {digest: sha256-retry-page, length: 200, class: control}
+    outcome: posted
+    capture: {instance: p, event: agentic.channel.Posted, field: post_id}
+
+  - at: 2026-11-29T10:00:11Z
+    command: agentic.channel.RecordControlAct
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input:
+      post_id: {$instance: p}
+      party: 00000000-0000-4000-8000-0000000016a1
+      run_id: {$instance: run}
+      task_id: {$instance: task}
+      at: 2026-11-29T10:00:11Z
+    outcome: recorded
+    events:
+      - event: agentic.channel.ControlActRecorded
+        payload: {post_id: {$instance: p}, run_id: {$instance: run}}
+
+  - at: 2026-11-29T10:00:12Z
+    command: agentic.channel.RecordControlAct
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input:
+      post_id: {$instance: p}
+      party: 00000000-0000-4000-8000-0000000016a1
+      decision_id: 00000000-0000-4000-8000-0000000016d1
+      at: 2026-11-29T10:00:12Z
+    outcome: recorded
+
+  - at: 2026-11-29T10:00:13Z
+    command: agentic.channel.RecordControlAct
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input:
+      post_id: {$instance: p}
+      party: 00000000-0000-4000-8000-0000000016a1
+      at: 2026-11-29T10:00:13Z
+    outcome: produced-nothing
+    error:
+      name: agentic.channel.ControlActProducedNothing
+    no_events: [agentic.channel.ControlActRecorded]
+
+  - at: 2026-11-29T10:00:14Z
+    command: agentic.channel.RecordControlAct
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input:
+      post_id: 00000000-0000-4000-8000-0000000016ff
+      party: 00000000-0000-4000-8000-0000000016a1
+      run_id: {$instance: run}
+      at: 2026-11-29T10:00:14Z
+    outcome: unknown-post
+    error:
+      name: agentic.channel.UnknownPost
+      fields: {post_id: 00000000-0000-4000-8000-0000000016ff}
+    no_events: [agentic.channel.ControlActRecorded]
+
+  - at: 2026-11-29T10:00:15Z
+    command: agentic.channel.RecordControlAct
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input:
+      post_id: {$instance: p}
+      party: 00000000-0000-4000-8000-0000000016a2
+      run_id: {$instance: run}
+      at: 2026-11-29T10:00:15Z
+    outcome: party-not-the-caller
+    error:
+      name: agentic.channel.NotTheCaller
+    no_events: [agentic.channel.ControlActRecorded]
+
+  - at: 2026-11-29T10:00:16Z
+    command: agentic.channel.RecordControlAct
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input:
+      post_id: {$instance: p}
+      party: 00000000-0000-4000-8000-0000000016a1
+      asked_question: true
+      at: 2026-11-29T10:00:16Z
+    outcome: recorded
+    capture: {instance: asking, event: agentic.channel.ControlActRecorded, field: control_act_id}
+
+  - at: 2026-11-29T10:00:17Z
+    command: agentic.question.Ask
+    actor: agentic.question.Asker
+    caller: {party: 00000000-0000-4000-8000-0000000016a1}
+    input:
+      addressee: 00000000-0000-4000-8000-0000000016a2
+      kind: Choice
+      text: {digest: sha256-which-fix, length: 120, class: question}
+      options:
+        - {letter: A, label: retry, meaning: Choice}
+        - {letter: B, label: skip, meaning: Choice}
+      control_act_id: {$instance: asking}
+    outcome: asked
+    events:
+      - event: agentic.question.QuestionAsked
+        payload: {control_act_id: {$instance: asking}}
+
+assert:
+  - view: agentic.channel.ControlActs
+    contains:
+      post_id: {$instance: p}
+      run_id: {$instance: run}
+  - view: agentic.channel.ControlActs
+    contains:
+      post_id: {$instance: p}
+      task_id: {$instance: task}
+  - view: agentic.channel.ControlActs
+    contains:
+      post_id: {$instance: p}
+      decision_id: 00000000-0000-4000-8000-0000000016d1
+  - view: agentic.channel.ControlActs
+    contains:
+      control_act_id: {$instance: asking}
+      asked_question: true
+  - view: agentic.question.Questions
+    contains:
+      control_act_id: {$instance: asking}

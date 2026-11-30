@@ -26,6 +26,7 @@ What may happen. A grant lets a principal or an agent revision perform an action
 
 ## Used by
 
+- [channel](../7-collaboration/channel.md) · layer 7 · 5 references
 - [runtime](../8-place/runtime.md) · layer 8 · 5 references
 - [workspace](../8-place/workspace.md) · layer 8 · 5 references
 

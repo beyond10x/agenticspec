@@ -6,7 +6,7 @@ format: agenticspec-streams/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:7da775fc57ed0f5d44bbdee0a597f0a743d7f4ae755f23e7438729016cf2dc26
+  source_digest: sha256:84cf999b5d91db8aebc4a1f09e5c3542c6df0a104dc46f1955d404744deb09fb
 ingress:
   architecture: workstation-ingress
   audience: owner
@@ -29,6 +29,7 @@ streams:
     - agentic.agent.AgentRevisionUsed
     - agentic.channel.ChannelClosed
     - agentic.channel.ChannelOpened
+    - agentic.channel.ControlActRecorded
     - agentic.channel.EventExpired
     - agentic.channel.EventPublished
     - agentic.channel.EventReceived

@@ -28,6 +28,7 @@ What an agent is asked to do. A task states a goal for a principal and follows a
 
 ## Used by
 
+- [channel](../7-collaboration/channel.md) · layer 7 · 6 references
 - [derivation](../7-collaboration/derivation.md) · layer 7 · 6 references
 - [question](../7-collaboration/question.md) · layer 7 · 5 references
 - [trigger](../7-collaboration/trigger.md) · layer 7 · 6 references

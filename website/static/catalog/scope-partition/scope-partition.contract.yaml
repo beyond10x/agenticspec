@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: scope-partition
-ports_digest: 7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f
+ports_digest: b0788fcce940bb9aba542e8c900cf602e08156957b36e515755ab177cb5d2d81
 ports:
   - port: resource.claim
     part: builds
