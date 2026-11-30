@@ -25,7 +25,7 @@ The files an agent works on: a checkout, a scratch copy or a worktree, at a base
 
 ## Used by
 
-No block depends on this one.
+- [deployment](../9-composition/deployment.md) · layer 9 · 4 references
 
 ## Entities
 

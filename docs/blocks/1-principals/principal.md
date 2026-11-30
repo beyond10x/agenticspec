@@ -30,6 +30,7 @@ Who can want something and answer for it. A principal is a human, an organizatio
 - [work](../5-work/work.md) · layer 5 · 14 references
 - [authority](../6-governance/authority.md) · layer 6 · 19 references
 - [channel](../7-collaboration/channel.md) · layer 7 · 11 references
+- [deployment](../9-composition/deployment.md) · layer 9 · 4 references
 
 ## Entities
 

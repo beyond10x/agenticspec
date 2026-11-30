@@ -27,7 +27,7 @@ What wakes an agent or issues a command. A trigger names what it waits for (a po
 
 ## Used by
 
-No block depends on this one.
+- [deployment](../9-composition/deployment.md) · layer 9 · 4 references
 
 ## Entities
 

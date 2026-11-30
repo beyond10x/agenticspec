@@ -69,6 +69,11 @@ scenarios:
   - scenarios/deployment/promotion-keeps-revision-and-contract.yaml
   - scenarios/deployment/record-unit-replicas.yaml
   - scenarios/deployment/observe-unit-by-host.yaml
+  - scenarios/deployment/no-install-while-runs-open.yaml
+  - scenarios/deployment/drain-then-orphan.yaml
+  - scenarios/deployment/serial-key-waits.yaml
+  - scenarios/deployment/run-names-its-origin.yaml
+  - scenarios/deployment/keyless-run-starts.yaml
   - scenarios/question/answer-after-deadline.yaml
   - scenarios/question/unreadable-after-deadline.yaml
   - scenarios/question/withdraw-after-deadline.yaml

@@ -1248,6 +1248,21 @@
         },
         {
           "name": "task_id"
+        },
+        {
+          "name": "requested_by"
+        },
+        {
+          "name": "process_id"
+        },
+        {
+          "name": "workspace_id"
+        },
+        {
+          "name": "firing_id"
+        },
+        {
+          "name": "serial_key"
         }
       ],
       "naming": {
@@ -4470,7 +4485,7 @@
           },
           {
             "name": "Queued",
-            "summary": "Taken by its installation, not started."
+            "summary": "Taken by its installation, not started; a run whose serial key another run holds stays here (KeyHeld)."
           },
           {
             "name": "Running",
@@ -4488,7 +4503,8 @@
         "variants": [
           "Requested",
           "Replaced",
-          "RolledBack"
+          "RolledBack",
+          "Orphaned"
         ]
       }
     },
