@@ -1,0 +1,144 @@
+//! A model's `billing`: a call is priced per token only when its model is `metered`; a model on a
+//! subscription or with no billing adds no cost per token, and its tokens are still counted.
+
+use super::common::{PROFILE, yaml};
+use agenticspec_sim::{Experiment, run};
+use serde_json::{Value, json};
+
+const EXPERIMENT: &str = r#"
+format: agenticspec-experiment/1
+experiment: billing
+architecture: billing.yaml
+profile: billing-profile.yaml
+horizon: 4h
+seeds: 1
+seed: 5
+optimize: marked
+search:
+  mode: exhaustive
+  limit: 1
+  weights: { tasks_done: 1, cost_usd: -0.01 }
+"#;
+
+/// One worker kind that reaches a metered model and a model on a subscription.
+const TWO_MODELS: &str = r#"
+format: agenticspec-architecture/1
+architecture: billing
+parts:
+  owner:  { block: principal, kind: human }
+  worker: { block: agent, count: 2 }
+  big:    { block: model, route: frontier, billing: metered }
+  small:  { block: model, route: fast, billing: subscription }
+links:
+  - { from: owner,  to: worker, carries: prompt }
+  - { from: worker, to: big,    carries: model_call }
+  - { from: worker, to: small,  carries: model_call }
+"#;
+
+const CLASSES: [&str; 4] = ["input", "cache_read", "cache_write", "output"];
+
+fn base(arch: &Value) -> Value {
+    let mut profile = yaml(PROFILE);
+    profile["prices"]["fast"] = json!({ "input": 1.0, "cache_read": 0.1, "cache_write": 1.25, "output": 5.0, "per": "1M_tokens_usd" });
+    let e = Experiment::from_docs(yaml(EXPERIMENT), arch.clone(), profile).unwrap();
+    run(&e, 1).unwrap()["baseline"].clone()
+}
+
+fn kpi(b: &Value, name: &str) -> f64 {
+    b["kpis"][name]["value"]
+        .as_f64()
+        .unwrap_or_else(|| panic!("KPI {name} missing"))
+}
+
+fn part(b: &Value, part: &str, name: &str) -> f64 {
+    b["per_part"][part][name]["value"]
+        .as_f64()
+        .unwrap_or_else(|| panic!("{part}.{name} missing in {}", b["per_part"][part]))
+}
+
+fn tokens(b: &Value, model: &str) -> f64 {
+    CLASSES
+        .iter()
+        .map(|c| part(b, model, &format!("tokens_{c}")))
+        .sum()
+}
+
+#[test]
+fn only_a_metered_model_is_priced_per_token() {
+    let b = base(&yaml(TWO_MODELS));
+    assert!(
+        part(&b, "small", "calls") > 0.0,
+        "the subscription model is called"
+    );
+    assert!(tokens(&b, "small") > 0.0, "its tokens are counted");
+    assert_eq!(
+        part(&b, "small", "cost_usd"),
+        0.0,
+        "and cost nothing per token"
+    );
+    let want: f64 = CLASSES
+        .iter()
+        .zip([5.0, 0.5, 6.25, 25.0])
+        .map(|(c, p)| part(&b, "big", &format!("tokens_{c}")) * p / 1e6)
+        .sum();
+    let big = part(&b, "big", "cost_usd");
+    assert!(want > 0.0);
+    assert!((big - want).abs() < 1e-9 * want, "big: {big} vs {want}");
+    // The cost of the run is the metered model's tokens and the agents' time, nothing more.
+    let calls = kpi(&b, "cost_usd") - kpi(&b, "agent_time_cost_usd");
+    assert!((calls - big).abs() < 1e-9 * big, "calls: {calls} vs {big}");
+    assert!((part(&b, "worker", "cost_usd") - big).abs() < 1e-9 * big);
+    // Every token is counted, the unpriced ones too.
+    for c in CLASSES {
+        let name = format!("tokens_{c}");
+        assert_eq!(
+            kpi(&b, &name),
+            part(&b, "big", &name) + part(&b, "small", &name),
+            "{name}"
+        );
+    }
+    // The result names each model's billing beside its cost.
+    assert_eq!(b["per_part"]["big"]["billing"], json!("metered"));
+    assert_eq!(b["per_part"]["small"]["billing"], json!("subscription"));
+
+    // `none` adds no cost per token either.
+    let mut none = yaml(TWO_MODELS);
+    none["parts"]["small"]["billing"] = json!("none");
+    let n = base(&none);
+    assert!(tokens(&n, "small") > 0.0);
+    assert_eq!(part(&n, "small", "cost_usd"), 0.0);
+    assert_eq!(n["per_part"]["small"]["billing"], json!("none"));
+}
+
+#[test]
+fn a_model_without_billing_is_metered_and_the_result_names_no_billing() {
+    let mut metered = yaml(TWO_MODELS);
+    metered["parts"]["small"]["billing"] = json!("metered");
+    let mut unset = metered.clone();
+    for m in ["big", "small"] {
+        unset["parts"][m].as_object_mut().unwrap().remove("billing");
+    }
+    let (m, u) = (base(&metered), base(&unset));
+    assert!(
+        part(&u, "small", "cost_usd") > 0.0,
+        "the default is metered"
+    );
+    assert_eq!(m["kpis"], u["kpis"]);
+    for p in ["big", "small"] {
+        assert_eq!(m["per_part"][p]["billing"], json!("metered"));
+        assert!(
+            u["per_part"][p].get("billing").is_none(),
+            "{}",
+            u["per_part"][p]
+        );
+        let mut named = m["per_part"][p].clone();
+        named.as_object_mut().unwrap().remove("billing");
+        assert_eq!(named, u["per_part"][p], "{p}");
+    }
+    // One model that names its billing names the billing of every model.
+    let mut one = unset.clone();
+    one["parts"]["small"]["billing"] = json!("subscription");
+    let o = base(&one);
+    assert_eq!(o["per_part"]["big"]["billing"], json!("metered"));
+    assert_eq!(o["per_part"]["small"]["billing"], json!("subscription"));
+}

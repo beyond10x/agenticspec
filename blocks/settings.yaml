@@ -84,6 +84,7 @@ blocks:
     settings:
       - {name: kind, type: enum, enum: agentic.channel.ChannelKind, narrows: all, summary: "What the channel carries."}
       - {name: distribution, type: enum, enum: agentic.channel.Distribution, default: direct, narrows: all, summary: "Who receives a message; on a topic, queue or board a trigger can listen."}
+      - {name: delivery_delay, type: duration, min: 0, default: 0s, summary: "On an event channel: the time from an event a part emits onto it to its delivery to each on_event trigger whose source is the channel."}
 
   - kind: workspace
     domain: agentic.workspace
@@ -123,7 +124,7 @@ blocks:
       - {name: schedule, type: part, narrows: [trigger.firing], summary: "The schedule part an on_schedule trigger fires on."}
       - {name: channel, type: part, narrows: [trigger.firing], summary: "The channel part an on_message trigger listens on."}
       - {name: event_name, type: string, narrows: [trigger.firing], summary: "The full name of the event an on_event trigger fires on."}
-      - {name: source, type: part, narrows: [trigger.firing], summary: "The part whose events fire an on_event trigger."}
+      - {name: source, type: part, narrows: [trigger.firing], summary: "The part whose events fire an on_event trigger, or an event bus: then the events of every part that emits onto it."}
       - {name: policy, type: enum, enum: agentic.trigger.ConcurrencyPolicy, default: skip, narrows: [trigger.firing], summary: "What a firing does while a run it started is still going."}
       - {name: max_parallel, type: integer, default: 1, narrows: [trigger.firing], summary: "How many runs may go at once under the parallel policy."}
       - {name: takes, type: enum, values: [all], summary: "`all`: one run takes every waiting task, not one."}

@@ -247,6 +247,8 @@ pub struct Model {
     principals: Vec<Principal>,
     delegates: Vec<Delegate>,
     models: Vec<String>,
+    /// The `billing` of each model, in the order of `models`; `None` where the part sets none.
+    billing: Vec<Option<&'static str>>,
     channels: Vec<String>,
     /// The distribution of each channel, in the order of `channels`.
     distribution: Vec<Distribution>,
@@ -305,9 +307,9 @@ fn number_or(v: &Value, default: f64) -> f64 {
 /// The settings the simulator reads from a part, per block. Every read of a part's setting in
 /// this module and its submodules goes through [`setting`], which asserts in a debug build that
 /// the part's block is listed here with the key; a test holds this list against the settings
-/// table (`blocks/settings.yaml`) and the sources against [`setting`]. Two reads go through
-/// `check` and are listed by hand: an agent's `role` (`check::is_reviewer`) and a channel's
-/// `distribution` (`check::distribution`).
+/// table (`blocks/settings.yaml`) and the sources against [`setting`]. Three reads go through
+/// `check` and are listed by hand: an agent's `role` (`check::is_reviewer`), a channel's
+/// `distribution` (`check::distribution`) and a channel's `kind` (`check::is_bus`).
 pub const PART_READS: &[(&str, &[&str])] = &[
     (
         "agent",
@@ -329,8 +331,8 @@ pub const PART_READS: &[(&str, &[&str])] = &[
     ("principal", &["kind"]),
     ("gateway", &["rate_limit_per_minute"]),
     ("pool", &["capacity", "job_limit"]),
-    ("model", &["route"]),
-    ("channel", &["distribution"]),
+    ("model", &["route", "billing"]),
+    ("channel", &["distribution", "kind", "delivery_delay"]),
     (
         "trigger",
         &[
@@ -347,6 +349,12 @@ pub const PART_READS: &[(&str, &[&str])] = &[
     ),
     ("schedule", &["every", "next_fire_at"]),
 ];
+
+/// The values of a model part's `billing`; only a `metered` model is priced per token.
+const BILLING: &[&str] = &["subscription", METERED, "none"];
+
+/// The `billing` of a model part that sets none.
+const METERED: &str = "metered";
 
 /// The keys [`PART_READS`] lists for `block`.
 pub fn part_reads(block: &str) -> &'static [&'static str] {
@@ -494,6 +502,22 @@ impl Model {
             });
         }
         let models = index_by_block(arch, "model");
+        let billing: Vec<Option<&'static str>> = models
+            .iter()
+            .map(|m| match crate::check::value(setting(part(m), "billing")) {
+                Value::Null => Ok(None),
+                v => BILLING
+                    .iter()
+                    .find(|b| v.as_str() == Some(**b))
+                    .map(|b| Some(*b))
+                    .ok_or_else(|| {
+                        format!(
+                            "model part `{m}`: billing {v}: expected one of {}",
+                            BILLING.join(", ")
+                        )
+                    }),
+            })
+            .collect::<Result<_, String>>()?;
         let channels = index_by_block(arch, "channel");
         let question_link = |from: &str| {
             links.iter().find(|l| {
@@ -571,7 +595,7 @@ impl Model {
                 let route = setting(part(&models[m]), "route")
                     .as_str()
                     .ok_or_else(|| format!("model part `{}` names no route", models[m]))?;
-                let price = profile.prices.get(route).copied().ok_or_else(|| {
+                let mut price = profile.prices.get(route).copied().ok_or_else(|| {
                     let priced: Vec<&str> = profile.prices.keys().map(String::as_str).collect();
                     format!(
                         "part `{}`: route `{route}` has no price in the profile (priced: {})",
@@ -579,6 +603,10 @@ impl Model {
                         priced.join(", ")
                     )
                 })?;
+                // A model on a subscription or with billing `none` costs nothing per token.
+                if billing[m].unwrap_or(METERED) != METERED {
+                    price = [0.0; 4];
+                }
                 let gateway = path
                     .iter()
                     .filter_map(|r| position(&gateway_names, r))
@@ -776,6 +804,7 @@ impl Model {
             principals,
             delegates,
             models,
+            billing,
             channels,
             distribution,
             schedules,
@@ -796,6 +825,19 @@ impl Model {
             corpus: profile.corpus.clone(),
             script: None,
         })
+    }
+
+    /// The `billing` of each model part, `metered` where it sets none, when at least one model part
+    /// sets it; empty when none does, so the result of such an architecture names no billing.
+    pub fn billing(&self) -> BTreeMap<String, &'static str> {
+        if self.billing.iter().all(Option::is_none) {
+            return BTreeMap::new();
+        }
+        self.models
+            .iter()
+            .zip(&self.billing)
+            .map(|(m, b)| (m.clone(), b.unwrap_or(METERED)))
+            .collect()
     }
 
     /// The model run by `script` instead of the profile's load: only its arrivals make tasks,
@@ -1007,6 +1049,10 @@ struct Task {
 #[derive(Default, Clone)]
 struct KindAcc {
     started: f64,
+    /// Of `started`, for a kind both woken and handed tasks: the tasks a firing started.
+    started_woken: f64,
+    /// Of `started`, for a kind both woken and handed tasks: the tasks handed to it.
+    started_handed: f64,
     claimed: f64,
     done: f64,
     correct: f64,
@@ -1103,8 +1149,8 @@ struct Sim<'a> {
     backlog: VecDeque<usize>,
     /// Tasks a reviewer sent back, by the worker kind that takes them before other work.
     returned: Vec<VecDeque<usize>>,
-    /// Tasks handed to a worker kind over an `order` link.
-    handed: Vec<VecDeque<usize>>,
+    /// Tasks handed to a worker kind over an `order` or `run` link, each with when it was handed.
+    handed: Vec<VecDeque<(usize, f64)>>,
     /// Untaken posts of each queue or board channel.
     posts: Vec<VecDeque<usize>>,
     posted: Vec<f64>,
@@ -1213,8 +1259,8 @@ impl<'a> Sim<'a> {
         }
         let m = self.m;
         for &tr in &m.on_event {
-            if m.triggers[tr].fires_on(kind, part) {
-                self.at(t, Ev::Fire(tr));
+            if let Some(delay) = m.triggers[tr].fires_on(kind, part) {
+                self.at(t + delay, Ev::Fire(tr));
             }
         }
     }
@@ -1398,7 +1444,20 @@ impl<'a> Sim<'a> {
                     self.take_firing(i, k, now);
                     continue;
                 }
-                Input::Handed => self.handed[k].pop_front(),
+                Input::Handed => self.handed[k].pop_front().map(|(id, _)| id),
+                Input::WokenAndHanded => {
+                    let handed = self.handed[k].front().map(|(_, at)| *at);
+                    let fired = self.oldest_firing(k).map(|(fired, _)| fired);
+                    match (handed, fired) {
+                        (Some(at), f) if f.is_none_or(|f| at < f) => {
+                            self.handed[k].pop_front().map(|(id, _)| id)
+                        }
+                        _ => {
+                            self.take_firing(i, k, now);
+                            continue;
+                        }
+                    }
+                }
                 Input::Backlog if w.partition && self.m.partition == Some(k) => {
                     self.insts[i].own.pop_front()
                 }
@@ -1505,6 +1564,14 @@ impl<'a> Sim<'a> {
             self.count_step(kind, prev, pass);
         }
         self.kinds[kind].started += 1.0;
+        if w.input == Input::WokenAndHanded {
+            // A firing's run holds the copy while it works the task; a handed task has no run.
+            if self.insts[i].run.is_some() {
+                self.kinds[kind].started_woken += 1.0;
+            } else {
+                self.kinds[kind].started_handed += 1.0;
+            }
+        }
         self.insts[i].steps = steps;
         self.insts[i].at = 0;
         self.rec_task(
@@ -1743,7 +1810,7 @@ impl<'a> Sim<'a> {
         match self.m.workers[self.tasks[id].kind].output {
             Output::Ship => self.ship(id, now),
             Output::Hand(k) => {
-                self.handed[k].push_back(id);
+                self.handed[k].push_back((id, now));
                 self.rec_task(
                     now,
                     &self.m.workers[k].exec.part,
@@ -2292,7 +2359,7 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
     let waiting: Vec<usize> = s
         .backlog
         .iter()
-        .chain(s.handed.iter().flatten())
+        .chain(s.handed.iter().flatten().map(|(id, _)| id))
         .chain(s.posts.iter().flatten())
         .chain(s.insts.iter().flat_map(|x| x.own.iter()))
         .copied()
@@ -2338,6 +2405,10 @@ fn finish(s: Sim<'_>) -> RunOut {
         let time = w.exec.count as f64 * h;
         instances += w.exec.count as f64;
         put(part, "tasks_started", k.started);
+        if w.input == Input::WokenAndHanded {
+            put(part, "tasks_started_woken", k.started_woken);
+            put(part, "tasks_started_handed", k.started_handed);
+        }
         put(part, "tasks_claimed_done", k.claimed);
         put(part, "tasks_done", k.done);
         put(part, "tasks_correct", k.correct);

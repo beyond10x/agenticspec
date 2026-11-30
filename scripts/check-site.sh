@@ -48,7 +48,14 @@ if [ "$site_pw" != "$app_pw" ]; then
 fi
 
 cd website
-[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --no-audit --no-fund --loglevel=error
+# node_modules is current when it was installed from this package-lock.json: its digest is kept in
+# node_modules/.lock.sha256. A digest, not a file time: the forge restores node_modules from its
+# cache with the times of the run that saved it, older than the checkout's package-lock.json.
+lock=$(sha256sum < package-lock.json | cut -d' ' -f1)
+if [ "$(cat node_modules/.lock.sha256 2>/dev/null)" != "$lock" ]; then
+  npm ci --no-audit --no-fund --loglevel=error
+  echo "$lock" > node_modules/.lock.sha256
+fi
 if [ "$build" != no ]; then
   echo "check-site: building the site: $build"
   started=$(date +%s)

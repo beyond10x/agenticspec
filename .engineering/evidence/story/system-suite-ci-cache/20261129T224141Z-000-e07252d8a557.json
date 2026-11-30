@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-29T22:41:41Z",
+  "actor": "human:operator",
+  "artifact": "story:system-suite-ci-cache",
+  "kind": "story",
+  "revision": 4,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "Repository gate rerun on main 658f9d7: both suites from the cache, no synthesis, check:fields 116 s, gate 13m35s",
+    "reference": "https://github.com/beyond10x/agenticspec/actions/runs/46315498387/job/141518097293"
+  }
+}

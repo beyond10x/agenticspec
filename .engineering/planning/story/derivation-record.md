@@ -1,0 +1,33 @@
+---
+format: aep.planning-md/3
+id: story:derivation-record
+kind: story
+status: proposed
+title: A block records what a draft or run was derived from, and marks it when that changes
+relations:
+- decomposes: epic:building-blocks
+scope:
+- confidence: cited
+  path: blocks
+- confidence: cited
+  path: docs/blocks
+revision: 4
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T22:53:01Z", actor: "human:operator", revision: 2}
+---
+## Problem
+
+R130 (an adopter designing an architecture on main 658f9d7): no entity of the blocks holds a
+derivation, a decision from which drafts and runs follow. When the decision is changed, nothing
+marks what followed from it, so a draft written under the old answer stays as it is.
+
+## Outcome
+
+A block records a derivation: the decision (or other input) a draft, a run or another derivation
+was made from. Changing the decision marks every artifact derived from it, directly or through
+other derivations, for revision; a scenario shows the mark reaching the second step.
+
+## Acceptance
+
+`ess specify validate` and `task check:blocks` pass; authored scenarios show a draft derived from a
+decision, the decision changed, and the draft and a run derived from it marked for revision.

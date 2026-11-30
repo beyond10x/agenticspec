@@ -795,12 +795,16 @@ Its behaviour is the profile role its `role` names (`coding` when it names none)
 `answer_seconds` of its own role, whatever the part is called. An agent that acts for a principal passes questions that need the owner on to it.\n\
 - **Models.** Each model call goes to one of the model parts the agent, runtime or process part reaches over `model_call` links, drawn by the part's \
 `model_share` (a share per model part; equal shares when it gives none), and is priced by that model's `route` in the profile. \
-A route the profile does not price is refused, by name.\n\
+A route the profile does not price is refused, by name. Only a model whose `billing` is `metered`, the default, is priced per \
+token; a call to a model on a `subscription` or with `none` costs nothing per token and its tokens are still counted. When a \
+model part sets `billing`, the result names the billing of every model part beside its cost.\n\
 - **Runtimes.** A runtime part that is given runs (a `run` or `order` link, or a trigger) executes them with the profile role \
 its `role` names: `task_turns` steps a run, each lasting `turn_seconds`, each a model call when the runtime reaches a model. \
 A `question` link to a principal adds person steps, answered with the principal's delay. A runtime is not charged as a live agent.\n\
 - **Triggers.** A trigger fires on its schedule, on a post to a shared channel, or on an event of the simulation: {}. \
-An `on_event` trigger fires on that event at any part, or only at the part its `source` names; it may wake an agent or a runtime.\n",
+An `on_event` trigger fires on that event at any part, or only at the part its `source` names; \
+when its `source` is an event bus, on that event at every part that emits onto the bus, after the bus's `delivery_delay` (default 0). \
+It may wake an agent or a runtime.\n",
         events.join(", ")
     );
     s.push('\n');
@@ -890,7 +894,7 @@ A link `carries: record` to a store is a write, `carries: read` a read. A part o
 | `semantic_store_without_model` | a semantic store with `vectors: made` that reaches no model part over `model_call` links |
 | `external_store_not_in_egress` | an external store that a part links to, when the `egress` of that part's sandbox (the sandbox part `per` it) does not name the store; it names the sandbox and the store |
 
-The simulator does not model store parts or event buses yet: a write, a read and a delivery cost no time and no money in a run.
+The simulator delivers an event a part emits onto a bus to every `on_event` trigger whose `source` is the bus, after the bus's `delivery_delay` (a duration, 0 by default). It does not model store parts yet, nor the loss of an event or a queue's single taker: a write and a read cost no time and no money in a run.
 "#;
 
 /// The section of the index on nested architectures.

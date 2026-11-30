@@ -39,8 +39,11 @@ pub(super) enum Input {
     Backlog,
     /// Only the runs its triggers start.
     Woken,
-    /// The tasks another kind hands it over an `order` link.
+    /// The tasks another kind hands it over an `order` or `run` link.
     Handed,
+    /// Both: the runs its triggers start and the tasks another kind hands it, whichever has
+    /// waited longest first.
+    WokenAndHanded,
 }
 
 /// Where a task goes when a worker kind is done with it.
@@ -91,16 +94,52 @@ pub(super) struct Trigger {
     pub(super) wakes: Vec<usize>,
     /// For an `on_event` trigger, the part whose events alone fire it (`source`).
     pub(super) on: Option<String>,
+    /// For an `on_event` trigger whose `source` is an event bus: the bus.
+    pub(super) bus: Option<Bus>,
+}
+
+/// An event bus an `on_event` trigger listens on: a channel part of kind `event`.
+#[derive(Debug, Clone)]
+pub(super) struct Bus {
+    /// The parts that emit onto it: the sources of the links `carries: event` to it.
+    pub(super) emitters: Vec<String>,
+    /// The time from an event's emit to its delivery (`delivery_delay`).
+    pub(super) delay: f64,
 }
 
 impl Trigger {
-    /// Whether an event of timeline kind `kind` at part `part` fires this trigger.
-    pub(super) fn fires_on(&self, kind: &str, part: &str) -> bool {
-        match self.source {
-            Source::Event(e) => e == kind && self.on.as_deref().is_none_or(|on| on == part),
-            _ => false,
+    /// When an event of timeline kind `kind` at part `part` fires this trigger: after the delay
+    /// of the bus it is delivered over, 0 without a bus; `None` when it does not fire it.
+    pub(super) fn fires_on(&self, kind: &str, part: &str) -> Option<f64> {
+        match (self.source, &self.bus) {
+            (Source::Event(e), _) if e != kind => None,
+            (Source::Event(_), Some(b)) => b.emitters.iter().any(|p| p == part).then_some(b.delay),
+            (Source::Event(_), None) => self
+                .on
+                .as_deref()
+                .is_none_or(|on| on == part)
+                .then_some(0.0),
+            _ => None,
         }
     }
+}
+
+/// Bus part `name`: the parts that emit onto it and its delivery delay.
+fn bus_of(arch: &Value, name: &str) -> Bus {
+    let mut emitters: Vec<String> = Vec::new();
+    for l in links(arch).filter(|l| l["to"] == name && l["carries"] == "event") {
+        if let Some(from) = l["from"].as_str()
+            && !emitters.iter().any(|e| e == from)
+        {
+            emitters.push(from.to_string());
+        }
+    }
+    let delay = parts(arch)
+        .find(|(n, _)| *n == name)
+        .and_then(|(_, b)| num(super::setting(b, "delivery_delay")))
+        .unwrap_or(0.0)
+        .max(0.0);
+    Bus { emitters, delay }
 }
 
 /// A firing waiting for a free copy or for a run to end: when it fired, the topic copy it
@@ -257,6 +296,10 @@ pub(super) fn wire(
                 .max(1.0) as usize,
             _ => 1,
         };
+        let on = super::setting(p, "source").as_str();
+        let bus = on
+            .filter(|b| check::is_bus(arch, b))
+            .map(|b| bus_of(arch, b));
         triggers.push(Trigger {
             part: name.clone(),
             source,
@@ -265,7 +308,8 @@ pub(super) fn wire(
             template: !super::setting(p, "task_template").is_null(),
             takes_all: super::setting(p, "takes") == "all",
             wakes: Vec::new(),
-            on: super::setting(p, "source").as_str().map(str::to_string),
+            on: on.map(str::to_string),
+            bus,
         });
     }
     for l in links(arch).filter(|l| l["carries"] == "trigger") {
@@ -289,6 +333,7 @@ pub(super) fn wire(
                         takes_all: false,
                         wakes: Vec::new(),
                         on: None,
+                        bus: None,
                     });
                     triggers.len() - 1
                 }
@@ -322,13 +367,10 @@ pub(super) fn wire(
     }
     for k in 0..workers.len() {
         if let Output::Hand(k2) = workers[k].output {
-            if workers[k2].input == Input::Woken {
-                return Err(format!(
-                    "part `{}` is woken by a trigger, so the order or run link from `{}` cannot hand it tasks",
-                    names[k2], names[k]
-                ));
-            }
-            workers[k2].input = Input::Handed;
+            workers[k2].input = match workers[k2].input {
+                Input::Woken | Input::WokenAndHanded => Input::WokenAndHanded,
+                Input::Backlog | Input::Handed => Input::Handed,
+            };
             workers[k].orchestrates = workers[k2].coordination == Coordination::Orchestrator;
         }
     }
@@ -552,10 +594,15 @@ impl Sim<'_> {
     /// Starts the trigger's waiting firings on idle copies of the kinds it wakes.
     fn dispatch_firings(&mut self, tr: usize, now: f64) {
         let m = self.m;
-        while !self.trig[tr].waiting.is_empty() {
+        while let Some(&(fired, _, _)) = self.trig[tr].waiting.front() {
+            // A copy of a kind that is also handed tasks takes an older handed task first.
             let free = m.triggers[tr]
                 .wakes
                 .iter()
+                .filter(|k| {
+                    m.workers[**k].input != Input::WokenAndHanded
+                        || self.handed[**k].front().is_none_or(|(_, at)| *at >= fired)
+                })
                 .flat_map(|k| self.copies[*k].iter().copied())
                 .find(|i| self.idle(*i, now));
             let Some(i) = free else { break };
@@ -564,8 +611,9 @@ impl Sim<'_> {
         }
     }
 
-    /// An idle copy of a woken kind starts the firing that has waited longest.
-    pub(super) fn take_firing(&mut self, i: usize, k: usize, now: f64) {
+    /// When the firing that has waited longest for a copy of worker kind `k` fired, and its
+    /// trigger.
+    pub(super) fn oldest_firing(&self, k: usize) -> Option<(f64, usize)> {
         let mut best: Option<(f64, usize)> = None;
         for &tr in &self.m.workers[k].triggers {
             if let Some(&(fired, _, _)) = self.trig[tr].waiting.front()
@@ -574,7 +622,12 @@ impl Sim<'_> {
                 best = Some((fired, tr));
             }
         }
-        if let Some((_, tr)) = best {
+        best
+    }
+
+    /// An idle copy of a woken kind starts the firing that has waited longest.
+    pub(super) fn take_firing(&mut self, i: usize, k: usize, now: f64) {
+        if let Some((_, tr)) = self.oldest_firing(k) {
             let waiting = self.trig[tr].waiting.pop_front().expect("not empty");
             self.start_run(i, tr, waiting, now);
         }
