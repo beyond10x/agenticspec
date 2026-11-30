@@ -1,0 +1,54 @@
+# A budget counts model calls: a route may make 2 calls a day. The meter reports one call; a report
+# of 3 calls passes the limit and is refused, and the budget keeps the one call it had recorded.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: model-call-budget
+summary: A budget of model calls refuses a call over its limit and keeps what it had recorded.
+
+arrange:
+  - instance: calls
+    entity: agentic.authority.Budget
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.authority.OpenBudget
+    actor: agentic.authority.Steward
+    input:
+      owner_kind: Route
+      owner_id: 00000000-0000-4000-8000-00000000b301
+      resource: ModelCalls
+      window: Day
+      limit: 2
+      at: 2026-11-28T09:00:00Z
+    outcome: opened
+    capture: {instance: calls, event: agentic.authority.BudgetOpened, field: budget_id}
+
+  - at: 2026-11-28T09:00:01Z
+    command: agentic.authority.RecordSpend
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: calls}
+      spent_total: 1
+      at: 2026-11-28T09:00:01Z
+    outcome: recorded
+
+  - at: 2026-11-28T09:00:02Z
+    command: agentic.authority.RecordSpend
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: calls}
+      spent_total: 3
+      at: 2026-11-28T09:00:02Z
+    outcome: over-limit
+    error:
+      name: agentic.authority.OverLimit
+    no_events: [agentic.authority.SpendRecorded]
+
+assert:
+  - view: agentic.authority.Budgets
+    contains:
+      budget_id: {$instance: calls}
+      resource: ModelCalls
+      limit: 2
+      spent: 1
+      state: Open

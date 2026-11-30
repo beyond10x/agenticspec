@@ -1,0 +1,181 @@
+# The rest of the lifecycle of an instance, which synthesis reaches no longer once StartInstance
+# has its join (see `joined` in blocks/8-place/runtime.yaml). An instance fails while Pending, and a
+# Failed instance refuses every report and a stop. The next instance is stopped while Pending, the
+# one after it is stopped while Running, and the last fails while Running.
+type: ess-scenario/7
+domain: agentic.runtime
+scenario: instance-fails-and-stops
+summary: An instance fails from Pending and from Running and is stopped from Pending and from Running; a Failed instance refuses every report and a stop.
+
+arrange:
+  - instance: sandbox
+    entity: agentic.sandbox.Sandbox
+  - instance: runtime
+    entity: agentic.runtime.Runtime
+  - instance: workload
+    entity: agentic.runtime.Workload
+  - instance: failed
+    entity: agentic.runtime.Instance
+  - instance: stopped-pending
+    entity: agentic.runtime.Instance
+  - instance: stopped-running
+    entity: agentic.runtime.Instance
+  - instance: failed-running
+    entity: agentic.runtime.Instance
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.sandbox.DefineSandbox
+    actor: agentic.sandbox.Operator
+    input: {isolation: Container, writable_paths: [], egress: [], secret_grants: []}
+    outcome: defined
+    capture: {instance: sandbox, event: agentic.sandbox.SandboxDefined, field: sandbox_id}
+
+  - at: 2026-11-28T09:00:01Z
+    command: agentic.runtime.RegisterRuntime
+    actor: agentic.runtime.Operator
+    input: {name: services, kinds: [Service], min_isolation: Container}
+    outcome: registered
+    capture: {instance: runtime, event: agentic.runtime.RuntimeRegistered, field: runtime_id}
+
+  - at: 2026-11-28T09:00:02Z
+    command: agentic.runtime.DefineWorkload
+    actor: agentic.runtime.Operator
+    input:
+      runtime_id: {$instance: runtime}
+      kind: Service
+      package: sha256-web-service
+      shape: {cpu_millis: 500, memory_mib: 256}
+      sandbox_id: {$instance: sandbox}
+    outcome: defined
+    capture: {instance: workload, event: agentic.runtime.WorkloadDefined, field: workload_id}
+
+  - at: 2026-11-28T09:00:03Z
+    command: agentic.runtime.StartInstance
+    actor: agentic.runtime.Operator
+    input: {workload_id: {$instance: workload}}
+    outcome: started
+    capture: {instance: failed, event: agentic.runtime.InstanceStarted, field: instance_id}
+
+  - at: 2026-11-28T09:00:04Z
+    command: agentic.runtime.ReportFailed
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: failed}, reason: image not found}
+    outcome: failed
+    events:
+      - event: agentic.runtime.InstanceFailed
+        payload: {instance_id: {$instance: failed}, reason: image not found}
+
+  - at: 2026-11-28T09:00:05Z
+    command: agentic.runtime.ReportExited
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: failed}, exit_code: 1}
+    outcome: wrong-state
+    error:
+      name: agentic.runtime.InstanceStateConflict
+    no_events: [agentic.runtime.InstanceExited]
+
+  - at: 2026-11-28T09:00:06Z
+    command: agentic.runtime.ReportFailed
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: failed}, reason: again}
+    outcome: wrong-state
+    error:
+      name: agentic.runtime.InstanceStateConflict
+    no_events: [agentic.runtime.InstanceFailed]
+
+  - at: 2026-11-28T09:00:07Z
+    command: agentic.runtime.ReportRunning
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: failed}}
+    outcome: wrong-state
+    error:
+      name: agentic.runtime.InstanceStateConflict
+    no_events: [agentic.runtime.InstanceRunning]
+
+  - at: 2026-11-28T09:00:08Z
+    command: agentic.runtime.StopInstance
+    actor: agentic.runtime.Operator
+    input: {instance_id: {$instance: failed}}
+    outcome: wrong-state
+    error:
+      name: agentic.runtime.InstanceStateConflict
+    no_events: [agentic.runtime.InstanceStopped]
+
+  - at: 2026-11-28T09:00:09Z
+    command: agentic.runtime.StartInstance
+    actor: agentic.runtime.Operator
+    input: {workload_id: {$instance: workload}}
+    outcome: started
+    capture: {instance: stopped-pending, event: agentic.runtime.InstanceStarted, field: instance_id}
+
+  - at: 2026-11-28T09:00:10Z
+    command: agentic.runtime.StopInstance
+    actor: agentic.runtime.Operator
+    input: {instance_id: {$instance: stopped-pending}}
+    outcome: stopped
+    events:
+      - event: agentic.runtime.InstanceStopped
+        payload: {instance_id: {$instance: stopped-pending}}
+
+  - at: 2026-11-28T09:00:11Z
+    command: agentic.runtime.StartInstance
+    actor: agentic.runtime.Operator
+    input: {workload_id: {$instance: workload}}
+    outcome: started
+    capture: {instance: stopped-running, event: agentic.runtime.InstanceStarted, field: instance_id}
+
+  - at: 2026-11-28T09:00:12Z
+    command: agentic.runtime.ReportRunning
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: stopped-running}}
+    outcome: running
+
+  - at: 2026-11-28T09:00:13Z
+    command: agentic.runtime.StopInstance
+    actor: agentic.runtime.Operator
+    input: {instance_id: {$instance: stopped-running}}
+    outcome: stopped
+
+  - at: 2026-11-28T09:00:14Z
+    command: agentic.runtime.StartInstance
+    actor: agentic.runtime.Operator
+    input: {workload_id: {$instance: workload}}
+    outcome: started
+    capture: {instance: failed-running, event: agentic.runtime.InstanceStarted, field: instance_id}
+
+  - at: 2026-11-28T09:00:15Z
+    command: agentic.runtime.ReportRunning
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: failed-running}}
+    outcome: running
+
+  - at: 2026-11-28T09:00:16Z
+    command: agentic.runtime.ReportFailed
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: failed-running}, reason: crashed}
+    outcome: failed
+
+assert:
+  - view: agentic.runtime.Instances
+    counts:
+      at_least: 4
+      at_most: 4
+  - view: agentic.runtime.Instances
+    contains:
+      instance_id: {$instance: failed}
+      reason: image not found
+      state: Failed
+  - view: agentic.runtime.Instances
+    contains:
+      instance_id: {$instance: stopped-pending}
+      state: Exited
+  - view: agentic.runtime.Instances
+    contains:
+      instance_id: {$instance: stopped-running}
+      state: Exited
+  - view: agentic.runtime.Instances
+    contains:
+      instance_id: {$instance: failed-running}
+      reason: crashed
+      state: Failed

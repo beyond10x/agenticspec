@@ -350,9 +350,9 @@
       "y": 716.0
     },
     {
-      "commands": 8,
+      "commands": 9,
       "entities": 3,
-      "events": 8,
+      "events": 9,
       "family": "work",
       "h": 92.0,
       "kpis": 7,
@@ -504,7 +504,7 @@
     {
       "commands": 7,
       "entities": 3,
-      "events": 7,
+      "events": 8,
       "family": "place",
       "h": 92.0,
       "kpis": 3,

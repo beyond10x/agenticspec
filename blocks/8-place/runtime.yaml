@@ -3,7 +3,8 @@ domain: agentic.runtime
 summary: >-
   What runs a workload. A runtime says which kinds of workload it runs and the least isolation it
   runs them under. A workload is a package by digest, a shape and the sandbox it runs in; an
-  instance is one running copy, started, observed and stopped. A Model workload serves one
+  instance is one running copy, started, observed and stopped; a start while one is Pending or
+  Running joins it. A Model workload serves one
   endpoint of agentic.model; its instance's state is the endpoint's phase (Pending starting,
   Running ready, Exited stopped), and its start may cost money, booked against a budget. A compute cloud and an agent
   runtime each play this block; neither is described here.
@@ -115,8 +116,9 @@ entities:
         type: Optional<agentic.shared.BudgetId>
         summary: >-
           The budget the start cost was booked against (agentic.authority RecordSpend) before the
-          start. A booking refused over the limit (OverLimit) is a start refused at a cap; a caller
-          that finds an instance of the workload Pending or Running joins it and starts none.
+          start. A booking refused over the limit (OverLimit) is a start refused at a cap. A start
+          of a workload with an instance Pending or Running joins that instance (InstanceJoined)
+          and starts none, so a joined start books nothing.
     relations:
       - name: workload
         kind: references
@@ -333,6 +335,9 @@ commands:
     naming:
       wire: start-instance
       display: Start an instance
+      summary: >-
+        Start an instance of a workload, or join the one already Pending or Running: a workload
+        has at most one instance that is not Exited or Failed.
     input:
       - {name: workload_id, type: agentic.shared.WorkloadId}
       - {name: budget_id, type: Optional<agentic.shared.BudgetId>}
@@ -351,6 +356,30 @@ commands:
       # ESS limit (0.99.17): synthesis arranges no sandbox row for the inner test and drops
       # StartInstance and the lifecycle of Instance from the suite (1030 scenarios of 1050).
       # Reproduction: design/ess-repro/synth-nested-row-test-over-minted-rows/.
+      # A join reads the instance it names from the row set its guard selects. ESS limit (0.99.22):
+      # synthesis arranges no instance row for the selector (ESS-SYNTH-001, the creator refuses a
+      # missing workload), so `joined` has no synthesized scenario; the authored scenario
+      # blocks/scenarios/runtime/start-joins-running-instance.yaml walks it, Pending and Running.
+      - name: joined
+        when_related:
+          entity: agentic.runtime.Instance
+          where:
+            all:
+              - workload_id == input.workload_id
+              - any: [state == Pending, state == Running]
+          exists: true
+        emits: [agentic.runtime.InstanceJoined]
+        payload:
+          agentic.runtime.InstanceJoined:
+            instance_id:
+              related:
+                entity: agentic.runtime.Instance
+                where:
+                  all:
+                    - workload_id == input.workload_id
+                    - any: [state == Pending, state == Running]
+                field: instance_id
+            workload_id: input.workload_id
       - name: started
         creates: agentic.runtime.Instance
         instance: instance_id
@@ -491,6 +520,11 @@ events:
       - {name: instance_id, type: agentic.shared.InstanceId}
       - {name: workload_id, type: agentic.shared.WorkloadId}
       - {name: budget_id, type: Optional<agentic.shared.BudgetId>}
+
+  - name: agentic.runtime.InstanceJoined
+    fields:
+      - {name: instance_id, type: agentic.shared.InstanceId}
+      - {name: workload_id, type: agentic.shared.WorkloadId}
 
   - name: agentic.runtime.InstanceRunning
     fields:

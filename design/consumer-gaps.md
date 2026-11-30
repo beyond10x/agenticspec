@@ -20,10 +20,10 @@ concept that a lower block would have to name of a higher one is turned around. 
 |---|---|---|
 | G1 delegation of authority | covered, added | `delegation` Delegation.excludes; `channel` Message and Post `delegation_id`, `proof` |
 | G2 standing rules as policy | added | `authority` Grant effect, condition, excludes, supersedes; Decision.grant_id |
-| G3 spend caps and model starts | added | `authority` Budget owner kinds Run and Route, window; `runtime` Workload.start_cost, Instance.budget_id |
+| G3 spend caps and model starts | added | `authority` Budget owner kinds Run and Route, window, window_start, ResetBudget, resource ModelCalls; `runtime` Workload.start_cost, Instance.budget_id, InstanceJoined |
 | G4 a sub-agent's hand-back | added | `workspace` Proposal handback (an artifact id of `store`), head_revision, merged_under |
 | G5 protocol runs | covered, added | `process`, `work` Task and Run; new entity `work` Step, Run.route_id |
-| G6 model routes as records | covered, added | `model` Route; Endpoint.hosting, start_wait_seconds; `runtime` Workload.endpoint_id |
+| G6 model routes as records | covered, added | `model` Route, Route.auth, Route.billing; Endpoint.hosting, start_wait_seconds; `runtime` Workload.endpoint_id |
 | G7 a decision with options | covered, added | `question` Question.topic, run_id; AnswerOption.binds |
 | G8 a message between sessions | covered, added | `channel` Message.from; Message.sent_by_call |
 | G9 relayed chat | added | `channel` Subscription.relays_for, last_beat_at; command Beat |
@@ -87,9 +87,13 @@ or refused at a cap or a ceiling.
   - booked: RecordSpend recorded, then StartInstance;
   - cap reached: OverLimit on the route's or run's budget;
   - ceiling refused: OverLimit on the Month budget;
-  - joined: the caller finds an instance of the workload Pending or Running and starts none.
-- UNMAPPED: a windowed budget is one budget per window, opened by the meter; nothing resets
-  spent. The timezone of a day is not stated. A second start while one runs is not refused.
+  - joined: StartInstance on a workload with an instance Pending or Running emits
+    InstanceJoined, naming that instance, and creates none.
+- Added (M20): Budget.window_start, the start of the current window (the opening instant, then
+  each reset's); ResetBudget (the meter) opens the next window of a Call, Day or Month budget with
+  spent 0, an Exhausted budget Open again; a Total budget is not reset (BudgetNotWindowed), nor a
+  window not after the current one (WindowNotAfter). BudgetResource ModelCalls counts model calls.
+- UNMAPPED: the timezone of a day is not stated.
 
 ## G4 A sub-agent's hand-back
 
@@ -144,6 +148,9 @@ a start wait.
 - Added: Endpoint.hosting (Hosting: Vendor, Managed, Local) and Endpoint.start_wait_seconds.
 - Added: `runtime` Workload.endpoint_id. The phase of a Managed or Local endpoint is the state of
   its workload's instance: Pending is starting, Running is ready, Exited is stopped.
+- Added (M23): Route.auth (RouteAuth: None, ApiKey, OAuthToken, CloudIdentity) and Route.billing
+  (RouteBilling: PerToken, Subscription, ComputeTime, Free). DefineRoute takes both; a route
+  without either is refused (RouteAuthMissing, RouteBillingMissing), no default is taken.
 - Left out: a stopping phase. The instance has no state between Running and Exited.
 
 ## G7 A decision with options
