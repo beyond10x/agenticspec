@@ -928,6 +928,15 @@ border: [console.steward]
 
 Its output lists each nested architecture with its part, name, `reference`, digest and counts of parts and links, outermost first.
 
+A document may refuse cycles of links between its nested architectures with the policy `module_link_cycles`:
+
+```yaml
+policies:
+  module_link_cycles: refuse
+```
+
+Under `refuse`, the check reads the flattened document's links (from `from` to `to`) and groups its parts by nested architecture. A cycle of links that runs through the borders of two or more nested architectures is refused as `module_link_cycles`, which names the nested architectures and the parts of the cycle: `a.workers` posts to `b.inbox` and `b.workers` posts back to `a.inbox`, directly or over a part of the outer document. A chain (`a` posts to `b`, `b` does not post back) is accepted, and so is a cycle that crosses the border of one nested architecture only. `allow`, the default, accepts every cycle; another value is refused as `setting_invalid` on `policies`. The rule is a gate KPI and counts the refused cycles.
+
 The simulator flattens a nested architecture into the document that nests it: its parts become parts named `<part>.<inner part>` (`console.steward`), its links join the outer ones under those names, and a link to `console.steward` reaches that part. It then checks and simulates the result like any other architecture. The nested document's marked places are fixed at their values (an experiment of the outer document does not search them), and its policies do not apply: the outer document's policies hold for every part. An inner part keeps its `role`, so the profile gives its behaviour under `roles.<role>` like any other part's (an inner agent that answers questions takes `roles.<role>.answer_seconds`); an inner `model_share` and an inner trigger's `source` are renamed with the parts they name.
 
 The graph draws a nested architecture as one box, labelled with its name and part count, its border parts as ports on the box. Its page links to the page of the nested architecture, which is also drawn on its own. [team-with-console](team-with-console.md) nests [console](console.md).

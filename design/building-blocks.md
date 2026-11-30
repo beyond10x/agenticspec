@@ -318,6 +318,7 @@ KPI, the count of its refusals:
 | `bus_reach_not_event` | a link to, from or over a channel part of kind `event` does not carry `event` (E1) |
 | `semantic_store_without_model` | a store part of kind `semantic` with `vectors: made` has no `model_call` path to a model part (E4) |
 | `external_store_not_in_egress` | a part links to a store part of scope `external`, and the sandbox part `per` that part does not name the store in its `egress` (E6) |
+| `module_link_cycles` | under `policies.module_link_cycles: refuse`, a strongly connected set of parts of the flattened document (links from `from` to `to`) holds a part inside and a part outside each of two or more nested architectures; one refusal per set, naming the nested architectures and the parts |
 
 The seven rules from `empty_architecture` to `gateway_without_model` are refusals of the architecture block
 (`blocks/9-composition/architecture.yaml`) and carry the names of its errors.

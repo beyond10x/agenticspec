@@ -3555,6 +3555,27 @@
       "unit": "count"
     },
     {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
+      "how": "Under policies.module_link_cycles refuse, count of strongly connected sets of parts of the flattened document (over the links, from to to) that hold a part inside and a part outside each of at least two nested architectures. 0 without the policy. Must be 0.",
+      "id": "module_link_cycles",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.LinkAdded",
+        "agentic.architecture.PartAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Cycles of links that run through the borders of two or more nested architectures, under the policy module_link_cycles refuse.",
+      "unit": "count"
+    },
+    {
       "block": "work",
       "direction": "lower",
       "family": "work",
