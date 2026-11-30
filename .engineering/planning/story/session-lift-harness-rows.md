@@ -14,6 +14,8 @@ scope:
 - confidence: cited
   path: crates/agenticspec-records/src/blocks.rs
 - confidence: cited
+  path: crates/agenticspec-records/tests/fixtures/blocks/call-states.jsonl
+- confidence: cited
   path: crates/agenticspec-records/tests/lift/mod.rs
 - confidence: cited
   path: crates/agenticspec/tests/blocks/mod.rs
@@ -21,7 +23,7 @@ scope:
   path: docs/queries.md
 - confidence: cited
   path: queries/blocks.sq
-revision: 7
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:42Z", actor: "human:operator", revision: 2}
 ---
@@ -70,8 +72,9 @@ row:
 - one `agentic.harness.ToolCall` per `call` node of such an agent, id
   `uid("call", "<session>/<call id>")`: `harness_session_id`, `input` (`class: tool_input`);
   `verdict` and `decider` when `decided` records them, `output` (`class: tool_output`) when
-  `completed` does; state `Denied` (refused), `Completed` or `Failed` (by `ok`), `Allowed`
-  (decided, no result) or `Requested`; `not_recorded: [tool_id]`.
+  `completed` does; state `Denied` when `decided` records `Refuse` (verdict `Deny`, no output),
+  `Completed` or `Failed` (by `ok`) when `completed` records the result, and `Requested` (no
+  verdict, no decider, no output) when neither records the call; `not_recorded: [tool_id]`.
 
 New rules `block_session`, `block_turn` and `block_call` in `queries/blocks.sq`, their `?-`
 queries appended after the seven there (`queries/blocks.sq:77-83`), so the index of every existing
@@ -83,6 +86,8 @@ lists the counts `blocks lift` prints.
 - `queries/blocks.sq`: the three rules and queries.
 - `crates/agenticspec-records/src/blocks.rs`: `ENTITIES` and the three row kinds in `lift`.
 - `crates/agenticspec-records/tests/lift/mod.rs`: the tests below.
+- `crates/agenticspec-records/tests/fixtures/blocks/call-states.jsonl` (new): the fixture of a
+  refused call and a call without a result.
 - `crates/agenticspec/tests/blocks/mod.rs`: the counts `blocks lift` prints.
 - `docs/queries.md`: the rules table (lines 135-143) and the paragraph under it.
 - `CHANGELOG.md`: one line under Added.
@@ -114,6 +119,12 @@ with most open stories; a merge appends a line.
   `Main` or `SubAgent` (`blocks/4-agent/harness.yaml:70-72`); a side call is a model call of the
   harness outside every agent's conversation, so the block has no session for it. No story is
   planned; it would start with a change of the harness block.
+- `ToolCall` rows in state `Allowed` (decided, no result). A transcript records a call's decision
+  and its result in one tool result: the lift pushes a `CompleteToolCall` with every accepted
+  `DecideToolCall` (`crates/agenticspec-records/src/claude.rs:867-892`), so an accepted call of a
+  transcript is always `Completed` or `Failed` and no fixture can hold an `Allowed` one. Home:
+  `story:agent-run-lift` (draft), which lifts tool call events from a runtime's run records, the
+  one source that could record a decision apart from its result.
 - Run records of a runtime (`story:agent-run-lift`).
 - Nothing here is stated in ESS: the lift is Rust over sq rules, so no ESS blocker applies.
 
@@ -121,8 +132,12 @@ with most open stories; a merge appends a line.
 
 Fixtures under `crates/agenticspec-records/tests/fixtures/blocks/`: `lift-demo` (main agent:
 assistant messages `m1`-`m5`, calls `t1` `Agent`, `t2` `AskUserQuestion`, `t3` `SendMessage`;
-sub-agent `b1`: messages `sm1`, `sm2`, call `u1` `Grep`) and `peer-message` (messages `p1`, `p2`,
-call `x1` `Bash`).
+sub-agent `b1`: messages `sm1`, `sm2`, call `u1` `Grep`), `peer-message` (messages `p1`, `p2`,
+call `x1` `Bash`) and `call-states` (new, `call-states.jsonl`, four records: a human prompt; one
+assistant message `c1` with calls `y1` `Bash` and `y2` `Read`; one tool result for `y1` only,
+`is_error: true`, with `permissionDecision: {decision: reject, source: hook, reasonType: hook}`,
+the form of `crates/agenticspec/tests/fixtures/project/s1.jsonl:6`; then a closing assistant
+message `c2`; `y2` gets no result).
 
 1. `agenticspec blocks lift <fixtures>/lift-demo.jsonl` prints in `entities`
    `agentic.harness.HarnessSession` rows 2, `agentic.harness.Turn` rows 7 and
@@ -148,20 +163,28 @@ call `x1` `Bash`).
    has state `Failed`, `verdict` `Allow` (decided `Accept`), `decider` `NotRecorded` (the result
    carries no `permissionDecision`, `claude.rs:432-435`) and `output` `{class: tool_output,
    length: 6}` whose `digest` is the `completed` digest of `exit 1` (new test).
-9. In `peer-message`, the first `Message` row's `received_in_turn` equals the id of a written `Turn`
-   row (test `a_received_message_names_the_turn_that_received_it`, `tests/lift/mod.rs:173`).
-10. Every row of both fixtures, the new ones included, passes `rows::check_row` with no problem
-    (test `every_lifted_row_is_declared_by_the_blocks`, `tests/lift/mod.rs:104`), and a scenario
-    whose `given` is the lifted rows passes the scenario check (test
+9. In `call-states`, the `ToolCall` row of call `y1` (refused by a hook) has state `Denied`,
+   `verdict` `Deny`, `decider` `Hook` and no `output` (new test
+   `a_refused_call_is_denied_and_a_call_without_a_result_is_requested` in `tests/lift/mod.rs`).
+10. Same test: the `ToolCall` row of call `y2` (no result) has state `Requested` and no `verdict`,
+    `decider` or `output`; `call-states` writes 1 `HarnessSession`, 2 `Turn` and 2 `ToolCall`
+    rows, and no row of state `Allowed`.
+11. In `peer-message`, the first `Message` row's `received_in_turn` equals the id of a written `Turn`
+    row (test `a_received_message_names_the_turn_that_received_it`, `tests/lift/mod.rs:173`).
+12. Every row of the three fixtures, the new ones included, passes `rows::check_row` with no
+    problem (test `every_lifted_row_is_declared_by_the_blocks`, `tests/lift/mod.rs:104`, its
+    fixture list extended by `call-states`), and a scenario whose `given` is the lifted rows of
+    `lift-demo` passes the scenario check (test
     `a_scenario_whose_given_is_the_lifted_rows_passes_the_check`, `:120`).
-11. Two lifts of each fixture write the same bytes (test `two_lifts_of_one_session_write_the_same_bytes`,
-    `:155`).
-12. `agenticspec blocks scenario` writes the same draft for `lift-demo` as before: the new rows add
+13. Two lifts of each of the three fixtures write the same bytes (test
+    `two_lifts_of_one_session_write_the_same_bytes`, `:155`, its fixture list extended by
+    `call-states`).
+14. `agenticspec blocks scenario` writes the same draft for `lift-demo` as before: the new rows add
     no event (tests `two_drafts_of_one_session_write_the_same_bytes` and
     `scenario_writes_a_draft_the_simulator_accepts`, unchanged).
-13. `agenticspec query queries/blocks.sq --transcript <fixtures>/lift-demo.jsonl`: query 0 is still
+15. `agenticspec query queries/blocks.sq --transcript <fixtures>/lift-demo.jsonl`: query 0 is still
     `block_task` with 1 row and query 1 `block_run` with 2 (test
     `the_rules_show_the_rows_as_a_query_module`).
-14. `docs/queries.md` lists `block_session`, `block_turn` and `block_call` with their entities.
-15. `task check` passes for the steps `test` and `check:rust`.
-16. The test step: no test over 60 s, the step within 120 s.
+16. `docs/queries.md` lists `block_session`, `block_turn` and `block_call` with their entities.
+17. `task check` passes for the steps `test` and `check:rust`.
+18. The test step: no test over 60 s, the step within 120 s.

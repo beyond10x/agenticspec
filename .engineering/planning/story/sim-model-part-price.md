@@ -25,6 +25,8 @@ scope:
 - confidence: cited
   path: crates/agenticspec-sim/src/sim.rs
 - confidence: cited
+  path: crates/agenticspec-sim/tests/cases/best.rs
+- confidence: cited
   path: crates/agenticspec-sim/tests/cases/billing.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests/cases/settings.rs
@@ -34,7 +36,7 @@ scope:
   path: docs/blocks/2-intelligence/model.md
 - confidence: inferred
   path: website/static/catalog
-revision: 12
+revision: 14
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:43Z", actor: "human:operator", revision: 2}
 ---
@@ -60,9 +62,13 @@ a model part on a route the profile does not price is refused.
 ## Outcome
 
 - Model part setting `price`, new setting type `price`: a map with exactly the four classes of
-  `agentic.model.TokenPrice`, each a number of at least 0, in USD per million tokens, the unit of
-  `TokenPrice` and of a profile's default `per` (`crates/agenticspec-sim/src/profile.rs:357-369`).
-  A part price takes no `per`: R156 needs one unit.
+  `agentic.model.TokenPrice`, each a number of at least 0, in decimal USD per million tokens: the
+  unit of a profile's default `per`, `1M_tokens_usd` (`crates/agenticspec-sim/src/profile.rs:357-369`),
+  so a part price and a route price of the profile read alike. It is not the block's unit:
+  `TokenPrice` holds each class as `agentic.shared.Money` in micro-USD per million tokens
+  (`blocks/2-intelligence/model.yaml:64-73`, `blocks/0-foundation/shared.yaml:166-171`), so a
+  part's `cache_write: 1.25` is 1 250 000 micro-USD in a `TokenPrice`. A part price takes no
+  `per`: R156 needs one unit.
 - The conversion of a price to USD per token is one function of `profile.rs`,
   `token_prices(price, per) -> [f64; 4]` (the classes of `TOKEN_CLASSES`, `profile.rs:84`, each
   divided by `per`), taken out of the profile's parse (`profile.rs:367-370`). The profile calls it
@@ -75,7 +81,10 @@ The experiment search keeps a part's `price` fixed: under `optimize: all` it var
 non-zero number of an architecture (`crates/agenticspec-sim/src/marked.rs:121-170`), and a
 search scored partly on cost would lower prices, which a design cannot choose. A price is skipped
 the way a requirement's target is (`marked.rs`, "a constraint of the search, never a place of
-it"). Decision D-r4, 2026-11-30, taken on default.
+it"). Decision D-r4, 2026-11-30, taken on default. The skip applies only to the default places of
+`optimize: all`: `walk` reads a model part's `price` as with `all` false, so an explicit
+`{value, vary}` marker inside `price` is still a place of the search; an author who marks a price
+does so on purpose, for instance to compare two offers.
 
 ## Scope
 
@@ -86,6 +95,10 @@ it"). Decision D-r4, 2026-11-30, taken on default.
 - `crates/agenticspec-sim/src/profile.rs`: `token_prices`, and the price loop of `Profile::parse`
   (`:352-372`) calling it.
 - `crates/agenticspec-sim/src/sim.rs`: `PART_READS` (`:491`) and `routes` (`:708-781`).
+- `crates/agenticspec-sim/src/marked.rs`: `walk` (`:121-170`) skips the default places under a
+  model part's `price`.
+- `crates/agenticspec-sim/tests/cases/best.rs`: the tests of acceptance 11 and 12, beside the
+  tests that already call `collect` (`best.rs:9`).
 - `crates/agenticspec-sim/tests/cases/billing.rs`, and `tests/cases/settings.rs`: one new test,
   `a_price_setting_maps_the_four_token_classes_to_prices`, placed right after
   `a_shares_setting_maps_parts_to_shares` (`settings.rs:182-197`), among the tests of one setting
@@ -94,7 +107,8 @@ it"). Decision D-r4, 2026-11-30, taken on default.
   of "What the simulator models", and, through `task docs:generate`,
   `docs/architectures/index.md` and `docs/blocks/2-intelligence/model.md`.
 - `website/static/catalog/*/sources.sha256`, rewritten by `task catalog:generate` (they digest
-  `sim.rs`, `settings.rs`, `profile.rs` and `blocks/settings.yaml`); every `result.json` keeps its
+  `sim.rs`, `settings.rs`, `profile.rs`, `marked.rs` and `blocks/settings.yaml`); every
+  `result.json` keeps its
   bytes.
 - `bundles/sources.sha256`, generated: rewritten by `task bundles:generate` (it digests every `.rs`
   under `crates/agenticspec-sim/src`, among them `sim.rs`, `settings.rs` and `profile.rs`).
@@ -116,7 +130,10 @@ are regenerated once after the merges.
 
 ## Not in this story
 
-- A price per route in the architecture document: the route's price stays the profile's.
+- A price per route in the architecture document: the route's price stays the profile's
+  (`prices`, `profile.rs:352-372`). R156 asks that two models on one route cost what each model's
+  part states, which the part's `price` gives; a route price in the architecture would be a second
+  place for what the profile's `prices` already holds. None planned: no adopter has asked for one.
 - A price for thinking tokens: `TokenPrice` has no class for it (`model.yaml:75-77`).
 - Nothing here is stated in ESS, so no ESS blocker applies.
 
@@ -150,7 +167,11 @@ route `frontier`, `billing: metered`, `cheap` with `price: {input: 1, cache_read
 10. `task bundles:generate` rewrites `bundles/sources.sha256`, and `task check:bundles` passes.
     `task check` passes for the steps `test`, `check:bundles`, `check:docs` and `check:rust`. Each
     new test under 5 s.
-11. `marked::collect(&architecture, true)` (the places of `optimize: all`) on `TWO_PRICES` lists no path under
-    a part's `price`, and still lists the part's other numbers (test in
-    `crates/agenticspec-sim/tests/cases/best.rs`, which already calls `collect`).
-12. The test step: no test over 60 s, the step within 120 s.
+11. `marked::collect(&architecture, true)` (the places of `optimize: all`) on `TWO_PRICES` lists no
+    path under `parts.cheap.price` or `parts.dear.price`, and still lists `parts.worker.count` (new
+    test in `crates/agenticspec-sim/tests/cases/best.rs`, which already calls `collect`;
+    `TWO_PRICES` is `pub(super)` in `billing.rs`, as `PROCESS` is in `fidelity.rs:121`).
+12. `TWO_PRICES` with `cheap`'s `price.input` an explicit marker `{value: 1, vary: [1, 2]}`:
+    `marked::collect(&architecture, true)` lists `parts.cheap.price.input` with the range `[1, 2]`,
+    and no other path under a `price` (new test in `best.rs`).
+13. The test step: no test over 60 s, the step within 120 s.

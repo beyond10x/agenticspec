@@ -32,7 +32,7 @@ scope:
   path: docs/blocks/8-place/runtime.md
 - confidence: inferred
   path: website/static/catalog
-revision: 10
+revision: 11
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:43Z", actor: "human:operator", revision: 2}
 ---
@@ -80,8 +80,15 @@ a turn of its role, a model call when the part reaches a model.
 - For a run that follows a process with `agent_steps` or `person_steps`, the chain of the role
   (`sim.rs:1969-2030`) is skipped: `builds_per_task`, `step_pass_first`, `step_pass_after_pass`,
   `step_pass_after_fail`, `rework_turns` and `false_completion` are not read, so the run has no
-  `Build` or `Rework` step (a rework turn is a model call), counts as passed, and `work_done`
-  starts no rework. A process with neither keeps the chain unchanged.
+  `Build` step and the chain adds no `Rework` step (a rework turn is a model call); the run counts
+  as passed, so `work_done` starts no rework for a failed chain. The run's `base_turns` is its
+  `agent_steps` (0 when only `person_steps` is named). A person step that takes its default
+  adds rework as any defaulted question does (`step_done`, `sim.rs:2597-2625`): with the role's
+  `default_wrong` chance, `round(rework_share × base_turns)` `Rework` steps at the end of the run,
+  each a turn of the role with a model call, counted in `rework_turns`, `run_steps` and
+  `model_calls`; a run with no agent steps adds none. A reviewer that sends the task back, or a
+  failed merge of a partitioned kind (`sim.rs:1902`, `:2267`), reworks it as for any worker.
+  A process with neither keeps the chain unchanged.
 - `result.json` reports `program_steps` for such a part beside `run_steps` (program and agent
   steps, the steps that take a turn, as today), `model_calls` and `person_steps`. A process part
   given runs, or a runtime whose `process` names a process, with neither `agent_steps` nor
@@ -140,7 +147,13 @@ insertions are five lines apart and neither story edits the other's function.
   block leaves a process's procedure to its source and to an external evaluator
   (`process.yaml:3-7`); the step counts are settings of the process part, which the simulator
   reads.
-- A scenario's expectation that names a process stays unchecked (`crates/agenticspec-sim/src/scenario.rs:1527-1529`).
+- A check of a scenario expectation's `process` key: it stays `not_simulated`
+  (`crates/agenticspec-sim/src/scenario.rs:1527-1529`). The key names the process a task follows
+  (`docs/scenarios.md:238`); a trace entry holds part, kind, task, subject and copy and no process
+  (`Stamp`, `sim.rs:1714-1722`), and this story links a process to a runtime part, not to a task.
+  None planned: no committed scenario document names a `process` (only the test of the key,
+  `crates/agenticspec-sim/tests/cases/scenario.rs:226`), and R155 asks for the steps of a run,
+  not for a check of the process a task follows.
 - Nothing here is stated in ESS, so no ESS blocker applies.
 
 ## Acceptance
@@ -149,8 +162,9 @@ Architecture `FOLLOWS` in `process_steps.rs`: a principal `owner`; a schedule ev
 `on_schedule` trigger on it that wakes `daemon`; `daemon: {block: runtime, role: notify, process:
 protocol}`; `protocol: {block: process, steps: 4, agent_steps: 1, person_steps: 1}`; a model part on
 route `frontier`; links `daemon -> model` (`model_call`) and `daemon -> owner` (`question`). The
-profile's `notify` role has `turn_seconds` 5 and the owner answers in 60 s, so every run ends
-within the 4 h horizon.
+profile's `notify` role has `turn_seconds` 5 and names no step chain setting, so its chain passes
+every step (`profile.rs:272-318` defaults); the owner answers in 60 s and `FOLLOWS` names no
+`question_default_after`, so no question defaults, and every run ends within the 4 h horizon.
 
 1. `agenticspec sim check` on `FOLLOWS`: no refusal.
 2. A run of `FOLLOWS`: `per_part.daemon.tasks_started` is above 0 and equals `tasks_done`.
@@ -174,10 +188,24 @@ within the 4 h horizon.
 13. `FOLLOWS` with `protocol: {block: process, steps: 4, person_steps: 1}` (no `agent_steps`):
     `per_part.daemon.program_steps` = 3 × `tasks_started`, `model_calls` = 0, `person_steps` =
     `tasks_started` and `run_steps` = 3 × `tasks_started`.
-14. Every committed `website/static/catalog/*/result.json` keeps its bytes: after
+14. `FOLLOWS` with `policies.question_default_after: 1s` (every question defaults: the owner
+    answers in 60 s) and the `notify` role's `default_wrong: 1` and `rework_share: 1`:
+    `per_part.daemon.wrong_assumptions` = `tasks_started`, `rework_turns` = `tasks_started`
+    (round(1 × `agent_steps` 1) per run), `model_calls` = 2 × `tasks_started`, `run_steps` =
+    4 × `tasks_started` and `program_steps` = 2 × `tasks_started`. With the `protocol` of item 13
+    (no `agent_steps`) and the same defaults: `wrong_assumptions` = `tasks_started`,
+    `rework_turns` 0 and `model_calls` 0.
+15. `FOLLOWS` with `protocol: {block: process, steps: 4}` (neither `agent_steps` nor
+    `person_steps`): `sim check` has no refusal; `per_part.daemon.program_steps` is 0,
+    `run_steps` and `model_calls` = 4 × `tasks_started` (the process's `steps`, not `task_turns`
+    of `notify`), and `person_steps` 0.
+16. `PROCESS` with `release: {block: process, steps: 3, agent_steps: 1, role: notify, count: 4}`
+    and a link `release -> model` (`model_call`): `per_part.release.program_steps` =
+    2 × `tasks_started`, `model_calls` = `tasks_started` and `run_steps` = 3 × `tasks_started`.
+17. Every committed `website/static/catalog/*/result.json` keeps its bytes: after
     `task catalog:generate`, `git diff --exit-code -- 'website/static/catalog/*/result.json'`
     exits 0; `task check:docs` passes after `task catalog:generate` and `task docs:generate`.
-15. `task bundles:generate` rewrites `bundles/sources.sha256`, and `task check:bundles` passes.
+18. `task bundles:generate` rewrites `bundles/sources.sha256`, and `task check:bundles` passes.
     `task check` passes for the steps `test`, `check:bundles`, `check:docs` and `check:rust`. Each
     new test under 5 s.
-16. The test step: no test over 60 s, the step within 120 s.
+19. The test step: no test over 60 s, the step within 120 s.
