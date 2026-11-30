@@ -1,10 +1,11 @@
 //! The unit kinds, shapes and roles of the copy of cloudspec's accepted list
-//! (`bundles/cloudspec-accepts.yaml`): cloudspec maps a unit of kind `core`, `service` or
-//! `agent`; an agent unit takes the shape `service`, `job` or `scheduled` (the last with a
-//! five-field cron `schedule`); it refuses `job` and `scheduled` as unit kinds, has no `store` or
-//! `model` unit, and knows the roles `agent-runtime`, `model-route:<name>`, `operator-ui`,
-//! `control-plane-ui` and `ui` only. Admission against the copy refuses, before translation,
-//! what cloudspec refuses, as `unit_not_hosted` naming the unit and the kind, shape or role.
+//! (`bundles/cloudspec-accepts.yaml`): cloudspec maps a unit of kind `core`, `service`, `agent`
+//! or `model`; an agent unit takes the shape `service`, `job` or `scheduled` (the last with a
+//! five-field cron `schedule`); it refuses `job` and `scheduled` as unit kinds, has no `store`
+//! unit, and knows the roles `agent-runtime`, `model-route:<name>`, `model-server`,
+//! `operator-ui`, `control-plane-ui` and `ui` only. Admission against the copy refuses, before
+//! translation, what cloudspec refuses, as `unit_not_hosted` naming the unit and the kind, shape
+//! or role.
 
 use super::common::{repo_root, scratch};
 use agenticspec_sim::cli::{self, BundleOptions};
@@ -51,6 +52,15 @@ fn copy_with(dir: &Path, edit: impl FnOnce(&mut Value)) -> PathBuf {
 }
 
 fn bundle_under(architecture: &str, binding: &Path, accepts: &Path) -> Result<Value, cli::Refusal> {
+    Ok(parse_yaml(&bundle_text_under(architecture, binding, accepts)?).unwrap())
+}
+
+/// The text `deploy bundle` writes for `architecture` under `binding` against `accepts`.
+fn bundle_text_under(
+    architecture: &str,
+    binding: &Path,
+    accepts: &Path,
+) -> Result<String, cli::Refusal> {
     let root = repo_root();
     let out = cli::deploy_bundle(&BundleOptions {
         architecture: &root.join(format!("architectures/{architecture}.yaml")),
@@ -60,7 +70,7 @@ fn bundle_under(architecture: &str, binding: &Path, accepts: &Path) -> Result<Va
         accepts: Some(accepts),
         kpis: Some(&root.join("kpis/catalogue.yaml")),
     })?;
-    Ok(parse_yaml(out["bundle"].as_str().unwrap()).unwrap())
+    Ok(out["bundle"].as_str().unwrap().to_owned())
 }
 
 /// The findings of a `not_admitted` refusal.
@@ -88,19 +98,20 @@ fn coder() -> String {
 const WORKSTATION_PARTS: &str = "  gateway: {state: service}\n  builds: {state: service}\ntransports: {question: a2a, order: a2a, model_call: http, claim: http}\n";
 
 #[test]
-fn the_copy_states_the_unit_kinds_shapes_and_roles_cloudspec_af104709_accepts() {
+fn the_copy_states_the_unit_kinds_shapes_and_roles_cloudspec_e5c5c62d_accepts() {
     let a = Accepts::load(&copy()).unwrap();
     assert_eq!(
         a.cloudspec_commit.as_deref(),
-        Some("af104709c228e89942a128b370e536a391ff5a5b")
+        Some("e5c5c62dc9533451b0500b69af6323748b282ce4")
     );
-    assert_eq!(a.unit_kinds, set(&["core", "service", "agent"]));
+    assert_eq!(a.unit_kinds, set(&["core", "service", "agent", "model"]));
     assert_eq!(a.shapes, set(&["service", "job", "scheduled"]));
     assert_eq!(
         a.roles,
         set(&[
             "agent-runtime",
             "model-route",
+            "model-server",
             "operator-ui",
             "control-plane-ui",
             "ui"
@@ -179,11 +190,12 @@ fn an_agent_unit_of_shape_scheduled_with_a_cron_schedule_is_admitted() {
     );
 }
 
-/// A unit the packing gives the kind `store` or `model` is refused by its kind and by the role
-/// it needs.
+/// A unit the packing gives the kind `model` is admitted by `deploy bundle` and `deploy check`
+/// against the copy, and its bundle runs it by the role `model-server`; against a copy without
+/// that kind and role it is refused by both.
 #[test]
-fn a_store_or_model_unit_is_refused_by_its_kind_and_role() {
-    let dir = scratch("deploy-kinds-store");
+fn a_model_unit_is_admitted_and_runs_by_the_role_model_server() {
+    let dir = scratch("deploy-kinds-model");
     let file = binding(
         &dir,
         "workstation",
@@ -192,7 +204,24 @@ fn a_store_or_model_unit_is_refused_by_its_kind_and_role() {
             coder()
         ),
     );
-    let r = bundle_under("workstation", &file, &copy()).unwrap_err();
+    let text = bundle_text_under("workstation", &file, &copy())
+        .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+    let v = parse_yaml(&text).unwrap();
+    let w = unit(&v, "weights");
+    assert_eq!(w["kind"], json!("model"));
+    assert_eq!(w["code"], json!({ "role": "model-server" }));
+    let written = dir.join("bundle.yaml");
+    std::fs::write(&written, &text).unwrap();
+    cli::deploy_check(&written, Some(&copy()))
+        .unwrap_or_else(|r| panic!("{}: {}", r.code, r.detail));
+    let without = copy_with(&dir, |v| {
+        v["unit_kinds"] = json!(["core", "service", "agent"]);
+        v["roles"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|r| r != "model-server");
+    });
+    let r = bundle_under("workstation", &file, &without).unwrap_err();
     assert_eq!(
         findings(&r),
         [
@@ -200,6 +229,20 @@ fn a_store_or_model_unit_is_refused_by_its_kind_and_role() {
             "unit_not_hosted: unit weights: role model-server is not in the accepted list",
         ]
     );
+    let r = cli::deploy_check(&written, Some(&without)).unwrap_err();
+    assert!(
+        r.detail
+            .contains("unit weights: kind model is not in the accepted list"),
+        "{}: {}",
+        r.code,
+        r.detail
+    );
+}
+
+/// A unit the packing gives the kind `store` is refused by its kind and by the role it needs.
+#[test]
+fn a_store_unit_is_refused_by_its_kind_and_role() {
+    let dir = scratch("deploy-kinds-store");
     let file = binding(
         &dir,
         "workstation",
