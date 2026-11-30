@@ -1,0 +1,133 @@
+# A process names the route its runs take (R148). A run that names a process nobody published is
+# refused; a run of the process on another route is refused; a run on its route starts. A process
+# published without `needs_model` needs a model.
+type: ess-scenario/7
+domain: agentic.work
+scenario: process-route
+summary: A run of a process that names a route takes that route; a run on another route, or of an unknown process, is refused.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: run
+    entity: agentic.work.Run
+
+timeline:
+  # a principal, an agent and its revision
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e0a1, kind: Agent, name: coder, at: 2026-12-01T09:00:00Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e0a2, principal_id: 00000000-0000-4000-8000-00000000e0a1, name: coder, at: 2026-12-01T09:00:01Z}
+    outcome: defined
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      agent_id: 00000000-0000-4000-8000-00000000e0a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e0a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-12-01T09:00:02Z
+    outcome: published
+
+  # a process whose runs take one route
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c102
+      name: review
+      version: 1
+      source_digest: sha256-process-review
+      route_id: 00000000-0000-4000-8000-00000000b002
+      at: 2026-12-01T09:00:03Z
+    outcome: published
+
+  # a task follows it, and an agent revision is assigned
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-review, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000000a1
+      process_id: 00000000-0000-4000-8000-00000000c102
+      at: 2026-12-01T09:00:04Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+  - at: 2026-12-01T09:00:05Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d102
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      on_behalf_of: 00000000-0000-4000-8000-0000000000a1
+      at: 2026-12-01T09:00:05Z
+    outcome: offered
+  - at: 2026-12-01T09:00:06Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d102
+      at: 2026-12-01T09:00:06Z
+    outcome: activated
+
+  # a run of a process nobody published is refused
+  - at: 2026-12-01T09:00:07Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d102
+      harness_session_id: 00000000-0000-4000-8000-00000000f102
+      process_id: 00000000-0000-4000-8000-00000000c1ff
+      at: 2026-12-01T09:00:07Z
+    outcome: no-such-process
+    error:
+      name: agentic.work.UnknownProcess
+    no_events: [agentic.work.RunStarted]
+  # a run of the process on another route is refused
+  - at: 2026-12-01T09:00:08Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d102
+      harness_session_id: 00000000-0000-4000-8000-00000000f102
+      route_id: 00000000-0000-4000-8000-00000000b003
+      process_id: 00000000-0000-4000-8000-00000000c102
+      at: 2026-12-01T09:00:08Z
+    outcome: not-the-process-route
+    error:
+      name: agentic.work.NotTheProcessRoute
+    no_events: [agentic.work.RunStarted]
+  # a run on the process's route starts
+  - at: 2026-12-01T09:00:09Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d102
+      harness_session_id: 00000000-0000-4000-8000-00000000f102
+      route_id: 00000000-0000-4000-8000-00000000b002
+      process_id: 00000000-0000-4000-8000-00000000c102
+      at: 2026-12-01T09:00:09Z
+    outcome: started
+    capture: {instance: run, event: agentic.work.RunStarted, field: run_id}
+
+assert:
+  - view: agentic.process.Processes
+    contains:
+      process_id: 00000000-0000-4000-8000-00000000c102
+      name: review
+      needs_model: true
+      route_id: 00000000-0000-4000-8000-00000000b002
+  - view: agentic.work.Runs
+    contains:
+      run_id: {$instance: run}
+      route_id: 00000000-0000-4000-8000-00000000b002
+      process_id: 00000000-0000-4000-8000-00000000c102
+      state: Running

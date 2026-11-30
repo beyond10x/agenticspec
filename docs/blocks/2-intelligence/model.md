@@ -24,7 +24,8 @@ What a model is and how it is reached. A provider offers models; a model has cap
 
 - [gateway](gateway.md) · layer 2 · 14 references
 - [agent](../4-agent/agent.md) · layer 4 · 5 references
-- [harness](../4-agent/harness.md) · layer 4 · 19 references
+- [harness](../4-agent/harness.md) · layer 4 · 22 references
+- [process](../5-work/process.md) · layer 5 · 5 references
 - [work](../5-work/work.md) · layer 5 · 5 references
 - [runtime](../8-place/runtime.md) · layer 8 · 5 references
 

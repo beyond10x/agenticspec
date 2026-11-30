@@ -2067,6 +2067,9 @@
           "name": "ceiling_route"
         },
         {
+          "name": "sub_agent_route"
+        },
+        {
           "name": "at"
         }
       ],
@@ -2523,6 +2526,12 @@
         },
         {
           "name": "outcome_names"
+        },
+        {
+          "name": "needs_model"
+        },
+        {
+          "name": "route_id"
         },
         {
           "name": "at"

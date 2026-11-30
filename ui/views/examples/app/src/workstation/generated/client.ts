@@ -73,7 +73,7 @@ export type AgenticHarnessHarnessSessionsRow = { agent_revision_id?: Value; brie
 export type AgenticHarnessHarnessesRow = { context_window?: Value; harness_id?: Value; kind?: Value; max_depth?: Value; name?: Value; registered_at?: Value; state?: Value };
 
 /** The rows of `agentic.harness.ModelPolicies`, by the fields the document reads. */
-export type AgenticHarnessModelPoliciesRow = { ceiling_route?: Value; model_policy_id?: Value; name?: Value; registered_at?: Value; routes?: Value; state?: Value };
+export type AgenticHarnessModelPoliciesRow = { ceiling_route?: Value; model_policy_id?: Value; name?: Value; registered_at?: Value; routes?: Value; state?: Value; sub_agent_route?: Value };
 
 /** The rows of `agentic.harness.PermissionModes`, by the fields the document reads. */
 export type AgenticHarnessPermissionModesRow = { decider?: Value; name?: Value; permission_mode_id?: Value; registered_at?: Value; state?: Value; summary?: Value };
