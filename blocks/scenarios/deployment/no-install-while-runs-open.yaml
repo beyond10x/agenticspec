@@ -1,0 +1,142 @@
+# No install while a run on the runtime is open, walked by hand (R146): synthesis cannot reach a
+# committed architecture revision. A run is queued on the Active installation. An install beside it
+# is refused for the Active installation first; once the installation drains, the install is
+# refused for the open run while it is queued, waiting and running, and taken once it is done.
+type: ess-scenario/7
+domain: agentic.deployment
+scenario: no-install-while-runs-open
+summary: A runtime takes no install while a run on it is queued, running or waiting; once the run ended, the install is taken.
+
+arrange:
+  - instance: arch
+    entity: agentic.architecture.Architecture
+  - instance: rev1
+    entity: agentic.architecture.ArchitectureRevision
+  - instance: rev2
+    entity: agentic.architecture.ArchitectureRevision
+  - instance: rt
+    entity: agentic.runtime.Runtime
+  - instance: inst1
+    entity: agentic.deployment.Installation
+  - instance: inst2
+    entity: agentic.deployment.Installation
+
+timeline:
+  # an architecture with one part, committed twice: revisions 1 and 2
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: review-desk}
+    outcome: created
+    capture: {instance: arch, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000007a1
+      architecture_id: {$instance: arch}
+      name: owner
+      kind: Principal
+      count: 1
+      settings: [{name: principal_kind, value: human}]
+    outcome: added
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.architecture.CommitRevision
+    input: {architecture_id: {$instance: arch}}
+    outcome: committed
+    capture: {instance: rev1, event: agentic.architecture.RevisionCommitted, field: revision_id}
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.architecture.CommitRevision
+    input: {architecture_id: {$instance: arch}}
+    outcome: committed
+    capture: {instance: rev2, event: agentic.architecture.RevisionCommitted, field: revision_id}
+
+  # the runtime installs revision 1
+  - at: 2026-12-01T09:01:00Z
+    command: agentic.runtime.RegisterRuntime
+    input: {name: desk-runtime, kinds: [Agent], min_isolation: Container}
+    outcome: registered
+    capture: {instance: rt, event: agentic.runtime.RuntimeRegistered, field: runtime_id}
+  - at: 2026-12-01T09:01:01Z
+    command: agentic.deployment.InstallRevision
+    input: {runtime_id: {$instance: rt}, revision_id: {$instance: rev1}, binding: sha256-binding-1}
+    outcome: installed
+    capture: {instance: inst1, event: agentic.deployment.RevisionInstalled, field: installation_id}
+
+  # run r is queued; the Active installation answers the install first
+  - at: 2026-12-01T10:00:00Z
+    command: agentic.deployment.QueueRun
+    input: {run_id: 00000000-0000-4000-8000-0000000007c1, installation_id: {$instance: inst1}, subject_key: review-1}
+    outcome: queued
+  - at: 2026-12-01T10:00:01Z
+    command: agentic.deployment.InstallRevision
+    input: {runtime_id: {$instance: rt}, revision_id: {$instance: rev2}, binding: sha256-binding-2, replaces: {$instance: inst1}}
+    outcome: runtime-has-active
+    error:
+      name: agentic.deployment.RuntimeHasActiveInstallation
+    no_events: [agentic.deployment.RevisionInstalled]
+
+  # the installation drains; run r, queued, keeps the runtime from taking an install
+  - at: 2026-12-01T10:00:02Z
+    command: agentic.deployment.DrainInstallation
+    input: {installation_id: {$instance: inst1}}
+    outcome: draining
+  - at: 2026-12-01T10:00:03Z
+    command: agentic.deployment.InstallRevision
+    input: {runtime_id: {$instance: rt}, revision_id: {$instance: rev2}, binding: sha256-binding-2, replaces: {$instance: inst1}}
+    outcome: runs-open
+    error:
+      name: agentic.deployment.RunsOpen
+    no_events: [agentic.deployment.RevisionInstalled]
+
+  # run r waiting: refused
+  - at: 2026-12-01T10:00:04Z
+    command: agentic.deployment.StartRun
+    input: {run_id: 00000000-0000-4000-8000-0000000007c1}
+    outcome: started
+  - at: 2026-12-01T10:00:05Z
+    command: agentic.deployment.WaitRun
+    input: {run_id: 00000000-0000-4000-8000-0000000007c1, reason: Answer}
+    outcome: waiting
+  - at: 2026-12-01T10:00:06Z
+    command: agentic.deployment.InstallRevision
+    input: {runtime_id: {$instance: rt}, revision_id: {$instance: rev2}, binding: sha256-binding-2, replaces: {$instance: inst1}}
+    outcome: runs-open
+    error:
+      name: agentic.deployment.RunsOpen
+    no_events: [agentic.deployment.RevisionInstalled]
+
+  # run r running: refused
+  - at: 2026-12-01T10:00:07Z
+    command: agentic.deployment.ResumeRun
+    input: {run_id: 00000000-0000-4000-8000-0000000007c1}
+    outcome: resumed
+  - at: 2026-12-01T10:00:08Z
+    command: agentic.deployment.InstallRevision
+    input: {runtime_id: {$instance: rt}, revision_id: {$instance: rev2}, binding: sha256-binding-2, replaces: {$instance: inst1}}
+    outcome: runs-open
+    error:
+      name: agentic.deployment.RunsOpen
+    no_events: [agentic.deployment.RevisionInstalled]
+
+  # run r done: the install is taken
+  - at: 2026-12-01T10:00:09Z
+    command: agentic.deployment.FinishRun
+    input: {run_id: 00000000-0000-4000-8000-0000000007c1}
+    outcome: done
+  - at: 2026-12-01T10:00:10Z
+    command: agentic.deployment.InstallRevision
+    input: {runtime_id: {$instance: rt}, revision_id: {$instance: rev2}, binding: sha256-binding-2, replaces: {$instance: inst1}}
+    outcome: installed
+    capture: {instance: inst2, event: agentic.deployment.RevisionInstalled, field: installation_id}
+
+assert:
+  - view: agentic.deployment.ArchitectureRuns
+    contains:
+      run_id: 00000000-0000-4000-8000-0000000007c1
+      runtime_id: {$instance: rt}
+      state: Done
+  - view: agentic.deployment.InstallationsOfRuntime
+    params:
+      runtime_id: {$instance: rt}
+    contains:
+      installation_id: {$instance: inst2}
+      state: Active

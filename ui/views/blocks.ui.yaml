@@ -2850,10 +2850,16 @@ widgets:
         columns:
           - run_id
           - installation_id
+          - runtime_id
           - revision_id
           - binding
           - subject_key
           - task_id
+          - requested_by
+          - process_id
+          - workspace_id
+          - firing_id
+          - serial_key
           - {field: queued_at, as: timestamp}
           - failure
           - {field: cancelled_for, as: badge}

@@ -1,0 +1,138 @@
+# One live run per serial key, walked by hand (R145): synthesis cannot reach a committed
+# architecture revision. A click and a sweep both queue a merge of one change at one head under the
+# same serial key. The sweep's run does not start while the click's run holds the key, running or
+# waiting; a run under another key starts beside it; once the click's run is done, the sweep's
+# starts.
+type: ess-scenario/7
+domain: agentic.deployment
+scenario: serial-key-waits
+summary: A queued run whose serial key a running or waiting run holds does not start; it starts once that run ended, and a run under another key starts beside it.
+
+arrange:
+  - instance: arch
+    entity: agentic.architecture.Architecture
+  - instance: rev1
+    entity: agentic.architecture.ArchitectureRevision
+  - instance: rev2
+    entity: agentic.architecture.ArchitectureRevision
+  - instance: rt
+    entity: agentic.runtime.Runtime
+  - instance: inst1
+    entity: agentic.deployment.Installation
+
+timeline:
+  # an architecture with one part, committed twice: revisions 1 and 2
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: review-desk}
+    outcome: created
+    capture: {instance: arch, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000008a0
+      architecture_id: {$instance: arch}
+      name: owner
+      kind: Principal
+      count: 1
+      settings: [{name: principal_kind, value: human}]
+    outcome: added
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.architecture.CommitRevision
+    input: {architecture_id: {$instance: arch}}
+    outcome: committed
+    capture: {instance: rev1, event: agentic.architecture.RevisionCommitted, field: revision_id}
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.architecture.CommitRevision
+    input: {architecture_id: {$instance: arch}}
+    outcome: committed
+    capture: {instance: rev2, event: agentic.architecture.RevisionCommitted, field: revision_id}
+
+  # the runtime installs revision 1
+  - at: 2026-12-01T09:01:00Z
+    command: agentic.runtime.RegisterRuntime
+    input: {name: desk-runtime, kinds: [Agent], min_isolation: Container}
+    outcome: registered
+    capture: {instance: rt, event: agentic.runtime.RuntimeRegistered, field: runtime_id}
+  - at: 2026-12-01T09:01:01Z
+    command: agentic.deployment.InstallRevision
+    input: {runtime_id: {$instance: rt}, revision_id: {$instance: rev1}, binding: sha256-binding-1}
+    outcome: installed
+    capture: {instance: inst1, event: agentic.deployment.RevisionInstalled, field: installation_id}
+
+  # the click's run a takes the key
+  - at: 2026-12-01T10:00:00Z
+    command: agentic.deployment.QueueRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a1, installation_id: {$instance: inst1}, serial_key: "merge:change-c:head-h", subject_key: click-1}
+    outcome: queued
+  - at: 2026-12-01T10:00:01Z
+    command: agentic.deployment.StartRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a1}
+    outcome: started
+
+  # the sweep's run b, same key: it stays queued while a runs
+  - at: 2026-12-01T10:00:02Z
+    command: agentic.deployment.QueueRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a2, installation_id: {$instance: inst1}, serial_key: "merge:change-c:head-h", subject_key: sweep-1}
+    outcome: queued
+  - at: 2026-12-01T10:00:03Z
+    command: agentic.deployment.StartRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a2}
+    outcome: key-held
+    error:
+      name: agentic.deployment.KeyHeld
+      fields: {run_id: 00000000-0000-4000-8000-0000000008a2}
+    no_events: [agentic.deployment.RunStarted]
+
+  # a's own key does not hold a: a running run answers its state
+  - at: 2026-12-01T10:00:04Z
+    command: agentic.deployment.StartRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a1}
+    outcome: wrong-state
+    error:
+      name: agentic.deployment.RunStateConflict
+    no_events: [agentic.deployment.RunStarted]
+
+  # run c under another key starts beside a
+  - at: 2026-12-01T10:00:05Z
+    command: agentic.deployment.QueueRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a3, installation_id: {$instance: inst1}, serial_key: "merge:change-d:head-h"}
+    outcome: queued
+  - at: 2026-12-01T10:00:06Z
+    command: agentic.deployment.StartRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a3}
+    outcome: started
+
+  # a waiting still holds the key
+  - at: 2026-12-01T10:00:07Z
+    command: agentic.deployment.WaitRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a1, reason: Answer}
+    outcome: waiting
+  - at: 2026-12-01T10:00:08Z
+    command: agentic.deployment.StartRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a2}
+    outcome: key-held
+    error:
+      name: agentic.deployment.KeyHeld
+    no_events: [agentic.deployment.RunStarted]
+
+  # a done: b starts
+  - at: 2026-12-01T10:00:09Z
+    command: agentic.deployment.ResumeRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a1}
+    outcome: resumed
+  - at: 2026-12-01T10:00:10Z
+    command: agentic.deployment.FinishRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a1}
+    outcome: done
+  - at: 2026-12-01T10:00:11Z
+    command: agentic.deployment.StartRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a2}
+    outcome: started
+
+assert:
+  - view: agentic.deployment.ArchitectureRuns
+    contains:
+      run_id: 00000000-0000-4000-8000-0000000008a2
+      serial_key: "merge:change-c:head-h"
+      state: Running

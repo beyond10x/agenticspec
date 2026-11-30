@@ -24,6 +24,7 @@ The procedure a task follows, held by identifier only. A process has a name, a v
 
 - [work](work.md) · layer 5 · 7 references
 - [trigger](../7-collaboration/trigger.md) · layer 7 · 4 references
+- [deployment](../9-composition/deployment.md) · layer 9 · 4 references
 
 ## Entities
 

@@ -9,11 +9,14 @@ domain: agentic.deployment
 summary: >-
   An architecture revision brought to a runtime, and the runs it serves. An installation puts one
   architecture revision on one runtime with a binding (which concrete thing plays each part); a
-  runtime holds one Active installation at a time. Draining takes no new run and lets the runs it
-  holds end; a rollback ends the current installation and makes the one it replaced Active again.
-  An architecture run is one run of an installation for one subject: queued, running, waiting, and
-  done, failed or cancelled. It keeps the revision and binding of the installation it was queued
-  on, so a newer revision never changes a run already queued. The caller names a run's identity
+  runtime holds one Active installation at a time, and takes no install while a run on it is open.
+  Draining takes no new run and lets the runs it holds end; a rollback ends the current
+  installation and makes the one it replaced Active again. An architecture run is one run of an
+  installation for one subject: queued, running, waiting, and done, failed or cancelled; a run a
+  forced stop ended is cancelled as orphaned. A run names its requester, process, workspace and
+  firing as the caller states them, and a serial key keeps one run of the key live at a time. It
+  keeps the revision and binding of the installation it was queued on, so a newer revision never
+  changes a run already queued. The caller names a run's identity
   once per intent; a repeat with the same identity starts nothing. A deployment brings one
   revision onto one scope of a target: agenticspec admits it with its contract, binding and
   packing and writes its bundle (`agenticspec-deployment/1`), a translator turns the bundle into
@@ -45,12 +48,13 @@ types:
 
   - name: agentic.deployment.CancelReason
     kind: enum
-    variants: [Requested, Replaced, RolledBack]
+    variants: [Requested, Replaced, RolledBack, Orphaned]
     naming:
       summary: >-
         Why a run was cancelled: a principal asked for it, a trigger's Replace subject policy
-        (`agentic.trigger.SubjectPolicy`) started another run for its subject, or its installation
-        was rolled back. Recorded as the caller states it; no guard checks it.
+        (`agentic.trigger.SubjectPolicy`) started another run for its subject, its installation
+        was rolled back, or the runner ended it by a forced stop (orphaned). Recorded as the caller
+        states it; no guard checks it.
 
   - name: agentic.deployment.UnitKind
     kind: enum
@@ -115,7 +119,8 @@ entities:
 
   # A run of an installation. `revision_id` and `binding` are read from the installation when the
   # run is queued and no command changes them: a run keeps the revision it was queued under, and a
-  # newer installation on the same runtime leaves it as it is (M30).
+  # newer installation on the same runtime leaves it as it is (M30). `runtime_id` is read from the
+  # installation the same way, so a runtime takes no install while a run on it is open (R146).
   - name: agentic.deployment.ArchitectureRun
     naming:
       summary: >-
@@ -128,6 +133,9 @@ entities:
     fields:
       - name: installation_id
         type: agentic.shared.InstallationId
+      - name: runtime_id
+        type: agentic.shared.RuntimeId
+        summary: The runtime of its installation; while the run is open, the runtime takes no install.
       - name: revision_id
         type: agentic.shared.ArchitectureRevisionId
         summary: The architecture revision of its installation when it was queued.
@@ -140,6 +148,27 @@ entities:
       - name: task_id
         type: Optional<agentic.shared.TaskId>
         summary: The task the run works on; the agent runs of that task are its work (agentic.work Run).
+      - name: requested_by
+        type: Optional<agentic.shared.PrincipalId>
+        summary: The principal who asked for the run, as the caller names it.
+      - name: process_id
+        type: Optional<agentic.shared.ProcessId>
+        summary: >-
+          The process the run follows. A process identifier names one published version, so with
+          `revision_id` and `binding` it is the pinned copy of protocol and settings the run keeps.
+      - name: workspace_id
+        type: Optional<agentic.shared.WorkspaceId>
+        summary: The workspace the run works in, as the caller names it.
+      - name: firing_id
+        type: Optional<agentic.shared.FiringId>
+        summary: The firing of a trigger that started the run, as the caller names it.
+      - name: serial_key
+        type: Optional<String>
+        summary: >-
+          One live run per key: while a run with this key is running or waiting, another run with
+          it does not start (KeyHeld) and stays queued. Shared by submitters whose subjects differ;
+          absent, it serialises nothing. Not `subject_key`, which says what a run is for and lets
+          runs of one subject overlap.
       - name: queued_at
         type: Timestamp
       - name: failure
@@ -149,12 +178,17 @@ entities:
         type: Optional<agentic.deployment.CancelReason>
     relations:
       - {name: installation, kind: references, target: agentic.deployment.Installation, cardinality: one, via: installation_id}
+      - {name: runtime, kind: references, target: agentic.runtime.Runtime, cardinality: one, via: runtime_id}
       - {name: revision, kind: references, target: agentic.architecture.ArchitectureRevision, cardinality: one, via: revision_id}
       - {name: task, kind: references, target: agentic.work.Task, cardinality: one, via: task_id}
+      - {name: requester, kind: references, target: agentic.principal.Principal, cardinality: one, via: requested_by}
+      - {name: process, kind: references, target: agentic.process.Process, cardinality: one, via: process_id}
+      - {name: workspace, kind: references, target: agentic.workspace.Workspace, cardinality: one, via: workspace_id}
+      - {name: firing, kind: references, target: agentic.trigger.Firing, cardinality: one, via: firing_id}
     lifecycle:
       initial: Queued
       states:
-        - {name: Queued, summary: "Taken by its installation, not started."}
+        - {name: Queued, summary: "Taken by its installation, not started; a run whose serial key another run holds stays here (KeyHeld)."}
         - {name: Running, summary: "Doing its work."}
         - {name: Waiting, summary: "Waiting on a decision, an answer, a resource or a request."}
         - {name: Done, summary: "Reached the end of what it was asked."}
@@ -167,7 +201,7 @@ entities:
         - {name: resume, from: [Waiting], to: Running, summary: "The runner resumes it (ResumeRun)."}
         - {name: finish, from: [Running], to: Done, summary: "The runner reports it done (FinishRun)."}
         - {name: fail, from: [Queued, Running, Waiting], to: Failed, summary: "The runner reports it failed (FailRun)."}
-        - {name: cancel, from: [Queued, Running, Waiting], to: Cancelled, summary: "A requester or the runner cancels it (CancelRun)."}
+        - {name: cancel, from: [Queued, Running, Waiting], to: Cancelled, summary: "A requester or the runner cancels it (CancelRun); a forced stop ends it as Orphaned."}
   - name: agentic.deployment.Deployment
     naming:
       summary: One architecture revision on one target, from its request to its end.
@@ -356,6 +390,10 @@ errors:
     summary: The runtime already holds an Active installation; drain it before installing another. Nothing was installed.
     fields:
       - {name: runtime_id, type: agentic.shared.RuntimeId}
+  - name: agentic.deployment.RunsOpen
+    summary: A run on the runtime is queued, running or waiting; let it end, or cancel it, before installing. Nothing was installed.
+    fields:
+      - {name: runtime_id, type: agentic.shared.RuntimeId}
   - name: agentic.deployment.InstallationStateConflict
     summary: The installation is not in a state this command acts from.
     fields:
@@ -396,6 +434,12 @@ errors:
     summary: The run is not in a state this command acts from.
     fields:
       - {name: state, type: agentic.deployment.ArchitectureRun.State}
+  - name: agentic.deployment.KeyHeld
+    summary: >-
+      Another run with this run's serial key is running or waiting; the run stays queued and
+      starts once that run ended. The key is on the run's row.
+    fields:
+      - {name: run_id, type: agentic.shared.ArchitectureRunId}
 
   - name: agentic.deployment.NotReleased
     summary: The revision is not released, and only the in-process runtime runs a draft.
@@ -464,7 +508,8 @@ errors:
       - {name: replicas, type: Integer}
 
 commands:
-  # One Active installation per runtime: a second is refused until the first drains. A new
+  # One Active installation per runtime: a second is refused until the first drains, and while a
+  # run on the runtime is open (R146). A new
   # installation that replaces a drained or draining one names it, so a rollback can return to it.
   - name: agentic.deployment.InstallRevision
     naming:
@@ -512,6 +557,19 @@ commands:
         error: agentic.deployment.RuntimeHasActiveInstallation
         payload:
           agentic.deployment.RuntimeHasActiveInstallation: {runtime_id: input.runtime_id}
+      # With the installation still Active, runtime-has-active answers first; this refusal is
+      # reached once it drains and a run on the runtime has not ended (R146).
+      - name: runs-open
+        when_related:
+          entity: agentic.deployment.ArchitectureRun
+          where:
+            all:
+              - runtime_id == input.runtime_id
+              - any: [state == Queued, state == Running, state == Waiting]
+          exists: true
+        error: agentic.deployment.RunsOpen
+        payload:
+          agentic.deployment.RunsOpen: {runtime_id: input.runtime_id}
       - name: installed
         creates: agentic.deployment.Installation
         instance: installation_id
@@ -657,6 +715,11 @@ commands:
       - {name: installation_id, type: agentic.shared.InstallationId}
       - {name: subject_key, type: Optional<String>}
       - {name: task_id, type: Optional<agentic.shared.TaskId>}
+      - {name: requested_by, type: Optional<agentic.shared.PrincipalId>}
+      - {name: process_id, type: Optional<agentic.shared.ProcessId>}
+      - {name: workspace_id, type: Optional<agentic.shared.WorkspaceId>}
+      - {name: firing_id, type: Optional<agentic.shared.FiringId>}
+      - {name: serial_key, type: Optional<String>}
     outcomes:
       - name: repeated
         existing_instance: true
@@ -688,10 +751,16 @@ commands:
         instance: run_id
         sets:
           installation_id: input.installation_id
+          runtime_id: {related: {via: input.installation_id, field: runtime_id}}
           revision_id: {related: {via: input.installation_id, field: revision_id}}
           binding: {related: {via: input.installation_id, field: binding}}
           subject_key: input.subject_key
           task_id: input.task_id
+          requested_by: input.requested_by
+          process_id: input.process_id
+          workspace_id: input.workspace_id
+          firing_id: input.firing_id
+          serial_key: input.serial_key
           queued_at: {generated: true}
         emits: [agentic.deployment.RunQueued]
         payload:
@@ -722,6 +791,23 @@ commands:
         error: agentic.deployment.InstallationNotActive
         payload:
           agentic.deployment.InstallationNotActive: {installation_id: {subject: installation_id}}
+      # One live run per serial key (R145). `defined(subject.serial_key)` comes first, so a run
+      # without a key is never held, and `defined(serial_key)` skips other rows without one: a
+      # comparison with an absent key would be Unknown.
+      - name: key-held
+        when_related:
+          entity: agentic.deployment.ArchitectureRun
+          where:
+            all:
+              - defined(subject.serial_key)
+              - defined(serial_key)
+              - serial_key == subject.serial_key
+              - run_id != subject.run_id
+              - any: [state == Running, state == Waiting]
+          exists: true
+        error: agentic.deployment.KeyHeld
+        payload:
+          agentic.deployment.KeyHeld: {run_id: input.run_id}
       - name: started
         moves: agentic.deployment.ArchitectureRun.start
         instance: run_id
@@ -1469,10 +1555,16 @@ views:
     fields:
       - {name: run_id, type: agentic.shared.ArchitectureRunId}
       - {name: installation_id, type: agentic.shared.InstallationId}
+      - {name: runtime_id, type: agentic.shared.RuntimeId}
       - {name: revision_id, type: agentic.shared.ArchitectureRevisionId}
       - {name: binding, type: agentic.deployment.BindingDigest}
       - {name: subject_key, type: Optional<String>}
       - {name: task_id, type: Optional<agentic.shared.TaskId>}
+      - {name: requested_by, type: Optional<agentic.shared.PrincipalId>}
+      - {name: process_id, type: Optional<agentic.shared.ProcessId>}
+      - {name: workspace_id, type: Optional<agentic.shared.WorkspaceId>}
+      - {name: firing_id, type: Optional<agentic.shared.FiringId>}
+      - {name: serial_key, type: Optional<String>}
       - {name: queued_at, type: Timestamp}
       - {name: failure, type: Optional<String>}
       - {name: cancelled_for, type: Optional<agentic.deployment.CancelReason>}

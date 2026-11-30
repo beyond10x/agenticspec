@@ -94,7 +94,7 @@ export type AgenticDelegationActiveDelegationsRow = { action?: Value; delegate?:
 export type AgenticDelegationDelegationsRow = { action?: Value; delegate?: Value; delegation_id?: Value; delegator?: Value; excludes?: Value; expires_at?: Value; granted_at?: Value; last_acted_at?: Value; parent_delegation_id?: Value; root?: Value; state?: Value };
 
 /** The rows of `agentic.deployment.ArchitectureRuns`, by the fields the document reads. */
-export type AgenticDeploymentArchitectureRunsRow = { binding?: Value; cancelled_for?: Value; failure?: Value; installation_id?: Value; queued_at?: Value; revision_id?: Value; run_id?: Value; state?: Value; subject_key?: Value; task_id?: Value };
+export type AgenticDeploymentArchitectureRunsRow = { binding?: Value; cancelled_for?: Value; failure?: Value; firing_id?: Value; installation_id?: Value; process_id?: Value; queued_at?: Value; requested_by?: Value; revision_id?: Value; run_id?: Value; runtime_id?: Value; serial_key?: Value; state?: Value; subject_key?: Value; task_id?: Value; workspace_id?: Value };
 
 /** The rows of `agentic.deployment.Deployments`, by the fields the document reads. */
 export type AgenticDeploymentDeploymentsRow = { architecture_id?: Value; binding_digest?: Value; bundle_digest?: Value; contract_digest?: Value; deployment_id?: Value; findings?: Value; in_process?: Value; packing_digest?: Value; promoted_from?: Value; reason?: Value; refusal?: Value; revision_id?: Value; scope?: Value; state?: Value; target?: Value; translation_digest?: Value };
