@@ -99,11 +99,31 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_post_picks",
+                  "part": "alerts",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_posts",
                   "part": "alerts",
                   "row_actions": [],
                   "title": "Posts",
                   "widget": "agentic.channel.Posts"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_proof_checks",
+                  "part": "alerts",
+                  "row_actions": [],
+                  "title": "Proof checks",
+                  "widget": "agentic.channel.ProofChecks"
                 },
                 {
                   "args": {
@@ -469,11 +489,31 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_post_picks",
+                  "part": "architect",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_posts",
                   "part": "architect",
                   "row_actions": [],
                   "title": "Posts",
                   "widget": "agentic.channel.Posts"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_proof_checks",
+                  "part": "architect",
+                  "row_actions": [],
+                  "title": "Proof checks",
+                  "widget": "agentic.channel.ProofChecks"
                 },
                 {
                   "args": {
@@ -664,11 +704,31 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_post_picks",
+                  "part": "board",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_posts",
                   "part": "board",
                   "row_actions": [],
                   "title": "Posts",
                   "widget": "agentic.channel.Posts"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_proof_checks",
+                  "part": "board",
+                  "row_actions": [],
+                  "title": "Proof checks",
+                  "widget": "agentic.channel.ProofChecks"
                 },
                 {
                   "args": {
@@ -2863,11 +2923,31 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_post_picks",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_posts",
                   "part": "operator",
                   "row_actions": [],
                   "title": "Posts",
                   "widget": "agentic.channel.Posts"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_proof_checks",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Proof checks",
+                  "widget": "agentic.channel.ProofChecks"
                 },
                 {
                   "args": {
@@ -3250,11 +3330,31 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_post_picks",
+                  "part": "planner",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_posts",
                   "part": "planner",
                   "row_actions": [],
                   "title": "Posts",
                   "widget": "agentic.channel.Posts"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_proof_checks",
+                  "part": "planner",
+                  "row_actions": [],
+                  "title": "Proof checks",
+                  "widget": "agentic.channel.ProofChecks"
                 },
                 {
                   "args": {
@@ -4519,11 +4619,31 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_post_picks",
+                  "part": "testers",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_posts",
                   "part": "testers",
                   "row_actions": [],
                   "title": "Posts",
                   "widget": "agentic.channel.Posts"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_proof_checks",
+                  "part": "testers",
+                  "row_actions": [],
+                  "title": "Proof checks",
+                  "widget": "agentic.channel.ProofChecks"
                 },
                 {
                   "args": {

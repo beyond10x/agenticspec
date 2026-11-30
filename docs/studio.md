@@ -83,7 +83,7 @@ compares with duration literals: `V > 5m`. A number with a fraction is held as i
 |---|---|
 | `set(P, field, value)` | sets a field of part `P` (a part name), or of link `P` when `P` is a link index. On a marked place it sets the value and keeps the range. A part's `id` and a link's `index` are fixed |
 | `add(part{id: "x", block: "agent", ...})` | adds a part; `id` and `block` are required, every other field becomes a setting |
-| `add(link{from: A, to: B, carries: "c", over: C})` | adds a link at the end of the list; `over` is optional |
+| `add(link{from: A, to: B, carries: "c", over: C, as: O})` | adds a link at the end of the list; `over` and `as` (the principal part the link posts for) are optional |
 
 A value is a string, a whole number, `true`, `false`, a duration such as `5m`, or a variable the
 selector binds. A transform without a selector runs once: `add(part{id: "spare", block:

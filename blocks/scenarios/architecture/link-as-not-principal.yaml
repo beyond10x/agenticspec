@@ -1,0 +1,163 @@
+# A link may name the principal part it posts for (`as`; agentic.architecture, AddLink; R141). The
+# part named exists, belongs to the same architecture and is a principal part: a part nobody
+# declared, a principal part of another architecture and an agent part are refused, and the link
+# is added naming the owner. A link over a channel part nobody declared is refused too.
+type: ess-scenario/7
+domain: agentic.architecture
+scenario: link-as-not-principal
+summary: A link's `as` names a principal part of its own architecture; a part nobody declared, a foreign part and an agent part are refused.
+
+arrange:
+  - instance: desk
+    entity: agentic.architecture.Architecture
+  - instance: other
+    entity: agentic.architecture.Architecture
+
+timeline:
+  - at: 2026-12-03T12:00:00Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: desk}
+    outcome: created
+    capture: {instance: desk, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+  - at: 2026-12-03T12:00:01Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000141e1
+      architecture_id: {$instance: desk}
+      name: owner
+      kind: Principal
+      count: 1
+      settings: [{name: principal_kind, value: human}]
+    outcome: added
+  - at: 2026-12-03T12:00:02Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000141e2
+      architecture_id: {$instance: desk}
+      name: operator
+      kind: Agent
+      count: 1
+      settings: [{name: harness, value: coding}]
+    outcome: added
+  - at: 2026-12-03T12:00:03Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000141e3
+      architecture_id: {$instance: desk}
+      name: helper
+      kind: Agent
+      count: 1
+      settings: [{name: harness, value: coding}]
+    outcome: added
+  - at: 2026-12-03T12:00:04Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000141e4
+      architecture_id: {$instance: desk}
+      name: chat
+      kind: Channel
+      count: 1
+      settings: [{name: kind, value: operator}]
+    outcome: added
+  - at: 2026-12-03T12:00:05Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: other}
+    outcome: created
+    capture: {instance: other, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+  - at: 2026-12-03T12:00:06Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000141e5
+      architecture_id: {$instance: other}
+      name: guest
+      kind: Principal
+      count: 1
+      settings: [{name: principal_kind, value: human}]
+    outcome: added
+
+  # `as` names a part nobody declared
+  - at: 2026-12-03T12:00:07Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: desk}
+      from_part_id: 00000000-0000-4000-8000-0000000141e2
+      to_part_id: 00000000-0000-4000-8000-0000000141e3
+      carries: Message
+      over_part_id: 00000000-0000-4000-8000-0000000141e4
+      as_part_id: 00000000-0000-4000-8000-0000000141ef
+    outcome: no-such-as-part
+    error:
+      name: agentic.architecture.NoSuchPart
+    no_events: [agentic.architecture.LinkAdded]
+
+  # `as` names a principal part of another architecture
+  - at: 2026-12-03T12:00:08Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: desk}
+      from_part_id: 00000000-0000-4000-8000-0000000141e2
+      to_part_id: 00000000-0000-4000-8000-0000000141e3
+      carries: Message
+      over_part_id: 00000000-0000-4000-8000-0000000141e4
+      as_part_id: 00000000-0000-4000-8000-0000000141e5
+    outcome: foreign-as-part
+    error:
+      name: agentic.architecture.ForeignPart
+    no_events: [agentic.architecture.LinkAdded]
+
+  # `as` names an agent part
+  - at: 2026-12-03T12:00:09Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: desk}
+      from_part_id: 00000000-0000-4000-8000-0000000141e2
+      to_part_id: 00000000-0000-4000-8000-0000000141e3
+      carries: Message
+      over_part_id: 00000000-0000-4000-8000-0000000141e4
+      as_part_id: 00000000-0000-4000-8000-0000000141e3
+    outcome: as-not-principal
+    error:
+      name: agentic.architecture.AsNotPrincipal
+    no_events: [agentic.architecture.LinkAdded]
+
+  # `as` names the owner
+  - at: 2026-12-03T12:00:10Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: desk}
+      from_part_id: 00000000-0000-4000-8000-0000000141e2
+      to_part_id: 00000000-0000-4000-8000-0000000141e3
+      carries: Message
+      over_part_id: 00000000-0000-4000-8000-0000000141e4
+      as_part_id: 00000000-0000-4000-8000-0000000141e1
+    outcome: added
+    events:
+      - event: agentic.architecture.LinkAdded
+        payload:
+          architecture_id: {$instance: desk}
+          from_part_id: 00000000-0000-4000-8000-0000000141e2
+          to_part_id: 00000000-0000-4000-8000-0000000141e3
+          carries: Message
+
+  # a link over a channel part nobody declared: since `no-such-as-part`, synthesis (ESS 0.99.22)
+  # arranges no scenario of this outcome (ESS-SYNTH-008), so it is walked here
+  - at: 2026-12-03T12:00:11Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: desk}
+      from_part_id: 00000000-0000-4000-8000-0000000141e3
+      to_part_id: 00000000-0000-4000-8000-0000000141e2
+      carries: Message
+      over_part_id: 00000000-0000-4000-8000-0000000141ee
+    outcome: no-such-channel-part
+    error:
+      name: agentic.architecture.NoSuchPart
+    no_events: [agentic.architecture.LinkAdded]
+
+assert:
+  - view: agentic.architecture.Reach
+    params:
+      architecture_id: {$instance: desk}
+    counts:
+      at_least: 1
+      at_most: 1

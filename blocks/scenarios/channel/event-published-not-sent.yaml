@@ -17,7 +17,7 @@ timeline:
   - at: 2026-11-27T09:00:00Z
     command: agentic.channel.OpenSharedChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000a1}
     input: {kind: Event, distribution: Board, ordered: true, may_lose: false}
     outcome: event-board
     error:
@@ -27,7 +27,7 @@ timeline:
   - at: 2026-11-27T09:00:01Z
     command: agentic.channel.OpenChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000a1}
     input:
       kind: Event
       peer: 00000000-0000-4000-8000-0000000000b1
@@ -42,7 +42,7 @@ timeline:
   - at: 2026-11-27T09:00:02Z
     command: agentic.channel.OpenSharedChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000a1}
     input: {kind: Event, distribution: Topic, ordered: true, may_lose: false, retention_seconds: 3600}
     outcome: opened
     capture: {instance: bus, event: agentic.channel.SharedChannelOpened, field: channel_id}
@@ -50,14 +50,14 @@ timeline:
   - at: 2026-11-27T09:00:03Z
     command: agentic.channel.Subscribe
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000a1}
     input: {channel_id: {$instance: bus}, party: 00000000-0000-4000-8000-0000000000a1}
     outcome: subscribed
 
   - at: 2026-11-27T09:00:04Z
     command: agentic.channel.PostMessage
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000a1}
     input:
       channel_id: {$instance: bus}
       from: 00000000-0000-4000-8000-0000000000a1

@@ -56,6 +56,12 @@
     },
     {
       "architecture": "workstation",
+      "label": "Channels of chat",
+      "page": "control.operations",
+      "view": "agentic.channel.Channels"
+    },
+    {
+      "architecture": "workstation",
       "label": "Gateways of gateway",
       "page": "control.operations",
       "view": "agentic.gateway.Gateways"

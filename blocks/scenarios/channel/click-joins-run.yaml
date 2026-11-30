@@ -90,20 +90,20 @@ timeline:
   - at: 2026-11-29T10:00:08Z
     command: agentic.channel.OpenSharedChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000016a1}
     input: {kind: AgentMessage, distribution: Queue, ordered: true, may_lose: false}
     outcome: opened
     capture: {instance: q, event: agentic.channel.SharedChannelOpened, field: channel_id}
   - at: 2026-11-29T10:00:09Z
     command: agentic.channel.Subscribe
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000016a1}
     input: {channel_id: {$instance: q}, party: 00000000-0000-4000-8000-0000000016a1}
     outcome: subscribed
   - at: 2026-11-29T10:00:10Z
     command: agentic.channel.PostMessage
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000016a1}
     input:
       channel_id: {$instance: q}
       from: 00000000-0000-4000-8000-0000000016a1
@@ -115,7 +115,7 @@ timeline:
   - at: 2026-11-29T10:00:11Z
     command: agentic.channel.RecordControlAct
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000016a1}
     input:
       post_id: {$instance: p}
       party: 00000000-0000-4000-8000-0000000016a1
@@ -130,7 +130,7 @@ timeline:
   - at: 2026-11-29T10:00:12Z
     command: agentic.channel.RecordControlAct
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000016a1}
     input:
       post_id: {$instance: p}
       party: 00000000-0000-4000-8000-0000000016a1
@@ -141,7 +141,7 @@ timeline:
   - at: 2026-11-29T10:00:13Z
     command: agentic.channel.RecordControlAct
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000016a1}
     input:
       post_id: {$instance: p}
       party: 00000000-0000-4000-8000-0000000016a1
@@ -154,7 +154,7 @@ timeline:
   - at: 2026-11-29T10:00:14Z
     command: agentic.channel.RecordControlAct
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000016a1}
     input:
       post_id: 00000000-0000-4000-8000-0000000016ff
       party: 00000000-0000-4000-8000-0000000016a1
@@ -169,7 +169,7 @@ timeline:
   - at: 2026-11-29T10:00:15Z
     command: agentic.channel.RecordControlAct
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000016a1}
     input:
       post_id: {$instance: p}
       party: 00000000-0000-4000-8000-0000000016a2
@@ -183,7 +183,7 @@ timeline:
   - at: 2026-11-29T10:00:16Z
     command: agentic.channel.RecordControlAct
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000016a1}
     input:
       post_id: {$instance: p}
       party: 00000000-0000-4000-8000-0000000016a1

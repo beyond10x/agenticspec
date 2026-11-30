@@ -30,7 +30,7 @@ A marked place carries `vary`: the value as built and the values a search may tr
 
 ## KPIs that moved
 
-27 of 95 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
+27 of 96 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
 
 | KPI | weight | as built | best variant | change |
 |---|---|---|---|---|
@@ -170,6 +170,7 @@ Every KPI of the architecture as built and of its best variant:
 | `agent_time_cost_usd` | quality | 215.8 | 311.4 |
 | `agent_without_model_path` | correctness | 0 | 0 |
 | `agents_total` | completeness | 9 | 13 |
+| `as_not_principal` | correctness | 0 | 0 |
 | `autonomy_depth` | quality | 1 | 1 |
 | `backlog_wait_p50_seconds` | quality | 0 | 0 |
 | `backlog_wait_p90_seconds` | quality | 1429.4 | 1429.4 |

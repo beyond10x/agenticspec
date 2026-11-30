@@ -1712,7 +1712,7 @@
       "route": "/docs/blocks/9-composition/architecture#kpis",
       "source": "design",
       "status": "simulated",
-      "summary": "Links whose from, to or over names no part.",
+      "summary": "Links whose from, to, over or as names no part.",
       "unit": "count"
     },
     {
@@ -3553,6 +3553,26 @@
       "source": "design",
       "status": "simulated",
       "summary": "Agents that act for a part that is not a principal.",
+      "unit": "count"
+    },
+    {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
+      "how": "Count of links in the architecture document whose as names a part whose block is not principal. Must be 0.",
+      "id": "as_not_principal",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.LinkAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Links that post as a part that is not a principal.",
       "unit": "count"
     },
     {

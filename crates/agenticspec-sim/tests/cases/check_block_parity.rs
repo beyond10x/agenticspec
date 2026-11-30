@@ -40,6 +40,16 @@ fn a_link_over_a_part_that_is_no_channel_is_refused() {
 }
 
 #[test]
+fn a_link_as_a_part_that_is_no_principal_is_refused() {
+    // AddLink as-not-principal, AsNotPrincipal.
+    let mut a = base();
+    a["links"][1]["as"] = json!("operator");
+    only(&a, "as_not_principal", "operator");
+    a["links"][1]["as"] = json!("owner");
+    assert_eq!(refused(&a), Vec::<(String, String)>::new());
+}
+
+#[test]
 fn acts_for_a_part_that_is_no_principal_is_refused() {
     // SetActsFor not-a-principal, ActsForNotPrincipal.
     let mut a = base();

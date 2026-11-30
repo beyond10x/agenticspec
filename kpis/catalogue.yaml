@@ -951,7 +951,7 @@ kpis:
     block: architecture
     kind: correctness
     unit: count
-    summary: Links whose from, to or over names no part.
+    summary: Links whose from, to, over or as names no part.
     how: Count of links in the architecture document that name a part that does not exist. Must be 0.
     direction: lower
     gate: true
@@ -2021,6 +2021,18 @@ kpis:
     direction: lower
     gate: true
     reads: [agentic.architecture.AgentActsFor, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: as_not_principal
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Links that post as a part that is not a principal.
+    how: Count of links in the architecture document whose as names a part whose block is not principal. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded]
     status: simulated
     source: design
 

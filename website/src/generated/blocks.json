@@ -386,9 +386,9 @@
       "y": 574.0
     },
     {
-      "commands": 19,
-      "entities": 6,
-      "events": 18,
+      "commands": 23,
+      "entities": 8,
+      "events": 21,
       "family": "collab",
       "h": 92.0,
       "kpis": 6,
@@ -411,7 +411,7 @@
         "principal",
         "shared"
       ],
-      "views": 9,
+      "views": 11,
       "w": 181.5,
       "x": 345.5,
       "y": 432.0
@@ -591,7 +591,7 @@
       "events": 19,
       "family": "composition",
       "h": 92.0,
-      "kpis": 47,
+      "kpis": 48,
       "layer": 9,
       "name": "architecture",
       "route": "/docs/blocks/9-composition/architecture",
@@ -841,19 +841,19 @@
       "to": "work"
     },
     {
-      "count": 8,
+      "count": 10,
       "d": "M450.3 524 C450.3 541.5 540.6 531.5 540.6 549 L540.6 833 C540.6 850.5 626.8 840.5 626.8 858",
       "from": "channel",
       "to": "harness"
     },
     {
-      "count": 16,
+      "count": 17,
       "d": "M408.3 524 C408.3 541.5 326.5 531.5 326.5 549 L326.5 1259 C326.5 1276.5 422.3 1266.5 422.3 1284",
       "from": "channel",
       "to": "delegation"
     },
     {
-      "count": 11,
+      "count": 26,
       "d": "M436.3 524 C436.3 541.5 539.1 531.5 539.1 549 L539.1 1259 C539.1 1276.5 619.8 1266.5 619.8 1284",
       "from": "channel",
       "to": "principal"

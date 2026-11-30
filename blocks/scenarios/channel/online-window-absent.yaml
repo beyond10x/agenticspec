@@ -13,7 +13,7 @@ timeline:
   - at: 2026-12-01T09:00:00Z
     command: agentic.channel.OpenSharedChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000016a1}
     input: {kind: AgentMessage, distribution: Topic, ordered: true, may_lose: false}
     outcome: opened
     capture: {instance: q, event: agentic.channel.SharedChannelOpened, field: channel_id}
@@ -21,7 +21,7 @@ timeline:
   - at: 2026-12-01T09:00:01Z
     command: agentic.channel.Subscribe
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000016a1}
     input: {channel_id: {$instance: q}, party: 00000000-0000-4000-8000-0000000016a1}
     outcome: subscribed
 

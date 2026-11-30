@@ -50,7 +50,9 @@ views:
   agentic.channel.ControlActs: agentic.channel.ControlActs.json
   agentic.channel.EventPosts: agentic.channel.EventPosts.json
   agentic.channel.Messages: agentic.channel.Messages.json
+  agentic.channel.PostPicks: agentic.channel.PostPicks.json
   agentic.channel.Posts: agentic.channel.Posts.json
+  agentic.channel.ProofChecks: agentic.channel.ProofChecks.json
   agentic.channel.Subscriptions: agentic.channel.Subscriptions.json
   agentic.derivation.Derivations: agentic.derivation.Derivations.json
   agentic.derivation.DerivedFrom: agentic.derivation.DerivedFrom.json

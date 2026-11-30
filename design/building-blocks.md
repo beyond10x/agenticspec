@@ -292,7 +292,7 @@ KPI, the count of its refusals:
 
 | rule | refused when |
 |---|---|
-| `unknown_link_parts` | a link's `from`, `to` or `over` names no part |
+| `unknown_link_parts` | a link's `from`, `to`, `over` or `as` names no part |
 | `unknown_blocks` | a part's `block` is not a variant of `agentic.architecture.PartKind` (the check reads the list from the block) |
 | `unknown_carries` | a link's `carries` is not a variant of `agentic.architecture.Carries` |
 | `per_without_part`, `acts_for_without_part`, `egress_without_part` | the field names no part |
@@ -312,6 +312,7 @@ KPI, the count of its refusals:
 | `not_a_channel` | a link's `over` names a part that is not a channel |
 | `link_exists` | a link has the `from`, `to` and `carries` of an earlier link |
 | `acts_for_not_principal` | an agent's `acts_for` names a part that is not a principal |
+| `as_not_principal` | a link's `as` (the principal part it posts for) names a part that is not a principal |
 | `not_reached_by_principal` | in an architecture that has a principal part, a `border` part that no principal part links to and no `grant` link reaches |
 | `gateway_without_model` | a gateway part has no `model_call` link to a model part |
 | `store_reach_not_record_or_read` | a link to a store part carries neither `record` nor `read` (design/events-and-storage.md E6) |
@@ -320,7 +321,7 @@ KPI, the count of its refusals:
 | `external_store_not_in_egress` | a part links to a store part of scope `external`, and the sandbox part `per` that part does not name the store in its `egress` (E6) |
 | `module_link_cycles` | under `policies.module_link_cycles: refuse`, a strongly connected set of parts of the flattened document (links from `from` to `to`) holds a part inside and a part outside each of two or more nested architectures; one refusal per set, naming the nested architectures and the parts |
 
-The seven rules from `empty_architecture` to `gateway_without_model` are refusals of the architecture block
+The eight rules from `empty_architecture` to `gateway_without_model` are refusals of the architecture block
 (`blocks/9-composition/architecture.yaml`) and carry the names of its errors.
 `question_without_answerer` is its `QuestionWithoutAnswerer` and its `TargetCannotAnswer`, and its
 `ActsForNeedsAgent` is `setting_unknown` (`blocks/settings.yaml` declares `acts_for` on agents

@@ -71,7 +71,7 @@ pub fn carries() -> &'static [String] {
 /// One refusal of an architecture, with the part it concerns.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refusal {
-    /// A link's `from`, `to` or `over` names no part.
+    /// A link's `from`, `to`, `over` or `as` names no part.
     UnknownLinkPart { link: usize, part: String },
     /// A part's `block` is not a part kind of the domain.
     UnknownBlock { part: String, block: String },
@@ -154,6 +154,8 @@ pub enum Refusal {
     LinkExists { link: usize, part: String },
     /// An agent's `acts_for` names a part that is not a principal.
     ActsForNotPrincipal { part: String, names: String },
+    /// A link's `as` names a part that is not a principal; `part` is that part.
+    AsNotPrincipal { link: usize, part: String },
     /// A gateway part has no `model_call` link to a model part.
     GatewayWithoutModel { part: String },
     /// A link to a store part carries neither `record` nor `read`; `part` is the link's `from`.
@@ -229,6 +231,7 @@ pub const GATE_KPIS: &[&str] = &[
     "not_a_channel",
     "link_exists",
     "acts_for_not_principal",
+    "as_not_principal",
     "not_reached_by_principal",
     "gateway_without_model",
     "store_reach_not_record_or_read",
@@ -269,6 +272,7 @@ impl Refusal {
             Refusal::NotAChannel { .. } => "not_a_channel",
             Refusal::LinkExists { .. } => "link_exists",
             Refusal::ActsForNotPrincipal { .. } => "acts_for_not_principal",
+            Refusal::AsNotPrincipal { .. } => "as_not_principal",
             Refusal::GatewayWithoutModel { .. } => "gateway_without_model",
             Refusal::StoreReachNotRecordOrRead { .. } => "store_reach_not_record_or_read",
             Refusal::BusReachNotEvent { .. } => "bus_reach_not_event",
@@ -307,6 +311,7 @@ impl Refusal {
             | Refusal::NotAChannel { part, .. }
             | Refusal::LinkExists { part, .. }
             | Refusal::ActsForNotPrincipal { part, .. }
+            | Refusal::AsNotPrincipal { part, .. }
             | Refusal::GatewayWithoutModel { part }
             | Refusal::StoreReachNotRecordOrRead { part, .. }
             | Refusal::BusReachNotEvent { part, .. }
@@ -412,6 +417,9 @@ impl fmt::Display for Refusal {
             }
             Refusal::ActsForNotPrincipal { names, .. } => {
                 format!("acts_for `{names}` names a part that is not a principal")
+            }
+            Refusal::AsNotPrincipal { link, part } => {
+                format!("link {link} posts as `{part}`, which is not a principal part")
             }
             Refusal::GatewayWithoutModel { .. } => {
                 "a gateway with no model_call link to a model".into()
@@ -1004,7 +1012,7 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
     let mut referenced: BTreeSet<&str> = BTreeSet::new();
 
     for (i, l) in links.iter().enumerate() {
-        for key in ["from", "to", "over"] {
+        for key in ["from", "to", "over", "as"] {
             if let Some(n) = s(&l[key]) {
                 referenced.insert(n);
                 if !known(n) {
@@ -1327,7 +1335,8 @@ fn acts_for_rules(architecture: &Value, parts: &serde_json::Map<String, Value>) 
 }
 
 /// `AddLink` of the block for each link: a link from a part to itself, over a part that is no
-/// channel, or repeating the `from`, `to` and `carries` of an earlier link.
+/// channel, posting `as` a part that is no principal, or repeating the `from`, `to` and `carries`
+/// of an earlier link.
 fn link_rules(architecture: &Value, links: &[Value]) -> Vec<Refusal> {
     let mut out = Vec::new();
     let end = |l: &Value, k: &str| s(&l[k]).map(str::to_string);
@@ -1345,6 +1354,14 @@ fn link_rules(architecture: &Value, links: &[Value]) -> Vec<Refusal> {
             out.push(Refusal::NotAChannel {
                 link: i,
                 part: over.to_string(),
+            });
+        }
+        if let Some(r#as) = s(&l["as"])
+            && block(architecture, r#as).is_some_and(|b| b != "principal")
+        {
+            out.push(Refusal::AsNotPrincipal {
+                link: i,
+                part: r#as.to_string(),
             });
         }
         let key = |l: &Value| (end(l, "from"), end(l, "to"), end(l, "carries"));

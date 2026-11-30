@@ -10,7 +10,9 @@ import AgenticChannelChannels from '../widgets/AgenticChannelChannels.vue';
 import AgenticChannelControlActs from '../widgets/AgenticChannelControlActs.vue';
 import AgenticChannelEventPosts from '../widgets/AgenticChannelEventPosts.vue';
 import AgenticChannelMessages from '../widgets/AgenticChannelMessages.vue';
+import AgenticChannelPostPicks from '../widgets/AgenticChannelPostPicks.vue';
 import AgenticChannelPosts from '../widgets/AgenticChannelPosts.vue';
+import AgenticChannelProofChecks from '../widgets/AgenticChannelProofChecks.vue';
 import AgenticChannelSubscriptions from '../widgets/AgenticChannelSubscriptions.vue';
 
 const shell = useShell();
@@ -42,8 +44,14 @@ const shell = useShell();
           <KitPanel name="channel_messages" title="Messages" collapsible>
             <AgenticChannelMessages :architecture="'workstation'" :channel="'level'" :part="'chat'" />
           </KitPanel>
+          <KitPanel name="channel_post_picks" title="Post picks" collapsible>
+            <AgenticChannelPostPicks :architecture="'workstation'" :channel="'level'" :part="'chat'" />
+          </KitPanel>
           <KitPanel name="channel_posts" title="Posts" collapsible>
             <AgenticChannelPosts :architecture="'workstation'" :channel="'level'" :part="'chat'" />
+          </KitPanel>
+          <KitPanel name="channel_proof_checks" title="Proof checks" collapsible>
+            <AgenticChannelProofChecks :architecture="'workstation'" :channel="'level'" :part="'chat'" />
           </KitPanel>
           <KitPanel name="channel_subscriptions" title="Subscriptions" collapsible>
             <AgenticChannelSubscriptions :architecture="'workstation'" :channel="'level'" :part="'chat'" />

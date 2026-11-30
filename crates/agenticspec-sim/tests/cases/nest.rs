@@ -594,6 +594,54 @@ fn a_trigger_source_off_the_nested_border_is_refused() {
     );
 }
 
+/// A console with a principal of its own, whose steward orders its helper as that principal.
+const INNER_AS: &str = r#"
+format: agenticspec-architecture/1
+architecture: console
+parts:
+  boss:    { block: principal, kind: human }
+  steward: { block: agent, harness: coding, acts_for: boss }
+  helper:  { block: agent, harness: coding }
+  model:   { block: model, route: frontier }
+links:
+  - { from: boss, to: steward, carries: prompt }
+  - { from: steward, to: helper, carries: order, as: boss }
+  - { from: helper, to: steward, carries: question }
+  - { from: steward, to: model, carries: model_call }
+  - { from: helper, to: model, carries: model_call }
+border: [steward]
+"#;
+
+#[test]
+fn flattening_renames_the_principal_a_link_posts_as() {
+    // A nested part's link names the part it posts for (`as`, R141) by its flattened name, as
+    // it names `over`.
+    let team = pair("as", INNER_AS, |o| o);
+    let flat = nest::flatten(&nest::load(&team).unwrap());
+    let order = flat["links"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|l| l["from"] == "console.steward" && l["to"] == "console.helper")
+        .unwrap();
+    assert_eq!(order["as"], "console.boss");
+    assert_eq!(
+        agenticspec_sim::check::check(&flat),
+        Vec::<agenticspec_sim::check::Refusal>::new()
+    );
+    // An outer link names an inner part by `as` only on the nested border.
+    let off = pair("as-off-border", INNER_AS, |o| {
+        o.replace(
+            "{ from: worker, to: model, carries: model_call }",
+            "{ from: worker, to: model, carries: model_call, as: console.boss }",
+        )
+    });
+    assert_eq!(
+        rules(&off),
+        vec![("nested_not_in_border".into(), "console.boss".into())]
+    );
+}
+
 #[test]
 fn the_parts_of_a_module_are_its_flattened_parts() {
     let team = pair("module-parts", INNER, |o| o);

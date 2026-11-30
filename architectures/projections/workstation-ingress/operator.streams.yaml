@@ -6,7 +6,7 @@ format: agenticspec-streams/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:9ac6db582d137539db241f319a0c01828fa185a1f9810b8474719060aaf8da2a
+  source_digest: sha256:37f49f8966fec73dae9238a9a968770f01b912e32ba53c939506dd7ffaf1c9ff
 ingress:
   architecture: workstation-ingress
   audience: admin
@@ -39,8 +39,11 @@ streams:
     - agentic.channel.MessageLost
     - agentic.channel.MessageRead
     - agentic.channel.MessageSent
+    - agentic.channel.PostPicked
     - agentic.channel.PostTaken
     - agentic.channel.Posted
+    - agentic.channel.PostingRuleSet
+    - agentic.channel.ProofChecked
     - agentic.channel.SharedChannelOpened
     - agentic.channel.Subscribed
     - agentic.channel.SubscriptionEnded

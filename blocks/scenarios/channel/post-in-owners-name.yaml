@@ -1,0 +1,158 @@
+# A channel's posting rule can take posts only in one principal's name (agentic.channel,
+# SetPostingRule and PostMessage `own-name-not-the-callers`, `delegated-for-another` and
+# `not-in-that-name`; R141). The owner O delegates publishing to the agent B. On a topic whose rule
+# names O, B's post in no name, in O's name without a delegation and in its own name under O's
+# delegation are refused; B's post in O's name under that delegation is posted, and so is O's own.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: post-in-owners-name
+summary: A post on a channel whose rule names one principal is made in that principal's name, by the principal itself or under its delegation.
+
+arrange:
+  - instance: c
+    entity: agentic.channel.Channel
+
+timeline:
+  - at: 2026-12-03T11:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000141b1, kind: Human, name: owner, at: 2026-12-03T11:00:00Z}
+    outcome: registered
+  - at: 2026-12-03T11:00:01Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000141c1, kind: Agent, name: bot, at: 2026-12-03T11:00:01Z}
+    outcome: registered
+  - at: 2026-12-03T11:00:02Z
+    command: agentic.delegation.GrantDelegation
+    input:
+      delegation_id: 00000000-0000-4000-8000-0000000141d1
+      delegator: 00000000-0000-4000-8000-0000000141b1
+      delegate: 00000000-0000-4000-8000-0000000141c1
+      action: Publish
+      excludes: []
+      at: 2026-12-03T11:00:02Z
+    outcome: granted
+  - at: 2026-12-03T11:00:03Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141b1}
+    input: {kind: Chat, distribution: Topic, ordered: true, may_lose: false}
+    outcome: opened
+    capture: {instance: c, event: agentic.channel.SharedChannelOpened, field: channel_id}
+  - at: 2026-12-03T11:00:04Z
+    command: agentic.channel.SetPostingRule
+    actor: agentic.channel.ChannelPolicy
+    input:
+      channel_id: {$instance: c}
+      rule: {only_for: 00000000-0000-4000-8000-0000000141b1, requires_pick: false, refuse_unknown_audience: false}
+    outcome: set
+  - at: 2026-12-03T11:00:05Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141b1}
+    input: {channel_id: {$instance: c}, party: 00000000-0000-4000-8000-0000000141b1}
+    outcome: subscribed
+  - at: 2026-12-03T11:00:06Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141c1}
+    input: {channel_id: {$instance: c}, party: 00000000-0000-4000-8000-0000000141c1}
+    outcome: subscribed
+
+  # B posts in no name; the rule names O
+  - at: 2026-12-03T11:00:07Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141c1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141c1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+    outcome: not-in-that-name
+    error:
+      name: agentic.channel.NotInThatName
+    no_events: [agentic.channel.Posted]
+
+  # B posts in O's name without a delegation; O is not the caller's principal
+  - at: 2026-12-03T11:00:08Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141c1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141c1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      in_name_of: 00000000-0000-4000-8000-0000000141b1
+    outcome: own-name-not-the-callers
+    error:
+      name: agentic.channel.NotInThatName
+    no_events: [agentic.channel.Posted]
+
+  # B posts in its own name under O's delegation; d1's delegator is O
+  - at: 2026-12-03T11:00:09Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141c1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141c1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      delegation_id: 00000000-0000-4000-8000-0000000141d1
+      sender_principal: 00000000-0000-4000-8000-0000000141c1
+      in_name_of: 00000000-0000-4000-8000-0000000141c1
+    outcome: delegated-for-another
+    error:
+      name: agentic.channel.NotInThatName
+    no_events: [agentic.channel.Posted]
+
+  # B posts in O's name under O's delegation
+  - at: 2026-12-03T11:00:10Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141c1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141c1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141c1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      delegation_id: 00000000-0000-4000-8000-0000000141d1
+      sender_principal: 00000000-0000-4000-8000-0000000141c1
+      in_name_of: 00000000-0000-4000-8000-0000000141b1
+    outcome: posted
+    events:
+      - event: agentic.channel.Posted
+        payload:
+          channel_id: {$instance: c}
+          from: 00000000-0000-4000-8000-0000000141c1
+          delegation_id: 00000000-0000-4000-8000-0000000141d1
+
+  # O posts in its own name
+  - at: 2026-12-03T11:00:11Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141b1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141b1
+      act: Inform
+      content: {digest: sha256-reply-2, length: 300, class: message}
+      in_name_of: 00000000-0000-4000-8000-0000000141b1
+    outcome: posted
+    events:
+      - event: agentic.channel.Posted
+        payload:
+          channel_id: {$instance: c}
+          from: 00000000-0000-4000-8000-0000000141b1
+
+assert:
+  - view: agentic.channel.Posts
+    contains:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141c1
+      delegation_id: 00000000-0000-4000-8000-0000000141d1
+  - view: agentic.channel.Posts
+    contains:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141b1

@@ -702,9 +702,9 @@
           "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 4439877,
-          "tolerance": 22199,
-          "decision": "batch r (R148-R152, R154-R158): the block, deployment and architecture pages gain the new commands, settings and fields, and the site one more document; decision D-r8, 2026-11-30: taken on default"
+          "value": 4505898,
+          "tolerance": 22529,
+          "decision": "batch s (R140, R141): the channel block gains the ProofChecks and PostPicks views and their widgets; decision D-s2, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {

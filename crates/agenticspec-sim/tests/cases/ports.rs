@@ -552,7 +552,7 @@ fn the_committed_channel_ports_may_rest_delivered_and_posted() {
     let message = file.port("channel.message").unwrap();
     assert_eq!(
         message.protocol.to_string(),
-        "SendMessage (MarkDelivered MarkRead? | MarkLost)"
+        "SendMessage (MarkDelivered (MarkRead | MarkReadInTurn)? | MarkLost)"
     );
     let post = file.port("channel.post").unwrap();
     assert_eq!(post.protocol.to_string(), "PostMessage TakePost?");

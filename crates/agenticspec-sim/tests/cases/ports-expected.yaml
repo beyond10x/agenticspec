@@ -29,7 +29,7 @@ ports:
     protocol: RequestToolCall DecideToolCall CompleteToolCall?
   - port: channel.deliver
     block: channel
-    protocol: SendMessage (MarkDelivered MarkRead? | MarkLost)
+    protocol: SendMessage (MarkDelivered (MarkRead | MarkReadInTurn)? | MarkLost)
   - port: board.post
     block: channel
     protocol: PostMessage TakePost?

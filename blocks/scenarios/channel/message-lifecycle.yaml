@@ -1,0 +1,378 @@
+# The life of a message, walked by hand: since SendMessage checks the delegate (R140), synthesis
+# arranges no sent message for the commands that read one (ESS-SYNTH-004, see `not-the-delegate`
+# in agentic.channel). A principal sends a session three messages over a channel that may lose
+# them and one that may not. The first is read too early, delivered, delivered again, lost after
+# delivery, read by the wrong caller and for the wrong reader, read, and then refused by every
+# command; the second is lost and then refused by every command; the third cannot be lost. A post
+# on the direct channel is refused.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: message-lifecycle
+summary: A message is delivered, read or lost once; every other move, a wrong reader, a loss on a lossless channel and a post on a direct channel are refused.
+
+arrange:
+  - instance: lossy
+    entity: agentic.channel.Channel
+  - instance: lossless
+    entity: agentic.channel.Channel
+  - instance: first
+    entity: agentic.channel.Message
+  - instance: second
+    entity: agentic.channel.Message
+  - instance: third
+    entity: agentic.channel.Message
+
+timeline:
+  # a principal, an agent revision, a harness, a permission mode, an open session S and its turn T
+  - at: 2026-12-03T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000001409a1, kind: Agent, name: reader, at: 2026-12-03T09:00:00Z}
+    outcome: registered
+  - at: 2026-12-03T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000001409a2, principal_id: 00000000-0000-4000-8000-0000001409a1, name: reader, at: 2026-12-03T09:00:01Z}
+    outcome: defined
+  - at: 2026-12-03T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000001409a3
+      agent_id: 00000000-0000-4000-8000-0000001409a2
+      number: 1
+      role: reader
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000001409a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-12-03T09:00:02Z
+    outcome: published
+  - at: 2026-12-03T09:00:03Z
+    command: agentic.harness.RegisterHarness
+    input: {harness_id: 00000000-0000-4000-8000-0000001409b2, kind: Vendor, name: coding, context_window: 200000, max_depth: 2, at: 2026-12-03T09:00:03Z}
+    outcome: registered
+  - at: 2026-12-03T09:00:04Z
+    command: agentic.harness.RegisterPermissionMode
+    input: {permission_mode_id: 00000000-0000-4000-8000-0000001409c1, name: ask, summary: Asks before every action., at: 2026-12-03T09:00:04Z}
+    outcome: registered
+  - at: 2026-12-03T09:00:05Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-0000001409d1
+      harness_id: 00000000-0000-4000-8000-0000001409b2
+      agent_revision_id: 00000000-0000-4000-8000-0000001409a3
+      principal_id: 00000000-0000-4000-8000-0000001409a1
+      permission_mode: 00000000-0000-4000-8000-0000001409c1
+      context_window: 100000
+      max_depth: 1
+      at: 2026-12-03T09:00:05Z
+    outcome: opened
+  - at: 2026-12-03T09:00:06Z
+    command: agentic.harness.RecordTurn
+    input:
+      turn_id: 00000000-0000-4000-8000-0000001409e1
+      harness_session_id: 00000000-0000-4000-8000-0000001409d1
+      inference_id: 00000000-0000-4000-8000-0000001409f1
+      usage: {input_tokens: 1000, cache_read_tokens: 0, cache_write_tokens: 0, output_tokens: 100}
+      context_tokens: 1000
+      at: 2026-12-03T09:00:06Z
+    outcome: recorded
+
+  # two channels from the principal P to S: one may lose messages, one may not
+  - at: 2026-12-03T09:00:07Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000001409b1}
+    input: {kind: AgentMessage, peer: 00000000-0000-4000-8000-0000001409d1, peer_kind: Session, ordered: true, may_lose: true}
+    outcome: opened
+    capture: {instance: lossy, event: agentic.channel.ChannelOpened, field: channel_id}
+  - at: 2026-12-03T09:00:08Z
+    command: agentic.channel.OpenChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000001409b1}
+    input: {kind: AgentMessage, peer: 00000000-0000-4000-8000-0000001409d1, peer_kind: Session, ordered: true, may_lose: false}
+    outcome: opened
+    capture: {instance: lossless, event: agentic.channel.ChannelOpened, field: channel_id}
+
+  # the first message, read while it is Sent
+  - at: 2026-12-03T09:00:09Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000001409b1}
+    input:
+      channel_id: {$instance: lossy}
+      from: 00000000-0000-4000-8000-0000001409b1
+      to: 00000000-0000-4000-8000-0000001409d1
+      act: Request
+      content: {digest: sha256-first, length: 120, class: message}
+    outcome: sent
+    capture: {instance: first, event: agentic.channel.MessageSent, field: message_id}
+  - at: 2026-12-03T09:00:10Z
+    command: agentic.channel.MarkRead
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409d1, party_kind: Session, principal: 00000000-0000-4000-8000-0000001409a1}
+    input: {message_id: {$instance: first}, reader: 00000000-0000-4000-8000-0000001409d1}
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Sent}
+    no_events: [agentic.channel.MessageRead]
+  - at: 2026-12-03T09:00:11Z
+    command: agentic.channel.MarkReadInTurn
+    actor: agentic.channel.ReadingSession
+    caller: {party: 00000000-0000-4000-8000-0000001409d1, session: 00000000-0000-4000-8000-0000001409d1}
+    input:
+      message_id: {$instance: first}
+      reader: 00000000-0000-4000-8000-0000001409d1
+      reader_session: 00000000-0000-4000-8000-0000001409d1
+      turn_id: 00000000-0000-4000-8000-0000001409e1
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Sent}
+    no_events: [agentic.channel.MessageRead]
+
+  # delivered once
+  - at: 2026-12-03T09:00:12Z
+    command: agentic.channel.MarkDelivered
+    actor: agentic.channel.Transport
+    input: {message_id: {$instance: first}}
+    outcome: delivered
+    events:
+      - event: agentic.channel.MessageDelivered
+        payload: {message_id: {$instance: first}}
+  - at: 2026-12-03T09:00:13Z
+    command: agentic.channel.MarkDelivered
+    actor: agentic.channel.Transport
+    input: {message_id: {$instance: first}}
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Delivered}
+    no_events: [agentic.channel.MessageDelivered]
+  - at: 2026-12-03T09:00:14Z
+    command: agentic.channel.MarkLost
+    actor: agentic.channel.Transport
+    input: {message_id: {$instance: first}}
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Delivered}
+    no_events: [agentic.channel.MessageLost]
+
+  # a reader other than the caller, and a reader other than the recipient
+  - at: 2026-12-03T09:00:15Z
+    command: agentic.channel.MarkRead
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000001409b1}
+    input: {message_id: {$instance: first}, reader: 00000000-0000-4000-8000-0000001409d1}
+    outcome: reader-not-the-caller
+    error:
+      name: agentic.channel.NotTheRecipient
+    no_events: [agentic.channel.MessageRead]
+  - at: 2026-12-03T09:00:16Z
+    command: agentic.channel.MarkRead
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000001409b1}
+    input: {message_id: {$instance: first}, reader: 00000000-0000-4000-8000-0000001409b1}
+    outcome: not-the-recipient
+    error:
+      name: agentic.channel.NotTheRecipient
+    no_events: [agentic.channel.MessageRead]
+  - at: 2026-12-03T09:00:17Z
+    command: agentic.channel.MarkReadInTurn
+    actor: agentic.channel.ReadingSession
+    caller: {party: 00000000-0000-4000-8000-0000001409d1, session: 00000000-0000-4000-8000-0000001409d1}
+    input:
+      message_id: {$instance: first}
+      reader: 00000000-0000-4000-8000-0000001409b1
+      reader_session: 00000000-0000-4000-8000-0000001409d1
+      turn_id: 00000000-0000-4000-8000-0000001409e1
+    outcome: reader-not-the-caller
+    error:
+      name: agentic.channel.NotTheRecipient
+    no_events: [agentic.channel.MessageRead]
+  - at: 2026-12-03T09:00:18Z
+    command: agentic.channel.MarkReadInTurn
+    actor: agentic.channel.ReadingSession
+    caller: {party: 00000000-0000-4000-8000-0000001409b1, session: 00000000-0000-4000-8000-0000001409d1}
+    input:
+      message_id: {$instance: first}
+      reader: 00000000-0000-4000-8000-0000001409b1
+      reader_session: 00000000-0000-4000-8000-0000001409d1
+      turn_id: 00000000-0000-4000-8000-0000001409e1
+    outcome: not-the-recipient
+    error:
+      name: agentic.channel.NotTheRecipient
+    no_events: [agentic.channel.MessageRead]
+
+  # read once; then every command is refused
+  - at: 2026-12-03T09:00:19Z
+    command: agentic.channel.MarkRead
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409d1, party_kind: Session, principal: 00000000-0000-4000-8000-0000001409a1}
+    input: {message_id: {$instance: first}, reader: 00000000-0000-4000-8000-0000001409d1}
+    outcome: read
+    events:
+      - event: agentic.channel.MessageRead
+        payload: {message_id: {$instance: first}}
+  - at: 2026-12-03T09:00:20Z
+    command: agentic.channel.MarkRead
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409d1, party_kind: Session, principal: 00000000-0000-4000-8000-0000001409a1}
+    input: {message_id: {$instance: first}, reader: 00000000-0000-4000-8000-0000001409d1}
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Read}
+    no_events: [agentic.channel.MessageRead]
+  - at: 2026-12-03T09:00:21Z
+    command: agentic.channel.MarkReadInTurn
+    actor: agentic.channel.ReadingSession
+    caller: {party: 00000000-0000-4000-8000-0000001409d1, session: 00000000-0000-4000-8000-0000001409d1}
+    input:
+      message_id: {$instance: first}
+      reader: 00000000-0000-4000-8000-0000001409d1
+      reader_session: 00000000-0000-4000-8000-0000001409d1
+      turn_id: 00000000-0000-4000-8000-0000001409e1
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Read}
+    no_events: [agentic.channel.MessageRead]
+  - at: 2026-12-03T09:00:22Z
+    command: agentic.channel.MarkDelivered
+    actor: agentic.channel.Transport
+    input: {message_id: {$instance: first}}
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Read}
+    no_events: [agentic.channel.MessageDelivered]
+  - at: 2026-12-03T09:00:23Z
+    command: agentic.channel.MarkLost
+    actor: agentic.channel.Transport
+    input: {message_id: {$instance: first}}
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Read}
+    no_events: [agentic.channel.MessageLost]
+
+  # the second message is lost; then every command is refused
+  - at: 2026-12-03T09:00:24Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000001409b1}
+    input:
+      channel_id: {$instance: lossy}
+      from: 00000000-0000-4000-8000-0000001409b1
+      to: 00000000-0000-4000-8000-0000001409d1
+      act: Inform
+      content: {digest: sha256-second, length: 120, class: message}
+    outcome: sent
+    capture: {instance: second, event: agentic.channel.MessageSent, field: message_id}
+  - at: 2026-12-03T09:00:25Z
+    command: agentic.channel.MarkLost
+    actor: agentic.channel.Transport
+    input: {message_id: {$instance: second}}
+    outcome: lost
+    events:
+      - event: agentic.channel.MessageLost
+        payload: {message_id: {$instance: second}}
+  - at: 2026-12-03T09:00:26Z
+    command: agentic.channel.MarkDelivered
+    actor: agentic.channel.Transport
+    input: {message_id: {$instance: second}}
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Lost}
+    no_events: [agentic.channel.MessageDelivered]
+  - at: 2026-12-03T09:00:27Z
+    command: agentic.channel.MarkLost
+    actor: agentic.channel.Transport
+    input: {message_id: {$instance: second}}
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Lost}
+    no_events: [agentic.channel.MessageLost]
+  - at: 2026-12-03T09:00:28Z
+    command: agentic.channel.MarkRead
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409d1, party_kind: Session, principal: 00000000-0000-4000-8000-0000001409a1}
+    input: {message_id: {$instance: second}, reader: 00000000-0000-4000-8000-0000001409d1}
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Lost}
+    no_events: [agentic.channel.MessageRead]
+  - at: 2026-12-03T09:00:29Z
+    command: agentic.channel.MarkReadInTurn
+    actor: agentic.channel.ReadingSession
+    caller: {party: 00000000-0000-4000-8000-0000001409d1, session: 00000000-0000-4000-8000-0000001409d1}
+    input:
+      message_id: {$instance: second}
+      reader: 00000000-0000-4000-8000-0000001409d1
+      reader_session: 00000000-0000-4000-8000-0000001409d1
+      turn_id: 00000000-0000-4000-8000-0000001409e1
+    outcome: wrong-state
+    error:
+      name: agentic.channel.MessageStateConflict
+      fields: {state: Lost}
+    no_events: [agentic.channel.MessageRead]
+
+  # the third message travels on a channel that does not lose messages
+  - at: 2026-12-03T09:00:30Z
+    command: agentic.channel.SendMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000001409b1}
+    input:
+      channel_id: {$instance: lossless}
+      from: 00000000-0000-4000-8000-0000001409b1
+      to: 00000000-0000-4000-8000-0000001409d1
+      act: Inform
+      content: {digest: sha256-third, length: 120, class: message}
+    outcome: sent
+    capture: {instance: third, event: agentic.channel.MessageSent, field: message_id}
+  - at: 2026-12-03T09:00:31Z
+    command: agentic.channel.MarkLost
+    actor: agentic.channel.Transport
+    input: {message_id: {$instance: third}}
+    outcome: lossless
+    error:
+      name: agentic.channel.LosslessChannel
+    no_events: [agentic.channel.MessageLost]
+
+  # a direct channel is not posted to
+  - at: 2026-12-03T09:00:32Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000001409b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000001409b1}
+    input:
+      channel_id: {$instance: lossy}
+      from: 00000000-0000-4000-8000-0000001409b1
+      act: Inform
+      content: {digest: sha256-post, length: 120, class: message}
+    outcome: direct-channel
+    error:
+      name: agentic.channel.NotASharedChannel
+    no_events: [agentic.channel.Posted]
+
+assert:
+  - view: agentic.channel.Messages
+    counts:
+      at_least: 3
+      at_most: 3
+  - view: agentic.channel.Messages
+    contains:
+      message_id: {$instance: first}
+      state: Read
+  - view: agentic.channel.Messages
+    contains:
+      message_id: {$instance: second}
+      state: Lost
+  - view: agentic.channel.Messages
+    contains:
+      message_id: {$instance: third}
+      state: Sent

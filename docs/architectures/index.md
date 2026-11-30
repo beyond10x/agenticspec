@@ -141,6 +141,22 @@ links:
 
 `agenticspec sim check` refuses a link carrying `trigger` from a time source (`trigger_source_not_trigger`): a clock of one second as a trigger source would start 86,400 runs a day. A start at a time is a `schedule` part and an `on_schedule` trigger. The simulator starts no run from a time source; in the event log of `sim run --events`, each `agentic.work.RunStarted` of a part that reads one carries `time_read` in its payload, the simulated time it read, in seconds as the line's `t_seconds`.
 
+## Posting as a principal
+
+A link names, with the key `as`, the principal part it posts for: what it carries is sent in that principal's name, an owner's own account for instance. A channel part names who reads what is sent on it with `audience`: `internal`, `external`, `private` or `unknown`.
+
+```yaml
+parts:
+  owner:    { block: principal, kind: human }
+  operator: { block: agent, harness: coding, acts_for: owner }
+  customer: { block: principal, kind: human }
+  replies:  { block: channel, kind: chat, distribution: topic, audience: external }
+links:
+  - { from: operator, to: customer, carries: message, over: replies, as: owner }
+```
+
+`agenticspec sim check` refuses an `as` that names no part (`unknown_link_parts`) and one that names a part that is not a principal (`as_not_principal`), as the architecture block's `AddLink` refuses it (`AsNotPrincipal`). An `audience` outside the four values is `setting_invalid`. What a post on the channel needs at run time (a pick of the exact text, posts only in one principal's name) is the channel's posting rule, which the channel policy sets (`agentic.channel.SetPostingRule`).
+
 ## Top-level keys
 
 An architecture document has the keys `format`, `architecture`, `summary`, `parts`, `links`, `border`, `ingress` (who reaches it from outside, [the contract](../contract.md)), `requirements` (below), `policies`, `decision_kinds` (below) and `view` (how its operator UI looks, below).

@@ -155,6 +155,9 @@
         },
         {
           "name": "over_part_id"
+        },
+        {
+          "name": "as_part_id"
         }
       ],
       "naming": {
@@ -864,13 +867,29 @@
         },
         {
           "name": "reader"
+        }
+      ],
+      "naming": {
+        "display": "Mark a message read"
+      }
+    },
+    "agentic.channel.MarkReadInTurn": {
+      "input": [
+        {
+          "name": "message_id"
+        },
+        {
+          "name": "reader"
+        },
+        {
+          "name": "reader_session"
         },
         {
           "name": "turn_id"
         }
       ],
       "naming": {
-        "display": "Mark a message read"
+        "display": "Mark a message read in a turn"
       }
     },
     "agentic.channel.OpenChannel": {
@@ -954,6 +973,18 @@
         },
         {
           "name": "delegation_id"
+        },
+        {
+          "name": "sender_principal"
+        },
+        {
+          "name": "pick_id"
+        },
+        {
+          "name": "in_name_of"
+        },
+        {
+          "name": "picked_by"
         },
         {
           "name": "proof"
@@ -1044,6 +1075,41 @@
         "display": "Record a control act"
       }
     },
+    "agentic.channel.RecordPick": {
+      "input": [
+        {
+          "name": "channel_id"
+        },
+        {
+          "name": "content"
+        },
+        {
+          "name": "picker"
+        }
+      ],
+      "naming": {
+        "display": "Record a pick"
+      }
+    },
+    "agentic.channel.RecordProofCheck": {
+      "input": [
+        {
+          "name": "message_id"
+        },
+        {
+          "name": "post_id"
+        },
+        {
+          "name": "proof"
+        },
+        {
+          "name": "marks"
+        }
+      ],
+      "naming": {
+        "display": "Record a proof check"
+      }
+    },
     "agentic.channel.ResumeSubscription": {
       "input": [
         {
@@ -1087,6 +1153,9 @@
           "name": "delegation_id"
         },
         {
+          "name": "sender_principal"
+        },
+        {
           "name": "proof"
         },
         {
@@ -1095,6 +1164,19 @@
       ],
       "naming": {
         "display": "Send a message"
+      }
+    },
+    "agentic.channel.SetPostingRule": {
+      "input": [
+        {
+          "name": "channel_id"
+        },
+        {
+          "name": "rule"
+        }
+      ],
+      "naming": {
+        "display": "Set a posting rule"
       }
     },
     "agentic.channel.Subscribe": {
@@ -4308,6 +4390,8 @@
     "agentic.channel.EventPost": {},
     "agentic.channel.Message": {},
     "agentic.channel.Post": {},
+    "agentic.channel.PostPick": {},
+    "agentic.channel.ProofCheck": {},
     "agentic.channel.Subscription": {},
     "agentic.delegation.Delegation": {},
     "agentic.deployment.ArchitectureRun": {},
@@ -4833,6 +4917,13 @@
         ]
       }
     },
+    "agentic.channel.PostPick.State": {
+      "body": {
+        "variants": [
+          "Recorded"
+        ]
+      }
+    },
     "agentic.channel.Proof": {
       "body": {
         "variants": [
@@ -4840,6 +4931,13 @@
           "ClientRecord",
           "ProcessIdentity",
           "Passkey"
+        ]
+      }
+    },
+    "agentic.channel.ProofCheck.State": {
+      "body": {
+        "variants": [
+          "Recorded"
         ]
       }
     },
@@ -6135,8 +6233,14 @@
     "agentic.channel.Messages": {
       "source": "agentic.channel.Message"
     },
+    "agentic.channel.PostPicks": {
+      "source": "agentic.channel.PostPick"
+    },
     "agentic.channel.Posts": {
       "source": "agentic.channel.Post"
+    },
+    "agentic.channel.ProofChecks": {
+      "source": "agentic.channel.ProofCheck"
     },
     "agentic.channel.Subscriptions": {
       "source": "agentic.channel.Subscription"

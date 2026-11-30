@@ -1,0 +1,315 @@
+# A channel's posting rule can require the pick of the exact text (agentic.channel, SetPostingRule,
+# RecordPick and PostMessage; R141). The policy sets a rule on C that requires a pick by O. A rule
+# that requires a pick and names no picker is refused. O picks two texts on C and one on C2; A's
+# picks on C are refused, naming itself and naming O. A's posts on C without a pick, with a pick of
+# another text, of another channel, with a pick nobody recorded and naming another picker are
+# refused; with O's pick of the text it posts. A pick A recorded on C2 before C2 had a rule, and
+# O's pick on C after the rule named another picker, no longer let a post through.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: external-post-needs-pick
+summary: A post on a channel whose rule requires a pick needs a pick of that text on that channel by the picker the rule names when the post is made.
+
+arrange:
+  - instance: c
+    entity: agentic.channel.Channel
+  - instance: c2
+    entity: agentic.channel.Channel
+  - instance: k1
+    entity: agentic.channel.PostPick
+  - instance: k2
+    entity: agentic.channel.PostPick
+  - instance: k3
+    entity: agentic.channel.PostPick
+  - instance: k4
+    entity: agentic.channel.PostPick
+
+timeline:
+  - at: 2026-12-03T09:00:00Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input: {kind: Chat, distribution: Topic, ordered: true, may_lose: false, audience: External}
+    outcome: opened
+    capture: {instance: c, event: agentic.channel.SharedChannelOpened, field: channel_id}
+  - at: 2026-12-03T09:00:01Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input: {kind: Chat, distribution: Topic, ordered: true, may_lose: false, audience: External}
+    outcome: opened
+    capture: {instance: c2, event: agentic.channel.SharedChannelOpened, field: channel_id}
+
+  # the policy sets C's rule: a pick by O
+  - at: 2026-12-03T09:00:02Z
+    command: agentic.channel.SetPostingRule
+    actor: agentic.channel.ChannelPolicy
+    input:
+      channel_id: {$instance: c}
+      rule: {requires_pick: true, picker: 00000000-0000-4000-8000-0000000141b1, refuse_unknown_audience: false}
+    outcome: set
+    events:
+      - event: agentic.channel.PostingRuleSet
+        payload:
+          channel_id: {$instance: c}
+
+  # a rule that requires a pick and names nobody who picks
+  - at: 2026-12-03T09:00:03Z
+    command: agentic.channel.SetPostingRule
+    actor: agentic.channel.ChannelPolicy
+    input:
+      channel_id: {$instance: c}
+      rule: {requires_pick: true, refuse_unknown_audience: false}
+    outcome: pick-without-picker
+    error:
+      name: agentic.channel.PickWithoutPicker
+    no_events: [agentic.channel.PostingRuleSet]
+
+  - at: 2026-12-03T09:00:04Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input: {channel_id: {$instance: c}, party: 00000000-0000-4000-8000-0000000141a1}
+    outcome: subscribed
+
+  # O picks X1 on C (K1), X2 on C (K2) and X1 on C2 (K3)
+  - at: 2026-12-03T09:00:05Z
+    command: agentic.channel.RecordPick
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141b1}
+    input:
+      channel_id: {$instance: c}
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      picker: 00000000-0000-4000-8000-0000000141b1
+    outcome: picked
+    capture: {instance: k1, event: agentic.channel.PostPicked, field: post_pick_id}
+  - at: 2026-12-03T09:00:06Z
+    command: agentic.channel.RecordPick
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141b1}
+    input:
+      channel_id: {$instance: c}
+      content: {digest: sha256-reply-2, length: 300, class: message}
+      picker: 00000000-0000-4000-8000-0000000141b1
+    outcome: picked
+    capture: {instance: k2, event: agentic.channel.PostPicked, field: post_pick_id}
+  - at: 2026-12-03T09:00:07Z
+    command: agentic.channel.RecordPick
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141b1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141b1}
+    input:
+      channel_id: {$instance: c2}
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      picker: 00000000-0000-4000-8000-0000000141b1
+    outcome: picked
+    capture: {instance: k3, event: agentic.channel.PostPicked, field: post_pick_id}
+
+  # A names itself; C's rule names O
+  - at: 2026-12-03T09:00:08Z
+    command: agentic.channel.RecordPick
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c}
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      picker: 00000000-0000-4000-8000-0000000141a1
+    outcome: not-the-picker
+    error:
+      name: agentic.channel.NotThePicker
+    no_events: [agentic.channel.PostPicked]
+
+  # A names O, which is not the caller's principal
+  - at: 2026-12-03T09:00:09Z
+    command: agentic.channel.RecordPick
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c}
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      picker: 00000000-0000-4000-8000-0000000141b1
+    outcome: picker-not-the-caller
+    error:
+      name: agentic.channel.NotThePicker
+    no_events: [agentic.channel.PostPicked]
+
+  # no pick
+  - at: 2026-12-03T09:00:10Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141a1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+    outcome: pick-missing
+    error:
+      name: agentic.channel.PickMissing
+    no_events: [agentic.channel.Posted]
+
+  # a pick of another text
+  - at: 2026-12-03T09:00:11Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141a1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      pick_id: {$instance: k2}
+      picked_by: 00000000-0000-4000-8000-0000000141b1
+    outcome: pick-for-other-text
+    error:
+      name: agentic.channel.PickForOtherText
+    no_events: [agentic.channel.Posted]
+
+  # a pick of another channel
+  - at: 2026-12-03T09:00:12Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141a1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      pick_id: {$instance: k3}
+      picked_by: 00000000-0000-4000-8000-0000000141b1
+    outcome: pick-for-other-channel
+    error:
+      name: agentic.channel.PickForOtherChannel
+    no_events: [agentic.channel.Posted]
+
+  # a pick nobody recorded
+  - at: 2026-12-03T09:00:13Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141a1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      pick_id: 00000000-0000-4000-8000-0000000141f9
+      picked_by: 00000000-0000-4000-8000-0000000141b1
+    outcome: unknown-pick
+    error:
+      name: agentic.channel.UnknownPick
+      fields: {pick_id: 00000000-0000-4000-8000-0000000141f9}
+    no_events: [agentic.channel.Posted]
+
+  # O's pick of X1 on C: posted
+  - at: 2026-12-03T09:00:14Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141a1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      pick_id: {$instance: k1}
+      picked_by: 00000000-0000-4000-8000-0000000141b1
+    outcome: posted
+    events:
+      - event: agentic.channel.Posted
+        payload:
+          channel_id: {$instance: c}
+          pick_id: {$instance: k1}
+
+  # the same pick, naming A as its picker
+  - at: 2026-12-03T09:00:15Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141a1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      pick_id: {$instance: k1}
+      picked_by: 00000000-0000-4000-8000-0000000141a1
+    outcome: pick-by-another
+    error:
+      name: agentic.channel.NotThePicker
+    no_events: [agentic.channel.Posted]
+
+  # A picks on C2 while C2 has no rule; the rule set afterwards names O
+  - at: 2026-12-03T09:00:16Z
+    command: agentic.channel.RecordPick
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c2}
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      picker: 00000000-0000-4000-8000-0000000141a1
+    outcome: picked
+    capture: {instance: k4, event: agentic.channel.PostPicked, field: post_pick_id}
+  - at: 2026-12-03T09:00:17Z
+    command: agentic.channel.SetPostingRule
+    actor: agentic.channel.ChannelPolicy
+    input:
+      channel_id: {$instance: c2}
+      rule: {requires_pick: true, picker: 00000000-0000-4000-8000-0000000141b1, refuse_unknown_audience: false}
+    outcome: set
+  - at: 2026-12-03T09:00:18Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input: {channel_id: {$instance: c2}, party: 00000000-0000-4000-8000-0000000141a1}
+    outcome: subscribed
+  - at: 2026-12-03T09:00:19Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c2}
+      from: 00000000-0000-4000-8000-0000000141a1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      pick_id: {$instance: k4}
+      picked_by: 00000000-0000-4000-8000-0000000141a1
+    outcome: picker-replaced
+    error:
+      name: agentic.channel.NotThePicker
+    no_events: [agentic.channel.Posted]
+
+  # C's rule now names O2: O's pick K1 no longer holds
+  - at: 2026-12-03T09:00:20Z
+    command: agentic.channel.SetPostingRule
+    actor: agentic.channel.ChannelPolicy
+    input:
+      channel_id: {$instance: c}
+      rule: {requires_pick: true, picker: 00000000-0000-4000-8000-0000000141b2, refuse_unknown_audience: false}
+    outcome: set
+  - at: 2026-12-03T09:00:21Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c}
+      from: 00000000-0000-4000-8000-0000000141a1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+      pick_id: {$instance: k1}
+      picked_by: 00000000-0000-4000-8000-0000000141b1
+    outcome: picker-replaced
+    error:
+      name: agentic.channel.NotThePicker
+    no_events: [agentic.channel.Posted]
+
+assert:
+  - view: agentic.channel.Posts
+    contains:
+      channel_id: {$instance: c}
+      pick_id: {$instance: k1}
+  - view: agentic.channel.PostPicks
+    contains:
+      post_pick_id: {$instance: k1}
+      channel_id: {$instance: c}
+      picked_by: 00000000-0000-4000-8000-0000000141b1
+  - view: agentic.channel.Channels
+    contains:
+      channel_id: {$instance: c}
+      posting_rule: {requires_pick: true, picker: 00000000-0000-4000-8000-0000000141b2, refuse_unknown_audience: false}

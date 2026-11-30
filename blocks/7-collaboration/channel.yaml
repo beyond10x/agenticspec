@@ -6,14 +6,20 @@ summary: >-
   or a board) has the parties that subscribe to it, and carries posts. A channel says how it
   delivers: in order or not, and whether it may lose a message. Only a party sends, only while the
   channel is open, and every message and post says whether it requests an action or informs, how
-  its sender is proven, and the delegation it is sent under when it is sent for another party. A
-  subscription may relay a principal's posts into a session, carries a heartbeat and may state
-  how long after it its party counts as online. A control act joins a control post a party clicked
-  to the task, run or decision the click produced, or says it asked a question. An event
-  channel, a topic or a queue, is a named bus: the runtime publishes the events of the blocks on
-  it by their identity in its log, no party sends, and each subscription keeps a cursor; a resume
-  from a cursor older than the channel's retention is refused, never skipped. The message
-  sequences over a channel are protocols of their own; this block is the contract they run on.
+  its sender claims to be proven, and the delegation it is sent under when it is sent for another
+  party; a delegation counts only when it is active and the caller names its own principal as the
+  delegate. A verifier records that it checked the proof a message or post claims. A session
+  records the turn it read a message in only with a turn of its own. A subscription may relay a
+  principal's posts into a session, carries a heartbeat and may state how long after it its party
+  counts as online. The channel policy sets a shared channel's posting rule: posts only in one
+  principal's name, a pick of the exact text by one picker, or no post while its audience is
+  unknown; a pick holds only while the rule names its picker. A control act joins a control post
+  a party clicked to the task, run or decision the click produced, or says it asked a question. An
+  event channel, a topic or a queue, is a named bus: the runtime publishes the events of the
+  blocks on it by their identity in its log, no party sends, and each subscription keeps a cursor;
+  a resume from a cursor older than the channel's retention is refused, never skipped. The
+  message sequences over a channel are protocols of their own; this block is the contract they
+  run on.
 
 naming:
   wire: channel
@@ -73,7 +79,8 @@ types:
         channel. ClientRecord: the record carries marks only the party's own client writes (a user
         and a client message id, and no application or bot id). ProcessIdentity: the sending
         process was checked to be the party's session. Passkey: the party confirmed the act with
-        a passkey.
+        a passkey. On a message or post the proof is the sender's claim; a ProofCheck of it says
+        a verifier checked it.
         UNMAPPED: the four kinds come from one consumer's setup (consumer gap G1); other kinds
         (a signature) may be needed.
 
@@ -117,6 +124,32 @@ types:
       - fail >= 1
       - claim >= 1
       - patch_summary >= 1
+
+  # R141: what a shared channel takes before a post. Set by the channel policy (SetPostingRule),
+  # not by the channel's opener. PostMessage reads it from the channel row at each post.
+  # UNMAPPED: a rule that only one role posts (a coordinator alone in a team channel,
+  # RoleNotAllowed). A role is a field of an agent's revision and its session, not of every
+  # party's credential; refusing a post by it reads the caller's session row in a `when_related`
+  # guard, which ESS 0.99.22 does not admit (ess-blocker caller-in-related-guard).
+  - name: agentic.channel.PostingRule
+    kind: struct
+    naming:
+      summary: >-
+        What a shared channel takes before a post: posts only in one principal's name, a pick of
+        the exact text by one picker, and no post while nobody knows who reads the channel.
+    fields:
+      - name: only_for
+        type: Optional<agentic.shared.PrincipalId>
+        summary: The principal in whose name every post is made; absent, a post is made in any name.
+      - name: requires_pick
+        type: Boolean
+        summary: A post names a pick of its exact text on this channel by the picker.
+      - name: picker
+        type: Optional<agentic.shared.PrincipalId>
+        summary: The principal whose pick a post needs; named whenever a pick is required.
+      - name: refuse_unknown_audience
+        type: Boolean
+        summary: A post is refused while the channel's audience is absent or Unknown.
 
 entities:
   - name: agentic.channel.Channel
@@ -168,6 +201,9 @@ entities:
         summary: >-
           How long an event channel keeps its events, in seconds; absent, it keeps them while it is
           open. Read on no other channel.
+      - name: posting_rule
+        type: Optional<agentic.channel.PostingRule>
+        summary: What a post on the shared channel needs; absent, it posts as before any rule.
     relations:
       - {name: owner, kind: references, target: agentic.principal.Principal, cardinality: one, via: owner}
       - {name: delegation, kind: references, target: agentic.delegation.Delegation, cardinality: one, via: delegation_id}
@@ -209,9 +245,13 @@ entities:
         type: Optional<agentic.shared.DelegationId>
         summary: >-
           The delegation under which the sender sends for its delegator; the message then counts as
-          the delegator's, and absent it counts as the sender's own.
+          the delegator's, and absent it counts as the sender's own. SendMessage records it only
+          when it is active and its delegate is the principal the caller names as its own.
       - name: proof
         type: Optional<agentic.channel.Proof>
+        summary: >-
+          How the sender claims the message is proven. It is the sender's claim; only a ProofCheck
+          of this message shows a verifier checked it.
       - name: sent_by_call
         type: Optional<agentic.shared.ToolCallId>
         summary: The tool call of the sending session that sent the message, so the two records join.
@@ -222,7 +262,8 @@ entities:
         type: Optional<agentic.shared.TurnId>
         summary: >-
           The turn of the receiving session that read the message, when the recipient is a
-          session; it joins the message to what that turn did.
+          session; it joins the message to what that turn did. Of the commands, only MarkReadInTurn
+          sets it, after checking the turn is one of the reading session's.
     relations:
       - name: channel
         kind: references
@@ -382,9 +423,18 @@ entities:
         type: Optional<agentic.shared.DelegationId>
         summary: >-
           The delegation under which the poster posts for its delegator: in the delegator's name, a
-          person's own account for instance. Absent, it posts in its own name.
+          person's own account for instance. Absent, it posts in its own name. PostMessage records
+          it only when it is active and its delegate is the principal the caller names as its own.
       - name: proof
         type: Optional<agentic.channel.Proof>
+        summary: >-
+          How the poster claims the post is proven. It is the poster's claim; only a ProofCheck of
+          this post shows a verifier checked it.
+      - name: pick_id
+        type: Optional<agentic.shared.PostPickId>
+        summary: >-
+          The pick of this exact text on this channel the post was made under, when the channel's
+          rule requires one.
     relations:
       - name: channel
         kind: references
@@ -401,6 +451,11 @@ entities:
         target: agentic.delegation.Delegation
         cardinality: one
         via: delegation_id
+      - name: pick
+        kind: references
+        target: agentic.channel.PostPick
+        cardinality: one
+        via: pick_id
     # Posted is terminal and still has a way out: only a queue post is taken.
     lifecycle:
       initial: Posted
@@ -465,6 +520,93 @@ entities:
         target: agentic.authority.Decision
         cardinality: one
         via: decision_id
+    lifecycle:
+      initial: Recorded
+      states: [Recorded]
+      terminal: [Recorded]
+
+  # A verifier's record that it checked the proof one message or one post claims, and which marks
+  # it found. The proof of a message or post is its sender's claim; this record is what shows it
+  # was checked. A check of an answer belongs to agentic.question, which reads this block.
+  - name: agentic.channel.ProofCheck
+    naming:
+      summary: A verifier checked the proof one message or one post claims.
+    identity:
+      name: proof_check_id
+      type: agentic.shared.ProofCheckId
+    fields:
+      - name: message_id
+        type: Optional<agentic.shared.MessageId>
+        summary: The message checked; absent when a post was.
+      - name: post_id
+        type: Optional<agentic.shared.PostId>
+        summary: The post checked; absent when a message was.
+      - name: proof
+        type: agentic.channel.Proof
+        summary: The proof checked, the one the message or post claims.
+      - name: marks
+        type: List<agentic.shared.Name>
+        summary: The marks the verifier found, such as a user id and a client message id.
+      - name: checked_by
+        type: agentic.shared.PrincipalId
+        summary: The verifier's principal.
+      - name: checked_at
+        type: Timestamp
+    relations:
+      - name: message
+        kind: references
+        target: agentic.channel.Message
+        cardinality: one
+        via: message_id
+      - name: post
+        kind: references
+        target: agentic.channel.Post
+        cardinality: one
+        via: post_id
+      - name: verifier
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: checked_by
+    lifecycle:
+      initial: Recorded
+      states: [Recorded]
+      terminal: [Recorded]
+
+  # R141: a principal's pick of one exact text for one channel, as the owner picks an answer
+  # option that binds a text by its digest. The pick is held on the channel side, as a control act
+  # is: the runtime records it from the answer, and agentic.question names nothing new.
+  # UNMAPPED: a pick joined to the question it answered; the channel reads nothing of
+  # agentic.question (layer rule 5). A pick is not used up: it allows its text on its channel
+  # while the rule's picker is the one who picked it.
+  - name: agentic.channel.PostPick
+    naming:
+      summary: A principal's pick of one exact text to be posted on one channel.
+    identity:
+      name: post_pick_id
+      type: agentic.shared.PostPickId
+    fields:
+      - name: channel_id
+        type: agentic.shared.ChannelId
+      - name: content
+        type: agentic.shared.Content
+        summary: The text picked, by its digest.
+      - name: picked_by
+        type: agentic.shared.PrincipalId
+        summary: The principal that picked it.
+      - name: picked_at
+        type: Timestamp
+    relations:
+      - name: channel
+        kind: references
+        target: agentic.channel.Channel
+        cardinality: one
+        via: channel_id
+      - name: picker
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: picked_by
     lifecycle:
       initial: Recorded
       states: [Recorded]
@@ -544,10 +686,20 @@ actors:
   - name: agentic.channel.Participant
     naming:
       display: Participant
-      summary: A party of a channel; its credential names the party it is.
+      summary: >-
+        A party of a channel; its credential names the party it is and the principal it is or
+        acts for.
+    # UNMAPPED: that `principal` is the party's own principal, or the one its session acts for, is
+    # not checked. It compares the party, an agentic.channel.PartyId, with an
+    # agentic.shared.PrincipalId, or reads the session's principal through a caller attribute in a
+    # `when_related` guard; ESS 0.99.22 compares no two identifier types and reads no caller
+    # attribute there (ESS-COMMAND-003). The credential states it.
     attributes:
       - {name: party, type: agentic.channel.PartyId}
       - {name: party_kind, type: agentic.channel.PartyKind}
+      - name: principal
+        type: agentic.shared.PrincipalId
+        summary: The principal the party is, or the principal its session acts for.
     may:
       - agentic.channel.OpenChannel
       - agentic.channel.OpenSharedChannel
@@ -564,6 +716,7 @@ actors:
       - agentic.channel.ReceiveEvent
       - agentic.channel.TakeEvent
       - agentic.channel.ResumeSubscription
+      - agentic.channel.RecordPick
 
   - name: agentic.channel.Publisher
     naming:
@@ -582,6 +735,41 @@ actors:
     may:
       - agentic.channel.MarkDelivered
       - agentic.channel.MarkLost
+
+  - name: agentic.channel.ReadingSession
+    naming:
+      display: Reading session
+      summary: >-
+        A harness session that reads a message addressed to it in one of its turns; its credential
+        names the party it is and its own session.
+    attributes:
+      - {name: party, type: agentic.channel.PartyId}
+      - {name: session, type: agentic.shared.HarnessSessionId}
+    may:
+      - agentic.channel.MarkReadInTurn
+
+  - name: agentic.channel.Verifier
+    naming:
+      display: Verifier
+      summary: >-
+        What checks the proof a message or post claims (a client's record marks, a process
+        identity, a passkey) and records the check; its credential names its principal.
+    attributes:
+      - {name: principal, type: agentic.shared.PrincipalId}
+    may:
+      - agentic.channel.RecordProofCheck
+
+  # The deployer (agentic.architecture.Deployer) may set a posting rule too: it is configuration,
+  # and nothing outside the system waits on it. Without that grant the derivation of ports reads
+  # SetPostingRule as a report into an open channel and makes every channel a port of its own.
+  - name: agentic.channel.ChannelPolicy
+    naming:
+      display: Channel policy
+      summary: >-
+        What sets the posting rules of the channels, such as an owner's standing rules. The opener
+        of a channel is not granted it, so it cannot loosen the rule of its own channel.
+    may:
+      - agentic.channel.SetPostingRule
 
 errors:
   - name: agentic.channel.SameParty
@@ -615,6 +803,34 @@ errors:
     fields:
       - name: delegation_id
         type: Optional<agentic.shared.DelegationId>
+
+  - name: agentic.channel.NotTheDelegate
+    summary: >-
+      A message or post sent under a delegation names, as the sender's principal, the caller's own
+      principal, and that principal is the delegation's delegate; nothing was sent.
+
+  - name: agentic.channel.DelegationNotActive
+    summary: The delegation was revoked or has expired; nothing was sent.
+    fields:
+      - name: delegation_id
+        type: Optional<agentic.shared.DelegationId>
+
+  - name: agentic.channel.TurnNotTheReaders
+    summary: >-
+      The turn is not one of the reading session's, or the session named is not the caller's;
+      nothing was read.
+
+  - name: agentic.channel.UnknownTurn
+    summary: No turn of this identity was recorded; nothing was read.
+    fields:
+      - name: turn_id
+        type: agentic.shared.TurnId
+
+  - name: agentic.channel.ProofCheckNamesOne
+    summary: A proof check names exactly one message or one post.
+
+  - name: agentic.channel.ProofNotClaimed
+    summary: The message or post claims no proof, or another one than the proof checked.
 
   - name: agentic.channel.DirectIsNotShared
     summary: A shared channel is a topic, a queue or a board; a direct channel is opened with its other party.
@@ -765,6 +981,39 @@ errors:
         type: agentic.shared.SubscriptionId
       - name: cursor
         type: Integer
+
+  - name: agentic.channel.PickWithoutPicker
+    summary: A posting rule that requires a pick names the principal who picks; nothing was set.
+
+  - name: agentic.channel.NotThePicker
+    summary: >-
+      The pick is not by the picker the channel's rule names now, or the picker named is not the
+      caller's own principal; nothing was picked or posted.
+
+  - name: agentic.channel.UnknownPick
+    summary: No pick of this identity was recorded; nothing was posted.
+    fields:
+      - name: pick_id
+        type: Optional<agentic.shared.PostPickId>
+
+  - name: agentic.channel.PickMissing
+    summary: The channel's rule requires a pick of the text, and the post names none; nothing was posted.
+
+  - name: agentic.channel.PickForOtherText
+    summary: The pick is of another text than the one posted; nothing was posted.
+
+  - name: agentic.channel.PickForOtherChannel
+    summary: The pick is for another channel than the one posted to; nothing was posted.
+
+  - name: agentic.channel.NotInThatName
+    summary: >-
+      The post is not made in the name the channel's rule takes, or in a name that is neither the
+      caller's own principal nor the delegator of its delegation; nothing was posted.
+
+  - name: agentic.channel.AudienceUnknown
+    summary: >-
+      The channel's rule refuses a post while nobody knows who reads the channel, and its audience
+      is absent or Unknown; nothing was posted.
 
 commands:
   - name: agentic.channel.OpenChannel
@@ -1013,6 +1262,11 @@ commands:
         type: Optional<agentic.shared.MessageId>
       - name: delegation_id
         type: Optional<agentic.shared.DelegationId>
+      - name: sender_principal
+        type: Optional<agentic.shared.PrincipalId>
+        summary: >-
+          The caller's own principal, named with a delegation: it must be the caller's and the
+          delegation's delegate.
       - name: proof
         type: Optional<agentic.channel.Proof>
       - name: sent_by_call
@@ -1021,6 +1275,14 @@ commands:
       - name: not-the-sender
         when: from != caller.party
         error: agentic.channel.NotTheSender
+      # The delegate is matched in two steps, as the sender is: the named principal to the
+      # caller's, then to the delegation's delegate.
+      - name: delegate-unnamed
+        when:
+          all:
+            - defined(delegation_id)
+            - any: [not defined(sender_principal), sender_principal != caller.principal]
+        error: agentic.channel.NotTheDelegate
       # A send to oneself (`to == from`) is not refused: with that refusal synthesis sends the
       # message and marks it read as one caller, and no MarkRead scenario can be arranged
       # (ESS-SYNTH-003). The two parties of a channel differ (OpenChannel), and `to` must be one.
@@ -1032,6 +1294,11 @@ commands:
         payload:
           agentic.channel.UnknownChannel:
             channel_id: input.channel_id
+      - name: unknown-delegation
+        when_related: {via: input.delegation_id, exists: false}
+        error: agentic.channel.UnknownDelegation
+        payload:
+          agentic.channel.UnknownDelegation: {delegation_id: input.delegation_id}
       - name: shared-channel
         when_related:
           via: input.channel_id
@@ -1060,6 +1327,23 @@ commands:
           via: input.channel_id
           predicate: state == Closed
         error: agentic.channel.ChannelIsClosed
+      # Since this guard, synthesis (ESS 0.99.22) arranges no sent message for the commands that
+      # read one: every MarkDelivered, MarkRead, MarkReadInTurn and MarkLost scenario is refused
+      # (ESS-SYNTH-004). With a presence test of `sender_principal` beside the comparison it
+      # arranges them on a delegation whose delegate is not the sender, and they fail. The
+      # authored scenario channel/message-lifecycle walks those paths.
+      - name: not-the-delegate
+        when_related:
+          via: input.delegation_id
+          predicate: delegate != input.sender_principal
+        error: agentic.channel.NotTheDelegate
+      - name: delegation-not-active
+        when_related:
+          via: input.delegation_id
+          predicate: state != Active
+        error: agentic.channel.DelegationNotActive
+        payload:
+          agentic.channel.DelegationNotActive: {delegation_id: input.delegation_id}
       - name: sent
         creates: agentic.channel.Message
         instance: message_id
@@ -1127,9 +1411,6 @@ commands:
         type: agentic.shared.MessageId
       - name: reader
         type: agentic.channel.PartyId
-      - name: turn_id
-        type: Optional<agentic.shared.TurnId>
-        summary: The turn in which a reading session read the message.
     outcomes:
       - name: reader-not-the-caller
         when: reader != caller.party
@@ -1144,6 +1425,69 @@ commands:
         when_subject:
           predicate: to != input.reader
         error: agentic.channel.NotTheRecipient
+      # MarkRead records no turn. The event's turn is read from the row, where only
+      # MarkReadInTurn sets one and leaves the message Read, so it is absent here.
+      - name: read
+        moves: agentic.channel.Message.read
+        instance: message_id
+        sets:
+          read_at: {generated: true}
+        emits: [agentic.channel.MessageRead]
+        payload:
+          agentic.channel.MessageRead:
+            message_id: input.message_id
+            turn_id: {subject: received_in_turn}
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.channel.MessageStateConflict
+        payload:
+          agentic.channel.MessageStateConflict:
+            state: {subject: state}
+
+  # A reading session names the turn it read a message in. The session is matched in two steps, as
+  # a sender is: the named session to the caller's, then to the session of the turn.
+  - name: agentic.channel.MarkReadInTurn
+    naming:
+      wire: mark-read-in-turn
+      display: Mark a message read in a turn
+      summary: The recipient session marks a message read in one of its own recorded turns.
+    input:
+      - name: message_id
+        type: agentic.shared.MessageId
+      - name: reader
+        type: agentic.channel.PartyId
+      - name: reader_session
+        type: agentic.shared.HarnessSessionId
+      - name: turn_id
+        type: agentic.shared.TurnId
+        summary: The turn of the reading session in which it read the message.
+    outcomes:
+      - name: reader-not-the-caller
+        when: reader != caller.party
+        error: agentic.channel.NotTheRecipient
+      - name: session-not-the-callers
+        when: reader_session != caller.session
+        error: agentic.channel.TurnNotTheReaders
+      - name: unknown
+        unknown_instance: true
+        error: agentic.channel.UnknownMessage
+        payload:
+          agentic.channel.UnknownMessage:
+            message_id: input.message_id
+      - name: not-the-recipient
+        when_subject:
+          predicate: to != input.reader
+        error: agentic.channel.NotTheRecipient
+      - name: unknown-turn
+        when_related: {via: input.turn_id, exists: false}
+        error: agentic.channel.UnknownTurn
+        payload:
+          agentic.channel.UnknownTurn: {turn_id: input.turn_id}
+      - name: turn-not-the-readers
+        when_related:
+          via: input.turn_id
+          predicate: harness_session_id != input.reader_session
+        error: agentic.channel.TurnNotTheReaders
       - name: read
         moves: agentic.channel.Message.read
         instance: message_id
@@ -1372,12 +1716,45 @@ commands:
         type: Optional<agentic.shared.PostId>
       - name: delegation_id
         type: Optional<agentic.shared.DelegationId>
+      - name: sender_principal
+        type: Optional<agentic.shared.PrincipalId>
+        summary: >-
+          The caller's own principal, named with a delegation: it must be the caller's and the
+          delegation's delegate.
+      - name: pick_id
+        type: Optional<agentic.shared.PostPickId>
+        summary: The pick of this exact text on this channel, when the channel's rule requires one.
+      - name: in_name_of
+        type: Optional<agentic.shared.PrincipalId>
+        summary: >-
+          The principal in whose name the post is made: the caller's own principal, or with a
+          delegation its delegator.
+      - name: picked_by
+        type: Optional<agentic.shared.PrincipalId>
+        summary: >-
+          The principal that picked the text, named with a pick: it must be the pick's and the
+          picker the channel's rule names now.
       - name: proof
         type: Optional<agentic.channel.Proof>
     outcomes:
       - name: not-the-sender
         when: from != caller.party
         error: agentic.channel.NotTheSender
+      - name: delegate-unnamed
+        when:
+          all:
+            - defined(delegation_id)
+            - any: [not defined(sender_principal), sender_principal != caller.principal]
+        error: agentic.channel.NotTheDelegate
+      # Without a delegation a post is made in the caller's own name; with one, in its delegator's
+      # (`delegated-for-another`).
+      - name: own-name-not-the-callers
+        when:
+          all:
+            - defined(in_name_of)
+            - not defined(delegation_id)
+            - in_name_of != caller.principal
+        error: agentic.channel.NotInThatName
       - name: unknown-channel
         when_related:
           via: input.channel_id
@@ -1386,6 +1763,17 @@ commands:
         payload:
           agentic.channel.UnknownChannel:
             channel_id: input.channel_id
+      - name: unknown-delegation
+        when_related: {via: input.delegation_id, exists: false}
+        error: agentic.channel.UnknownDelegation
+        payload:
+          agentic.channel.UnknownDelegation: {delegation_id: input.delegation_id}
+      # ESS-COMMAND-004 asks for this missing row before the channel's row guards.
+      - name: unknown-pick
+        when_related: {via: input.pick_id, exists: false}
+        error: agentic.channel.UnknownPick
+        payload:
+          agentic.channel.UnknownPick: {pick_id: input.pick_id}
       - name: direct-channel
         when_related:
           via: input.channel_id
@@ -1401,6 +1789,18 @@ commands:
           via: input.channel_id
           predicate: state == Closed
         error: agentic.channel.ChannelIsClosed
+      - name: not-the-delegate
+        when_related:
+          via: input.delegation_id
+          predicate: delegate != input.sender_principal
+        error: agentic.channel.NotTheDelegate
+      - name: delegation-not-active
+        when_related:
+          via: input.delegation_id
+          predicate: state != Active
+        error: agentic.channel.DelegationNotActive
+        payload:
+          agentic.channel.DelegationNotActive: {delegation_id: input.delegation_id}
       # The input test stands beside the row test: inside the row predicate, synthesis filled the
       # entry and the scenario contradicted its own outcome.
       - name: entry-missing
@@ -1423,6 +1823,71 @@ commands:
                   - all: [input.entry == Claim, input.content.length > entry_limits.claim]
                   - all: [input.entry == PatchSummary, input.content.length > entry_limits.patch_summary]
         error: agentic.channel.EntryTooLong
+      # The channel's posting rule (R141), read from the channel row at each post: a board's own
+      # refusals answer first. A post under a delegation is made in its delegator's name.
+      - name: delegated-for-another
+        when: defined(in_name_of)
+        when_related:
+          via: input.delegation_id
+          predicate: delegator != input.in_name_of
+        error: agentic.channel.NotInThatName
+      - name: not-in-that-name
+        when_related:
+          via: input.channel_id
+          predicate:
+            all:
+              - defined(posting_rule)
+              - defined(posting_rule.only_for)
+              - any: [not defined(input.in_name_of), posting_rule.only_for != input.in_name_of]
+        error: agentic.channel.NotInThatName
+      - name: audience-unknown
+        when_related:
+          via: input.channel_id
+          predicate:
+            all:
+              - defined(posting_rule)
+              - posting_rule.refuse_unknown_audience == true
+              - any: [not defined(audience), audience == Unknown]
+        error: agentic.channel.AudienceUnknown
+      - name: pick-missing
+        when: not defined(pick_id)
+        when_related:
+          via: input.channel_id
+          predicate:
+            all: [defined(posting_rule), posting_rule.requires_pick == true]
+        error: agentic.channel.PickMissing
+      - name: pick-for-other-text
+        when_related:
+          via: input.pick_id
+          predicate: content.digest != input.content.digest
+        error: agentic.channel.PickForOtherText
+      - name: pick-for-other-channel
+        when_related:
+          via: input.pick_id
+          predicate: channel_id != input.channel_id
+        error: agentic.channel.PickForOtherChannel
+      # A pick holds against the rule in force when the post is made: the picker named is the
+      # pick's own (`pick-by-another`) and the one the channel's rule names now
+      # (`picker-replaced`), one related row each, as the delegate is matched in two steps.
+      - name: pick-by-another
+        when_related:
+          via: input.pick_id
+          predicate:
+            any: [not defined(input.picked_by), picked_by != input.picked_by]
+        error: agentic.channel.NotThePicker
+      - name: picker-replaced
+        when: defined(pick_id)
+        when_related:
+          via: input.channel_id
+          predicate:
+            all:
+              - defined(posting_rule)
+              - posting_rule.requires_pick == true
+              - any:
+                  - not defined(posting_rule.picker)
+                  - not defined(input.picked_by)
+                  - posting_rule.picker != input.picked_by
+        error: agentic.channel.NotThePicker
       - name: not-subscribed
         when_related:
           entity: agentic.channel.Subscription
@@ -1446,6 +1911,7 @@ commands:
           posted_at: {generated: true}
           delegation_id: input.delegation_id
           proof: input.proof
+          pick_id: input.pick_id
         emits: [agentic.channel.Posted]
         payload:
           agentic.channel.Posted:
@@ -1458,6 +1924,7 @@ commands:
             in_reply_to: input.in_reply_to
             delegation_id: input.delegation_id
             proof: input.proof
+            pick_id: input.pick_id
 
   # Each queue post goes to one reader: the first subscriber of that queue that takes it. A post
   # on a topic or a board, or one taken already, is not taken.
@@ -1576,6 +2043,169 @@ commands:
             task_id: input.task_id
             run_id: input.run_id
             decision_id: input.decision_id
+
+  # A verifier records that it checked the proof one message or one post claims. Only the claimed
+  # proof is checked: a check of a message or post that claims none, or another one, is refused.
+  - name: agentic.channel.RecordProofCheck
+    naming:
+      wire: record-proof-check
+      display: Record a proof check
+      summary: A verifier records that it checked the proof one message or one post claims, and the marks it found.
+    input:
+      - name: message_id
+        type: Optional<agentic.shared.MessageId>
+      - name: post_id
+        type: Optional<agentic.shared.PostId>
+      - name: proof
+        type: agentic.channel.Proof
+      - name: marks
+        type: List<agentic.shared.Name>
+    outcomes:
+      - name: names-neither
+        when:
+          all: [not defined(message_id), not defined(post_id)]
+        error: agentic.channel.ProofCheckNamesOne
+      - name: names-both
+        when:
+          all: [defined(message_id), defined(post_id)]
+        error: agentic.channel.ProofCheckNamesOne
+      - name: unknown-message
+        when_related: {via: input.message_id, exists: false}
+        error: agentic.channel.UnknownMessage
+        payload:
+          agentic.channel.UnknownMessage: {message_id: input.message_id}
+      - name: unknown-post
+        when_related: {via: input.post_id, exists: false}
+        error: agentic.channel.UnknownPost
+        payload:
+          agentic.channel.UnknownPost: {post_id: input.post_id}
+      - name: message-claims-other
+        when_related:
+          via: input.message_id
+          predicate:
+            any: [not defined(proof), proof != input.proof]
+        error: agentic.channel.ProofNotClaimed
+      - name: post-claims-other
+        when_related:
+          via: input.post_id
+          predicate:
+            any: [not defined(proof), proof != input.proof]
+        error: agentic.channel.ProofNotClaimed
+      - name: checked
+        creates: agentic.channel.ProofCheck
+        instance: proof_check_id
+        sets:
+          message_id: input.message_id
+          post_id: input.post_id
+          proof: input.proof
+          marks: input.marks
+          checked_by: {caller: principal}
+          checked_at: {generated: true}
+        emits: [agentic.channel.ProofChecked]
+        payload:
+          agentic.channel.ProofChecked:
+            proof_check_id: {generated: true}
+            message_id: input.message_id
+            post_id: input.post_id
+            proof: input.proof
+            checked_by: {caller: principal}
+
+  # The channel policy sets what a post on a shared channel needs (R141). A rule replaces the one
+  # before it; a pick recorded under the old rule holds only if the new rule names its picker.
+  - name: agentic.channel.SetPostingRule
+    naming:
+      wire: set-posting-rule
+      display: Set a posting rule
+      summary: The channel policy sets what a post on an open shared channel needs.
+    input:
+      - name: channel_id
+        type: agentic.shared.ChannelId
+      - name: rule
+        type: agentic.channel.PostingRule
+    outcomes:
+      - name: pick-without-picker
+        when:
+          all: [rule.requires_pick == true, not defined(rule.picker)]
+        error: agentic.channel.PickWithoutPicker
+      - name: unknown
+        unknown_instance: true
+        error: agentic.channel.UnknownChannel
+        payload:
+          agentic.channel.UnknownChannel:
+            channel_id: input.channel_id
+      - name: direct-channel
+        when_subject:
+          predicate: distribution == Direct
+        error: agentic.channel.NotASharedChannel
+      - name: closed
+        when_subject_state: [Closed]
+        error: agentic.channel.ChannelStateConflict
+        payload:
+          agentic.channel.ChannelStateConflict:
+            state: {subject: state}
+      - name: set
+        updates: agentic.channel.Channel
+        instance: channel_id
+        sets:
+          posting_rule: input.rule
+        emits: [agentic.channel.PostingRuleSet]
+        payload:
+          agentic.channel.PostingRuleSet:
+            channel_id: input.channel_id
+            rule: input.rule
+
+  # A principal picks the exact text to be posted on a channel (R141), as an owner picks an
+  # answer option bound to a text by digest. The picker named is the caller's own principal and,
+  # under a rule that names a picker, that picker; the rule may change afterwards, so PostMessage
+  # checks the picker again.
+  - name: agentic.channel.RecordPick
+    naming:
+      wire: record-pick
+      display: Record a pick
+      summary: The caller records its pick of one exact text to be posted on one channel.
+    input:
+      - name: channel_id
+        type: agentic.shared.ChannelId
+      - name: content
+        type: agentic.shared.Content
+      - name: picker
+        type: agentic.shared.PrincipalId
+    outcomes:
+      - name: picker-not-the-caller
+        when: picker != caller.principal
+        error: agentic.channel.NotThePicker
+      - name: unknown-channel
+        when_related:
+          via: input.channel_id
+          exists: false
+        error: agentic.channel.UnknownChannel
+        payload:
+          agentic.channel.UnknownChannel:
+            channel_id: input.channel_id
+      - name: not-the-picker
+        when_related:
+          via: input.channel_id
+          predicate:
+            all:
+              - defined(posting_rule)
+              - defined(posting_rule.picker)
+              - posting_rule.picker != input.picker
+        error: agentic.channel.NotThePicker
+      - name: picked
+        creates: agentic.channel.PostPick
+        instance: post_pick_id
+        sets:
+          channel_id: input.channel_id
+          content: input.content
+          picked_by: input.picker
+          picked_at: {generated: true}
+        emits: [agentic.channel.PostPicked]
+        payload:
+          agentic.channel.PostPicked:
+            post_pick_id: {generated: true}
+            channel_id: input.channel_id
+            content: input.content
+            picked_by: input.picker
 
   # The runtime publishes one event of its log on an event channel, by the event's identity.
   - name: agentic.channel.PublishEvent
@@ -1970,6 +2600,7 @@ events:
       - {name: in_reply_to, type: Optional<agentic.shared.PostId>}
       - {name: delegation_id, type: Optional<agentic.shared.DelegationId>}
       - {name: proof, type: Optional<agentic.channel.Proof>}
+      - {name: pick_id, type: Optional<agentic.shared.PostPickId>}
 
   - name: agentic.channel.PostTaken
     fields:
@@ -1983,6 +2614,26 @@ events:
       - {name: task_id, type: Optional<agentic.shared.TaskId>}
       - {name: run_id, type: Optional<agentic.shared.RunId>}
       - {name: decision_id, type: Optional<agentic.shared.DecisionId>}
+
+  - name: agentic.channel.ProofChecked
+    fields:
+      - {name: proof_check_id, type: agentic.shared.ProofCheckId}
+      - {name: message_id, type: Optional<agentic.shared.MessageId>}
+      - {name: post_id, type: Optional<agentic.shared.PostId>}
+      - {name: proof, type: agentic.channel.Proof}
+      - {name: checked_by, type: agentic.shared.PrincipalId}
+
+  - name: agentic.channel.PostingRuleSet
+    fields:
+      - {name: channel_id, type: agentic.shared.ChannelId}
+      - {name: rule, type: agentic.channel.PostingRule}
+
+  - name: agentic.channel.PostPicked
+    fields:
+      - {name: post_pick_id, type: agentic.shared.PostPickId}
+      - {name: channel_id, type: agentic.shared.ChannelId}
+      - {name: content, type: agentic.shared.Content}
+      - {name: picked_by, type: agentic.shared.PrincipalId}
 
   - name: agentic.channel.EventPublished
     fields:
@@ -2035,6 +2686,7 @@ views:
       - {name: delegation_id, type: Optional<agentic.shared.DelegationId>}
       - {name: audience, type: Optional<agentic.channel.Audience>}
       - {name: retention_seconds, type: Optional<Integer>}
+      - {name: posting_rule, type: Optional<agentic.channel.PostingRule>}
       - {name: state, type: agentic.channel.Channel.State}
     naming:
       wire: channels
@@ -2057,6 +2709,7 @@ views:
       - {name: delegation_id, type: Optional<agentic.shared.DelegationId>}
       - {name: proof, type: Optional<agentic.channel.Proof>}
       - {name: sent_by_call, type: Optional<agentic.shared.ToolCallId>}
+      - {name: received_in_turn, type: Optional<agentic.shared.TurnId>}
       - {name: state, type: agentic.channel.Message.State}
     naming:
       wire: messages
@@ -2116,6 +2769,7 @@ views:
       - {name: taken_at, type: Optional<Timestamp>}
       - {name: delegation_id, type: Optional<agentic.shared.DelegationId>}
       - {name: proof, type: Optional<agentic.channel.Proof>}
+      - {name: pick_id, type: Optional<agentic.shared.PostPickId>}
       - {name: state, type: agentic.channel.Post.State}
     naming:
       wire: posts
@@ -2155,6 +2809,36 @@ views:
     naming:
       wire: control-acts
       display: Control acts
+
+  - name: agentic.channel.ProofChecks
+    source: agentic.channel.ProofCheck
+    consistency: read_your_writes
+    fields:
+      - {name: proof_check_id, type: agentic.shared.ProofCheckId}
+      - {name: message_id, type: Optional<agentic.shared.MessageId>}
+      - {name: post_id, type: Optional<agentic.shared.PostId>}
+      - {name: proof, type: agentic.channel.Proof}
+      - {name: marks, type: List<agentic.shared.Name>}
+      - {name: checked_by, type: agentic.shared.PrincipalId}
+      - {name: checked_at, type: Timestamp}
+      - {name: state, type: agentic.channel.ProofCheck.State}
+    naming:
+      wire: proof-checks
+      display: Proof checks
+
+  - name: agentic.channel.PostPicks
+    source: agentic.channel.PostPick
+    consistency: read_your_writes
+    fields:
+      - {name: post_pick_id, type: agentic.shared.PostPickId}
+      - {name: channel_id, type: agentic.shared.ChannelId}
+      - {name: content, type: agentic.shared.Content}
+      - {name: picked_by, type: agentic.shared.PrincipalId}
+      - {name: picked_at, type: Timestamp}
+      - {name: state, type: agentic.channel.PostPick.State}
+    naming:
+      wire: post-picks
+      display: Post picks
 
   - name: agentic.channel.EventPosts
     source: agentic.channel.EventPost

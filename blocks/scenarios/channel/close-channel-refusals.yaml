@@ -18,7 +18,7 @@ timeline:
   - at: 2026-11-27T09:00:00Z
     command: agentic.channel.OpenSharedChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000a1}
     input: {kind: AgentMessage, distribution: Topic, ordered: true, may_lose: false}
     outcome: opened
     capture: {instance: board, event: agentic.channel.SharedChannelOpened, field: channel_id}
@@ -26,7 +26,7 @@ timeline:
   - at: 2026-11-27T09:00:01Z
     command: agentic.channel.OpenChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000a1}
     input:
       kind: AgentMessage
       peer: 00000000-0000-4000-8000-0000000000b1
@@ -39,7 +39,7 @@ timeline:
   - at: 2026-11-27T09:00:02Z
     command: agentic.channel.CloseChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Session}
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Session, principal: 00000000-0000-4000-8000-0000000000a9}
     input: {channel_id: {$instance: board}}
     outcome: shared-channel
     error:
@@ -49,7 +49,7 @@ timeline:
   - at: 2026-11-27T09:00:03Z
     command: agentic.channel.CloseChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal}
+    caller: {party: 00000000-0000-4000-8000-0000000000a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000000a1}
     input: {channel_id: {$instance: board}}
     outcome: shared-channel
     error:
@@ -59,7 +59,7 @@ timeline:
   - at: 2026-11-27T09:00:04Z
     command: agentic.channel.CloseChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Session}
+    caller: {party: 00000000-0000-4000-8000-0000000000c1, party_kind: Session, principal: 00000000-0000-4000-8000-0000000000a9}
     input: {channel_id: {$instance: pair}}
     outcome: not-a-party
     error:
@@ -69,7 +69,7 @@ timeline:
   - at: 2026-11-27T09:00:05Z
     command: agentic.channel.CloseChannel
     actor: agentic.channel.Participant
-    caller: {party: 00000000-0000-4000-8000-0000000000b1, party_kind: Session}
+    caller: {party: 00000000-0000-4000-8000-0000000000b1, party_kind: Session, principal: 00000000-0000-4000-8000-0000000000a9}
     input: {channel_id: {$instance: pair}}
     outcome: closed
     events:
