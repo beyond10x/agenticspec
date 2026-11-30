@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:caller-checks-in-related-guards
 kind: story
-status: draft
+status: active
 title: 'Caller checks in related-row guards: a sender''s session, an Operator channel''s parties, a posting role'
 summary: Build with ess/39 what ess-blocker:caller-in-related-guard stopped in R140 and R141
 relations:
@@ -73,7 +73,10 @@ scope:
   path: website/src/generated
 - confidence: inferred
   path: website/static
-revision: 5
+revision: 7
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-30T21:04:20Z", actor: "human:operator", revision: 6}
+- {from: "proposed", to: "active", at: "2026-11-30T21:04:20Z", actor: "human:operator", revision: 7}
 ---
 ## Problem
 
