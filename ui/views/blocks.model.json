@@ -1844,6 +1844,19 @@
         "display": "End a session"
       }
     },
+    "agentic.harness.NameSession": {
+      "input": [
+        {
+          "name": "harness_session_id"
+        },
+        {
+          "name": "name"
+        }
+      ],
+      "naming": {
+        "display": "Name a session"
+      }
+    },
     "agentic.harness.OpenSession": {
       "input": [
         {
@@ -1868,7 +1881,7 @@
           "name": "max_depth"
         },
         {
-          "name": "name"
+          "name": "model_policy_id"
         },
         {
           "name": "at"
@@ -1963,6 +1976,28 @@
         "display": "Register a harness"
       }
     },
+    "agentic.harness.RegisterModelPolicy": {
+      "input": [
+        {
+          "name": "model_policy_id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "routes"
+        },
+        {
+          "name": "ceiling_route"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Register a model policy"
+      }
+    },
     "agentic.harness.RegisterPermissionMode": {
       "input": [
         {
@@ -1975,11 +2010,27 @@
           "name": "summary"
         },
         {
+          "name": "decider"
+        },
+        {
           "name": "at"
         }
       ],
       "naming": {
         "display": "Register a permission mode"
+      }
+    },
+    "agentic.harness.RequestRoute": {
+      "input": [
+        {
+          "name": "harness_session_id"
+        },
+        {
+          "name": "route_id"
+        }
+      ],
+      "naming": {
+        "display": "Request a route"
       }
     },
     "agentic.harness.RequestToolCall": {
@@ -1998,6 +2049,9 @@
         },
         {
           "name": "input"
+        },
+        {
+          "name": "mode_decider"
         }
       ],
       "naming": {
@@ -2043,9 +2097,6 @@
         },
         {
           "name": "depth"
-        },
-        {
-          "name": "name"
         },
         {
           "name": "requested_route"
@@ -4006,6 +4057,7 @@
     "agentic.harness.Compaction": {},
     "agentic.harness.Harness": {},
     "agentic.harness.HarnessSession": {},
+    "agentic.harness.ModelPolicy": {},
     "agentic.harness.PermissionMode": {},
     "agentic.harness.ToolCall": {},
     "agentic.harness.Turn": {},
@@ -4805,6 +4857,13 @@
         ]
       }
     },
+    "agentic.harness.ModelPolicy.State": {
+      "body": {
+        "variants": [
+          "Registered"
+        ]
+      }
+    },
     "agentic.harness.PermissionMode.State": {
       "body": {
         "variants": [
@@ -5483,7 +5542,8 @@
           "Another",
           "Skip",
           "Queue",
-          "Replace"
+          "Replace",
+          "Refuse"
         ]
       }
     },
@@ -5785,6 +5845,9 @@
     },
     "agentic.harness.Harnesses": {
       "source": "agentic.harness.Harness"
+    },
+    "agentic.harness.ModelPolicies": {
+      "source": "agentic.harness.ModelPolicy"
     },
     "agentic.harness.PermissionModes": {
       "source": "agentic.harness.PermissionMode"

@@ -26,6 +26,12 @@
     },
     {
       "architecture": "team-with-console",
+      "label": "Model policies of worker",
+      "page": "control.operations",
+      "view": "agentic.harness.ModelPolicies"
+    },
+    {
+      "architecture": "team-with-console",
       "label": "Gateways of gateway",
       "page": "control.operations",
       "view": "agentic.gateway.Gateways"
@@ -68,6 +74,12 @@
     },
     {
       "architecture": "team-with-console",
+      "label": "Model policies of console.helper",
+      "page": "control.operations",
+      "view": "agentic.harness.ModelPolicies"
+    },
+    {
+      "architecture": "team-with-console",
       "label": "Agents of console.steward",
       "page": "control.operations",
       "view": "agentic.agent.Agents"
@@ -77,6 +89,12 @@
       "label": "Harnesses of console.steward",
       "page": "control.operations",
       "view": "agentic.harness.Harnesses"
+    },
+    {
+      "architecture": "team-with-console",
+      "label": "Model policies of console.steward",
+      "page": "control.operations",
+      "view": "agentic.harness.ModelPolicies"
     },
     {
       "architecture": "team-with-console",

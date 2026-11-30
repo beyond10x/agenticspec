@@ -195,6 +195,16 @@ pub fn predicate(p: &Value) -> String {
             {
                 return format!("{field} {} {}", op(o2), operand(rhs));
             }
+            // `{ field: { starts_with: "." } }`: a test of a text, its literal quoted.
+            if o.len() == 1
+                && let Some((field, test)) = o.iter().next()
+                && let Some(t) = test.as_object()
+                && t.len() == 1
+                && let Some((o2, Value::String(rhs))) = t.iter().next()
+                && let Some((_, words)) = TEXT_OPS.iter().find(|(k, _)| k == o2)
+            {
+                return format!("{field} {words} {rhs:?}");
+            }
             serde_json::to_string(p).unwrap_or_default()
         }
         Value::Null => String::new(),
@@ -209,6 +219,12 @@ const OPS: [(&str, &str); 6] = [
     ("gte", ">="),
     ("lt", "<"),
     ("lte", "<="),
+];
+
+const TEXT_OPS: [(&str, &str); 3] = [
+    ("starts_with", "starts with"),
+    ("ends_with", "ends with"),
+    ("contains", "contains"),
 ];
 
 fn op(o: &str) -> &str {

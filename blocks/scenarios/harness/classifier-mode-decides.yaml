@@ -1,0 +1,133 @@
+# A permission mode may name who decides every tool call of a session in it (M27). The mode `auto`
+# is registered with the decider Classifier; a session opens in it and keeps that decider. Its first
+# call, which the calling harness requests with its mode's decider, is decided by the classifier
+# and records it as the decider. A decision of its second call by a rule is refused, and the call
+# stays Requested.
+type: ess-scenario/7
+domain: agentic.harness
+scenario: classifier-mode-decides
+summary: A session opened in a mode whose decider is the classifier records each decision with the classifier as decider and refuses a decision by another.
+
+timeline:
+  # a tool, a principal, an agent revision that lists the tool, and a harness
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.tool.RegisterToolProvider
+    actor: agentic.tool.ToolCatalogue
+    input:
+      tool_provider_id: 00000000-0000-4000-8000-0000000029b1
+      name: shell
+      kind: Shell
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.tool.PublishTool
+    actor: agentic.tool.ToolCatalogue
+    input:
+      tool_id: 00000000-0000-4000-8000-0000000029b2
+      tool_provider_id: 00000000-0000-4000-8000-0000000029b1
+      name: run
+      input_contract: {digest: sha256-in, length: 10, class: contract}
+      output_contract: {digest: sha256-out, length: 10, class: contract}
+      category: Execute
+      leaves_sandbox: false
+    outcome: published
+  - at: 2026-11-30T09:00:02Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000029a1, kind: Agent, name: reviewer, at: 2026-11-30T09:00:02Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:03Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000029a2, principal_id: 00000000-0000-4000-8000-0000000029a1, name: reviewer, at: 2026-11-30T09:00:03Z}
+    outcome: defined
+  - at: 2026-11-30T09:00:04Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000029a3
+      agent_id: 00000000-0000-4000-8000-0000000029a2
+      number: 1
+      role: reviewer
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000029a4}}]
+      tools: [00000000-0000-4000-8000-0000000029b2]
+      knowledge: []
+      budget: {}
+      at: 2026-11-30T09:00:04Z
+    outcome: published
+  - at: 2026-11-30T09:00:05Z
+    command: agentic.harness.RegisterHarness
+    input: {harness_id: 00000000-0000-4000-8000-0000000029c1, kind: Vendor, name: loop, context_window: 200000, max_depth: 2, at: 2026-11-30T09:00:05Z}
+    outcome: registered
+
+  # the mode `auto`: the classifier decides every call of a session in it
+  - at: 2026-11-30T09:00:06Z
+    command: agentic.harness.RegisterPermissionMode
+    input: {permission_mode_id: 00000000-0000-4000-8000-0000000029c2, name: auto, summary: A classifier decides each action., decider: Classifier, at: 2026-11-30T09:00:06Z}
+    outcome: registered
+    events:
+      - event: agentic.harness.PermissionModeRegistered
+        payload: {permission_mode_id: 00000000-0000-4000-8000-0000000029c2, decider: Classifier}
+
+  - at: 2026-11-30T10:00:00Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-0000000029d1
+      harness_id: 00000000-0000-4000-8000-0000000029c1
+      agent_revision_id: 00000000-0000-4000-8000-0000000029a3
+      principal_id: 00000000-0000-4000-8000-0000000029a1
+      permission_mode: 00000000-0000-4000-8000-0000000029c2
+      context_window: 100000
+      max_depth: 1
+      at: 2026-11-30T10:00:00Z
+    outcome: opened
+
+  # the first call: the classifier allows it, and the call records the classifier as its decider
+  - at: 2026-11-30T10:00:01Z
+    command: agentic.harness.RequestToolCall
+    actor: agentic.harness.CallingHarness
+    input:
+      tool_call_id: 00000000-0000-4000-8000-0000000029e1
+      tool_id: 00000000-0000-4000-8000-0000000029b2
+      harness_session_id: 00000000-0000-4000-8000-0000000029d1
+      agent_revision_id: 00000000-0000-4000-8000-0000000029a3
+      input: {digest: sha256-call-1, length: 20, class: command}
+      mode_decider: Classifier
+    outcome: requested
+  - at: 2026-11-30T10:00:02Z
+    command: agentic.harness.DecideToolCall
+    input: {tool_call_id: 00000000-0000-4000-8000-0000000029e1, verdict: Allow, decider: Classifier, attribution: Known}
+    outcome: allowed
+
+  # the second call: a decision by a rule is refused, and the call stays Requested
+  - at: 2026-11-30T10:00:03Z
+    command: agentic.harness.RequestToolCall
+    actor: agentic.harness.CallingHarness
+    input:
+      tool_call_id: 00000000-0000-4000-8000-0000000029e2
+      tool_id: 00000000-0000-4000-8000-0000000029b2
+      harness_session_id: 00000000-0000-4000-8000-0000000029d1
+      agent_revision_id: 00000000-0000-4000-8000-0000000029a3
+      input: {digest: sha256-call-2, length: 20, class: command}
+      mode_decider: Classifier
+    outcome: requested
+  - at: 2026-11-30T10:00:04Z
+    command: agentic.harness.DecideToolCall
+    input: {tool_call_id: 00000000-0000-4000-8000-0000000029e2, verdict: Allow, decider: Rule, attribution: Known}
+    outcome: wrong-decider
+    error:
+      name: agentic.harness.DeciderNotOfMode
+    no_events: [agentic.harness.ToolCallDecided]
+
+assert:
+  - view: agentic.harness.HarnessSessions
+    contains:
+      harness_session_id: 00000000-0000-4000-8000-0000000029d1
+      decider: Classifier
+  - view: agentic.harness.ToolCalls
+    contains:
+      tool_call_id: 00000000-0000-4000-8000-0000000029e1
+      mode_decider: Classifier
+      decider: Classifier
+      state: Allowed
+  - view: agentic.harness.ToolCalls
+    contains:
+      tool_call_id: 00000000-0000-4000-8000-0000000029e2
+      state: Requested

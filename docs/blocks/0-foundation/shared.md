@@ -31,7 +31,7 @@ Nothing: this block is the foundation.
 - [time_source](../3-capability/time-source.md) · layer 3 · 4 references
 - [tool](../3-capability/tool.md) · layer 3 · 8 references
 - [agent](../4-agent/agent.md) · layer 4 · 9 references
-- [harness](../4-agent/harness.md) · layer 4 · 28 references
+- [harness](../4-agent/harness.md) · layer 4 · 34 references
 - [process](../5-work/process.md) · layer 5 · 4 references
 - [work](../5-work/work.md) · layer 5 · 17 references
 - [authority](../6-governance/authority.md) · layer 6 · 17 references
@@ -95,6 +95,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-linkid" />`LinkId` | an identifier or value | `uuid` |
 | <Anchor id="type-messageid" />`MessageId` | an identifier or value | `uuid` |
 | <Anchor id="type-modelid" />`ModelId` | an identifier or value | `uuid` |
+| <Anchor id="type-modelpolicyid" />`ModelPolicyId` | an identifier or value | `uuid` |
 | <Anchor id="type-money" />`Money` | a record | `micro_usd` integer |
 | <Anchor id="type-name" />`Name` | an identifier or value | `string` |
 | <Anchor id="type-partid" />`PartId` | an identifier or value | `uuid` |

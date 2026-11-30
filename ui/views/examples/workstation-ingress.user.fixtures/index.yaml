@@ -14,6 +14,7 @@ views:
   agentic.channel.Subscriptions: ../../fixtures/agentic.channel.Subscriptions.json
   agentic.harness.HarnessSessions: ../../fixtures/agentic.harness.HarnessSessions.json
   agentic.harness.Harnesses: ../../fixtures/agentic.harness.Harnesses.json
+  agentic.harness.ModelPolicies: ../../fixtures/agentic.harness.ModelPolicies.json
   agentic.harness.PermissionModes: ../../fixtures/agentic.harness.PermissionModes.json
   agentic.harness.ToolCalls: ../../fixtures/agentic.harness.ToolCalls.json
   agentic.harness.Turns: ../../fixtures/agentic.harness.Turns.json

@@ -1,0 +1,175 @@
+# A model policy ranks the routes it knows and names its ceiling (M27). The policy `standard`
+# ranks three routes, small 1, medium 2 and large 3, with medium as its ceiling. A session open
+# under it that asks for large, above the ceiling, is refused and keeps its route; one that asks
+# for a route the policy does not rank is refused too; one that asks for medium takes it. A session
+# under no policy takes any route. A policy whose ceiling is a route it does not rank is refused,
+# and so is a session under a policy that does not exist.
+type: ess-scenario/7
+domain: agentic.harness
+scenario: model-policy-ceiling
+summary: A session under a model policy that asks for a route above the policy's ceiling, or for a route the policy does not rank, is refused; the route at the ceiling is taken.
+
+timeline:
+  # a principal, an agent revision, a harness and a permission mode
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000027a1, kind: Agent, name: reviewer, at: 2026-11-30T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000027a2, principal_id: 00000000-0000-4000-8000-0000000027a1, name: reviewer, at: 2026-11-30T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-30T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000027a3
+      agent_id: 00000000-0000-4000-8000-0000000027a2
+      number: 1
+      role: reviewer
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000027a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-30T09:00:02Z
+    outcome: published
+  - at: 2026-11-30T09:00:03Z
+    command: agentic.harness.RegisterHarness
+    input: {harness_id: 00000000-0000-4000-8000-0000000027b1, kind: Vendor, name: loop, context_window: 200000, max_depth: 2, at: 2026-11-30T09:00:03Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:04Z
+    command: agentic.harness.RegisterPermissionMode
+    input: {permission_mode_id: 00000000-0000-4000-8000-0000000027c1, name: ask, summary: Asks before every action., at: 2026-11-30T09:00:04Z}
+    outcome: registered
+
+  # a policy whose ceiling it does not rank is refused
+  - at: 2026-11-30T09:00:05Z
+    command: agentic.harness.RegisterModelPolicy
+    input:
+      model_policy_id: 00000000-0000-4000-8000-0000000027e2
+      name: broken
+      routes:
+        - {route_id: 00000000-0000-4000-8000-0000000027d1, rank: 1}
+      ceiling_route: 00000000-0000-4000-8000-0000000027d3
+      at: 2026-11-30T09:00:05Z
+    outcome: ceiling-not-ranked
+    error:
+      name: agentic.harness.CeilingNotRanked
+    no_events: [agentic.harness.ModelPolicyRegistered]
+
+  # the policy `standard`: small 1, medium 2, large 3; the ceiling is medium
+  - at: 2026-11-30T09:00:06Z
+    command: agentic.harness.RegisterModelPolicy
+    input:
+      model_policy_id: 00000000-0000-4000-8000-0000000027e1
+      name: standard
+      routes:
+        - {route_id: 00000000-0000-4000-8000-0000000027d1, rank: 1}
+        - {route_id: 00000000-0000-4000-8000-0000000027d2, rank: 2}
+        - {route_id: 00000000-0000-4000-8000-0000000027d3, rank: 3}
+      ceiling_route: 00000000-0000-4000-8000-0000000027d2
+      at: 2026-11-30T09:00:06Z
+    outcome: registered
+
+  # a session opens under `standard`, and one under no policy
+  - at: 2026-11-30T10:00:00Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-0000000027f1
+      harness_id: 00000000-0000-4000-8000-0000000027b1
+      agent_revision_id: 00000000-0000-4000-8000-0000000027a3
+      principal_id: 00000000-0000-4000-8000-0000000027a1
+      permission_mode: 00000000-0000-4000-8000-0000000027c1
+      context_window: 100000
+      max_depth: 1
+      model_policy_id: 00000000-0000-4000-8000-0000000027e1
+      at: 2026-11-30T10:00:00Z
+    outcome: opened
+    events:
+      - event: agentic.harness.SessionOpened
+        payload: {harness_session_id: 00000000-0000-4000-8000-0000000027f1, model_policy_id: 00000000-0000-4000-8000-0000000027e1}
+  - at: 2026-11-30T10:00:01Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-0000000027f2
+      harness_id: 00000000-0000-4000-8000-0000000027b1
+      agent_revision_id: 00000000-0000-4000-8000-0000000027a3
+      principal_id: 00000000-0000-4000-8000-0000000027a1
+      permission_mode: 00000000-0000-4000-8000-0000000027c1
+      context_window: 100000
+      max_depth: 1
+      at: 2026-11-30T10:00:01Z
+    outcome: opened
+  # an unknown policy opens nothing
+  - at: 2026-11-30T10:00:02Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-0000000027f3
+      harness_id: 00000000-0000-4000-8000-0000000027b1
+      agent_revision_id: 00000000-0000-4000-8000-0000000027a3
+      principal_id: 00000000-0000-4000-8000-0000000027a1
+      permission_mode: 00000000-0000-4000-8000-0000000027c1
+      context_window: 100000
+      max_depth: 1
+      model_policy_id: 00000000-0000-4000-8000-0000000027e9
+      at: 2026-11-30T10:00:02Z
+    outcome: no-such-policy
+    error:
+      name: agentic.harness.UnknownModelPolicy
+    no_events: [agentic.harness.SessionOpened]
+
+  # under `standard`: large is above the ceiling, refused
+  - at: 2026-11-30T10:01:00Z
+    command: agentic.harness.RequestRoute
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000027f1, route_id: 00000000-0000-4000-8000-0000000027d3}
+    outcome: route-above-ceiling
+    error:
+      name: agentic.harness.RouteAboveCeiling
+    no_events: [agentic.harness.RouteRequested]
+  # a route the policy does not rank: refused
+  - at: 2026-11-30T10:01:01Z
+    command: agentic.harness.RequestRoute
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000027f1, route_id: 00000000-0000-4000-8000-0000000027d9}
+    outcome: route-not-ranked
+    error:
+      name: agentic.harness.RouteNotInPolicy
+    no_events: [agentic.harness.RouteRequested]
+  # medium is the ceiling: the session takes it
+  - at: 2026-11-30T10:01:02Z
+    command: agentic.harness.RequestRoute
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000027f1, route_id: 00000000-0000-4000-8000-0000000027d2}
+    outcome: requested
+    events:
+      - event: agentic.harness.RouteRequested
+        payload: {harness_session_id: 00000000-0000-4000-8000-0000000027f1, route_id: 00000000-0000-4000-8000-0000000027d2}
+  # under no policy, large is taken
+  - at: 2026-11-30T10:01:03Z
+    command: agentic.harness.RequestRoute
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000027f2, route_id: 00000000-0000-4000-8000-0000000027d3}
+    outcome: requested-without-policy
+  # no session of this identity
+  - at: 2026-11-30T10:01:04Z
+    command: agentic.harness.RequestRoute
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000027f9, route_id: 00000000-0000-4000-8000-0000000027d1}
+    outcome: no-such-session
+    error:
+      name: agentic.harness.UnknownSession
+    no_events: [agentic.harness.RouteRequested]
+
+assert:
+  - view: agentic.harness.HarnessSessions
+    contains:
+      harness_session_id: 00000000-0000-4000-8000-0000000027f1
+      model_policy_id: 00000000-0000-4000-8000-0000000027e1
+      requested_route: 00000000-0000-4000-8000-0000000027d2
+      state: Open
+  - view: agentic.harness.HarnessSessions
+    contains:
+      harness_session_id: 00000000-0000-4000-8000-0000000027f2
+      requested_route: 00000000-0000-4000-8000-0000000027d3
+      state: Open
+  - view: agentic.harness.ModelPolicies
+    contains:
+      model_policy_id: 00000000-0000-4000-8000-0000000027e1
+      name: standard
+      ceiling_route: 00000000-0000-4000-8000-0000000027d2

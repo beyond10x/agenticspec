@@ -37,9 +37,12 @@
       "agentic.gateway.UpstreamSaturated",
       "agentic.harness.HarnessRegistered",
       "agentic.harness.HarnessRetired",
+      "agentic.harness.ModelPolicyRegistered",
       "agentic.harness.PermissionModeRegistered",
       "agentic.harness.PermissionModeRetired",
+      "agentic.harness.RouteRequested",
       "agentic.harness.SessionEnded",
+      "agentic.harness.SessionNamed",
       "agentic.harness.SessionOpened",
       "agentic.harness.SessionRestarted",
       "agentic.harness.SubAgentSpawned",
@@ -472,6 +475,16 @@
                   },
                   {
                     "as": "text",
+                    "field": "model_policy_id",
+                    "label": "Model policy id"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "decider",
+                    "label": "Decider"
+                  },
+                  {
+                    "as": "text",
                     "field": "replaces",
                     "label": "Replaces"
                   },
@@ -609,6 +622,50 @@
                 "row_actions": [],
                 "title": "Harnesses of worker",
                 "widget": "agentic.harness.Harnesses"
+              },
+              {
+                "args": {
+                  "channel": "level"
+                },
+                "columns": [
+                  {
+                    "as": "text",
+                    "field": "model_policy_id",
+                    "label": "Model policy id"
+                  },
+                  {
+                    "as": "text",
+                    "field": "name",
+                    "label": "Name"
+                  },
+                  {
+                    "as": "json",
+                    "field": "routes",
+                    "label": "Routes"
+                  },
+                  {
+                    "as": "text",
+                    "field": "ceiling_route",
+                    "label": "Ceiling route"
+                  },
+                  {
+                    "as": "timestamp",
+                    "field": "registered_at",
+                    "label": "Registered at"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "state",
+                    "label": "State"
+                  }
+                ],
+                "key": "model_policy_id",
+                "name": "ops_worker_harness_model_policies",
+                "order": null,
+                "part": "worker",
+                "row_actions": [],
+                "title": "Model policies of worker",
+                "widget": "agentic.harness.ModelPolicies"
               }
             ],
             "title": "worker"
@@ -947,6 +1004,50 @@
                 "row_actions": [],
                 "title": "Harnesses of console.helper",
                 "widget": "agentic.harness.Harnesses"
+              },
+              {
+                "args": {
+                  "channel": "level"
+                },
+                "columns": [
+                  {
+                    "as": "text",
+                    "field": "model_policy_id",
+                    "label": "Model policy id"
+                  },
+                  {
+                    "as": "text",
+                    "field": "name",
+                    "label": "Name"
+                  },
+                  {
+                    "as": "json",
+                    "field": "routes",
+                    "label": "Routes"
+                  },
+                  {
+                    "as": "text",
+                    "field": "ceiling_route",
+                    "label": "Ceiling route"
+                  },
+                  {
+                    "as": "timestamp",
+                    "field": "registered_at",
+                    "label": "Registered at"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "state",
+                    "label": "State"
+                  }
+                ],
+                "key": "model_policy_id",
+                "name": "ops_console_helper_harness_model_policies",
+                "order": null,
+                "part": "console.helper",
+                "row_actions": [],
+                "title": "Model policies of console.helper",
+                "widget": "agentic.harness.ModelPolicies"
               }
             ],
             "title": "console.helper"
@@ -1041,6 +1142,50 @@
                 "row_actions": [],
                 "title": "Harnesses of console.steward",
                 "widget": "agentic.harness.Harnesses"
+              },
+              {
+                "args": {
+                  "channel": "level"
+                },
+                "columns": [
+                  {
+                    "as": "text",
+                    "field": "model_policy_id",
+                    "label": "Model policy id"
+                  },
+                  {
+                    "as": "text",
+                    "field": "name",
+                    "label": "Name"
+                  },
+                  {
+                    "as": "json",
+                    "field": "routes",
+                    "label": "Routes"
+                  },
+                  {
+                    "as": "text",
+                    "field": "ceiling_route",
+                    "label": "Ceiling route"
+                  },
+                  {
+                    "as": "timestamp",
+                    "field": "registered_at",
+                    "label": "Registered at"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "state",
+                    "label": "State"
+                  }
+                ],
+                "key": "model_policy_id",
+                "name": "ops_console_steward_harness_model_policies",
+                "order": null,
+                "part": "console.steward",
+                "row_actions": [],
+                "title": "Model policies of console.steward",
+                "widget": "agentic.harness.ModelPolicies"
               }
             ],
             "title": "console.steward"
@@ -2045,6 +2190,56 @@
       {
         "count": "states",
         "field": "state",
+        "label": "Model policies of worker",
+        "page": "control.operations",
+        "section": {
+          "args": {
+            "channel": "level"
+          },
+          "columns": [
+            {
+              "as": "text",
+              "field": "model_policy_id",
+              "label": "Model policy id"
+            },
+            {
+              "as": "text",
+              "field": "name",
+              "label": "Name"
+            },
+            {
+              "as": "json",
+              "field": "routes",
+              "label": "Routes"
+            },
+            {
+              "as": "text",
+              "field": "ceiling_route",
+              "label": "Ceiling route"
+            },
+            {
+              "as": "timestamp",
+              "field": "registered_at",
+              "label": "Registered at"
+            },
+            {
+              "as": "badge",
+              "field": "state",
+              "label": "State"
+            }
+          ],
+          "key": "model_policy_id",
+          "name": "ops_worker_harness_model_policies",
+          "order": null,
+          "part": "worker",
+          "row_actions": [],
+          "title": "Model policies of worker",
+          "widget": "agentic.harness.ModelPolicies"
+        }
+      },
+      {
+        "count": "states",
+        "field": "state",
         "label": "Gateways of gateway",
         "page": "control.operations",
         "section": {
@@ -2401,6 +2596,56 @@
       {
         "count": "states",
         "field": "state",
+        "label": "Model policies of console.helper",
+        "page": "control.operations",
+        "section": {
+          "args": {
+            "channel": "level"
+          },
+          "columns": [
+            {
+              "as": "text",
+              "field": "model_policy_id",
+              "label": "Model policy id"
+            },
+            {
+              "as": "text",
+              "field": "name",
+              "label": "Name"
+            },
+            {
+              "as": "json",
+              "field": "routes",
+              "label": "Routes"
+            },
+            {
+              "as": "text",
+              "field": "ceiling_route",
+              "label": "Ceiling route"
+            },
+            {
+              "as": "timestamp",
+              "field": "registered_at",
+              "label": "Registered at"
+            },
+            {
+              "as": "badge",
+              "field": "state",
+              "label": "State"
+            }
+          ],
+          "key": "model_policy_id",
+          "name": "ops_console_helper_harness_model_policies",
+          "order": null,
+          "part": "console.helper",
+          "row_actions": [],
+          "title": "Model policies of console.helper",
+          "widget": "agentic.harness.ModelPolicies"
+        }
+      },
+      {
+        "count": "states",
+        "field": "state",
         "label": "Agents of console.steward",
         "page": "control.operations",
         "section": {
@@ -2496,6 +2741,56 @@
           "row_actions": [],
           "title": "Harnesses of console.steward",
           "widget": "agentic.harness.Harnesses"
+        }
+      },
+      {
+        "count": "states",
+        "field": "state",
+        "label": "Model policies of console.steward",
+        "page": "control.operations",
+        "section": {
+          "args": {
+            "channel": "level"
+          },
+          "columns": [
+            {
+              "as": "text",
+              "field": "model_policy_id",
+              "label": "Model policy id"
+            },
+            {
+              "as": "text",
+              "field": "name",
+              "label": "Name"
+            },
+            {
+              "as": "json",
+              "field": "routes",
+              "label": "Routes"
+            },
+            {
+              "as": "text",
+              "field": "ceiling_route",
+              "label": "Ceiling route"
+            },
+            {
+              "as": "timestamp",
+              "field": "registered_at",
+              "label": "Registered at"
+            },
+            {
+              "as": "badge",
+              "field": "state",
+              "label": "State"
+            }
+          ],
+          "key": "model_policy_id",
+          "name": "ops_console_steward_harness_model_policies",
+          "order": null,
+          "part": "console.steward",
+          "row_actions": [],
+          "title": "Model policies of console.steward",
+          "widget": "agentic.harness.ModelPolicies"
         }
       },
       {
@@ -3017,6 +3312,16 @@
                   "row_actions": [],
                   "title": "Harnesses",
                   "widget": "agentic.harness.Harnesses"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "harness_model_policies",
+                  "part": "worker",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
                 },
                 {
                   "args": {

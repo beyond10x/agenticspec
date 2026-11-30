@@ -87,9 +87,12 @@ channels:
         - agentic.gateway.UpstreamSaturated
         - agentic.harness.HarnessRegistered
         - agentic.harness.HarnessRetired
+        - agentic.harness.ModelPolicyRegistered
         - agentic.harness.PermissionModeRegistered
         - agentic.harness.PermissionModeRetired
+        - agentic.harness.RouteRequested
         - agentic.harness.SessionEnded
+        - agentic.harness.SessionNamed
         - agentic.harness.SessionOpened
         - agentic.harness.SessionRestarted
         - agentic.harness.SubAgentSpawned
@@ -827,7 +830,9 @@ widgets:
         live:
           channel: args.channel
           on:
+            - agentic.harness.RouteRequested
             - agentic.harness.SessionEnded
+            - agentic.harness.SessionNamed
             - agentic.harness.SessionOpened
             - agentic.harness.SessionRestarted
             - agentic.harness.SubAgentSpawned
@@ -847,6 +852,8 @@ widgets:
           - {field: opened_at, as: timestamp}
           - name
           - requested_route
+          - model_policy_id
+          - {field: decider, as: badge}
           - replaces
           - lineage
           - {field: brief, as: json}
@@ -881,6 +888,32 @@ widgets:
           - {field: max_depth, as: number}
           - {field: registered_at, as: timestamp}
           - {field: state, as: badge}
+  agentic.harness.ModelPolicies:
+    summary: "Rows of the view agentic.harness.ModelPolicies over ModelPolicy, keyed by model_policy_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.harness.ModelPolicies, key: model_policy_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.harness.ModelPolicyRegistered
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - model_policy_id
+          - name
+          - {field: routes, as: json}
+          - ceiling_route
+          - {field: registered_at, as: timestamp}
+          - {field: state, as: badge}
   agentic.harness.PermissionModes:
     summary: "Rows of the view agentic.harness.PermissionModes over PermissionMode, keyed by permission_mode_id."
     params:
@@ -905,6 +938,7 @@ widgets:
           - permission_mode_id
           - name
           - summary
+          - {field: decider, as: badge}
           - {field: registered_at, as: timestamp}
           - {field: state, as: badge}
   agentic.harness.ToolCalls:
@@ -936,6 +970,7 @@ widgets:
           - {field: input, as: json}
           - {field: verdict, as: badge}
           - {field: decider, as: badge}
+          - {field: mode_decider, as: badge}
           - {field: attribution, as: badge}
           - {field: output, as: json}
           - read_failure
@@ -1689,6 +1724,7 @@ widgets:
           - failure
           - subject_key
           - command
+          - {field: subject_policy, as: badge}
           - {field: state, as: badge}
   agentic.trigger.RecentFirings:
     summary: "Rows of the view agentic.trigger.RecentFirings over Firing, keyed by firing_id."
@@ -2321,7 +2357,7 @@ pages:
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_gateway: {sections: [gateway_calls, gateway_gateways, gateway_upstreams], frame: shared, title: Gateway, collapsed: true}
           area_store: {sections: [store_artifacts, store_present_records, store_queries, store_reads, store_records, store_stores], frame: shared, title: Store, collapsed: true}
-          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
+          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
     sections:
       - name: agent_agents
@@ -2379,6 +2415,10 @@ pages:
       - name: harness_harnesses
         title: Harnesses
         component: agentic.harness.Harnesses
+        args: {architecture: "'large-37'", part: "'architect'", channel: level}
+      - name: harness_model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {architecture: "'large-37'", part: "'architect'", channel: level}
       - name: harness_permission_modes
         title: Permission modes
@@ -2564,7 +2604,7 @@ pages:
           area_per: {sections: [per_trees_workspace_workspaces], frame: shared, title: "One per builders: trees"}
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_gateway: {sections: [gateway_calls, gateway_gateways, gateway_upstreams], frame: shared, title: Gateway, collapsed: true}
-          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
+          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_work: {sections: [work_assignments, work_deliverables, work_runs, work_steps, work_tasks], frame: shared, title: Work, collapsed: true}
           area_authority: {sections: [authority_budgets, authority_decisions, authority_grants, authority_open_approvals], frame: shared, title: Authority, collapsed: true}
           area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
@@ -2605,6 +2645,10 @@ pages:
       - name: harness_harnesses
         title: Harnesses
         component: agentic.harness.Harnesses
+        args: {architecture: "'large-37'", part: "'builders'", channel: level}
+      - name: harness_model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {architecture: "'large-37'", part: "'builders'", channel: level}
       - name: harness_permission_modes
         title: Permission modes
@@ -2983,7 +3027,7 @@ pages:
         grid: [[area_instances], [area_harness]]
         place:
           area_instances: [harness_harnesses]
-          area_harness: {sections: [harness_harness_sessions, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
+          area_harness: {sections: [harness_harness_sessions, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
     sections:
       - name: harness_harnesses
         title: Harnesses
@@ -2992,6 +3036,10 @@ pages:
       - name: harness_harness_sessions
         title: Harness sessions
         component: agentic.harness.HarnessSessions
+        args: {architecture: "'large-37'", part: "'harness'", channel: level}
+      - name: harness_model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {architecture: "'large-37'", part: "'harness'", channel: level}
       - name: harness_permission_modes
         title: Permission modes
@@ -3124,7 +3172,7 @@ pages:
           area_per: {sections: [per_box_sandbox_sandboxes], frame: shared, title: "One per night: box"}
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_gateway: {sections: [gateway_calls, gateway_gateways, gateway_upstreams], frame: shared, title: Gateway, collapsed: true}
-          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
+          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_work: {sections: [work_assignments, work_deliverables, work_runs, work_steps, work_tasks], frame: shared, title: Work, collapsed: true}
           area_authority: {sections: [authority_budgets, authority_decisions, authority_grants, authority_open_approvals], frame: shared, title: Authority, collapsed: true}
           area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
@@ -3165,6 +3213,10 @@ pages:
       - name: harness_harnesses
         title: Harnesses
         component: agentic.harness.Harnesses
+        args: {architecture: "'large-37'", part: "'night'", channel: level}
+      - name: harness_model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {architecture: "'large-37'", part: "'night'", channel: level}
       - name: harness_permission_modes
         title: Permission modes
@@ -3261,7 +3313,7 @@ pages:
           area_instances: [agent_agents]
           area_per: {sections: [per_repo_workspace_workspaces], frame: shared, title: "One per operator: repo"}
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
-          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
+          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
           area_workspace: {sections: [workspace_leases, workspace_proposals, workspace_workspaces], frame: shared, title: Workspace, collapsed: true}
@@ -3289,6 +3341,10 @@ pages:
       - name: harness_harnesses
         title: Harnesses
         component: agentic.harness.Harnesses
+        args: {architecture: "'large-37'", part: "'operator'", channel: level}
+      - name: harness_model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {architecture: "'large-37'", part: "'operator'", channel: level}
       - name: harness_permission_modes
         title: Permission modes
@@ -3408,7 +3464,7 @@ pages:
         place:
           area_instances: [agent_agents]
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
-          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
+          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
     sections:
       - name: agent_agents
@@ -3430,6 +3486,10 @@ pages:
       - name: harness_harnesses
         title: Harnesses
         component: agentic.harness.Harnesses
+        args: {architecture: "'large-37'", part: "'planner'", channel: level}
+      - name: harness_model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {architecture: "'large-37'", part: "'planner'", channel: level}
       - name: harness_permission_modes
         title: Permission modes
@@ -3486,7 +3546,7 @@ pages:
           area_instances: [agent_agents]
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_store: {sections: [store_artifacts, store_present_records, store_queries, store_reads, store_records, store_stores], frame: shared, title: Store, collapsed: true}
-          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
+          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_authority: {sections: [authority_budgets, authority_decisions, authority_grants, authority_open_approvals], frame: shared, title: Authority, collapsed: true}
           area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
     sections:
@@ -3533,6 +3593,10 @@ pages:
       - name: harness_harnesses
         title: Harnesses
         component: agentic.harness.Harnesses
+        args: {architecture: "'large-37'", part: "'release'", channel: level}
+      - name: harness_model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {architecture: "'large-37'", part: "'release'", channel: level}
       - name: harness_permission_modes
         title: Permission modes
@@ -3609,7 +3673,7 @@ pages:
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_gateway: {sections: [gateway_calls, gateway_gateways, gateway_upstreams], frame: shared, title: Gateway, collapsed: true}
           area_store: {sections: [store_artifacts, store_present_records, store_queries, store_reads, store_records, store_stores], frame: shared, title: Store, collapsed: true}
-          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
+          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
     sections:
       - name: agent_agents
@@ -3667,6 +3731,10 @@ pages:
       - name: harness_harnesses
         title: Harnesses
         component: agentic.harness.Harnesses
+        args: {architecture: "'large-37'", part: "'reviewers'", channel: level}
+      - name: harness_model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {architecture: "'large-37'", part: "'reviewers'", channel: level}
       - name: harness_permission_modes
         title: Permission modes
@@ -3836,7 +3904,7 @@ pages:
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_gateway: {sections: [gateway_calls, gateway_gateways, gateway_upstreams], frame: shared, title: Gateway, collapsed: true}
           area_store: {sections: [store_artifacts, store_present_records, store_queries, store_reads, store_records, store_stores], frame: shared, title: Store, collapsed: true}
-          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
+          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_authority: {sections: [authority_budgets, authority_decisions, authority_grants, authority_open_approvals], frame: shared, title: Authority, collapsed: true}
           area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_resource: {sections: [resource_claims, resource_pools, resource_queue], frame: shared, title: Resource, collapsed: true}
@@ -3896,6 +3964,10 @@ pages:
       - name: harness_harnesses
         title: Harnesses
         component: agentic.harness.Harnesses
+        args: {architecture: "'large-37'", part: "'testers'", channel: level}
+      - name: harness_model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {architecture: "'large-37'", part: "'testers'", channel: level}
       - name: harness_permission_modes
         title: Permission modes
@@ -4035,7 +4107,7 @@ pages:
           area_instances: [agent_agents]
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_gateway: {sections: [gateway_calls, gateway_gateways, gateway_upstreams], frame: shared, title: Gateway, collapsed: true}
-          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
+          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_authority: {sections: [authority_budgets, authority_decisions, authority_grants, authority_open_approvals], frame: shared, title: Authority, collapsed: true}
           area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
     sections:
@@ -4070,6 +4142,10 @@ pages:
       - name: harness_harnesses
         title: Harnesses
         component: agentic.harness.Harnesses
+        args: {architecture: "'large-37'", part: "'triage'", channel: level}
+      - name: harness_model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {architecture: "'large-37'", part: "'triage'", channel: level}
       - name: harness_permission_modes
         title: Permission modes
@@ -4122,7 +4198,7 @@ pages:
           area_instances: [agent_agents]
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_gateway: {sections: [gateway_calls, gateway_gateways, gateway_upstreams], frame: shared, title: Gateway, collapsed: true}
-          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
+          area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_resource: {sections: [resource_claims, resource_pools, resource_queue], frame: shared, title: Resource, collapsed: true}
     sections:
       - name: agent_agents
@@ -4156,6 +4232,10 @@ pages:
       - name: harness_harnesses
         title: Harnesses
         component: agentic.harness.Harnesses
+        args: {architecture: "'large-37'", part: "'writer'", channel: level}
+      - name: harness_model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {architecture: "'large-37'", part: "'writer'", channel: level}
       - name: harness_permission_modes
         title: Permission modes

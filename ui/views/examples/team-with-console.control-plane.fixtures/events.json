@@ -173,6 +173,11 @@
     {
       "architecture": "team-with-console",
       "channel": "level",
+      "event": "agentic.harness.ModelPolicyRegistered"
+    },
+    {
+      "architecture": "team-with-console",
+      "channel": "level",
       "event": "agentic.harness.PermissionModeRegistered"
     },
     {
@@ -183,7 +188,17 @@
     {
       "architecture": "team-with-console",
       "channel": "level",
+      "event": "agentic.harness.RouteRequested"
+    },
+    {
+      "architecture": "team-with-console",
+      "channel": "level",
       "event": "agentic.harness.SessionEnded"
+    },
+    {
+      "architecture": "team-with-console",
+      "channel": "level",
+      "event": "agentic.harness.SessionNamed"
     },
     {
       "architecture": "team-with-console",

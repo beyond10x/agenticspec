@@ -158,10 +158,10 @@ fn the_fixture_source_conforms_and_answers_each_scope() {
     assert!(at_worker.get("grant_id").is_none());
 }
 
-/// A reconnect with the cursor of event 3 receives exactly events 4 to 6, in order, each named
-/// by its qualified event name.
+/// A reconnect with the cursor of event 3 receives exactly events 4 to 8 (the channel `harness`
+/// holds 8 at `team.lead`), in order, each named by its qualified event name.
 #[test]
-fn a_reconnect_from_the_cursor_of_event_3_receives_exactly_events_4_to_6() {
+fn a_reconnect_from_the_cursor_of_event_3_receives_exactly_events_4_to_8() {
     let src = source(Faults::default());
     let url = format!(
         "{}/api/channels/harness",
@@ -174,7 +174,7 @@ fn a_reconnect_from_the_cursor_of_event_3_receives_exactly_events_4_to_6() {
         sent.push(e);
     }
     drop(first);
-    assert_eq!(sent.len(), 6, "{sent:#?}");
+    assert_eq!(sent.len(), 8, "{sent:#?}");
     assert!(sent.iter().all(|e| e.event.starts_with("agentic.harness.")));
     let cursor = sent[2].id.clone().unwrap();
     let again = wire::subscribe(
@@ -238,7 +238,7 @@ fn a_reconnect_from_a_cursor_the_channel_no_longer_holds_answers_410_and_no_even
         .filter(|e| e.id.as_deref().and_then(|i| i.parse::<u32>().ok()) > Some(4))
         .cloned()
         .collect();
-    assert_eq!(after.len(), 6, "{all:#?}");
+    assert_eq!(after.len(), 8, "{all:#?}");
     let (status, _, got) = events_at_lead(&src, "harness", Some("4"));
     assert_eq!(status, 200);
     assert_eq!(got, after);
