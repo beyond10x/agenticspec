@@ -187,3 +187,7 @@ scenarios:
   - scenarios/derivation/record-derivation-refusals.yaml
   - scenarios/question/revise-answer-refusals.yaml
   - scenarios/time-source/read-until-retired.yaml
+  - scenarios/channel/online-window-stored.yaml
+  - scenarios/channel/online-window-refused.yaml
+  - scenarios/channel/online-window-absent.yaml
+  - scenarios/channel/click-joins-run.yaml

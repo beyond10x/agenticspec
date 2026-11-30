@@ -243,6 +243,11 @@
                   },
                   {
                     "as": "text",
+                    "field": "control_act_id",
+                    "label": "Control act id"
+                  },
+                  {
+                    "as": "text",
                     "field": "read_failure",
                     "label": "Read failure"
                   },
@@ -2061,6 +2066,11 @@
               "as": "text",
               "field": "run_id",
               "label": "Run id"
+            },
+            {
+              "as": "text",
+              "field": "control_act_id",
+              "label": "Control act id"
             },
             {
               "as": "text",

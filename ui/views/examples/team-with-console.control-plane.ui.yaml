@@ -726,6 +726,7 @@ widgets:
           - answered_via
           - topic
           - run_id
+          - control_act_id
           - read_failure
           - decision_kind
           - {field: state, as: badge}

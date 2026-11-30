@@ -229,6 +229,7 @@ channels:
       events:
         - agentic.channel.ChannelClosed
         - agentic.channel.ChannelOpened
+        - agentic.channel.ControlActRecorded
         - agentic.channel.EventExpired
         - agentic.channel.EventPublished
         - agentic.channel.EventReceived
@@ -1879,6 +1880,35 @@ widgets:
           - {field: audience, as: badge}
           - {field: retention_seconds, as: number}
           - {field: state, as: badge}
+  agentic.channel.ControlActs:
+    summary: "Rows of the view agentic.channel.ControlActs over ControlAct, keyed by control_act_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.channel.ControlActs, key: control_act_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.channel.ControlActRecorded
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - control_act_id
+          - post_id
+          - party
+          - task_id
+          - run_id
+          - decision_id
+          - asked_question
+          - {field: acted_at, as: timestamp}
+          - {field: state, as: badge}
   agentic.channel.EventPosts:
     summary: "Rows of the view agentic.channel.EventPosts over EventPost, keyed by event_post_id."
     params:
@@ -2019,6 +2049,7 @@ widgets:
           - {field: subscribed_at, as: timestamp}
           - relays_for
           - {field: last_beat_at, as: timestamp}
+          - {field: online_for_seconds, as: number}
           - {field: cursor, as: number}
           - {field: state, as: badge}
   agentic.derivation.Derivations:
@@ -2199,6 +2230,7 @@ widgets:
           - answered_via
           - topic
           - run_id
+          - control_act_id
           - read_failure
           - decision_kind
           - {field: state, as: badge}
@@ -3656,6 +3688,10 @@ pages:
       - name: channels
         title: Channels
         component: agentic.channel.Channels
+        args: {channel: channel}
+      - name: control_acts
+        title: Control acts
+        component: agentic.channel.ControlActs
         args: {channel: channel}
       - name: event_posts
         title: Published events

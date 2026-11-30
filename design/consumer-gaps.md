@@ -194,8 +194,11 @@ notification. A heartbeat marks the agent online.
     takes it;
   - Subscription.last_beat_at, and command Beat (event HeartbeatRecorded), refused for an ended
     subscription.
-- Left out: the online window. Whether a party counts as online is a reader's threshold over
-  last_beat_at.
+  - Subscription.online_for_seconds, the window after the last heartbeat in which the party
+    counts as online (R151); Subscribe takes it and refuses a window below 1 s.
+- Left out: a stored `online` flag. It compares now with last_beat_at plus the window, a stored
+  time plus a stored integer, which ESS does not state; a reader computes it. Without a window,
+  online is the reader's own threshold over last_beat_at.
 
 ## G10 A work queue with cancel
 

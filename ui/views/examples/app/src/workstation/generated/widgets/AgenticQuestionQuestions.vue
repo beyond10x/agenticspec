@@ -23,6 +23,7 @@ const fields_rows: FieldDef[] = [
   { field: 'answered_via', label: 'Answered via', as: 'text' },
   { field: 'topic', label: 'Topic', as: 'text' },
   { field: 'run_id', label: 'Run id', as: 'text' },
+  { field: 'control_act_id', label: 'Control act id', as: 'text' },
   { field: 'read_failure', label: 'Read failure', as: 'text' },
   { field: 'decision_kind', label: 'Decision kind', as: 'text' },
   { field: 'state', label: 'State', as: 'badge' },

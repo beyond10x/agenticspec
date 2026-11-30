@@ -1,0 +1,56 @@
+# A subscription states how long its party counts as online after its last heartbeat. The party
+# subscribes to a topic with a window of 120 s and beats once; the subscription keeps the window
+# and the instant of the beat, and a reader compares the two with its own clock.
+# The beat is asserted by its event, not by `defined(last_beat_at)` on the view: Beat sets
+# last_beat_at `{generated: true}` on an `updates` outcome, which the ESS 0.99.22 interpreter
+# leaves absent (a created row's generated instant is set), and a `sets:` entry takes no `now`.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: online-window-stored
+summary: A subscription keeps the online window it was given and the instant of its last heartbeat.
+
+arrange:
+  - instance: q
+    entity: agentic.channel.Channel
+  - instance: s
+    entity: agentic.channel.Subscription
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input: {kind: AgentMessage, distribution: Topic, ordered: true, may_lose: false}
+    outcome: opened
+    capture: {instance: q, event: agentic.channel.SharedChannelOpened, field: channel_id}
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input:
+      channel_id: {$instance: q}
+      party: 00000000-0000-4000-8000-0000000016a1
+      online_for_seconds: 120
+    outcome: subscribed
+    events:
+      - event: agentic.channel.Subscribed
+        payload: {online_for_seconds: 120}
+    capture: {instance: s, event: agentic.channel.Subscribed, field: subscription_id}
+
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.channel.Beat
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000016a1, party_kind: Principal}
+    input: {subscription_id: {$instance: s}, party: 00000000-0000-4000-8000-0000000016a1}
+    outcome: beat
+    events:
+      - event: agentic.channel.HeartbeatRecorded
+        payload: {subscription_id: {$instance: s}}
+
+assert:
+  - view: agentic.channel.Subscriptions
+    contains:
+      subscription_id: {$instance: s}
+      online_for_seconds: 120
+      state: Active

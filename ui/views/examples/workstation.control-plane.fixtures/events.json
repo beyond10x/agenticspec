@@ -128,6 +128,11 @@
     {
       "architecture": "workstation",
       "channel": "level",
+      "event": "agentic.channel.ControlActRecorded"
+    },
+    {
+      "architecture": "workstation",
+      "channel": "level",
       "event": "agentic.channel.EventExpired"
     },
     {
