@@ -276,6 +276,7 @@ A part `runtime`:
 | `per_month_usd` | number of at least 0 | USD |  |  | The spend cap of the runtime's runs per calendar month; without it, no cap. |
 | `per_run_usd` | number of at least 0 | USD |  |  | The spend cap of one run the runtime executes: a run that has spent it makes no further model call and ends; without it, no cap. |
 | `route` | enum: `stop`, `ask`, `notify` |  | `stop` |  | What happens at a spend cap: further spending stops (stop), a question goes to the principal the runtime acts for (ask), or spending goes on and a notification is sent (notify). |
+| `process` | part |  |  |  | The process part whose program the runtime's runs follow: a run takes the process's `steps`, of the kinds its `agent_steps` and `person_steps` name, with the process's `role` when it names one, else the runtime's. |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |
 | `notes` | notes |  |  |  | Free notes on the part, a map with keys and values of any kind: what no setting of its block types. The check takes any map; the simulator, the search and the contract never read it. |

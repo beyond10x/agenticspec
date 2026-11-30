@@ -800,7 +800,11 @@ token; a call to a model on a `subscription` or with `none` costs nothing per to
 model part sets `billing`, the result names the billing of every model part beside its cost.\n\
 - **Runtimes.** A runtime part that is given runs (a `run` or `order` link, or a trigger) executes them with the profile role \
 its `role` names: `task_turns` steps a run, each lasting `turn_seconds`, each a model call when the runtime reaches a model. \
-A `question` link to a principal adds person steps, answered with the principal's delay. A runtime is not charged as a live agent.\n\
+A `question` link to a principal adds person steps, answered with the principal's delay. A runtime is not charged as a live agent. \
+A runtime whose `process` names a process part, and a process part given runs, take the process's `steps` a run instead, with the process's `role` when it names one. \
+When the process names `agent_steps` or `person_steps`, those many are agent steps (a turn with a model call) and person steps (a question over the part's `question` link, \
+which it then needs) and the rest program steps (a turn's `turn_seconds`, no model call), reported as `program_steps`; the role's step chain is not read, \
+and a defaulted question reworks a share of the agent steps only.\n\
 - **Triggers.** A trigger fires on its schedule, on a post to a shared channel, or on an event of the simulation: {}. \
 An `on_event` trigger fires on that event at any part, or only at the part its `source` names; \
 when its `source` is an event bus, on that event at every part that emits onto the bus, after the bus's `delivery_delay` (default 0). \

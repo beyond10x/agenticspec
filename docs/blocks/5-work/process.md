@@ -118,6 +118,8 @@ A part `process`:
 | setting | type | unit | default | contract | what |
 |---|---|---|---|---|---|
 | `steps` | integer of at least 1 | steps | `1` |  | The steps of the process's program; a run executes each once. |
+| `agent_steps` | integer of at least 0 | steps |  |  | How many of the `steps` are agent steps, each a turn of the role with a model call when the running part reaches a model. Named with `person_steps` or alone; the steps neither names are program steps, each lasting the role's turn_seconds with no model call. Without both, every step is a turn of the role. With both, at most `steps` together. |
+| `person_steps` | integer of at least 0 | steps |  |  | How many of the `steps` are person steps, each a question to the part the running part's `question` link reaches, answered with that part's delay; a running part without a question link is refused. Without `agent_steps`, the other steps are program steps. |
 | `role` | string |  |  |  | The role of the behaviour profile whose turn_seconds a step of a run takes. |
 | `model_share` | shares |  |  |  | The share of the process's model calls each model part it reaches gets; without it, equal shares. |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
