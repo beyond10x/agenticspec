@@ -78,8 +78,35 @@ pub struct Setting {
     /// The block refuses a part without it: `agenticspec sim check` refuses a part that lacks
     /// the setting (`setting_invalid`). A required setting has no default.
     pub required: bool,
+    /// Beside `required`: the enum setting of the same block, and its words, for which the part
+    /// need not name this setting (a pool of kind `queue` sets no claim time limit).
+    pub unless: Option<(String, Vec<String>)>,
     pub narrows: Narrows,
     pub summary: String,
+}
+
+impl Setting {
+    /// Whether part `p` must name this setting: it is required, and no `unless` word is the
+    /// value (or a marked place's value) of the setting `unless` names.
+    pub fn required_of(&self, p: &Value) -> bool {
+        if !self.required {
+            return false;
+        }
+        let Some((key, words)) = &self.unless else {
+            return true;
+        };
+        let lifted = crate::check::value(&p[key.as_str()])
+            .as_str()
+            .is_some_and(|w| {
+                let w = if is_variant(w) {
+                    snake(w)
+                } else {
+                    w.to_string()
+                };
+                words.contains(&w)
+            });
+        !lifted
+    }
 }
 
 /// The settings of the parts of one block.
@@ -197,8 +224,8 @@ fn setting(at: &str, v: &Value) -> Result<Setting, String> {
         .to_string();
     let at = format!("{at}.{name}");
     const KEYS: &[&str] = &[
-        "name", "type", "unit", "min", "max", "default", "required", "enum", "values", "list",
-        "narrows", "summary",
+        "name", "type", "unit", "min", "max", "default", "required", "unless", "enum", "values",
+        "list", "narrows", "summary",
     ];
     if let Some(k) = v
         .as_object()
@@ -246,6 +273,23 @@ fn setting(at: &str, v: &Value) -> Result<Setting, String> {
             "{at}: `required` and `default` together: a part that must name the setting takes no default"
         ));
     }
+    let unless = match &v["unless"] {
+        Value::Null => None,
+        _ if v["required"] != true => {
+            return Err(format!(
+                "{at}: `unless` lifts a requirement, so it stands beside `required: true`"
+            ));
+        }
+        Value::Object(o) if o.len() == 1 => {
+            let (key, words_of) = o.iter().next().expect("one entry");
+            Some((key.clone(), words(&at, "unless", words_of)?))
+        }
+        other => {
+            return Err(format!(
+                "{at}: `unless` is {other}, expected one setting with a list of its words"
+            ));
+        }
+    };
     let kind = match v["type"].as_str() {
         Some("number") => Kind::Number,
         Some("integer") => Kind::Integer,
@@ -313,6 +357,7 @@ fn setting(at: &str, v: &Value) -> Result<Setting, String> {
         },
         default: (!v["default"].is_null()).then(|| v["default"].clone()),
         required: v["required"] == true,
+        unless,
         narrows,
         summary: v["summary"].as_str().unwrap_or("").to_string(),
     };
@@ -343,6 +388,28 @@ fn settings(at: &str, v: &Value) -> Result<Vec<Setting>, String> {
     for (i, s) in out.iter().enumerate() {
         if out[..i].iter().any(|o| o.name == s.name) {
             return Err(format!("{at}: setting `{}` is declared twice", s.name));
+        }
+    }
+    for s in &out {
+        let Some((key, words)) = &s.unless else {
+            continue;
+        };
+        let at = format!("{at}.{}", s.name);
+        let Some(on) = out.iter().find(|o| &o.name == key) else {
+            return Err(format!(
+                "{at}: `unless` names `{key}`, which is no setting of the block"
+            ));
+        };
+        let Kind::Enum { values, .. } = &on.ty.kind else {
+            return Err(format!(
+                "{at}: `unless` names `{key}`, which is no enum setting"
+            ));
+        };
+        if let Some(w) = words.iter().find(|w| !values.contains(w)) {
+            return Err(format!(
+                "{at}: `unless` names `{w}`, which is no word of `{key}` ({})",
+                values.join(", ")
+            ));
         }
     }
     Ok(out)

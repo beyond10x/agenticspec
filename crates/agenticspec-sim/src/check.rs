@@ -577,15 +577,25 @@ fn settings(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec
                 });
             }
         }
-        // A setting its block requires (a pool's capacity and claim time limit) is named by the
-        // part.
+        // A setting its block requires (a pool's capacity, its claim time limit unless it is a
+        // work queue) is named by the part.
         for setting in table.block(b).into_iter().flat_map(|k| &k.settings) {
-            if setting.required && value(&p[setting.name.as_str()]).is_null() {
+            if setting.required_of(p) && value(&p[setting.name.as_str()]).is_null() {
                 out.push(Refusal::SettingInvalid {
                     part: name.clone(),
                     setting: setting.name.clone(),
                     value: "missing".to_string(),
-                    expected: format!("{}, which the block requires", setting.ty.describe()),
+                    expected: format!(
+                        "{}, which the block requires{}",
+                        setting.ty.describe(),
+                        setting
+                            .unless
+                            .as_ref()
+                            .map_or_else(String::new, |(k, ws)| format!(
+                                " unless `{k}` is {}",
+                                ws.join(" or ")
+                            ))
+                    ),
                 });
             }
         }
