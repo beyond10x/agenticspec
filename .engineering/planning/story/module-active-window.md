@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:module-active-window
 kind: story
-status: active
+status: implemented
 title: A nested module can be off for a window of the run and hands its tasks back
 relations:
 - decomposes: epic:simulator-and-search
@@ -18,10 +18,11 @@ scope:
   path: crates/agenticspec-sim/src/sim.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 8
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:22:41Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T23:22:41Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-30T06:21:50Z", actor: "human:operator", revision: 9, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 
