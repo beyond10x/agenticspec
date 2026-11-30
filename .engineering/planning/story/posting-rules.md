@@ -10,19 +10,35 @@ relations:
 - depends_on: story:message-origin-checks
 scope:
 - confidence: cited
+  path: CHANGELOG.md
+- confidence: inferred
+  path: architectures/projections
+- confidence: cited
   path: blocks/0-foundation/shared.yaml
 - confidence: cited
   path: blocks/7-collaboration/channel.yaml
 - confidence: inferred
   path: blocks/9-composition/architecture.yaml
 - confidence: cited
+  path: blocks/components.yaml
+- confidence: cited
   path: blocks/ess-inputs.yaml
 - confidence: inferred
   path: blocks/ports.json
 - confidence: cited
+  path: blocks/scenarios/architecture/link-as-not-principal.yaml
+- confidence: cited
   path: blocks/scenarios/channel
 - confidence: cited
   path: blocks/settings.yaml
+- confidence: inferred
+  path: bundles
+- confidence: cited
+  path: crates/agenticspec-docs/src/arch.rs
+- confidence: cited
+  path: crates/agenticspec-patch/src/lib.rs
+- confidence: inferred
+  path: crates/agenticspec-patch/tests
 - confidence: inferred
   path: crates/agenticspec-sim/src/check.rs
 - confidence: inferred
@@ -31,13 +47,41 @@ scope:
   path: crates/agenticspec-sim/tests/cases/check.rs
 - confidence: inferred
   path: crates/agenticspec-sim/tests/cases/check_block_parity.rs
+- confidence: cited
+  path: crates/agenticspec-sim/tests/cases/replay_base.sha256
+- confidence: inferred
+  path: crates/agenticstudio/src/generated/architecture
+- confidence: cited
+  path: design/building-blocks.md
+- confidence: inferred
+  path: docs/architectures
+- confidence: inferred
+  path: docs/blocks/0-foundation/shared.md
 - confidence: inferred
   path: docs/blocks/7-collaboration/channel.md
 - confidence: inferred
   path: docs/blocks/9-composition/architecture.md
 - confidence: inferred
+  path: docs/catalog
+- confidence: inferred
+  path: docs/fields
+- confidence: inferred
+  path: docs/kpis-catalogue.md
+- confidence: cited
+  path: kpis/catalogue.yaml
+- confidence: inferred
+  path: ui/operator/built
+- confidence: inferred
   path: ui/views
-revision: 8
+- confidence: inferred
+  path: website/src/generated
+- confidence: inferred
+  path: website/static/architectures
+- confidence: inferred
+  path: website/static/catalog
+- confidence: inferred
+  path: website/static/fields
+revision: 12
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:37Z", actor: "human:operator", revision: 2}
 ---
@@ -67,6 +111,10 @@ question names nothing new. `ess-blocker:caller-in-related-guard` is worked arou
 `story:message-origin-checks` (R140): the caller's principal is a credential attribute, matched to
 an input, and the input to a stored field.
 
+The open `blocks` edge from `ess-blocker:caller-in-related-guard` to this story is kept: it stops
+only the parts listed under "Not in this story", which stay UNMAPPED until it clears. Everything
+under Outcome is stated without the blocked guard and does not wait on it.
+
 A post refused when its pick bound another digest is `story:governance-types` gap 5; this story
 takes that gap's `PostMessage` half.
 
@@ -85,6 +133,13 @@ The rule, on the channel:
   (`when_subject` `distribution == Direct`, `NotASharedChannel`); `closed`
   (`when_subject_state: [Closed]`, `ChannelStateConflict`); `set` (updates `Channel`, sets
   `posting_rule`, emits new event `PostingRuleSet`).
+- `SetPostingRule` only updates a `Channel`, so `blocks/ports.json` gives it the role
+  `administration` (`crates/agenticspec-sim/src/contract/ports.rs:978-990`), and the network
+  component accepts it: `accepts.commands` of `blocks/components.yaml` gains
+  `agentic.channel.SetPostingRule` (`AGENTS.md:127-131`; the test
+  `the_network_component_accepts_every_entry_command_an_export_may_serve`,
+  `crates/agenticspec-sim/tests/cases/control_plane.rs:228-253`, holds the list). `RecordPick`
+  creates a row (role `configuration`) and is not accepted.
 
 A pick of the exact text, on the channel:
 
@@ -98,8 +153,9 @@ A pick of the exact text, on the channel:
   (emits new event `PostPicked`).
 - `Post.pick_id: Optional<PostPickId>` (relation `pick`), in `Posted` and `Posts`.
 
-`PostMessage` under the rule: new inputs `pick_id: Optional<PostPickId>` and `in_name_of:
-Optional<PrincipalId>` (after R140's `sender_principal`); outcomes, in this declared order:
+`PostMessage` under the rule: new inputs `pick_id: Optional<PostPickId>`, `in_name_of:
+Optional<PrincipalId>` and `picked_by: Optional<PrincipalId>` (after R140's `sender_principal`);
+outcomes, in this declared order:
 
 - `own-name-not-the-callers` after R140's `delegate-unnamed`: input-only `all:
   [defined(in_name_of), not defined(delegation_id), in_name_of != caller.principal]`, new error
@@ -121,7 +177,27 @@ Optional<PrincipalId>` (after R140's `sender_principal`); outcomes, in this decl
     error `PickForOtherText`;
   - `pick-for-other-channel`: via `input.pick_id`, `channel_id != input.channel_id`, new error
     `PickForOtherChannel`;
+  - `pick-by-another`: via `input.pick_id`, `any: [not defined(input.picked_by), picked_by !=
+    input.picked_by]`, `NotThePicker`;
+  - `picker-replaced`: `when: defined(pick_id)` beside via `input.channel_id`, `all:
+    [defined(posting_rule), posting_rule.requires_pick == true, any: [not
+    defined(posting_rule.picker), not defined(input.picked_by), posting_rule.picker !=
+    input.picked_by]]`, `NotThePicker`;
 - `posted` sets `pick_id`.
+
+A pick holds against the rule in force when the post is made, not only when the pick was
+recorded. `RecordPick` checks the picker against the rule then in force, so a pick recorded
+before `SetPostingRule`, or by a picker the rule has since replaced, would still satisfy
+`requires_pick`. The pick stores its picker (`picked_by`); `PostMessage` holds the input
+`picked_by` to the pick's row (`pick-by-another`) and to the channel's current rule
+(`picker-replaced`), one related row each, as R140 matches `sender_principal` to the delegation.
+`ess specify validate --strict-requires` (0.99.22) accepted the two outcomes on a copy of the
+blocks with the forms they read (`PostingRule`, `Channel.posting_rule`, `PostPick`, the
+`PostMessage` inputs and `unknown-pick`, `pick-missing` beside them): no warning beyond the
+tree's 16; the only refusals were the channel scenarios' callers without R140's `principal:`.
+On that copy ESS-COMMAND-004 refused `unknown-pick` declared after the channel's row guards and
+asks for it before `direct-channel`, which is where it stands above (after `unknown-delegation`,
+which follows `unknown-channel`).
 
 The architecture document:
 
@@ -131,6 +207,36 @@ The architecture document:
   (`unknown_link_parts`) and one naming a part that is no principal (new rule
   `as_not_principal`); the architecture block's `Link` gains `as_part_id` and `AddLink` refuses the
   same (`AsNotPrincipal`), so the parity cases hold.
+- `AddLink` takes `as_part_id: Optional<agentic.shared.PartId>` (relation `as` of `Link` to
+  `Part`), with three outcomes placed as those of `over_part_id`
+  (`blocks/9-composition/architecture.yaml:1076-1094`): `no-such-as-part` (`when_related` via
+  `input.as_part_id`, `exists: false`, `NoSuchPart`) after `no-such-channel-part`;
+  `foreign-as-part` (predicate `architecture_id != input.architecture_id`, `ForeignPart`) after
+  `foreign-channel-part`; `as-not-principal` (predicate `kind != Principal`, new error
+  `AsNotPrincipal`) after `not-a-channel`. `added` sets `as_part_id`. `ess specify validate
+  --strict-requires` (0.99.22) accepted this on a copy of the blocks, no new warning.
+- New authored scenario `blocks/scenarios/architecture/link-as-not-principal.yaml`, listed in
+  `blocks/ess-inputs.yaml` after `scenarios/architecture/implied-audience-ingress.yaml`: it walks
+  the three refusals and the link added with `as` naming a principal part.
+- The rule as a gate KPI, as `decision_kind_unknown` was added (commit f37935a1): `as_not_principal`
+  in `GATE_KPIS` (`crates/agenticspec-sim/src/check.rs:206-239`, after
+  `acts_for_not_principal`) with its `Refusal` variant; an entry in `kpis/catalogue.yaml` (block
+  `architecture`, `gate: true`, reads `agentic.architecture.LinkAdded`); `as` among the names
+  `unknown_link_parts` reads (`check.rs:1007`) and its row in `design/building-blocks.md:295` and
+  `kpis/catalogue.yaml:950`; the text of the architecture pages in
+  `crates/agenticspec-docs/src/arch.rs` (the key `as` and the rule) and the rule table of
+  `design/building-blocks.md:293-321` with the paragraph after it (`:323-327`, the rules the
+  architecture block also refuses); every catalog `result.json` gains the KPI at 0, so
+  `task catalog:generate` writes the results and their `sources.sha256`, and
+  `crates/agenticspec-sim/tests/cases/replay_base.sha256` is written again
+  (`AGENTICSPEC_WRITE_REPLAY_BASE=1`); a change of a simulator source runs `task bundles:generate`
+  (`AGENTS.md:248`).
+- `agenticspec-patch` writes the key: `as` joins `LINK_FIELDS`
+  (`crates/agenticspec-patch/src/lib.rs:51`), which `add_link` (`:741`, refusing at `:743`) and the
+  set of a link field
+  read, and a set of `as` to null removes it as one of `over` does (`:645`).
+- `CHANGELOG.md`, `## [Unreleased]`, Added: one line for R141 (nothing is breaking: every new
+  input is optional and a channel with no rule posts as before).
 
 `ess specify validate --strict-requires` (0.99.22) accepted every ESS form above, with R140's
 forms, on a copy of the blocks (no warning beyond the tree's), and `scripts/check-layers.sh`
@@ -141,23 +247,53 @@ passed on it: `agentic.channel` reads nothing of `agentic.question`.
 - `blocks/7-collaboration/channel.yaml`: the struct, field, entity, actor, two commands, the
   `PostMessage` inputs and outcomes, errors, events, views, `Participant`'s `may`, the summary.
 - `blocks/0-foundation/shared.yaml`: `PostPickId`.
-- Authored scenarios under `blocks/scenarios/channel/` (three new), listed in
-  `blocks/ess-inputs.yaml`.
+- Authored scenarios under `blocks/scenarios/channel/` (three new) and
+  `blocks/scenarios/architecture/link-as-not-principal.yaml`, listed in `blocks/ess-inputs.yaml`.
+- `blocks/components.yaml`: `agentic.channel.SetPostingRule` in `accepts.commands`.
 - `blocks/settings.yaml`: `audience`.
-- `blocks/9-composition/architecture.yaml`: `Link.as_part_id`, the `AddLink` input and refusal.
+- `blocks/9-composition/architecture.yaml`: `Link.as_part_id` and its relation, the `AddLink`
+  input, its three outcomes and `added`, the error `AsNotPrincipal`.
 - `crates/agenticspec-sim/src/check.rs` (and `nest.rs`, which renames a nested part's link ends):
-  the `as` key and `as_not_principal`; tests in `crates/agenticspec-sim/tests/cases/`
-  (`check.rs`, `check_block_parity.rs`).
-- Generated through `task docs:generate` and `task ui:panels`: `docs/blocks/`, `blocks/ports.json`,
-  `ui/views`.
+  the `as` key, `as_not_principal` in `GATE_KPIS` and `Refusal`; tests in
+  `crates/agenticspec-sim/tests/cases/` (`check.rs`, `check_block_parity.rs`), and
+  `crates/agenticspec-sim/tests/cases/replay_base.sha256`.
+- `crates/agenticspec-patch/src/lib.rs`: `as` in `LINK_FIELDS`; a test in its crate.
+- `kpis/catalogue.yaml`: the entry `as_not_principal`, and `as` in `unknown_link_parts`.
+- `crates/agenticspec-docs/src/arch.rs` and `design/building-blocks.md`: the key `as` and the
+  rule.
+- `CHANGELOG.md`: the Added line.
+- Generated, in this order (each task writes only what moved):
+  - `task ports:generate`: `blocks/ports.json` (`SetPostingRule` `administration`, `RecordPick`
+    `configuration`, the actors' `may`).
+  - `task ui:panels`: `ui/views/blocks.ui.yaml`, `ui/views/blocks.model.json`,
+    `ui/views/blocks.sources.sha256`, `ui/views/fixtures/`, `ui/views/serve.fixtures.json`.
+  - `task ui:derive`: `ui/views/examples/` (the copy of `ports.json`, the contracts, the derived
+    UIs, the control-plane UIs that offer the accepted commands).
+  - `task generate`: `ui/views/gallery/src/generated/`,
+    `ui/views/examples/app/src/{workstation,large-37}/generated/` and
+    `crates/agenticstudio/src/generated/architecture/` (`scripts/check-generated.sh`; the last
+    reads `blocks/` with roots of `agentic.architecture`).
+  - `task operator:build`: `ui/operator/built/` and `ui/operator/built.sources.sha256`, whose
+    digest reads `ui/views/gallery/src/generated` (`scripts/operator-app.sh:26`).
+  - `task projections:generate`: `architectures/projections/workstation-ingress/` (the
+    `PostMessage` inputs and outcomes, the new channel events in the streams).
+  - `task catalog:generate`: `website/static/catalog/*/result.json` and their `sources.sha256`
+    (the gate KPI; `check.rs`, `nest.rs` and `blocks/settings.yaml` are among the digest's
+    sources, `crates/agenticspec-docs/src/results.rs:1-10`).
+  - `task bundles:generate`: `bundles/*.yaml` and `bundles/sources.sha256` (its digest reads every
+    `.rs` file of the simulator crate and `blocks/ports.json`).
+  - `task docs:generate`: `docs/blocks/`, `docs/architectures/`, `docs/catalog/`,
+    `docs/kpis-catalogue.md`, `docs/fields/`, `website/static/architectures/`,
+    `website/static/catalog/*/` (downloads), `website/static/fields/`, `website/src/generated/`.
 
 ## Shared surfaces
 
 - `blocks/7-collaboration/channel.yaml`, `PostMessage`: also edited by `story:message-origin-checks`
   (R140), which this story depends on (`Participant.principal`, `sender_principal`, the delegation
   outcomes). Insertion points are named under Outcome; everything else of this story is new rows.
-- `blocks/ess-inputs.yaml`: this story inserts its scenarios after
-  `scenarios/channel/queue-post-taken-once.yaml`; R140 appends at the end of the list.
+- `blocks/ess-inputs.yaml`: this story inserts its channel scenarios after
+  `scenarios/channel/queue-post-taken-once.yaml` and its architecture scenario after
+  `scenarios/architecture/implied-audience-ingress.yaml`; R140 appends at the end of the list.
 - `blocks/0-foundation/shared.yaml`: R140 adds `ProofCheckId`, this story `PostPickId`; each one
   line after `ControlActId`, whichever lands second rebases.
 - `story:governance-types` gap 5 keeps `TakePost` and `MergeProposal`.
@@ -193,44 +329,88 @@ names `party`, `party_kind: Principal` and `principal`, the same id. Content `X1
 3. Same scenario, 5 `Subscribe` C, party A; 6 `RecordPick` by O, channel C, content X1, picker O
    (K1, captured from `PostPicked`): outcome `picked`.
 4. Same scenario, 7 `RecordPick` by O, C, X2 (K2); 8 `RecordPick` by O, C2, X1 (K3); 9
-   `RecordPick` by A, C, X1, picker A: refused `NotThePicker`.
-5. Same scenario, 10 `RecordPick` by A, C, X1, picker O: refused `NotThePicker`.
+   `RecordPick` by A, C, X1, picker A: outcome `not-the-picker`, refused `NotThePicker` (A names
+   itself; C's rule names O).
+5. Same scenario, 10 `RecordPick` by A, C, X1, picker O: outcome `picker-not-the-caller`, refused
+   `NotThePicker` (the picker is not the caller's principal A).
 6. Same scenario, 11 `PostMessage` on C by A, from A, act `Inform`, content X1, no pick: refused
-   `PickMissing`.
+   `PickMissing`. Every later `PostMessage` with a pick names `picked_by` O unless it says
+   otherwise.
 7. Same scenario, 12 the same with pick K2: refused `PickForOtherText`.
 8. Same scenario, 13 the same with pick K3: refused `PickForOtherChannel`.
 9. Same scenario, 14 the same with pick `...141k9`, never recorded: refused `UnknownPick`.
 10. Same scenario, 15 the same with pick K1: outcome `posted`, event `Posted` with `pick_id` K1.
-11. At the end of `external-post-needs-pick`: the `Posts` view contains a row with `pick_id` K1;
+11. Same scenario, 16 the same with pick K1 and `picked_by` A: outcome `pick-by-another`, refused
+    `NotThePicker`.
+12. Same scenario, 17 `RecordPick` by A, C2, X1, picker A (K4; C2 has no rule yet): outcome
+    `picked`; 18 `SetPostingRule` C2, rule `{requires_pick: true, picker: O,
+    refuse_unknown_audience: false}`; 19 `Subscribe` C2, party A; 20 `PostMessage` on C2 by A,
+    content X1, pick K4, `picked_by` A: outcome `picker-replaced`, refused `NotThePicker` (a pick
+    recorded before the rule).
+13. Same scenario, 21 `SetPostingRule` C, rule `{requires_pick: true, picker: O2,
+    refuse_unknown_audience: false}`, O2 `...141b2`; 22 `PostMessage` on C by A, content X1, pick
+    K1: outcome `picker-replaced`, refused `NotThePicker` (a pick by a replaced picker).
+14. At the end of `external-post-needs-pick`: the `Posts` view contains a row with `pick_id` K1;
     the `PostPicks` view contains a row K1 with `picked_by` O; the `Channels` row of C has
     `posting_rule.requires_pick: true`.
-12. Scenario `unknown-audience` (`blocks/scenarios/channel/unknown-audience.yaml`, on 2026-12-03
+15. Scenario `unknown-audience` (`blocks/scenarios/channel/unknown-audience.yaml`, on 2026-12-03
     from 10:00:00Z): 1-3 `OpenSharedChannel` by A, `Chat`, `Topic`: no audience (C1), audience
     `Unknown` (C2), audience `Internal` (C3); 4-6 `SetPostingRule` on each, rule `{requires_pick:
     false, refuse_unknown_audience: true}`; 7-9 `Subscribe` A to each; 10 `PostMessage` on C1 by A,
     content X1: refused `AudienceUnknown`.
-13. Same scenario, 11 the same on C2: refused `AudienceUnknown`.
-14. Same scenario, 12 the same on C3: outcome `posted`.
-15. Scenario `post-in-owners-name` (`blocks/scenarios/channel/post-in-owners-name.yaml`, on
+16. Same scenario, 11 the same on C2: refused `AudienceUnknown`.
+17. Same scenario, 12 the same on C3: outcome `posted`.
+18. Scenario `post-in-owners-name` (`blocks/scenarios/channel/post-in-owners-name.yaml`, on
     2026-12-03 from 11:00:00Z): 1 `RegisterPrincipal` O `...141b1` (Human); 2 `RegisterPrincipal`
     B `...141c1` (Agent); 3 `GrantDelegation` d1 `...141d1` from O to B, action `Publish`; 4
     `OpenSharedChannel` by O, `Chat`, `Topic` (C); 5 `SetPostingRule` C, rule `{only_for: O,
     requires_pick: false, refuse_unknown_audience: false}`; 6 `Subscribe` C, party O, by O; 7
     `Subscribe` C, party B, by B; 8 `PostMessage` on C by B, from B, content X1, no in_name_of:
-    refused `NotInThatName`.
-16. Same scenario, 9 the same with in_name_of O and no delegation: refused `NotInThatName`.
-17. Same scenario, 10 the same with delegation d1, sender_principal B, in_name_of B: refused
-    `NotInThatName`.
-18. Same scenario, 11 the same with delegation d1, sender_principal B, in_name_of O: outcome
+    outcome `not-in-that-name`, refused `NotInThatName` (the rule names O).
+19. Same scenario, 9 the same with in_name_of O and no delegation: outcome
+    `own-name-not-the-callers`, refused `NotInThatName` (O is not the caller's principal B).
+20. Same scenario, 10 the same with delegation d1, sender_principal B, in_name_of B: outcome
+    `delegated-for-another`, refused `NotInThatName` (d1's delegator is O).
+21. Same scenario, 11 the same with delegation d1, sender_principal B, in_name_of O: outcome
     `posted`, event `Posted` with `delegation_id` d1.
-19. Same scenario, 12 `PostMessage` on C by O, from O, in_name_of O: outcome `posted`.
-20. `agenticspec sim check` on an architecture whose channel part sets `audience: external`
+22. Same scenario, 12 `PostMessage` on C by O, from O, in_name_of O: outcome `posted`.
+23. Scenario `link-as-not-principal`
+    (`blocks/scenarios/architecture/link-as-not-principal.yaml`, on 2026-12-03 from 12:00:00Z): 1
+    `CreateArchitecture` desk (captured); 2-5 `AddPart` in desk: owner `...141e1` (`Principal`),
+    operator `...141e2` (`Agent`), helper `...141e3` (`Agent`), chat `...141e4` (`Channel`,
+    setting `kind: operator`); 6 `CreateArchitecture` other; 7 `AddPart` in other: guest
+    `...141e5` (`Principal`); 8 `AddLink` in desk from operator to helper, carries `Message`, over
+    chat, as `...141ef`, never declared: outcome `no-such-as-part`, refused `NoSuchPart`, no
+    `LinkAdded`.
+24. Same scenario, 9 the same with as guest: outcome `foreign-as-part`, refused `ForeignPart`, no
+    `LinkAdded`.
+25. Same scenario, 10 the same with as helper: outcome `as-not-principal`, refused
+    `AsNotPrincipal`, no `LinkAdded`.
+26. Same scenario, 11 the same with as owner: outcome `added`, event `LinkAdded`; at its end the
+    `Reach` view of desk holds exactly one row.
+27. `agenticspec sim check` on an architecture whose channel part sets `audience: external`
     reports no refusal; with `audience: everyone` it refuses `setting_invalid` (a case in
     `crates/agenticspec-sim/tests/cases/check.rs`).
-21. `sim check` refuses a link with `as` naming no part (`unknown_link_parts`) and one with `as`
+28. `sim check` refuses a link with `as` naming no part (`unknown_link_parts`) and one with `as`
     naming an agent part (`as_not_principal`), and accepts `as` naming a principal part (cases in
-    `check.rs`); `check_block_parity.rs` names `AddLink`, its outcome and `AsNotPrincipal`.
-22. `task check:blocks`, `task check:ports` and `task check:generated` pass (it runs `ess specify
-    validate --path blocks --strict-requires` and `task check:layers`), with the existing channel
-    scenarios unchanged beyond R140's `principal:`.
-23. The test step: no test over 60 s, the step within 120 s.
+    `check.rs`); a nested part's link with `as` is renamed like its `over` (`nest.rs`);
+    `check_block_parity.rs` names `AddLink`, its outcome `as-not-principal` and `AsNotPrincipal`.
+29. `as_not_principal` is a gate KPI: in `GATE_KPIS`, in `kpis/catalogue.yaml` with `gate: true`
+    (`task check:kpis` passes), at 0 in every `website/static/catalog/*/result.json`, in the rule
+    table of `design/building-blocks.md` and on the architecture pages `arch.rs` writes;
+    `crates/agenticspec-sim/tests/cases/replay_base.sha256` matches.
+30. A patch (`agenticspec-patch/1`) that adds a link with `as: owner` applies and the written
+    document's link has `as: owner`; one that sets a link's `as` to null removes the key (a test
+    in `crates/agenticspec-patch`).
+31. `blocks/components.yaml` accepts `agentic.channel.SetPostingRule`, `blocks/ports.json` gives it
+    the role `administration`, and
+    `the_network_component_accepts_every_entry_command_an_export_may_serve` passes.
+32. `CHANGELOG.md`, `## [Unreleased]`, Added: a line for R141.
+33. Every generator of the Scope ran and the gates it moves pass, with the existing channel
+    scenarios unchanged beyond R140's `principal:`: `task check:blocks` (`ess specify validate
+    --path blocks --strict-requires`, `task check:layers`, `task check:kpis`, the conformance suite
+    with the authored scenarios), `task check:fields`, `task check:ports`, `task check:ui`,
+    `task check:generated`, `task check:operator`, `task check:projections`, `task check:bundles`
+    and `task check:docs`, which refuses a catalog `result.json` whose `sources.sha256` no longer
+    matches (the catalog results check; `task slow:catalog` reruns them in the slow lane).
+34. The test step: no test over 60 s, the step within 120 s.
