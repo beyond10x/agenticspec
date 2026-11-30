@@ -7,7 +7,7 @@ title: ESS reads no caller attribute in a related-row guard and compares no two 
 relations:
 - blocks: story:message-origin-checks
 - blocks: story:posting-rules
-revision: 2
+revision: 3
 ---
 ## What is blocked
 
@@ -27,3 +27,26 @@ Clears when an ESS release accepts a caller attribute in `when_related` and a ty
 of two identifiers; routed to ESS by the owner's operator. The design critics of 2026-11-30 also
 found layer-7 cycles in both stories (a channel-side read of a question's pick or answer) and
 overlaps with `story:governance-types` gaps 5 and 7; both stories are revised when this clears.
+
+## Released
+
+ESS 0.99.25 states the first half, in format `ess/39`: a `when_related` predicate, each element of
+its `all:`, and a row set's `where:` compare `caller.<attribute>` with `==` or `!=` against a field
+of the same declared type (ess `website/docs/reference/predicates.md:29-30`,
+`website/docs/reference/spec-versions.md:82`, `docs/design/caller-values.md:74-98`). On a copy of
+the blocks at `ess/39`, 0.99.25 validates `delegate != caller.principal`, `delegator !=
+caller.principal` and `principal_id != caller.principal` in a related-row guard, and refuses each
+below `ess/39` as `unsupported_format_version`.
+
+No release states the second half: 0.99.25 refuses `delegate != caller.party` as `type_mismatch`
+("a caller attribute is compared with a field of its own type"; `caller-values.md:56-64`). The
+parts that need it stay UNMAPPED.
+
+0.99.26 is the first release whose synthesis writes the scenarios R140's guard shape cost
+(`delegate != input.sender_principal`); `story:ess-pin-and-synthesis-time` moves the pin to it.
+`story:caller-checks-in-related-guards` builds what `ess/39` allows for R140 and R141 and depends
+on that story. This blocker clears when that story is implemented.
+
+The block notes now stand at `blocks/7-collaboration/channel.yaml:130-133`, `:188-191`,
+`:692-696`, `:1242-1244`, `blocks/1-principals/delegation.yaml:16-20` and
+`blocks/4-agent/harness.yaml:1440-1445`.
