@@ -20,30 +20,110 @@ scope:
   path: crates/agenticspec-sim/src/sim.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 3
+revision: 4
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:43Z", actor: "human:operator", revision: 2}
 ---
 ## Problem
 
-R155 (adopter's R20, G19): an adopter modelling an operations setup, read against main 658f9d7. A
-runtime part linked to a process part executes runs whose steps (count, kind program, agent or
-person, model budget) come from that process, not from the profile role. Example: a daemon runs a
-protocol of 2 program steps, 1 agent step and 1 person step. Today "the simulator follows no
-process a task names" (`crates/agenticspec-sim/src/scenario.rs:1529`).
+R155 (adopter's R20, G19): an adopter modelling an operations setup, read against main 658f9d7.
+A runtime part that follows a process executes runs whose steps (how many, and which are program,
+agent or person steps) come from that process, not from the profile role. Example: a daemon runs a
+protocol of 2 program steps, 1 agent step and 1 person step.
 
-`story:simulator-fidelity` runs a process part a trigger wakes; this story makes a runtime's runs
-follow its linked process.
+What is already there, not repeated here:
+
+- A process part given runs (a `run` or `order` link, or a trigger) executes them itself, each run
+  `steps` turns of its `role` (`story:simulator-fidelity`; `crates/agenticspec-sim/src/sim.rs:826-831`,
+  `:926-931`; setting `steps`, `blocks/settings.yaml:194`).
+- A runtime given runs executes `task_turns` of its role, each a model call when it reaches a
+  model, and a `question` link adds person steps from the role's `questions_per_task`
+  (`crates/agenticspec-docs/src/arch.rs:801`). The result reports `run_steps`, `model_calls` and
+  `person_steps` per runtime or process part (`sim.rs:2975-2979`).
+- `agentic.work.StepKind` already names `Program`, `Agent`, `Person` and `Child`
+  (`blocks/5-work/work.yaml:58-60`).
+
+What remains: nothing links a runtime to a process, and every step of a process is the same kind:
+a turn of its role, a model call when the part reaches a model.
 
 ## Outcome
 
-- Process part settings for its step kinds.
-- The simulator reads them for a runtime linked to that process, and falls back to the role when
-  none is linked.
+- Runtime setting `process` (type `part`): the process part whose program the runtime's runs follow.
+- Process settings `agent_steps` and `person_steps` (integers, min 0): how many of its `steps` are
+  agent steps and person steps; the rest are program steps. Without either, every step is as
+  today: a turn of the role, a model call when the part reaches a model.
+- A run of a runtime whose `process` names a process part, or of a process part given runs, takes
+  `steps` steps: a program step lasts the role's `turn_seconds` and makes no model call; an agent
+  step is a turn of the role with a model call; a person step is a question to the part the
+  runtime's (or process part's) `question` link reaches, answered with that part's delay. The role
+  is the process's `role`, else the runtime's. Its role's `task_turns` and `questions_per_task`
+  are not read.
+- `result.json` reports `program_steps` for such a part beside `run_steps` (program and agent
+  steps, the steps that take a turn, as today), `model_calls` and `person_steps`.
+- `agenticspec sim check` refuses (`setting_invalid`) a `process` that names a part whose block is
+  not `process`, and `agent_steps` plus `person_steps` above `steps`.
+- A run of a part whose process has person steps and that has no `question` link is refused by
+  `sim run`, naming the part and the process.
+
+## Scope
+
+- `blocks/settings.yaml`: `process` on `runtime` (lines 111-122), `agent_steps` and `person_steps`
+  on `process` (lines 191-196).
+- `crates/agenticspec-sim/src/sim.rs`: `PART_READS` (`:486-487`), the worker kinds (`:870-955`),
+  the steps of a run (`:1955-2050`), the result (`:2975-2979`).
+- `crates/agenticspec-sim/src/check.rs`: the two refusals.
+- `crates/agenticspec-sim/tests/cases/process_steps.rs` (new, listed in `tests/cases/mod.rs`).
+- `crates/agenticspec-docs/src/arch.rs:801` and, through `task docs:generate`,
+  `docs/architectures/index.md`, `docs/blocks/5-work/process.md`, `docs/blocks/8-place/runtime.md`.
+- `website/static/catalog/*/sources.sha256`, rewritten by `task catalog:generate` (they digest
+  `sim.rs`, `check.rs` and `blocks/settings.yaml`); every `result.json` keeps its bytes.
+- `CHANGELOG.md`.
+
+## Shared surfaces
+
+`story:sim-model-part-price` edits `sim.rs` (`routes`, `:708-781`), `blocks/settings.yaml` (the
+`model` entry) and the same catalog digests; `story:durable-state-readers` edits `check.rs` and the
+`runtime` entry of `blocks/settings.yaml`; `story:posting-rules` edits `blocks/settings.yaml`. The
+entries differ; the digests are regenerated once after the merges.
+
+## Not in this story
+
+- A model budget per step. A run's spend cap exists (a runtime's `per_run_usd`, a budget part's
+  `per_run_usd` through its grant, `sim.rs:846-868`); per-process budgets in the authority block
+  (batch q, R142) are not read by the simulator.
+- The process block declaring its steps: `agentic.process.Process` holds a process by identifier,
+  name, version and digest only (`blocks/5-work/process.yaml:3-7`).
+- A scenario's expectation that names a process stays unchecked (`crates/agenticspec-sim/src/scenario.rs:1527-1529`).
+- Nothing here is stated in ESS, so no ESS blocker applies.
 
 ## Acceptance
 
-- `sim run` of a runtime linked to that process reports `run_steps` = 4 per run and `person_steps`
-  = 1, with model calls only on the agent step.
-- Every committed `result.json` without such a link is unchanged. Each test under 5 s; builds and
-  tests through `slot`, no test over 60 s, the test step within 120 s.
+Architecture `FOLLOWS` in `process_steps.rs`: a principal `owner`; a schedule every hour and an
+`on_schedule` trigger on it that wakes `daemon`; `daemon: {block: runtime, role: notify, process:
+protocol}`; `protocol: {block: process, steps: 4, agent_steps: 1, person_steps: 1}`; a model part on
+route `frontier`; links `daemon -> model` (`model_call`) and `daemon -> owner` (`question`). The
+profile's `notify` role has `turn_seconds` 5 and the owner answers in 60 s, so every run ends
+within the 4 h horizon.
+
+1. `agenticspec sim check` on `FOLLOWS`: no refusal.
+2. A run of `FOLLOWS`: `per_part.daemon.tasks_started` is above 0 and equals `tasks_done`.
+3. Same run: `per_part.daemon.program_steps` = 2 × `tasks_started`.
+4. Same run: `per_part.daemon.model_calls` = `tasks_started`, and `per_part.model.calls` =
+   `tasks_started`.
+5. Same run: `per_part.daemon.person_steps` = `tasks_started`.
+6. Same run: `per_part.daemon.run_steps` = 3 × `tasks_started`.
+7. `FOLLOWS` without `process` on `daemon`: `run_steps` = `task_turns` of `notify` (1) ×
+   `tasks_started`, and no `program_steps` key.
+8. `FOLLOWS` with `process: model`: `sim check` refuses `setting_invalid` on part `daemon`.
+9. `FOLLOWS` with `agent_steps: 3, person_steps: 2`: `sim check` refuses `setting_invalid` on part
+   `protocol`.
+10. `FOLLOWS` without the `daemon -> owner` link: the run is refused with an error naming `daemon`
+    and `protocol`.
+11. The process part of `PROCESS` (`tests/cases/fidelity.rs:120-133`) runs as before: test
+    `a_trigger_wakes_a_process_part_that_runs_the_steps_of_its_program` (`fidelity.rs:393`) passes
+    unchanged.
+12. Every committed `website/static/catalog/*/result.json` keeps its bytes; `task check:docs`
+    passes after `task catalog:generate` and `task docs:generate`.
+13. `task check` passes for the steps `test`, `check:docs` and `check:rust`. Each new test under
+    5 s.
+14. The test step: no test over 60 s, the step within 120 s.

@@ -13,30 +13,121 @@ scope:
   path: crates/agenticspec-records/src
 - confidence: cited
   path: crates/agenticspec-records/tests
-revision: 3
+revision: 4
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:42Z", actor: "human:operator", revision: 2}
 ---
 ## Problem
 
-R154 (adopter's R19, G16): an adopter modelling an operations setup, read against main 658f9d7. An
-observed session lifted from a transcript should land as `HarnessSession`, `Turn` and `ToolCall`
-rows joined to the lifted `Run`. Example: one observed session with two turns and three tool calls.
-The lift writes no such rows (`crates/agenticspec-records/src/blocks.rs`).
+R154 (adopter's R19, G16): an adopter modelling an operations setup, read against main 658f9d7.
+An observed session lifted from a transcript should land as `agentic.harness` `HarnessSession`,
+`Turn` and `ToolCall` rows joined to the lifted rows. Example: one observed session with two turns
+and one tool call.
 
-`story:session-lift` lifts a session into `Task`, `Run`, `Step`, `Question` and `Message` rows;
-`story:agent-run-lift` (draft) lifts a runtime's run records into harness events. This story adds
-the harness rows to the session lift.
+What is already there, not repeated here:
+
+- `agenticspec blocks lift` writes `Task`, `Assignment`, `Run`, `Question`, `Message` and `Step`
+  rows (`story:session-lift`; `crates/agenticspec-records/src/blocks.rs:24-31`, rules
+  `queries/blocks.sq`).
+- The lifted rows already name harness rows by derived identifiers that resolve to nothing:
+  `Run.harness_session_id` and `Step.harness_session_id` are `uid("session", "<session>/<agent>")`
+  (`blocks.rs:169`, `:226`, `:256`), a sent `Message.sent_by_call` is
+  `uid("call", "<session>/<call id>")` (`blocks.rs:330-331`) and a read `Message.received_in_turn`
+  is `uid("turn", <turn node>)` (`blocks.rs:340`).
+- The fact base holds what the rows need: `agent` (`id, session, parent, role, depth, spawned_by,
+  started_at, ended_at`), `turn` (`node, agent, model, ctx, uncached, cache_read, write_5m,
+  write_1h, output`), `call`, `decided` and `completed`
+  (`crates/agenticspec-records/src/sq/facts.rs:119-185`).
+- The block entities exist: `agentic.harness.HarnessSession`, `Turn` and `ToolCall`
+  (`blocks/4-agent/harness.yaml:181`, `:329`, `:396`). Batches o to q changed none of the fields
+  this lift writes (`name` moved to `NameSession`; it is optional and stays unwritten).
+
+`story:agent-run-lift` (draft) lifts a runtime's run records into harness events; this story adds
+harness rows to the lift of a transcript.
 
 ## Outcome
 
-The session lift writes `agentic.harness` `HarnessSession`, `Turn` and `ToolCall` rows, each with
-the IR node it came from, and the lifted `Run.harness_session_id` names a written row.
+`blocks lift` also writes, with the identifiers above, so every one of them resolves to a written
+row:
+
+- one `agentic.harness.HarnessSession` per agent of role `Main` or `SubAgent`, id
+  `uid("session", "<session>/<agent>")`: `role`, `depth`, `opened_at` (the agent's `started_at`),
+  `parent_session_id` for a sub-agent (its parent's session id); state `Ended` when the agent has
+  `ended_at`, else `Open`; `not_recorded: [harness_id, agent_revision_id, principal_id, max_depth,
+  context_window, permission_mode]`; evidence: the agent's first node;
+- one `agentic.harness.Turn` per `turn` node of such an agent, id `uid("turn", <node>)`:
+  `harness_session_id`, `usage` (`input_tokens` = `uncached`, `cache_read_tokens` = `cache_read`,
+  `cache_write_tokens` = `write_5m + write_1h`, `output_tokens` = `output`), `context_tokens` =
+  `ctx`, `at`; state `Recorded`; `not_recorded: [inference_id]`;
+- one `agentic.harness.ToolCall` per `call` node of such an agent, id
+  `uid("call", "<session>/<call id>")`: `harness_session_id`, `input` (`class: tool_input`);
+  `verdict` and `decider` when `decided` records them, `output` (`class: tool_output`) when
+  `completed` does; state `Denied` (refused), `Completed` or `Failed` (by `ok`), `Allowed`
+  (decided, no result) or `Requested`; `not_recorded: [tool_id]`.
+
+New rules `block_session`, `block_turn` and `block_call` in `queries/blocks.sq`, their `?-`
+queries appended after the seven there (`queries/blocks.sq:77-83`), so the index of every existing
+query stays. The three entities join `ENTITIES` (`blocks.rs:24-31`), which orders a node's rows and
+lists the counts `blocks lift` prints.
+
+## Scope
+
+- `queries/blocks.sq`: the three rules and queries.
+- `crates/agenticspec-records/src/blocks.rs`: `ENTITIES` and the three row kinds in `lift`.
+- `crates/agenticspec-records/tests/lift/mod.rs`: the tests below.
+- `crates/agenticspec/tests/blocks/mod.rs`: the counts `blocks lift` prints.
+- `docs/queries.md`: the rules table (lines 135-143) and the paragraph under it.
+- `CHANGELOG.md`: one line under Added.
+
+## Shared surfaces
+
+`story:agent-run-lift` (draft) has `crates/agenticspec-records/src` and `tests` in its scope; it
+should write its harness rows with the identifiers this story fixes. `CHANGELOG.md` is shared
+with most open stories; a merge appends a line.
+
+## Not in this story
+
+- `agentic.model.Inference` rows: `Turn.inference_id` stays `not_recorded`.
+- `agentic.tool.Tool` rows: `ToolCall.tool_id` stays `not_recorded`; the tool's name stays the
+  `action` of its `Step` row.
+- `agentic.harness.Compaction` rows from `compacted`.
+- Agents of role `SideCall`: no session, turn or call row.
+- Run records of a runtime (`story:agent-run-lift`).
+- Nothing here is stated in ESS: the lift is Rust over sq rules, so no ESS blocker applies.
 
 ## Acceptance
 
-- Lifting the example writes 1 session, 2 turns and 3 calls, and the run's session id resolves to
-  the written session.
-- Two lifts of the same transcript write the same bytes.
-- Builds and tests through `slot`; no test over 60 s, the test step within 120 s, a pool job over
-  10 minutes is killed.
+Fixtures under `crates/agenticspec-records/tests/fixtures/blocks/`: `lift-demo` (main agent:
+assistant messages `m1`-`m5`, calls `t1` `Agent`, `t2` `AskUserQuestion`, `t3` `SendMessage`;
+sub-agent `b1`: messages `sm1`, `sm2`, call `u1` `Grep`) and `peer-message` (messages `p1`, `p2`,
+call `x1` `Bash`).
+
+1. `agenticspec blocks lift <fixtures>/lift-demo.jsonl` prints in `entities`
+   `agentic.harness.HarnessSession` rows 2, `agentic.harness.Turn` rows 7 and
+   `agentic.harness.ToolCall` rows 4 (test `lift_prints_the_rows_and_what_is_not_observable`,
+   `crates/agenticspec/tests/blocks/mod.rs:39`).
+2. Lifting `peer-message` writes 1 `HarnessSession`, 2 `Turn` and 1 `ToolCall` rows (new test in
+   `tests/lift/mod.rs`).
+3. In `lift-demo`, the `harness_session_id` of every `Run` and `Step` row equals the `id` of a
+   written `HarnessSession` row (new test).
+4. In `lift-demo`, the session row of `b1` has `role: SubAgent`, `depth: 1` and
+   `parent_session_id` equal to the id of the main agent's session row (new test).
+5. In `lift-demo`, the `Sent` `Message` row's `sent_by_call` equals the id of the `ToolCall` row
+   whose evidence is the node of call `t3`, and that row has state `Completed` (new test).
+6. In `peer-message`, the first `Message` row's `received_in_turn` equals the id of a written `Turn`
+   row (test `a_received_message_names_the_turn_that_received_it`, `tests/lift/mod.rs:173`).
+7. Every row of both fixtures, the new ones included, passes `rows::check_row` with no problem
+   (test `every_lifted_row_is_declared_by_the_blocks`, `tests/lift/mod.rs:104`), and a scenario
+   whose `given` is the lifted rows passes the scenario check (test
+   `a_scenario_whose_given_is_the_lifted_rows_passes_the_check`, `:120`).
+8. Two lifts of each fixture write the same bytes (test `two_lifts_of_one_session_write_the_same_bytes`,
+   `:155`).
+9. `agenticspec blocks scenario` writes the same draft for `lift-demo` as before: the new rows add
+   no event (tests `two_drafts_of_one_session_write_the_same_bytes` and
+   `scenario_writes_a_draft_the_simulator_accepts`, unchanged).
+10. `agenticspec query queries/blocks.sq --transcript <fixtures>/lift-demo.jsonl`: query 0 is still
+    `block_task` with 1 row and query 1 `block_run` with 2 (test
+    `the_rules_show_the_rows_as_a_query_module`).
+11. `docs/queries.md` lists `block_session`, `block_turn` and `block_call` with their entities.
+12. `task check` passes for the steps `test` and `check:rust`.
+13. The test step: no test over 60 s, the step within 120 s.

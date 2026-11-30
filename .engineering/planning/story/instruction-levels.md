@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:instruction-levels
 kind: story
-status: proposed
+status: active
 title: Instruction items with a user-global scope, a rank and a revision rule
 relations:
 - decomposes: epic:building-blocks
@@ -21,9 +21,10 @@ scope:
   path: docs/blocks/3-capability/knowledge.md
 - confidence: inferred
   path: ui/views
-revision: 9
+revision: 10
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:40Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T10:26:23Z", actor: "human:operator", revision: 10}
 ---
 ## Problem
 
