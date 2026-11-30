@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: shared-board
-ports_digest: c9d1ed3c168bf185c00333b27eb1422d31451274fd2e86ec0cf677e671e02901
+ports_digest: 636cf3c934e6118b7c5230a978321302c0f7bce974f81ec1e69cb5c5cd7d79c4
 ports:
   - port: channel.post
     part: board

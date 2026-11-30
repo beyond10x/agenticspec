@@ -1404,6 +1404,8 @@ widgets:
           - route_id
           - process_id
           - outcome_name
+          - {field: end_cause, as: badge}
+          - failed_step
           - {field: state, as: badge}
   agentic.work.Steps:
     summary: "Rows of the view agentic.work.Steps over Step, keyed by step_id."
@@ -1434,6 +1436,13 @@ widgets:
           - {field: recorded_at, as: timestamp}
           - person_required
           - decided_by
+          - {field: effect, as: badge}
+          - result_name
+          - {field: exit_code, as: number}
+          - timed_out
+          - {field: started_at, as: timestamp}
+          - {field: person_switch, as: badge}
+          - person_switched_off
           - {field: state, as: badge}
   agentic.work.Tasks:
     summary: "Rows of the view agentic.work.Tasks over Task, keyed by task_id."

@@ -33,7 +33,7 @@ Nothing: this block is the foundation.
 - [agent](../4-agent/agent.md) · layer 4 · 9 references
 - [harness](../4-agent/harness.md) · layer 4 · 28 references
 - [process](../5-work/process.md) · layer 5 · 4 references
-- [work](../5-work/work.md) · layer 5 · 17 references
+- [work](../5-work/work.md) · layer 5 · 18 references
 - [authority](../6-governance/authority.md) · layer 6 · 17 references
 - [channel](../7-collaboration/channel.md) · layer 7 · 13 references
 - [question](../7-collaboration/question.md) · layer 7 · 9 references
