@@ -15,6 +15,7 @@ mod deploy;
 mod deploy_access;
 mod deploy_config;
 mod deploy_images;
+mod deploy_ingress;
 mod deploy_interface_ports;
 mod deploy_kinds;
 mod deploy_scratch;
