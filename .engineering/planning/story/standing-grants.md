@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:standing-grants
 kind: story
-status: proposed
+status: active
 title: 'Standing grants: open-ended, a typed act, a typed condition and exclusions'
 relations:
 - decomposes: epic:building-blocks
@@ -22,9 +22,10 @@ scope:
   path: crates/agenticspec-sim/src/settings.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 6
+revision: 7
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:36Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T04:41:21Z", actor: "human:operator", revision: 7}
 ---
 ## Problem
 

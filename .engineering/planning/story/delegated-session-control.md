@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:delegated-session-control
 kind: story
-status: proposed
+status: active
 title: A delegate controls another session, and a delegated act names its subject
 relations:
 - decomposes: epic:building-blocks
@@ -16,9 +16,10 @@ scope:
   path: blocks/scenarios/delegation
 - confidence: cited
   path: blocks/scenarios/harness
-revision: 5
+revision: 6
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:35Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T04:41:20Z", actor: "human:operator", revision: 6}
 ---
 ## Problem
 
