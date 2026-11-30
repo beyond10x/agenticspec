@@ -34,9 +34,9 @@
         "tolerance": 0
       },
       "reading_load.max": {
-        "value": 438,
-        "tolerance": 21.9,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+        "value": 476,
+        "tolerance": 23.8,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
         "value": 322,
@@ -75,9 +75,9 @@
         "tolerance": 0
       },
       "reading_load.max": {
-        "value": 453,
-        "tolerance": 22.65,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+        "value": 491,
+        "tolerance": 24.55,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
         "value": 322,
@@ -271,14 +271,14 @@
         "tolerance": 0
       },
       "reading_load.max": {
-        "value": 462,
-        "tolerance": 23.1,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+        "value": 500,
+        "tolerance": 25,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
-        "value": 227,
-        "tolerance": 11.35,
-        "decision": "adopter gap R138 (question-default-optional): the question page grows by the refusals IncompleteDefault and NoDefault and the optional default and deadline; measured 227 and 208 in the batch l gate; decision D-l1, 2026-11-30: taken on default (the adopter's request needs the text)"
+        "value": 241,
+        "tolerance": 12.05,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "layout_shift.score": {
         "value": 0,
@@ -311,14 +311,14 @@
         "tolerance": 0
       },
       "reading_load.max": {
-        "value": 451,
-        "tolerance": 22.55,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+        "value": 489,
+        "tolerance": 24.45,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
-        "value": 208,
-        "tolerance": 10.4,
-        "decision": "adopter gap R138 (question-default-optional): the question page grows by the refusals IncompleteDefault and NoDefault and the optional default and deadline; measured 227 and 208 in the batch l gate; decision D-l1, 2026-11-30: taken on default (the adopter's request needs the text)"
+        "value": 223,
+        "tolerance": 11.15,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "layout_shift.score": {
         "value": 0,
@@ -430,9 +430,9 @@
         "tolerance": 0
       },
       "reading_load.max": {
-        "value": 438,
-        "tolerance": 21.9,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+        "value": 476,
+        "tolerance": 23.8,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
         "value": 320,
@@ -470,9 +470,9 @@
         "tolerance": 0
       },
       "reading_load.max": {
-        "value": 453,
-        "tolerance": 22.65,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+        "value": 491,
+        "tolerance": 24.55,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
         "value": 296,
@@ -512,9 +512,9 @@
         "tolerance": 0
       },
       "reading_load.max": {
-        "value": 462,
-        "tolerance": 23.1,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+        "value": 500,
+        "tolerance": 25,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
         "value": 224.5,
@@ -552,9 +552,9 @@
         "tolerance": 0
       },
       "reading_load.max": {
-        "value": 451,
-        "tolerance": 22.55,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+        "value": 489,
+        "tolerance": 24.45,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
         "value": 192,
@@ -592,8 +592,9 @@
         "tolerance": 0
       },
       "reading_load.max": {
-        "value": 441,
-        "tolerance": 22.05
+        "value": 476,
+        "tolerance": 23.8,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
         "value": 202,
@@ -630,8 +631,9 @@
         "tolerance": 0
       },
       "reading_load.max": {
-        "value": 456,
-        "tolerance": 22.8
+        "value": 491,
+        "tolerance": 24.55,
+        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
         "value": 179,
