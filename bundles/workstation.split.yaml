@@ -1,5 +1,5 @@
 format: agenticspec-deployment/1
-generator: agenticspec 0.5.0
+generator: agenticspec 0.6.0
 architecture:
   document:
     architecture: workstation
@@ -1083,4 +1083,4 @@ runtimes:
   sha256:0000000000000000000000000000000000000000000000000000000000000001:
     image: registry.example/agenticspec-core@sha256:0000000000000000000000000000000000000000000000000000000000000001
     name: core
-digest: sha256:80ebeac257bf6ceb146eeaa507567840da318ae0b701613b43eb12400c6ca937
+digest: sha256:ca6fbc598b04ea66e7ce4fc8746a13b2281c28c5051e4c4c71a60415bf77bffa
