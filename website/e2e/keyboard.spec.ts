@@ -2,11 +2,14 @@
 // Page Down and the arrow keys; the skip link before a control of the content) at the first gating
 // viewport, and ends with its target in view and showing its truth. Each test prints its key presses.
 
-import {expect, test, type Locator, type Page} from '@playwright/test';
+import {expect, test as base, type Locator, type Page} from '@playwright/test';
+import {counted} from '../../ui/app/e2e/network.ts';
 import {nameOf, region, settle, where} from './bot';
 import {EXPECTED_FAIL} from './debt';
 import {target, truth} from './scenarios';
 import {adapter, card, open, type Step} from './site';
+
+const test = counted(base);
 
 async function tabTo(page: Page, l: Locator, what: string): Promise<number> {
   for (let i = 1; i <= 250; i++) {

@@ -5,8 +5,11 @@ summary: >-
   seats, a work queue) and the claims on it. A claim waits in the queue until the pool grants it,
   holds for at most its time limit, and ends released, expired or killed; its holder may withdraw
   it while it is queued. A claim over capacity waits; it is never refused for that. The queue
-  publishes when each claim joined it (queued_at), the order the pool grants in: a grant while an
-  earlier claim of the pool still waits is refused.
+  publishes when each claim joined it (queued_at). A pool grants in its order: Fifo (the default)
+  in queue order, so a grant while an earlier claim of the pool still waits is refused, and a
+  claim on it names no priority; Priority by the claim's priority, highest first, equal priorities
+  in queue order and a claim without a priority behind every claim with one, so a grant while a
+  claim that comes before it still waits is refused.
 
 naming:
   wire: resource
@@ -20,6 +23,14 @@ types:
       summary: >-
         What a pool hands out: build slots, calls under a rate limit, cache entries, seats of a
         licence, or the places of a work queue whose claims are the items waiting to be taken.
+
+  - name: agentic.resource.PoolOrder
+    kind: enum
+    variants: [Fifo, Priority]
+    naming:
+      summary: >-
+        The order a pool grants waiting claims in: the order they joined the queue (Fifo), or the
+        claim's priority, highest first, then the order they joined (Priority).
 
 entities:
   - name: agentic.resource.Pool
@@ -38,6 +49,9 @@ entities:
       - name: held
         type: Integer
         summary: The claims holding a unit now.
+      - name: order
+        type: Optional<agentic.resource.PoolOrder>
+        summary: The order the pool grants waiting claims in; without it, Fifo.
     invariants:
       - capacity > 0
       - held >= 0
@@ -66,7 +80,12 @@ entities:
       # compares a fact with one constant offset only, not `now` plus a stored Integer.
       - name: queued_at
         type: Timestamp
-        summary: When the claim joined the queue; the pool grants queued claims in this order.
+        summary: When the claim joined the queue; the pool grants queued claims in this order, after priority on a pool of order Priority.
+      - name: priority
+        type: Optional<Integer>
+        summary: >-
+          The claim's priority on a pool of order Priority, higher first; a claim without one
+          waits behind every claim with one. A pool of order Fifo takes none.
       - name: held_until
         type: Optional<Timestamp>
     invariants:
@@ -154,6 +173,15 @@ errors:
   - name: agentic.resource.NotFirstInQueue
     summary: A claim of the same pool that joined the queue earlier is still waiting; the pool grants in queue order.
 
+  - name: agentic.resource.NotFirstByPriority
+    summary: >-
+      A claim of the same pool that comes first by priority is still waiting: one of a higher
+      priority, one of the same priority that joined the queue earlier, or, for a claim without a
+      priority, one with a priority. The pool grants by priority.
+
+  - name: agentic.resource.PriorityNotTaken
+    summary: The pool grants in queue order (Fifo) and takes no priority; only a pool of order Priority does.
+
   - name: agentic.resource.ClaimNotHeld
     summary: The claim does not hold a unit.
 
@@ -177,6 +205,7 @@ commands:
       - {name: name, type: agentic.shared.Name}
       - {name: kind, type: agentic.resource.PoolKind}
       - {name: capacity, type: Integer}
+      - {name: order, type: Optional<agentic.resource.PoolOrder>}
     outcomes:
       - name: zero-capacity
         when: capacity <= 0
@@ -189,6 +218,7 @@ commands:
           kind: input.kind
           capacity: input.capacity
           held: 0
+          order: input.order
         emits: [agentic.resource.PoolCreated]
         payload:
           agentic.resource.PoolCreated:
@@ -200,10 +230,11 @@ commands:
     naming:
       wire: request-claim
       display: Request a claim
-      summary: The caller joins the queue of a pool for one unit, for at most the time limit.
+      summary: The caller joins the queue of a pool for one unit, for at most the time limit, with a priority if it names one.
     input:
       - {name: pool_id, type: agentic.shared.PoolId}
       - {name: time_limit_seconds, type: Integer}
+      - {name: priority, type: Optional<Integer>}
     outcomes:
       - name: no-time-limit
         when: time_limit_seconds <= 0
@@ -215,6 +246,17 @@ commands:
         error: agentic.resource.UnknownPool
         payload:
           agentic.resource.UnknownPool: {pool_id: input.pool_id}
+      # A pool of order Fifo, or of none, grants in queue order and takes no priority, so the
+      # grant reads the claims alone: a claim with a priority is a claim on a pool of order
+      # Priority.
+      - name: priority-on-fifo
+        when_related:
+          via: input.pool_id
+          predicate:
+            all:
+              - defined(input.priority)
+              - any: [not defined(order), order == Fifo]
+        error: agentic.resource.PriorityNotTaken
       - name: queued
         creates: agentic.resource.Claim
         instance: claim_id
@@ -223,6 +265,7 @@ commands:
           holder: {caller: party}
           time_limit_seconds: input.time_limit_seconds
           queued_at: {generated: true}
+          priority: input.priority
         emits: [agentic.resource.ClaimQueued]
         payload:
           agentic.resource.ClaimQueued:
@@ -314,13 +357,16 @@ commands:
           via: input.claim_id
           predicate: state != Queued
         error: agentic.resource.ClaimNotQueued
-      # Queue order: no claim of the same pool that joined the queue earlier is still queued.
+      # Queue order: no claim of the same pool that joined the queue earlier is still queued, among
+      # the claims without a priority. On a pool of order Fifo, or of none, every claim is one
+      # (priority-on-fifo), so this is the pool's whole order.
       - name: out-of-order
         when_related:
           entity: agentic.resource.Claim
           where:
             all:
               - claim_id == input.claim_id
+              - not defined(priority)
               - exists:
                   in: {entity: agentic.resource.Claim}
                   as: earlier
@@ -328,9 +374,33 @@ commands:
                     all:
                       - earlier.pool_id == pool_id
                       - earlier.state == Queued
+                      - not defined(earlier.priority)
                       - earlier.queued_at < queued_at
           exists: true
         error: agentic.resource.NotFirstInQueue
+      # Priority order, which only claims on a pool of order Priority carry: no claim of the same
+      # pool of a higher priority, or of the same priority that joined the queue earlier, is still
+      # queued, and a claim without a priority waits behind every claim with one.
+      - name: out-of-priority
+        when_related:
+          entity: agentic.resource.Claim
+          where:
+            all:
+              - claim_id == input.claim_id
+              - exists:
+                  in: {entity: agentic.resource.Claim}
+                  as: ahead
+                  that:
+                    all:
+                      - ahead.pool_id == pool_id
+                      - ahead.state == Queued
+                      - defined(ahead.priority)
+                      - any:
+                          - not defined(priority)
+                          - all: [defined(priority), ahead.priority > priority]
+                          - all: [defined(priority), ahead.priority == priority, ahead.queued_at < queued_at]
+          exists: true
+        error: agentic.resource.NotFirstByPriority
       - name: granted
         updates: agentic.resource.Pool
         instance: pool_id

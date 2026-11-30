@@ -28,3 +28,7 @@ counts:
     summary: Tokens read from the prompt cache. No fixed direction, more is cheaper and larger; cost_usd is the KPI.
   - id: tokens_cache_write
     summary: Tokens written to the prompt cache. No fixed direction, a write is paid once and read later; cost_usd is the KPI.
+  - id: handed_back
+    summary: Tasks a nested architecture handed back to its hand-back part while it was off (`active`). A flow count of the windows the architecture states, reported only when it states one; tasks_done is the KPI.
+  - id: tasks_open
+    summary: Tasks still held by a part when the run ends, reported beside handed_back. With tasks_done it accounts for every task that arrived; tasks_done is the KPI.

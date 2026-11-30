@@ -276,9 +276,9 @@
         "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
       },
       "reading_load.median": {
-        "value": 209,
-        "tolerance": 10.45,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+        "value": 227,
+        "tolerance": 11.35,
+        "decision": "adopter gap R138 (question-default-optional): the question page grows by the refusals IncompleteDefault and NoDefault and the optional default and deadline; measured 227 and 208 in the batch l gate; decision D-l1, 2026-11-30: taken on default (the adopter's request needs the text)"
       },
       "layout_shift.score": {
         "value": 0,
@@ -316,9 +316,9 @@
         "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
       },
       "reading_load.median": {
-        "value": 191,
-        "tolerance": 9.55,
-        "decision": "story architecture-catalog: the navbar entry Catalog and the sidebar entries Catalog and The agentic ladder add their words to every look of this task (measured 175 and 178 on two runs); decision D3, 2026-11-27: taken, the owner asked for the catalog and the ladder in the navigation"
+        "value": 208,
+        "tolerance": 10.4,
+        "decision": "adopter gap R138 (question-default-optional): the question page grows by the refusals IncompleteDefault and NoDefault and the optional default and deadline; measured 227 and 208 in the batch l gate; decision D-l1, 2026-11-30: taken on default (the adopter's request needs the text)"
       },
       "layout_shift.score": {
         "value": 0,
@@ -640,6 +640,71 @@
       "layout_shift.score": {
         "value": 0,
         "tolerance": 0.01
+      }
+    }
+  },
+  "work": {
+    "about": "Lower is better. Written by WORK_RATCHET=write from target/work/<step> (scripts/work-count.sh, ui/app/e2e/work.ts): the instructions retired in user space by every process of the step, and per type the resources its pages load, each counted once, and their bytes.",
+    "tolerances": {
+      "instructions": "5 % of the value",
+      "requests": "exact (0)",
+      "bytes": "0.5 % of the value, at least 1024"
+    },
+    "instructions": {
+      "value": 1185411815933,
+      "tolerance": 59270590797
+    },
+    "network": {
+      "document": {
+        "requests": {
+          "value": 94,
+          "tolerance": 0
+        },
+        "bytes": {
+          "value": 26309026,
+          "tolerance": 131545
+        }
+      },
+      "font": {
+        "requests": {
+          "value": 3,
+          "tolerance": 0
+        },
+        "bytes": {
+          "value": 152383,
+          "tolerance": 1024
+        }
+      },
+      "other": {
+        "requests": {
+          "value": 11,
+          "tolerance": 0
+        },
+        "bytes": {
+          "value": 185509,
+          "tolerance": 1024,
+          "decision": "adopter gap R161 (module-link-cycles): every catalog result.json carries the KPI module_link_cycles, 1300 lines over 6 files; decision D-l2, 2026-11-30: taken on default"
+        }
+      },
+      "script": {
+        "requests": {
+          "value": 64,
+          "tolerance": 0
+        },
+        "bytes": {
+          "value": 4058082,
+          "tolerance": 20290
+        }
+      },
+      "stylesheet": {
+        "requests": {
+          "value": 1,
+          "tolerance": 0
+        },
+        "bytes": {
+          "value": 232507,
+          "tolerance": 1163
+        }
       }
     }
   }

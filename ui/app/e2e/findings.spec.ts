@@ -2,10 +2,13 @@
 // the state the finding was seen on and to pass after its change.
 
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
+import { counted } from './network.ts';
 import { settle, shiftObserver, TYPING_PAUSE_MS, where } from './bot.ts';
 import { open, type Theme } from './harness.ts';
 import { contract } from './layout.ts';
+
+const test = counted(base);
 
 const SESSION = '/session/ses-demo-0001';
 const DESK = { width: 1440, height: 900 };

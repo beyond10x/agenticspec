@@ -1,0 +1,111 @@
+# A pool of order Fifo grants in queue order (queued_at), as a pool created without an order does
+# (grant-in-queue-order), and takes no priority: a claim that names one is refused as
+# PriorityNotTaken, on a pool of order Fifo and on a pool of none. The claims it takes are
+# granted in the order they joined: the later one is refused as NotFirstInQueue while the earlier
+# one waits. Synthesis reaches no grant of a claim (ESS-SYNTH-003), so this scenario walks the
+# path by hand.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: fifo-takes-no-priority
+summary: A pool of order Fifo refuses a claim with a priority and grants the others in queue order.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+  - instance: plain
+    entity: agentic.resource.Pool
+  - instance: first
+    entity: agentic.resource.Claim
+  - instance: second
+    entity: agentic.resource.Claim
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: clicks, kind: Queue, capacity: 2, order: Fifo}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: seats, kind: Seats, capacity: 1}
+    outcome: created
+    capture: {instance: plain, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600, priority: 5}
+    outcome: priority-on-fifo
+    error:
+      name: agentic.resource.PriorityNotTaken
+    no_events: [agentic.resource.ClaimQueued]
+
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input: {pool_id: {$instance: plain}, time_limit_seconds: 600, priority: 5}
+    outcome: priority-on-fifo
+    error:
+      name: agentic.resource.PriorityNotTaken
+    no_events: [agentic.resource.ClaimQueued]
+
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600}
+    outcome: queued
+    capture: {instance: first, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a2}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600}
+    outcome: queued
+    capture: {instance: second, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-11-27T09:00:06Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: second}
+      held_until: 2026-11-27T09:10:04Z
+    outcome: out-of-order
+    error:
+      name: agentic.resource.NotFirstInQueue
+    no_events: [agentic.resource.ClaimGranted]
+
+  - at: 2026-11-27T09:00:07Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: first}
+      held_until: 2026-11-27T09:10:05Z
+    outcome: granted
+
+  - at: 2026-11-27T09:00:08Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: second}
+      held_until: 2026-11-27T09:10:06Z
+    outcome: granted
+
+assert:
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: first}
+      state: Held
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: second}
+      state: Held

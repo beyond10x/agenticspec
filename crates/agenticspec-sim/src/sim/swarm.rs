@@ -476,6 +476,9 @@ impl Sim<'_> {
             return self.post(*c, id, t, Some((by.as_str(), 0)));
         }
         if let Some(k) = m.partition {
+            if let Some(o) = self.off(Who::Worker(k), t) {
+                return self.hand_back(o, id, t);
+            }
             let n = m.workers[k].exec.count;
             if n > 0 {
                 let scope = self.draw_scopes(id, n, None);
@@ -491,7 +494,12 @@ impl Sim<'_> {
     /// The scope of task `id` among `n` (drawn unless given) and the other scope it touches: each
     /// other scope with `scope_overlap`, at most one kept. From the task's own scope stream, so a
     /// task's scopes do not depend on the order of events.
-    fn draw_scopes(&self, id: usize, n: usize, primary: Option<usize>) -> (usize, Option<usize>) {
+    pub(super) fn draw_scopes(
+        &self,
+        id: usize,
+        n: usize,
+        primary: Option<usize>,
+    ) -> (usize, Option<usize>) {
         let mut r = Rng::stream(self.seed ^ super::SCOPES, id as u64);
         let s = primary.unwrap_or_else(|| r.below(n));
         let overlap = self.m.coord.scope_overlap;
@@ -507,9 +515,13 @@ impl Sim<'_> {
         (s, other)
     }
 
-    /// Task `id` is posted to channel `c`, by the part instance `by` when one posts it.
+    /// Task `id` is posted to channel `c`, by the part instance `by` when one posts it. A channel
+    /// of a nested architecture that is off hands it back instead.
     pub(super) fn post(&mut self, c: usize, id: usize, now: f64, by: Option<(&str, usize)>) {
         let m = self.m;
+        if let Some(o) = self.channel_off(c, now) {
+            return self.hand_back(o, id, now);
+        }
         self.posted[c] += 1.0;
         if let Some((part, instance)) = by {
             let port = if m.distribution[c] == Distribution::Direct {
@@ -592,7 +604,7 @@ impl Sim<'_> {
     }
 
     /// Starts the trigger's waiting firings on idle copies of the kinds it wakes.
-    fn dispatch_firings(&mut self, tr: usize, now: f64) {
+    pub(super) fn dispatch_firings(&mut self, tr: usize, now: f64) {
         let m = self.m;
         while let Some(&(fired, _, _)) = self.trig[tr].waiting.front() {
             // A copy of a kind that is also handed tasks takes an older handed task first.

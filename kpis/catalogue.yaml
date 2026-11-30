@@ -1968,6 +1968,18 @@ kpis:
     status: simulated
     source: design
 
+  - id: module_link_cycles
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Cycles of links that run through the borders of two or more nested architectures, under the policy module_link_cycles refuse.
+    how: Under policies.module_link_cycles refuse, count of strongly connected sets of parts of the flattened document (over the links, from to to) that hold a part inside and a part outside each of at least two nested architectures. 0 without the policy. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
   - id: backlog_wait_p50_seconds
     block: work
     kind: quality

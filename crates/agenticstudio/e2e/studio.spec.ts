@@ -1,6 +1,9 @@
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
+import { counted } from '../../../ui/app/e2e/network.ts';
+
+const test = counted(base);
 
 // The studio app (ui/studio, generated from studio/studio.ui.yaml) in a browser, served by one
 // agenticstudio serve. First the acceptance of the first slice: a draft of

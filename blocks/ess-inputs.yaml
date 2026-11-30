@@ -68,10 +68,15 @@ scenarios:
   - scenarios/question/answer-after-deadline.yaml
   - scenarios/question/unreadable-after-deadline.yaml
   - scenarios/question/withdraw-after-deadline.yaml
+  - scenarios/question/question-without-default-never-defaults.yaml
+  - scenarios/question/half-given-default-refused.yaml
   - scenarios/agent/use-leaves-revision-unchanged.yaml
   - scenarios/harness/restart-lineage.yaml
   - scenarios/resource/claim-withdrawn-from-queue.yaml
   - scenarios/resource/grant-in-queue-order.yaml
+  - scenarios/resource/priority-first.yaml
+  - scenarios/resource/priority-ties-in-queue-order.yaml
+  - scenarios/resource/fifo-takes-no-priority.yaml
   - scenarios/trigger/schedule-queue-and-skip.yaml
   - scenarios/trigger/fire-after-schedule-disabled.yaml
   - scenarios/trigger/subject-one-run.yaml

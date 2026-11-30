@@ -26,6 +26,10 @@ pub const BLOCK: &str = "architecture";
 /// The key under which [`load`] puts the resolved nested document beside its part.
 pub const INNER: &str = "inner";
 
+/// The settings of a nested part that say when it works and where its tasks go while it is off.
+/// [`flatten`] keeps them, as written, in the part's entry of `nested`.
+pub const WINDOW: [&str; 2] = ["active", "handback"];
+
 /// The keys of a document its digest covers (`agentic.architecture.Digest`: the canonical form
 /// of an architecture's parts, links and border).
 pub const DIGESTED: &[&str] = &["border", "links", "parts"];
@@ -445,7 +449,8 @@ fn strings(v: &Value) -> Vec<&str> {
 const TRIGGER_KEYS: [&str; 3] = ["schedule", "channel", "source"];
 
 /// Every name of a part that `doc` writes, as written: links, `per`, `acts_for`, `egress`, the
-/// model parts of a `model_share`, a trigger's `schedule`, `channel` and `source`, and the border.
+/// model parts of a `model_share`, a trigger's `schedule`, `channel` and `source`, a nested
+/// part's `handback`, and the border.
 fn names_written(doc: &Value) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for l in doc["links"].as_array().into_iter().flatten() {
@@ -464,6 +469,9 @@ fn names_written(doc: &Value) -> Vec<String> {
             for key in TRIGGER_KEYS {
                 out.extend(value(&p[key]).as_str().map(str::to_string));
             }
+        }
+        if p["block"] == BLOCK {
+            out.extend(value(&p[WINDOW[1]]).as_str().map(str::to_string));
         }
     }
     out.extend(strings(&doc["border"]).into_iter().map(str::to_string));
@@ -583,7 +591,7 @@ fn merge(doc: &Value) -> Value {
         for l in inner["links"].as_array().into_iter().flatten() {
             links.push(prefix_link(name, l));
         }
-        nested.push(json!({
+        let mut entry = json!({
             "part": name,
             "architecture": raw["architecture"].as_str().unwrap_or(name),
             "reference": p["ref"],
@@ -591,11 +599,21 @@ fn merge(doc: &Value) -> Value {
             "parts": raw["parts"].as_object().map_or(0, |o| o.len()),
             "links": raw["links"].as_array().map_or(0, |l| l.len()),
             "border": prefix_names(name, &Value::from(strings(&raw["border"]))),
-        }));
+        });
+        // Only a part that names them carries them, so an entry without them keeps its bytes.
+        for key in WINDOW {
+            if !p[key].is_null() {
+                entry[key] = value(&p[key]).clone();
+            }
+        }
+        nested.push(entry);
         for e in inner["nested"].as_array().into_iter().flatten() {
             let mut e = e.clone();
             e["part"] = prefix_names(name, &e["part"]);
             e["border"] = prefix_names(name, &e["border"]);
+            if let Some(h) = e.get(WINDOW[1]).filter(|h| h.is_string()).cloned() {
+                e[WINDOW[1]] = prefix_names(name, &h);
+            }
             nested.push(e);
         }
     }

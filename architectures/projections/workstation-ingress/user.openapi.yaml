@@ -1645,7 +1645,7 @@ components:
       type: object
     agentic.question.Answer.deadline-passed.Response:
       additionalProperties: false
-      description: Taken when the existing subject's stored fields satisfy `deadline <= now`.
+      description: Taken when the existing subject's stored fields satisfy `(defined(deadline) and deadline <= now)`.
       properties:
         error:
           const: agentic.question.DeadlinePassed
@@ -1859,8 +1859,6 @@ components:
       - question_id
       - asked_by
       - kind
-      - default_option
-      - deadline
       title: Open questions of an addressee row
       type: object
       x-ess-kind: view-row
@@ -2000,8 +1998,6 @@ components:
       - addressee
       - text
       - options
-      - default_option
-      - deadline
       - state
       title: Questions row
       type: object
@@ -2307,7 +2303,7 @@ info:
     authenticated: true
     ingress: user
   x-ess-provenance:
-    contract_digest: slice-sha256/2:d9e75acc44d41b97e5fd5fc5468da420c95d852cdf190826ed97988457af8e48
+    contract_digest: slice-sha256/2:a4313fc23e0bb4ff8562fc234e47f6f1735f46b556149d4e56e9c0d7b98f60a5
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -2902,5 +2898,5 @@ tags:
   name: harness
 - description: What a model is and how it is reached. A provider offers models; a model has capabilities, a context window and a price per token class; an endpoint is where one model is served; a route is a name that resolves to one endpoint and model. An inference is one request on a route with its usage, latency and outcome. A retired route accepts no new inference.
   name: model
-- description: A message that needs an answer. A question offers lettered options, names the option it takes by default and a deadline; past the deadline the default is taken. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject.
+- description: 'A message that needs an answer. A question offers lettered options and names either the option it takes by default and a deadline, past which the default is taken, or neither: a question without a default never takes one and waits until it is answered. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject.'
   name: question

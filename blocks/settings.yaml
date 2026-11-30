@@ -8,10 +8,13 @@ summary: >-
   block's own enum named by `enum`, in snake case, or the words of `values`), duration (`90s`,
   `15m`, `24h`, `1d`, or a number of seconds; `min` and `max` in seconds), string (`list: true`
   takes a non-empty list of texts), part (the name
-  of another part; `list: true` takes a list of names) and shares (a map from the name of a part
-  to a number of at least 0). `default` is the value a part takes without the setting; `required:
+  of another part; `list: true` takes a list of names), shares (a map from the name of a part
+  to a number of at least 0) and windows (a window of the run, `{from, until}`, durations from
+  its start, either left out, or a non-empty list of them). `default` is the value a part takes without the setting; `required:
   true` marks a setting its block cannot do without, which a part must name (the check refuses a
-  part without it, `setting_invalid`) and which has no default; `narrows`
+  part without it, `setting_invalid`) and which has no default; `unless: {<setting>: [words]}`
+  beside it names an enum setting of the same block and the words for which a part need not name
+  it; `narrows`
   names the contract ports it narrows, `all` every port the part uses. `notes` (type notes) is a
   map with free keys and values: what a document records about a part that no setting types
   (a file, a path, an audience, the use of a model). The check takes any map, and the simulator,
@@ -114,8 +117,9 @@ blocks:
     domain: agentic.resource
     settings:
       - {name: kind, type: enum, enum: agentic.resource.PoolKind, narrows: [resource.claim], summary: "What the pool hands out."}
-      - {name: capacity, type: integer, unit: slots, min: 1, required: true, narrows: [resource.claim], summary: "How many claims the pool holds at once; a claim over it waits in the queue, in the order it joined."}
-      - {name: job_limit, type: duration, min: 1s, required: true, narrows: [resource.claim], summary: "How long one claim may hold a slot, the time limit of every claim on the pool; a claim held longer ends expired."}
+      - {name: capacity, type: integer, unit: slots, min: 1, required: true, narrows: [resource.claim], summary: "How many claims the pool holds at once; a claim over it waits in the queue until the pool grants it, in the pool's order."}
+      - {name: job_limit, type: duration, min: 1s, required: true, unless: {kind: [queue]}, narrows: [resource.claim], summary: "How long one claim may hold a slot, the time limit of every claim on the pool; a claim held longer ends expired. A work queue (kind queue) may leave it out: the pool then sets no hold limit of its own."}
+      - {name: order, type: enum, enum: agentic.resource.PoolOrder, default: fifo, narrows: [resource.claim], summary: "The order the pool grants waiting claims in: the order they joined the queue (fifo; a claim names no priority), or the claim's priority, highest first, then the order they joined (priority)."}
 
   - kind: trigger
     domain: agentic.trigger
@@ -165,8 +169,8 @@ blocks:
   - kind: question
     domain: agentic.question
     settings:
-      - {name: default, type: string, required: true, summary: "The letter of the option a question of this part takes when no answer comes by its deadline; the question offers it."}
-      - {name: default_after, type: duration, min: 0, required: true, summary: "How long a question waits for an answer, from the time it is asked, before its default is taken: its deadline."}
+      - {name: default, type: string, summary: "The letter of the option a question of this part takes when no answer comes by its deadline; the question offers it. Named with default_after or not at all: without both, a question of this part never takes a default and waits until it is answered."}
+      - {name: default_after, type: duration, min: 0, summary: "How long a question waits for an answer, from the time it is asked, before its default is taken: its deadline. Named with default or not at all: without both, it waits until answered."}
 
   - kind: process
     domain: agentic.process
@@ -184,3 +188,5 @@ blocks:
     settings:
       - {name: ref, type: string, summary: "The path of the nested architecture document, relative to this one."}
       - {name: digest, type: string, summary: "The digest of the nested document's bytes, `sha256:<hex>`."}
+      - {name: active, type: windows, summary: "When the nested architecture works: one window of the run, `{from: 0s, until: 4h}`, or a list of them, `[{until: 4h}, {from: 8h}]`. Outside its windows it is off: its parts take no task, and what they hold or have queued, and each task sent to them, goes to `handback`. Without it, it works the whole run."}
+      - {name: handback, type: part, summary: "Where the tasks of the nested architecture go while it is off, beside `active`: a part of the architecture that nests it, outside the nested one, or a border part of another nested architecture, `<part>.<border part>`. A shared channel gets them as posts, an agent that takes tasks over an `order` link as handed tasks, any other part through the backlog."}

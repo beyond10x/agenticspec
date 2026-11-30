@@ -1,0 +1,69 @@
+# A question names its default option and its deadline together, or neither. One without the
+# other is refused at Ask (IncompleteDefault) and nothing is recorded: a default with no deadline
+# would never be taken, a deadline with no default would have nothing to take.
+type: ess-scenario/7
+domain: agentic.question
+scenario: half-given-default-refused
+summary: A question with a default option and no deadline, or a deadline and no default option, is refused.
+
+arrange:
+  - instance: whole
+    entity: agentic.question.Question
+
+timeline:
+  - at: 2026-01-15T10:00:00Z
+    command: agentic.question.Ask
+    actor: agentic.question.Asker
+    caller: {party: 00000000-0000-4000-8000-0000000005a1}
+    input:
+      addressee: 00000000-0000-4000-8000-0000000005b1
+      kind: Choice
+      text: {digest: sha256-half, length: 40, class: prompt}
+      options:
+        - {letter: A, label: ship, meaning: Choice}
+        - {letter: B, label: hold, meaning: Choice}
+      default_option: B
+    outcome: incomplete-default
+    error:
+      name: agentic.question.IncompleteDefault
+    no_events: [agentic.question.QuestionAsked]
+
+  - at: 2026-01-15T10:00:01Z
+    command: agentic.question.Ask
+    actor: agentic.question.Asker
+    caller: {party: 00000000-0000-4000-8000-0000000005a1}
+    input:
+      addressee: 00000000-0000-4000-8000-0000000005b1
+      kind: Choice
+      text: {digest: sha256-half, length: 40, class: prompt}
+      options:
+        - {letter: A, label: ship, meaning: Choice}
+        - {letter: B, label: hold, meaning: Choice}
+      deadline: 2999-12-31T00:00:00Z
+    outcome: incomplete-default
+    error:
+      name: agentic.question.IncompleteDefault
+    no_events: [agentic.question.QuestionAsked]
+
+  - at: 2026-01-15T10:00:02Z
+    command: agentic.question.Ask
+    actor: agentic.question.Asker
+    caller: {party: 00000000-0000-4000-8000-0000000005a1}
+    input:
+      addressee: 00000000-0000-4000-8000-0000000005b1
+      kind: Choice
+      text: {digest: sha256-whole, length: 40, class: prompt}
+      options:
+        - {letter: A, label: ship, meaning: Choice}
+        - {letter: B, label: hold, meaning: Choice}
+      default_option: B
+      deadline: 2999-12-31T00:00:00Z
+    outcome: asked
+    capture: {instance: whole, event: agentic.question.QuestionAsked, field: question_id}
+
+assert:
+  - view: agentic.question.Questions
+    contains:
+      question_id: {$instance: whole}
+      default_option: B
+      state: Open

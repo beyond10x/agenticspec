@@ -168,7 +168,20 @@ pub enum Refusal {
         store: String,
         reacher: String,
     },
+    /// Under the policy `module_link_cycles: refuse`, a cycle of links runs through the borders
+    /// of two or more nested modules; `part` is the first of `modules`, `parts` the parts of the
+    /// links that form it.
+    ModuleLinkCycle {
+        part: String,
+        modules: Vec<String>,
+        parts: Vec<String>,
+    },
 }
+
+/// The architecture-level policy that refuses a cycle of links through nested modules.
+pub const MODULE_LINK_CYCLES: &str = "module_link_cycles";
+/// The values of the policy `module_link_cycles`; `allow` is the default.
+pub const MODULE_LINK_CYCLES_VALUES: &[&str] = &["allow", "refuse"];
 
 /// The values of `coordination` on an agent part (agentic.architecture.Coordination).
 pub const COORDINATIONS: &[&str] = &["orchestrator", "board", "mesh", "none"];
@@ -209,6 +222,7 @@ pub const GATE_KPIS: &[&str] = &[
     "bus_reach_not_event",
     "semantic_store_without_model",
     "external_store_not_in_egress",
+    "module_link_cycles",
 ];
 
 impl Refusal {
@@ -246,6 +260,7 @@ impl Refusal {
             Refusal::BusReachNotEvent { .. } => "bus_reach_not_event",
             Refusal::SemanticStoreWithoutModel { .. } => "semantic_store_without_model",
             Refusal::ExternalStoreNotInEgress { .. } => "external_store_not_in_egress",
+            Refusal::ModuleLinkCycle { .. } => MODULE_LINK_CYCLES,
         }
     }
 
@@ -281,7 +296,8 @@ impl Refusal {
             | Refusal::StoreReachNotRecordOrRead { part, .. }
             | Refusal::BusReachNotEvent { part, .. }
             | Refusal::SemanticStoreWithoutModel { part }
-            | Refusal::ExternalStoreNotInEgress { part, .. } => part,
+            | Refusal::ExternalStoreNotInEgress { part, .. }
+            | Refusal::ModuleLinkCycle { part, .. } => part,
         }
     }
 }
@@ -393,6 +409,11 @@ impl fmt::Display for Refusal {
             }
             Refusal::ExternalStoreNotInEgress { store, reacher, .. } => format!(
                 "the egress of the sandbox of `{reacher}` does not name external store `{store}`, which `{reacher}` reaches"
+            ),
+            Refusal::ModuleLinkCycle { modules, parts, .. } => format!(
+                "a cycle of links runs through the borders of modules {} over the parts {}; policies.module_link_cycles is refuse",
+                ticked(modules),
+                ticked(parts)
             ),
         };
         write!(f, "{}: part `{}`: {detail}", self.rule(), self.part())
@@ -556,20 +577,56 @@ fn settings(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec
                 });
             }
         }
-        // A setting its block requires (a pool's capacity and claim time limit, a question's
-        // default and deadline) is named by the part.
+        // A setting its block requires (a pool's capacity, its claim time limit unless it is a
+        // work queue) is named by the part.
         for setting in table.block(b).into_iter().flat_map(|k| &k.settings) {
-            if setting.required && value(&p[setting.name.as_str()]).is_null() {
+            if setting.required_of(p) && value(&p[setting.name.as_str()]).is_null() {
                 out.push(Refusal::SettingInvalid {
                     part: name.clone(),
                     setting: setting.name.clone(),
                     value: "missing".to_string(),
-                    expected: format!("{}, which the block requires", setting.ty.describe()),
+                    expected: format!(
+                        "{}, which the block requires{}",
+                        setting.ty.describe(),
+                        setting
+                            .unless
+                            .as_ref()
+                            .map_or_else(String::new, |(k, ws)| format!(
+                                " unless `{k}` is {}",
+                                ws.join(" or ")
+                            ))
+                    ),
                 });
             }
         }
+        out.extend(question_default(name, b, p));
     }
     out
+}
+
+/// A question part names its default and its deadline together or neither, as the block refuses
+/// a question with one of them alone (`IncompleteDefault`); without both it never defaults.
+fn question_default(name: &str, block: &str, p: &Value) -> Option<Refusal> {
+    const PAIR: [&str; 2] = ["default", "default_after"];
+    if block != "question" {
+        return None;
+    }
+    let named = PAIR.map(|s| !value(&p[s]).is_null());
+    let (lacks, beside) = match named {
+        [true, false] => (PAIR[1], PAIR[0]),
+        [false, true] => (PAIR[0], PAIR[1]),
+        _ => return None,
+    };
+    let ty = crate::settings::table()
+        .setting(block, lacks)?
+        .ty
+        .describe();
+    Some(Refusal::SettingInvalid {
+        part: name.to_string(),
+        setting: lacks.to_string(),
+        value: "missing".to_string(),
+        expected: format!("{ty}, which the block requires beside `{beside}`"),
+    })
 }
 
 /// Why shares `v` of part `name` do not fit the architecture, as `sim run` would refuse them:
@@ -624,8 +681,73 @@ fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
             .then_some("`part` on a store with `per` naming the part it is kept for"),
         ("store", "vectors") => (s(value(&p["kind"])) != Some("semantic"))
             .then_some("supplied or made, on a store of kind semantic"),
+        (crate::nest::BLOCK, "active") => value(&p["handback"]).is_null().then_some(
+            "windows of the run, beside a `handback` naming where its tasks go while it is off",
+        ),
+        (crate::nest::BLOCK, "handback") => value(&p["active"]).is_null().then_some(
+            "the part its tasks go to while it is off, beside `active` naming when it works",
+        ),
         _ => None,
     }
+}
+
+/// The settings of a nested architecture that works only in windows of the run (`active`) and
+/// hands its tasks back while it is off (`handback`). A flattened document keeps them in the
+/// architecture's entry of `nested` (`nest::flatten`), where they are typed and paired here as
+/// [`settings`] does for a part; a part not yet resolved is typed by [`settings`]. Either way the
+/// hand-back part is a part of this document outside the nested one, or an address
+/// `<part>.<name>` of a nested part not yet resolved (its border is `nest`'s to check).
+fn module_rules(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec<Refusal> {
+    let table = crate::settings::table();
+    let block = crate::nest::BLOCK;
+    let mut out = Vec::new();
+    let flat = architecture["nested"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|e| Some((s(&e["part"])?, e, true)));
+    let unresolved = parts
+        .iter()
+        .filter(|(_, p)| p["block"] == block)
+        .map(|(n, p)| (n.as_str(), p, false));
+    for (module, e, typed_here) in flat.chain(unresolved) {
+        let invalid = |setting: &str, v: &Value, expected: String| Refusal::SettingInvalid {
+            part: module.to_string(),
+            setting: setting.to_string(),
+            value: v.to_string(),
+            expected,
+        };
+        let mut typed = true;
+        for key in crate::nest::WINDOW.iter().filter(|_| typed_here) {
+            let v = value(&e[*key]);
+            let Some(setting) = table.setting(block, key).filter(|_| !v.is_null()) else {
+                continue;
+            };
+            if let Err(expected) = setting.ty.accepts(v) {
+                typed = false;
+                out.push(invalid(key, v, expected));
+            } else if let Some(expected) = beside(block, key, v, e) {
+                out.push(invalid(key, v, expected.to_string()));
+            }
+        }
+        let Some(to) = s(value(&e["handback"])).filter(|_| typed) else {
+            continue;
+        };
+        let inside = to == module || to.starts_with(&format!("{module}."));
+        let addressed = to
+            .split_once('.')
+            .is_some_and(|(head, _)| parts.get(head).is_some_and(|p| p["block"] == block));
+        if inside || !(parts.contains_key(to) || addressed) {
+            out.push(invalid(
+                "handback",
+                value(&e["handback"]),
+                format!(
+                    "a part of the architecture that nests `{module}`, outside `{module}`; `{to}` is none"
+                ),
+            ));
+        }
+    }
+    out
 }
 
 /// The setting of a store part that says how long a record is kept.
@@ -806,6 +928,7 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
         }
     }
     out.extend(settings(architecture, parts));
+    out.extend(module_rules(architecture, parts));
     for (key, make) in [
         (
             "per",
@@ -961,6 +1084,7 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
     }
     out.extend(block_rules(architecture, parts, &links));
     out.extend(store_rules(architecture, parts, &links));
+    out.extend(module_link_cycles(architecture, &links));
     out
 }
 
@@ -1102,6 +1226,180 @@ fn link_rules(architecture: &Value, links: &[Value]) -> Vec<Refusal> {
             out.push(Refusal::LinkExists {
                 link: i,
                 part: from.unwrap_or_default(),
+            });
+        }
+    }
+    out
+}
+
+/// The rule of a display group of the `view:` key that names a part its document does not have.
+/// It is no gate KPI: the key is presentation only, so it changes no simulation result.
+pub const VIEW_GROUP_UNKNOWN_PART: &str = "view_group_unknown_part";
+
+/// A display group of the `view:` key naming a part its document does not have. A group names
+/// the parts of its own document, as the derived UI places them: a nested architecture part by
+/// its name, not the flattened parts inside it; the key of a nested document names that
+/// document's parts.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ViewGroupRefusal {
+    /// The path of the nested architecture part whose document holds the key; empty for the
+    /// document checked.
+    pub document: String,
+    pub group: String,
+    /// The index of the name in the group's `parts`.
+    pub index: usize,
+    pub part: String,
+}
+
+impl fmt::Display for ViewGroupRefusal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (of, at) = if self.document.is_empty() {
+            ("the document".to_string(), String::new())
+        } else {
+            (
+                format!("the nested architecture `{}`", self.document),
+                format!("{}/", self.document),
+            )
+        };
+        write!(
+            f,
+            "{VIEW_GROUP_UNKNOWN_PART}: group `{}`: names `{}`, which is no part of {of} ({at}view/groups/{}/parts/{})",
+            self.group, self.part, self.group, self.index
+        )
+    }
+}
+
+/// Every name in a display group of the `view:` key of `doc` (as [`crate::nest::load`] resolves
+/// it, nested documents under their parts) and of its nested documents that names no part of its
+/// own document. A key of another shape is left to `agenticspec ui derive`.
+pub fn view_groups(doc: &Value) -> Vec<ViewGroupRefusal> {
+    let mut out = Vec::new();
+    view_groups_at(doc, "", &mut out);
+    out
+}
+
+fn view_groups_at(doc: &Value, document: &str, out: &mut Vec<ViewGroupRefusal>) {
+    let empty = serde_json::Map::new();
+    let parts = doc["parts"].as_object().unwrap_or(&empty);
+    for (i, g) in doc["view"]["groups"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
+        let group = s(&g["name"]).map_or_else(|| i.to_string(), str::to_string);
+        for (index, n) in g["parts"].as_array().into_iter().flatten().enumerate() {
+            if let Some(n) = s(n)
+                && !parts.contains_key(n)
+            {
+                out.push(ViewGroupRefusal {
+                    document: document.to_string(),
+                    group: group.clone(),
+                    index,
+                    part: n.to_string(),
+                });
+            }
+        }
+    }
+    for (name, p) in parts {
+        if p["block"] == crate::nest::BLOCK && p[crate::nest::INNER].is_object() {
+            let path = if document.is_empty() {
+                name.clone()
+            } else {
+                format!("{document}.{name}")
+            };
+            view_groups_at(&p[crate::nest::INNER], &path, out);
+        }
+    }
+}
+
+fn ticked(names: &[String]) -> String {
+    let ticked: Vec<String> = names.iter().map(|n| format!("`{n}`")).collect();
+    ticked.join(", ")
+}
+
+/// The policy `module_link_cycles` of a flattened document: a value other than `allow` or
+/// `refuse` is refused; under `refuse`, each strongly connected set of parts over the links
+/// (`from` to `to`) that crosses the borders of two or more nested modules is one refusal. A
+/// set crosses the border of module `m` (an entry of `nested`, its parts named `m.<inner part>`)
+/// when it holds a part of `m` and a part outside `m`, so a cycle among the parts of one module
+/// and the parts around it is accepted.
+fn module_link_cycles(architecture: &Value, links: &[Value]) -> Vec<Refusal> {
+    let policy = value(&architecture["policies"][MODULE_LINK_CYCLES]);
+    match policy {
+        Value::Null => return Vec::new(),
+        Value::String(p) if p == "allow" => return Vec::new(),
+        Value::String(p) if p == "refuse" => {}
+        other => {
+            return vec![Refusal::SettingInvalid {
+                part: "policies".into(),
+                setting: MODULE_LINK_CYCLES.into(),
+                value: other.to_string(),
+                expected: MODULE_LINK_CYCLES_VALUES.join(" or "),
+            }];
+        }
+    }
+    let modules: BTreeSet<&str> = architecture["nested"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|e| s(&e["part"]))
+        .collect();
+    if modules.len() < 2 {
+        return Vec::new();
+    }
+    let parts: BTreeSet<&str> = architecture["parts"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .map(|(n, _)| n.as_str())
+        .collect();
+    let mut next: std::collections::BTreeMap<&str, BTreeSet<&str>> =
+        std::collections::BTreeMap::new();
+    for l in links {
+        if let (Some(from), Some(to)) = (s(&l["from"]), s(&l["to"]))
+            && from != to
+            && parts.contains(from)
+            && parts.contains(to)
+        {
+            next.entry(from).or_default().insert(to);
+        }
+    }
+    let reach = |start: &str| -> BTreeSet<&str> {
+        let mut seen: BTreeSet<&str> = BTreeSet::new();
+        let mut queue: VecDeque<&str> = next.get(start).into_iter().flatten().copied().collect();
+        while let Some(n) = queue.pop_front() {
+            if seen.insert(n) {
+                queue.extend(next.get(n).into_iter().flatten().copied());
+            }
+        }
+        seen
+    };
+    let reaches: std::collections::BTreeMap<&str, BTreeSet<&str>> =
+        parts.iter().map(|p| (*p, reach(p))).collect();
+    let inside = |m: &str, p: &str| p.strip_prefix(m).is_some_and(|r| r.starts_with('.'));
+    let mut placed: BTreeSet<&str> = BTreeSet::new();
+    let mut out = Vec::new();
+    for p in &parts {
+        if placed.contains(p) || !reaches[p].contains(p) {
+            continue;
+        }
+        let set: Vec<&str> = reaches[p]
+            .iter()
+            .copied()
+            .filter(|q| reaches[q].contains(p))
+            .collect();
+        placed.extend(set.iter().copied());
+        let crossed: Vec<String> = modules
+            .iter()
+            .filter(|m| set.iter().any(|q| inside(m, q)) && set.iter().any(|q| !inside(m, q)))
+            .map(|m| (*m).to_string())
+            .collect();
+        if crossed.len() >= 2 {
+            out.push(Refusal::ModuleLinkCycle {
+                part: crossed[0].clone(),
+                modules: crossed,
+                parts: set.iter().map(|q| (*q).to_string()).collect(),
             });
         }
     }

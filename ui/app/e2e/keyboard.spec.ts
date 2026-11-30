@@ -1,10 +1,13 @@
 // Gate 5, second half: every scenario can be done with the keyboard alone (Tab, Enter, typing,
 // Page Down), and ends with its target in view and showing its truth.
 
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
+import { counted } from './network.ts';
 import { settle, TYPING_PAUSE_MS, where } from './bot.ts';
 import { open } from './harness.ts';
 import { adapter, card, SCENARIOS, startOf, variants } from './scenarios.ts';
+
+const test = counted(base);
 
 async function tabTo(page: Page, l: Locator, what: string, key = 'Tab'): Promise<void> {
   for (let i = 0; i < 120; i++) {

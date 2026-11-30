@@ -125,8 +125,9 @@ default. The check refuses a setting the block does not declare (`setting_unknow
 outside its type or range (`setting_invalid`, for example `capacity: many` on a pool), each naming
 the part, the setting and what was expected. A setting marked `required` has no default and the part
 must name it: a pool names its `capacity` and its `job_limit` (the time limit of every claim on
-it), a question its `default` and `default_after`, and a part without one is refused
-(`setting_invalid`). A workspace's `kind` is `checkout`, `scratch_copy` or `worktree`. A setting whose values are a block's own enum takes
+it), and a part without one is refused (`setting_invalid`). A question part names its `default`
+and `default_after` together or not at all: without both its questions never take a default and
+wait until answered, and one without the other is refused (`setting_invalid`). A workspace's `kind` is `checkout`, `scratch_copy` or `worktree`. A setting whose values are a block's own enum takes
 the word (`sharing: shared_read_only`) or the variant as the block writes it (`SharedReadOnly`);
 both are one value, and what the simulator, the contract and the deployment bundle write carries
 the word. A `model_share` names only model parts the part reaches over `model_call`, and gives at
@@ -152,6 +153,28 @@ The typed settings include a channel of kind `screen` (a page of a user interfac
 `queue` with its `order`, a model's `hosting` and `billing` (where its price comes from), a spend
 cap on an authority or a runtime (`per_day_usd`, `per_month_usd`, and `route`, what happens at the
 cap), and a question part's `default` and `default_after`.
+
+A nested architecture can be off for part of a run. Its part names `active`, the windows of the
+run it works in, and `handback`, where its tasks go while it is off: a part of the architecture
+that nests it, outside the nested one, or a border part of another nested architecture. Here
+`alpha` is off from hour 4 to hour 8 and `beta`'s lead takes its tasks:
+
+```yaml
+parts:
+  alpha:
+    block: architecture
+    ref: crew.yaml
+    digest: sha256:…
+    active: [{ until: 4h }, { from: 8h }]
+    handback: beta.lead
+  beta: { block: architecture, ref: crew.yaml, digest: sha256:… }
+```
+
+While it is off, its parts take no task, and what they hold or have queued, and every task sent to
+them, goes to the hand-back part. The check refuses a hand-back part that is not a part of the
+outer architecture or is inside the nested one, and either setting without the other
+(`setting_invalid`). A run of such an architecture reports `handed_back` and `tasks_open`, the tasks
+still held when it ends: when no task is lost, `tasks_arrived` is `tasks_done` plus `tasks_open`.
 
 With `--json` it prints one JSON document on standard output, also when it refuses the
 architecture, for a program to read. The exit code stays the same. A file it cannot read prints

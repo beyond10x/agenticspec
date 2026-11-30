@@ -381,10 +381,10 @@ fn every_part_kind_has_its_settings_and_every_entry_is_a_part_kind() {
     for b in &t.blocks {
         assert!(kinds.contains(&b.kind), "`{}` is no part kind", b.kind);
     }
-    // The contract copies what the table marks: a pool's claim port takes its three settings.
+    // The contract copies what the table marks: a pool's claim port takes its four settings.
     assert_eq!(
         t.narrowing("pool", "resource.claim"),
-        vec!["kind", "capacity", "job_limit"]
+        vec!["kind", "capacity", "job_limit", "order"]
     );
     assert_eq!(t.narrowing("agent", "model.inference"), Vec::<&str>::new());
     assert!(

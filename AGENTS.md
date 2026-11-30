@@ -231,7 +231,7 @@ change.
 | `agenticspec` | `html.rs`, `assets/dashboard.html` | the dashboard file `agenticspec analyze` writes |
 | `agenticspec` | `main.rs` | handler behind the generated CLI; `agenticspec sim …` calls `agenticspec_sim::cli`, `agenticspec ui generate` calls `agenticspec_ui::generate` (with `--project`, `agenticspec_ui::generate_project`), `agenticspec ui panels` calls `agenticspec_views::run`, `agenticspec ui derive` calls `agenticspec_ui::derive_uis` (without `--root` on the compiled blocks, panels, their scripts and digest and port catalogue built into the binary, `operator::built_in_model`, `operator::built_in_ports` and the scripts of the embedded serve bundle, each parsed once per process; with `--root` on `ess specify compile` of its `blocks/` and its `ui/views/`; one composition per ingress with a `ui` export when the contract gives one to an ingress other than `operator`), `agenticspec ui build` calls `agenticspec_ui::operator` (`build_for` with `--ingress`), `agenticspec ui conform` runs `agenticspec_ui::conform` (against the fixture source of `agenticspec_ui::source` without `--source`; with `--architecture`, `conform::run_plane` against the plane of `agenticspec_ui::plane`, the contract derived through `agenticspec_sim::cli::contract_built_in` (the ports and KPI catalogue built into the binary) when `--contract` is absent, and against `ui serve` of it started in-process without `--source`, on the built-in fixtures or those below `--root`; `--origin` and `--header` into `conform::Options`, refused as `origin_invalid` and `header_invalid`; on a failed check every check on a line of standard output, or the report with `--json`, in `conform_reply`), `agenticspec ui serve` builds the operator UI with `api_base` `/ingress/operator` and the UI of every other ingress with a `ui` export with `api_base` `/ingress/<ingress>` (`operator::build_ingress`), and runs `agenticspec_ui::serve` (`Served::start_uis`) on `Fixtures::embedded`, with `--fixtures` on `Fixtures::from_dir`, or with `--sim` on `Fixtures::replay` of `agenticspec_sim::replay::run` (whose KPIs go to the Metrics page as the control UI's result; every plane answers from that one run); `ui panels` also writes or checks `ui/views/serve.fixtures.json` (`agenticspec_ui::serve::write_bundle`) |
 | `agenticspec-sim` | `check.rs`, `whole.rs`, `nest.rs`, `requirements.rs`, `sim.rs`, `sim/swarm.rs`, `sim/record.rs`, `search.rs`, `profile.rs`, `cli.rs` | the library of `agenticspec sim check\|digest\|run\|render\|ladder\|score` (`cli.rs`, no binary of its own); `sim score` (`cli::Scorer`, `cli::score`) simulates each document once as written, the baseline `search.rs` evaluates rebuilt from public parts (each marked place at its value, run seed `Rng::stream(seed, 0)`, gate counts and whole KPIs beside the run's), and answers `{kpis, per_part}`, a refusal `{error: {code, message}}` with exit 3 for a refused document (`SCORE_REFUSED_EXIT`, applied in `main.rs`), a batch `{results}`; tests in `tests/cases/score.rs` and `crates/agenticspec/tests/sim/mod.rs`; `sim render` of a file of format `agenticspec-render-model/1` writes that page (`agenticspec_render::page::render`); `sim check --json` prints the `agenticspec-check/1` document (`cli::check_document`, in `cli.rs` because the catalog digest leaves it out): an architecture document (`architectures/`) checked, measured as a whole (`whole.rs`: the KPIs `sim check` reports and every variant of a result carries), simulated with a behaviour profile (`profiles/`) and searched over its marked places (`experiments/`); the same seeds give the same `result.json` at any thread count. `check.rs` reads the part kinds and `carries` values from `blocks/9-composition/architecture.yaml` (compiled in), so the check and the block cannot differ. `nest.rs` resolves a part of block `architecture` (`ref`, `digest` of the canonical parts, links and border) and flattens it into parts named `<part>.<inner part>` before the check and the simulation. `requirements.rs` checks the `requirements:` key (`requirement_kpi_unknown`, `requirement_invalid`), gives each requirement its stage and decides it: at check (`sim check`, the bundle) and per variant in the search, which ranks requirements missed before fitness and stops `fit` when all are met |
-| `agenticspec-sim` | `settings.rs` | the settings table `blocks/settings.yaml` (`agenticspec-settings/1`, compiled in, not an ESS input): per part kind the settings a part may carry, each with its type (number and integer with unit and range, boolean, enum, duration, string and string list, part, shares, notes), default, the contract ports it narrows (`narrows`) and a summary; an `enum:` names a block's own enum, whose variants are read from the block files (`unavailable::SOURCES`). `check.rs` refuses an undeclared setting (`setting_unknown`) and a value outside its type (`setting_invalid`); every part may carry `notes` (`NOTES`), a map with free keys and values the check takes as written and the simulator and the search (`marked.rs`) never read; `contract/derive.rs` copies the settings marked `narrows`; the block pages list them (`agenticspec-docs`, `blocks.rs`); the catalog digest reads `Table::canonical`. `parse` refuses an entry that narrows a port `blocks/ports.json` does not have, a non-word in `narrows` or `values`, an empty or repeated `values`, `min` above `max`, or a key its type does not take (`TYPED_KEYS`; tests in `tests/cases/table_refusals.rs`). A setting of a block's enum is taken as the word or as the variant the block writes (`Execute`); `settings::canonical` gives the document with the word, and `nest::load`, `nest::flatten` and `Experiment::from_docs` apply it, so every reader after the check reads one spelling (`tests/cases/enum_spelling.rs`). `check.rs` refuses `model_share` keys that name no model part the part reaches over `model_call` and shares that give every reached model 0, as the simulator does (`tests/cases/shares_check.rs`); a bound of the table is the guard of the block (`count`, a pool's `capacity` and `job_limit`; `tests/cases/block_bounds.rs`). `required: true` marks a setting its block cannot do without (a pool's `capacity` and `job_limit`, a question's `default` and `default_after`): it has no default, and `check.rs` refuses a part that lacks it (`setting_invalid`); a workspace's `kind` is the block's `WorkspaceKind`; `tests/cases/place_settings.rs` holds these, the absence of a pool `order`, and the `agentic.kpi.Block` enum against the blocks of layers 1 to 9. A new part kind gets an entry in the same change (a test holds the table against `PartKind`); a new setting the simulator reads is declared there first |
+| `agenticspec-sim` | `settings.rs` | the settings table `blocks/settings.yaml` (`agenticspec-settings/1`, compiled in, not an ESS input): per part kind the settings a part may carry, each with its type (number and integer with unit and range, boolean, enum, duration, string and string list, part, shares, notes), default, the contract ports it narrows (`narrows`) and a summary; an `enum:` names a block's own enum, whose variants are read from the block files (`unavailable::SOURCES`). `check.rs` refuses an undeclared setting (`setting_unknown`) and a value outside its type (`setting_invalid`); every part may carry `notes` (`NOTES`), a map with free keys and values the check takes as written and the simulator and the search (`marked.rs`) never read; `contract/derive.rs` copies the settings marked `narrows`; the block pages list them (`agenticspec-docs`, `blocks.rs`); the catalog digest reads `Table::canonical`. `parse` refuses an entry that narrows a port `blocks/ports.json` does not have, a non-word in `narrows` or `values`, an empty or repeated `values`, `min` above `max`, or a key its type does not take (`TYPED_KEYS`; tests in `tests/cases/table_refusals.rs`). A setting of a block's enum is taken as the word or as the variant the block writes (`Execute`); `settings::canonical` gives the document with the word, and `nest::load`, `nest::flatten` and `Experiment::from_docs` apply it, so every reader after the check reads one spelling (`tests/cases/enum_spelling.rs`). `check.rs` refuses `model_share` keys that name no model part the part reaches over `model_call` and shares that give every reached model 0, as the simulator does (`tests/cases/shares_check.rs`); a bound of the table is the guard of the block (`count`, a pool's `capacity` and `job_limit`; `tests/cases/block_bounds.rs`). `required: true` marks a setting its block cannot do without (a pool's `capacity` and `job_limit`): it has no default, and `check.rs` refuses a part that lacks it (`setting_invalid`); `unless: {<enum setting>: [words]}` beside it lifts the requirement for a part whose setting of the same block has one of those words (`Setting::required_of`: a pool of kind `queue` needs no `job_limit`); a question part names `default` and `default_after` together or neither, as its block (`check.rs`, `question_default`); a workspace's `kind` is the block's `WorkspaceKind`; a pool's `order` is the block's `PoolOrder`; `tests/cases/place_settings.rs` holds these, and the `agentic.kpi.Block` enum against the blocks of layers 1 to 9. A new part kind gets an entry in the same change (a test holds the table against `PartKind`); a new setting the simulator reads is declared there first |
 | `agenticspec-sim` | `scenario.rs`, `unavailable.rs`, `corpus.rs`, `events.rs`, `reader.rs`, `sim/script.rs` | `agenticspec sim scenario check\|run` and `sim corpus run` (`docs/scenarios.md`): scenarios (`agenticspec-scenario/1`) and task corpora (`agenticspec-corpus/1`), read by a typed reader that refuses an unknown key by its path. A run drives the simulator with a `Script` (arrivals, run outcomes, build times, replies) on the scenario's seed, and `events::TABLE` is the one map from the simulator's event kinds to block events and marks the eight an `on_event` trigger waits for; a test holds it against every kind the sources record and every event `blocks/` declares. `unavailable.rs` reads `unavailable` and `then.parts`, checks views, commands and errors (and the block events and refused commands a `then` names, by their full names) against the block files it includes (`SOURCES`, held against the root `ess-inputs.yaml` by a test) and plans the faults and refused inputs of a run. `scenario.rs` and `unavailable.rs` do not change an experiment's result and are left out of the catalog digest (`events.rs` is in it, for the trigger rows); a profile draws its tasks from a corpus with `load.corpus` |
 | `agenticspec-sim` | `event_log.rs` | the event log of a recorded run (`sim run --events`, `events.jsonl`): each timeline kind written as the block event of its table `LOG` (or listed in `SILENT`), with part path, copy and subject key. Not an input of a catalog result (`SIM_EXCLUDED` in `crates/agenticspec-docs/src/results.rs`); a new timeline kind needs a row in `LOG` or `SILENT`, and `tests/cases/event_log.rs` checks each row against `blocks/` |
 | `agenticspec-sim` | `replay.rs` | `agenticspec ui serve --sim <profile>`: the architecture run once at its built values (`cli::built_model`, shared with `sim trace`; seed 1, one day), its event log, and the state that log leaves in the views of the blocks built in (`rows::SOURCES`): the key field names the entity, the emitting command outcome's `creates`/`moves`/`updates` gives its state, a view keeps its `state ==`/`state !=` rows; returned as `agenticspec_ui::serve::Replay`, with the run's KPIs as a result for the Metrics page. Not an input of a catalog result (`SIM_EXCLUDED`); tests in `tests/cases/replay.rs` |
@@ -387,11 +387,12 @@ Beside the crates, `ui/` holds:
   that cache first, as the forge starts without one, and each state is scanned by one worker. The
   gate runs one Playwright worker per CPU of the forge's runner (`website/e2e/forge.json`, 4) and,
   on a host with more, on that many threads of whole cores (`taskset`), so its 120 s holds at about
-  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. The
-  step ends at 120 s of wall time, locally and on the forge. Locally its Playwright step is a slot
-  job of its own holding one slot per worker (`reserve` in `scripts/pool.sh`), also inside
-  `slot task check`, where a nested `slot --tokens` holds nothing more; it prints its wall time
-  and the load average of the host that ran it. The specs of 712f434 run over the 120 s. A
+  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. On
+  the forge the step ends at 120 s of wall time; locally it is bounded by its work (§ "The local
+  browser steps count their work"), against the `work` key of `ux/site/baseline.json`. Locally
+  its Playwright step is a slot job of its own holding one slot per worker (`reserve` in
+  `scripts/pool.sh`), also inside `slot task check`, where a nested `slot --tokens` holds nothing
+  more; the counter runs inside that job. The specs of 712f434 run over the 120 s. A
   gate test plays one card at one gating viewport in both themes. A round's page
   sweep runs every axe-core rule once per page and theme and only the rules that depend on the
   width (`LAYOUT_RULES` in `website/e2e/layout.ts`) at the other viewports; `report.spec.ts` fails
@@ -425,6 +426,43 @@ Beside the crates, `ui/` holds:
   collapsed regions of the render model page `crates/agenticspec-render/tests/fixtures/collapsed-regions.json`,
   rendered the same way into `target/site-ux/collapsed-regions.html`.
 
+## The local browser steps count their work
+
+The wall time of a browser step on a shared host moves with the host's load: one change set took
+102 to 132 s on `check:site`, and `check:app` stopped at 120 s with 90 of 98 tests passed at load
+16 to 21 and passed on a rerun. The work a step does does not move. So the browser steps
+`check:site`, `check:app`, `check:studio` and `check:views` are bounded by their work locally and
+by their wall time on the forge.
+
+- Each runs its Playwright command through `scripts/work-count.sh <step> <baseline> -- <command>`.
+  On the forge (`GITHUB_ACTIONS=true`) the script runs the command as it is, and Playwright's
+  `globalTimeout` ends the run at 120 s. Locally `globalTimeout` is 0 and the script bounds the
+  run; each test is still ended at 60 s.
+- The script runs the command under `perf stat -e instructions:u`: the instructions retired in user
+  space by the command and every process it starts (the runner, the server, the browsers). The
+  tests record what their pages load: each suite's `test` is `counted(base)` of
+  `ui/app/e2e/network.ts`, which writes every resource once per address with its type and bytes,
+  and the requests of each page. Then `ui/app/e2e/work.ts` writes `target/work/<step>/work.json`
+  and holds the instructions and, per type of resource, the resources and their bytes against the
+  `work` key of the step's baseline: `ux/site/baseline.json`, `ux/baseline.json`,
+  `ux/work/studio.json`, `ux/work/views.json`. Its unit tests are `ui/app/e2e/work.test.ts`.
+- Tolerances: 5 % for instructions, 0 for the count of resources of a type, 0.5 % (at least
+  1024) for their bytes. A worse value fails the step. A better one fails it too until it is
+  taken into the baseline in the same change: run the step with `WORK_RATCHET=write`, which keeps
+  an entry whose value is within its tolerance. A baseline value worse than on `main` needs a
+  `decision` beside it.
+- The requests per page are written into `work.json` for reading and are not held: on the docs
+  site which page a lazy frame or a route's code is loaded under depends on how fast the test
+  moves on (two runs with the same totals moved 8 requests and 520 KB between architecture pages).
+  A `<link rel="prefetch">` is not counted, for the same reason.
+- A host without a counter of retired instructions (no `perf`, or a virtual machine that exposes
+  no hardware counters) holds the network only and prints `instructions not counted`. The build
+  node this repository's jobs run on has none, so there the steps hold the network ratchet and the
+  hang guard, and instructions are counted only where a counter exists (the owner's decision of
+  2026-11-30; no `slot --here` run to reach one).
+- A hang guard ends the command after `WORK_HANG_S` seconds of wall time (480 by default).
+- The script prints the wall time and the load average at the start and the end, for reading.
+
 ## Repository files
 
 | path | what |
@@ -439,6 +477,7 @@ Beside the crates, `ui/` holds:
 | `ui/operator/built/`, `ui/operator/built.sources.sha256` | the committed build of the app (`index.html`, `app.js`, `app.css`, fixed names), which the binary embeds, and the digest of its sources (the app without `e2e/`, `ui/kit/src`, `ui/views/src`, the generated panels, `ui/package.json`, `ui/package-lock.json`) and of the built files. Never edited: `task operator:build` (`scripts/operator-app.sh --write`) rebuilds both after a change of those sources; `task check:operator` compares the digest without node, `task slow:operator` builds afresh and compares bytes |
 | `scripts/operator-app.sh`, `scripts/check-operator.sh` | the digest check, `--write` and `--slow` of the operator app; `task check:operator`: the digest, the app's types, `agenticspec ui build` of the workstation into `target/operator/workstation` and its browser test over one static server and fixture adapter |
 | `scripts/check-app.sh` | `task check:app`: types of the app and of `app/e2e` (`app/e2e/tsconfig.json`), vitest, the build, and the Playwright gates and ratchet of `ux/` |
+| `scripts/work-count.sh`, `ui/app/e2e/network.ts`, `ui/app/e2e/work.ts`, `ux/work/` | the work counter of the local browser steps and the baselines of `check:studio` and `check:views` (§ "The local browser steps count their work") |
 | `scripts/check-ui-kit.sh`, `scripts/check-studio.sh` | `task check:ui-kit` and `task check:studio` (`ui/kit`, `ui/studio`, `crates/agenticstudio/e2e`); `SCREENS=1` writes screenshots into `target/screens` |
 | `studio/studio.ui.yaml` | the studio app as an `ess-ui/1` document over the `studio` model (`studio/components.yaml` serves it); its `unmapped` entries name what the document cannot say yet |
 | `ux/` | the ui-iteration-loop: adapter, scenarios, `baseline.json`, `round.sh`, rounds and findings |
@@ -516,6 +555,20 @@ in the pool).
   at `opt-level = 1` 22 to 29 s, and the test build after a one-line change of the simulator
   took 17 s as at 0. `opt-level = 2` cut the step to 18 to 20 s but that build to 37 s, more than
   it saved per change; `agenticspec-ui` optimized doubled its build and shortened no test.
+
+## Builds stay on the build node
+
+Every build and test of a session or a sub-agent runs through `slot` on the build node of this
+repository (`slot nodes route`); its target directory stays on the node. No `slot --here`,
+`slot --local` or `SLOT_SHIM_OFF=1` around a command that runs `cargo`, so no `target/debug`
+grows in a worktree on the workstation; an output the checkout needs comes back with
+`slot --fetch <path>`. The exception is a generator that writes into the checkout
+(`task docs:generate`, § site, and the regeneration after a merge), run with `slot --here`; the
+`target/debug` it leaves is deleted when it ends. An
+agent's scratch files go in its session scratch directory, not under `target/`. A worktree whose
+`target/` holds `debug/` when its agent ends has that `target/` deleted. Every sub-agent brief
+names this rule. Added on the owner's order of 2026-11-30, after two private target directories of
+1.2 GB and 0.9 GB in one night.
 
 ## Commits
 
