@@ -631,6 +631,8 @@ fn settings(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec
         }
         out.extend(question_default(name, b, p));
         out.extend(question_kind(architecture, name, b, p));
+        out.extend(runtime_process(architecture, name, b, p));
+        out.extend(process_step_kinds(name, b, p));
     }
     out
 }
@@ -687,6 +689,53 @@ fn question_default(name: &str, block: &str, p: &Value) -> Option<Refusal> {
         setting: lacks.to_string(),
         value: "missing".to_string(),
         expected: format!("{ty}, which the block requires beside `{beside}`"),
+    })
+}
+
+/// A runtime's `process` names a process part: the part whose program its runs follow (R155).
+fn runtime_process(architecture: &Value, name: &str, block_: &str, p: &Value) -> Option<Refusal> {
+    if block_ != "runtime" {
+        return None;
+    }
+    let v = value(&p["process"]);
+    let to = s(v)?;
+    let b = block(architecture, to);
+    (b != Some("process")).then(|| Refusal::SettingInvalid {
+        part: name.to_string(),
+        setting: "process".to_string(),
+        value: v.to_string(),
+        expected: match b {
+            Some(b) => format!("the name of a process part; `{to}` is a part of block {b}"),
+            None => format!("the name of a process part; `{to}` is no part"),
+        },
+    })
+}
+
+/// A process's `agent_steps` and `person_steps` together are at most its `steps` (default 1):
+/// the steps neither names are its program steps (R155).
+fn process_step_kinds(name: &str, block_: &str, p: &Value) -> Option<Refusal> {
+    if block_ != "process" {
+        return None;
+    }
+    let n = |key: &str| num(value(&p[key]));
+    let (agent, person) = (n("agent_steps"), n("person_steps"));
+    if agent.is_none() && person.is_none() {
+        return None;
+    }
+    let steps = n("steps").unwrap_or(1.0);
+    let named = agent.unwrap_or(0.0) + person.unwrap_or(0.0);
+    (named > steps).then(|| Refusal::SettingInvalid {
+        part: name.to_string(),
+        setting: if person.is_some() {
+            "person_steps"
+        } else {
+            "agent_steps"
+        }
+        .to_string(),
+        value: named.to_string(),
+        expected: format!(
+            "agent_steps and person_steps of at most `steps` ({steps}) together; they name {named}"
+        ),
     })
 }
 
@@ -1107,6 +1156,12 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
             }
             Some("schedule") if !num(value(&p["every"])).is_some_and(|e| e > 0.0) => {
                 out.push(Refusal::InvalidSchedule { part: name.clone() });
+            }
+            // A runtime reaches the process its runs follow.
+            Some("runtime") => {
+                if let Some(n) = s(value(&p["process"])) {
+                    referenced.insert(n);
+                }
             }
             _ => {}
         }

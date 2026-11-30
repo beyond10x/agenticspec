@@ -1,7 +1,7 @@
 b746b255acb9f20351790b6302dcb1ccb1e299582ef6af0631c8bf51db36c59f  experiments/scheduled-loops-tuning.yaml
 2af94059ae00c1db726e3b40ce42186064d1120bda2b4e26694d29dc14ba76f4  architectures/scheduled-loops.yaml
 f8f5d0007605f7d4b4da01c9996165d3a93e7e3e81ca23168412fc508bf83335  fields/coding/profiles/coding.yaml
-75886354c9d966625a2fb04aae7b08a2c60c700ffeee12aac511f293a2383483  crates/agenticspec-sim/src/check.rs
+062a44366b335514e7170919be0d31761434539db905d9b96297cdd73c406ee1  crates/agenticspec-sim/src/check.rs
 3e4c17a3a5ef932d9f716109790bd2d84f2bd8897dcb129874e23f3e9bba2ce0  crates/agenticspec-sim/src/corpus.rs
 150f8187ceed7d15b194b4e7b3104890114c6c36b6067a3c9f0e22162d9d9926  crates/agenticspec-sim/src/doc.rs
 ef91285895b71d66355013db6cdfa86babc123751bd22a375f61d7377098cd11  crates/agenticspec-sim/src/events.rs
@@ -19,9 +19,9 @@ edc1ce8ce5e3c7ccd2fd19b3930c5c93fe4ba5af1d2a2267666922e10d25c71d  crates/agentic
 4e9bba4e68f01d4b6b8c2d30347ffb65267e46a7cb7bc128fa259912f763800e  crates/agenticspec-sim/src/sim/record.rs
 27bf323d8f1e2122674bb2d9ac08a9a0dbb07e237b159e8a4c286ca9616d1f23  crates/agenticspec-sim/src/sim/script.rs
 9814176bd6287539801a24ec277e939ccc981005af4e0720e372fed5ea721c7a  crates/agenticspec-sim/src/sim/swarm.rs
-6df1cf31927743cabc8d55f4d792e6701c15826d2acf79d50bdc69cbc347be68  crates/agenticspec-sim/src/sim.rs
+e992158d1ef823742f3202b74e22885e5e365f4807d0b574e898395649b5bd44  crates/agenticspec-sim/src/sim.rs
 7a57ecae2ce7cec45aa4c3a6269cf23fbc21a8152cd35af2220e64b43be6d264  crates/agenticspec-sim/src/whole.rs
 90f5e185607b5aa51832f33fa9067c0626dab27c17eb84b09324949b296b68c0  blocks/9-composition/architecture.yaml (PartKind, Carries)
-24f0f89b999d14d55b079c34e0cda17bf4aafe83e8387923b1a5f9371878a04a  blocks/settings.yaml (names and types)
+d9d1edd5bcfb2c3b02c57000d64cd650a88c9277f8b17ca2e5ab6b75dd739353  blocks/settings.yaml (names and types)
 8f92b89d4fb02010bfa05053b470b095867e9bf85a02c6a6417a31d4e32e9b07  Cargo.lock (rayon 1.12.0, serde_json 1.0.154, serde_yaml_ng 0.10.0)
 5e7517b95a2b4e810124f84091dd4a6e3f2192523fcac7b6d52abc7fc6aff91d  rust-toolchain.toml

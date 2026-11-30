@@ -120,6 +120,7 @@ blocks:
       - {name: per_month_usd, type: number, unit: USD, min: 0, summary: "The spend cap of the runtime's runs per calendar month; without it, no cap."}
       - {name: per_run_usd, type: number, unit: USD, min: 0, summary: "The spend cap of one run the runtime executes: a run that has spent it makes no further model call and ends; without it, no cap."}
       - {name: route, type: enum, values: [stop, ask, notify], default: stop, summary: "What happens at a spend cap: further spending stops (stop), a question goes to the principal the runtime acts for (ask), or spending goes on and a notification is sent (notify)."}
+      - {name: process, type: part, summary: "The process part whose program the runtime's runs follow: a run takes the process's `steps`, of the kinds its `agent_steps` and `person_steps` name, with the process's `role` when it names one, else the runtime's."}
 
   - kind: pool
     domain: agentic.resource
@@ -192,6 +193,8 @@ blocks:
     domain: agentic.process
     settings:
       - {name: steps, type: integer, unit: steps, min: 1, default: 1, summary: "The steps of the process's program; a run executes each once."}
+      - {name: agent_steps, type: integer, unit: steps, min: 0, summary: "How many of the `steps` are agent steps, each a turn of the role with a model call when the running part reaches a model. Named with `person_steps` or alone; the steps neither names are program steps, each lasting the role's turn_seconds with no model call. Without both, every step is a turn of the role. With both, at most `steps` together."}
+      - {name: person_steps, type: integer, unit: steps, min: 0, summary: "How many of the `steps` are person steps, each a question to the part the running part's `question` link reaches, answered with that part's delay; a running part without a question link is refused. Without `agent_steps`, the other steps are program steps."}
       - {name: role, type: string, summary: "The role of the behaviour profile whose turn_seconds a step of a run takes."}
       - {name: model_share, type: shares, summary: "The share of the process's model calls each model part it reaches gets; without it, equal shares."}
 
