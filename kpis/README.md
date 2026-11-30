@@ -13,6 +13,15 @@ use a word a field lists in `fields/<field>/words.txt` (`task check:neutral`).
 `agenticspec sim score` emits that are load or flow counts and no KPI: a search does not optimise
 them and reads no direction for them. An id is in the catalogue or in `counts.yaml`, never in both.
 
+`additive: true` (optional, after `unit`) marks a KPI whose value for a set of parts is the sum of
+its values per part: a count of events or a sum of money, tokens or seconds (`cost_usd`,
+`tasks_done`). A share, a ratio, points, a percentile or a median is not additive, and neither is a
+KPI of the architecture as a whole, which has no value per part. Every entry of `counts.yaml` is
+additive. A requirement whose `part` is a nested architecture reads the sum over its parts and
+takes an additive KPI only. The simulator books `cost_usd` and `rate_limited_seconds` of a call on
+the agent that made it and again on the model or gateway that served it; that sum leaves out the
+model and gateway parts for those two, so each call counts once.
+
 ```yaml
 format: agenticspec-kpis/1
 kpis:

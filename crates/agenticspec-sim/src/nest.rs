@@ -623,6 +623,29 @@ fn merge(doc: &Value) -> Value {
     out
 }
 
+/// The flattened parts of the nested architecture at `module` (`work`, or `work.inner` for one
+/// nested in it) of a document [`flatten`] wrote: every part named `<module>.<…>`, those of the
+/// architectures nested in it included, by name. `None` when `module` is no entry of the
+/// document's `nested`: a part of another block, or no part. A requirement on a module reads the
+/// sum over these parts (`requirements::value_in`).
+pub fn module_parts(flat: &Value, module: &str) -> Option<Vec<String>> {
+    flat["nested"]
+        .as_array()?
+        .iter()
+        .find(|e| e["part"] == module)?;
+    let prefix = format!("{module}.");
+    let mut parts: Vec<String> = flat["parts"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .map(|(n, _)| n)
+        .filter(|n| n.starts_with(&prefix))
+        .cloned()
+        .collect();
+    parts.sort();
+    Some(parts)
+}
+
 /// The nested architectures of a document [`load`] resolved, outermost first: part, name,
 /// reference, digest and the counts of its own parts and links.
 pub fn listed(doc: &Value) -> Vec<Value> {

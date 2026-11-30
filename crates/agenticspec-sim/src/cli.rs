@@ -786,7 +786,7 @@ pub fn contract(o: &ContractOptions, log: &mut dyn Write) -> Result<Value, Refus
 /// The port catalogue of the blocks this binary was built with.
 const BUILT_IN_PORTS: &str = include_str!("../../../blocks/ports.json");
 /// The KPI catalogue this binary was built with.
-const BUILT_IN_KPIS: &str = include_str!("../../../kpis/catalogue.yaml");
+const BUILT_IN_KPIS: &str = crate::requirements::CATALOGUE;
 
 /// The contract text of the architecture at `architecture` (what `sim contract` prints), derived
 /// from the port and KPI catalogues built into this binary, so it reads no file but the

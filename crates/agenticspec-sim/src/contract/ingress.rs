@@ -158,6 +158,9 @@ pub struct Kpi {
     pub unit: String,
     /// Its `summary`, the help of its metric.
     pub summary: String,
+    /// `additive: true`: its value for a set of parts is the sum of its values per part (a count
+    /// or a sum), so a requirement on a nested architecture reads it.
+    pub additive: bool,
 }
 
 /// The KPI catalogue (`kpis/catalogue.yaml`, `agenticspec-kpis/1`) by id.
@@ -172,6 +175,15 @@ impl Kpis {
         let mut out = BTreeMap::new();
         for k in doc["kpis"].as_array().ok_or("no `kpis`")? {
             let id = k["id"].as_str().ok_or("a KPI without `id`")?;
+            let additive = match &k["additive"] {
+                Value::Null => false,
+                Value::Bool(b) => *b,
+                other => {
+                    return Err(format!(
+                        "KPI `{id}`: `additive` {other} is not true or false"
+                    ));
+                }
+            };
             out.insert(
                 id.to_owned(),
                 Kpi {
@@ -179,6 +191,7 @@ impl Kpis {
                     status: k["status"].as_str().unwrap_or_default().to_owned(),
                     unit: k["unit"].as_str().unwrap_or_default().to_owned(),
                     summary: k["summary"].as_str().unwrap_or_default().to_owned(),
+                    additive,
                 },
             );
         }
