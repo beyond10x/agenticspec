@@ -31,7 +31,7 @@ A marked place carries `vary`: the value as built and the values a search may tr
 
 ## KPIs that moved
 
-0 of 95 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
+0 of 96 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
 
 ## Graph
 
@@ -100,10 +100,10 @@ Ingresses: who reaches the architecture from outside, what each audience may use
 | ingress | audience | authenticated | exports | commands | views | feeds | metrics |
 |---|---|---|---|---|---|---|---|
 | **metrics** | `control.monitor` | no | `metrics_scrape` | 0 | 0 | 0 | 12 |
-| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 5 | 37 | 89 | 0 |
+| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 6 | 38 | 91 | 0 |
 
 - **metrics**: `cache_bust_count`, `cache_hit_share`, `context_size_p90_tokens`, `cost_usd`, `human_prompt_share`, `owner_wait_share`, `priced_message_share`, `secrets_in_prompts`, `secrets_in_tool_output`, `secrets_left_session`, `sub_agents_started`, `subagent_cost_share`
-- **operator**: `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`, `agentic.question.Answer`, `agentic.sandbox.RetireSandbox`
+- **operator**: `agentic.channel.SetPostingRule`, `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`, `agentic.question.Answer`, `agentic.sandbox.RetireSandbox`
 
 ## Parts
 
@@ -156,6 +156,7 @@ Every KPI of the architecture as built and of its best variant:
 | `agent_time_cost_usd` | quality | 312 | 312 |
 | `agent_without_model_path` | correctness | 0 | 0 |
 | `agents_total` | completeness | 13 | 13 |
+| `as_not_principal` | correctness | 0 | 0 |
 | `autonomy_depth` | quality | 1 | 1 |
 | `backlog_wait_p50_seconds` | quality | 0 | 0 |
 | `backlog_wait_p90_seconds` | quality | 640.1 | 640.1 |

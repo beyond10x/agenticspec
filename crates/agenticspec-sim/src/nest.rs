@@ -454,7 +454,7 @@ const TRIGGER_KEYS: [&str; 3] = ["schedule", "channel", "source"];
 fn names_written(doc: &Value) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for l in doc["links"].as_array().into_iter().flatten() {
-        for key in ["from", "to", "over"] {
+        for key in ["from", "to", "over", "as"] {
             out.extend(l[key].as_str().map(str::to_string));
         }
     }
@@ -549,7 +549,7 @@ fn prefix_part(prefix: &str, p: &Value) -> Value {
 fn prefix_link(prefix: &str, l: &Value) -> Value {
     let mut l = l.clone();
     if let Some(o) = l.as_object_mut() {
-        for key in ["from", "to", "over"] {
+        for key in ["from", "to", "over", "as"] {
             if let Some(v) = o.get(key) {
                 let v = prefix_names(prefix, v);
                 o.insert(key.into(), v);

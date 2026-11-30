@@ -41,6 +41,7 @@ components:
         - agentic.channel.PostMessage
         - agentic.channel.PublishEvent
         - agentic.channel.SendMessage
+        - agentic.channel.SetPostingRule
         - agentic.channel.Subscribe
         - agentic.delegation.RevokeDelegation
         - agentic.deployment.InstallRevision

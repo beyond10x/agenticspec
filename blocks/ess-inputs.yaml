@@ -50,6 +50,7 @@ scenarios:
   - scenarios/architecture/border-before-principal.yaml
   - scenarios/architecture/trigger-to-runtime.yaml
   - scenarios/architecture/implied-audience-ingress.yaml
+  - scenarios/architecture/link-as-not-principal.yaml
   - scenarios/principal/deployer-registers-and-retires.yaml
   - scenarios/model/route-model-not-served.yaml
   - scenarios/model/route-auth-and-billing.yaml
@@ -57,6 +58,9 @@ scenarios:
   - scenarios/runtime/instance-runs-and-exits.yaml
   - scenarios/runtime/instance-fails-and-stops.yaml
   - scenarios/channel/queue-post-taken-once.yaml
+  - scenarios/channel/external-post-needs-pick.yaml
+  - scenarios/channel/unknown-audience.yaml
+  - scenarios/channel/post-in-owners-name.yaml
   - scenarios/channel/close-channel-refusals.yaml
   - scenarios/delegation/onward-refusal-order.yaml
   - scenarios/delegation/grant-to-itself.yaml

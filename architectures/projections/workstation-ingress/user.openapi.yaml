@@ -438,6 +438,8 @@ components:
           $ref: '#/components/schemas/agentic.channel.PartyId'
         party_b_kind:
           $ref: '#/components/schemas/agentic.channel.PartyKind'
+        posting_rule:
+          $ref: '#/components/schemas/agentic.channel.PostingRule'
         retention_seconds:
           type: integer
         state:
@@ -781,6 +783,75 @@ components:
       type: string
       x-ess-kind: enum
       x-ess-name: agentic.channel.Post.State
+    agentic.channel.PostPick.State:
+      enum:
+      - Recorded
+      title: State
+      type: string
+      x-ess-kind: enum
+      x-ess-name: agentic.channel.PostPick.State
+    agentic.channel.PostPicks.Response:
+      additionalProperties: false
+      description: The rows of `agentic.channel.PostPicks`.
+      properties:
+        rows:
+          description: Every row the projection holds, in the order it holds them.
+          items:
+            $ref: '#/components/schemas/agentic.channel.PostPicks.Row'
+          type: array
+      required:
+      - rows
+      type: object
+    agentic.channel.PostPicks.Row:
+      additionalProperties: false
+      properties:
+        channel_id:
+          $ref: '#/components/schemas/agentic.shared.ChannelId'
+        content:
+          $ref: '#/components/schemas/agentic.shared.Content'
+        picked_at:
+          format: date-time
+          type: string
+        picked_by:
+          $ref: '#/components/schemas/agentic.shared.PrincipalId'
+        post_pick_id:
+          $ref: '#/components/schemas/agentic.shared.PostPickId'
+        state:
+          $ref: '#/components/schemas/agentic.channel.PostPick.State'
+      required:
+      - post_pick_id
+      - channel_id
+      - content
+      - picked_by
+      - picked_at
+      - state
+      title: Post picks row
+      type: object
+      x-ess-kind: view-row
+      x-ess-name: agentic.channel.PostPicks
+    agentic.channel.PostingRule:
+      additionalProperties: false
+      description: 'What a shared channel takes before a post: posts only in one principal''s name, a pick of the exact text by one picker, and no post while nobody knows who reads the channel.'
+      properties:
+        only_for:
+          $ref: '#/components/schemas/agentic.shared.PrincipalId'
+          description: The principal in whose name every post is made; absent, a post is made in any name.
+        picker:
+          $ref: '#/components/schemas/agentic.shared.PrincipalId'
+          description: The principal whose pick a post needs; named whenever a pick is required.
+        refuse_unknown_audience:
+          description: A post is refused while the channel's audience is absent or Unknown.
+          type: boolean
+        requires_pick:
+          description: A post names a pick of its exact text on this channel by the picker.
+          type: boolean
+      required:
+      - requires_pick
+      - refuse_unknown_audience
+      title: PostingRule
+      type: object
+      x-ess-kind: struct
+      x-ess-name: agentic.channel.PostingRule
     agentic.channel.Posts.Response:
       additionalProperties: false
       description: The rows of `agentic.channel.Posts`.
@@ -810,6 +881,8 @@ components:
           $ref: '#/components/schemas/agentic.channel.PartyId'
         in_reply_to:
           $ref: '#/components/schemas/agentic.shared.PostId'
+        pick_id:
+          $ref: '#/components/schemas/agentic.shared.PostPickId'
         post_id:
           $ref: '#/components/schemas/agentic.shared.PostId'
         posted_at:
@@ -2586,6 +2659,13 @@ components:
       type: string
       x-ess-kind: newtype
       x-ess-name: agentic.shared.PostId
+    agentic.shared.PostPickId:
+      format: uuid
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      title: PostPickId
+      type: string
+      x-ess-kind: newtype
+      x-ess-name: agentic.shared.PostPickId
     agentic.shared.PrincipalId:
       format: uuid
       pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
@@ -2719,7 +2799,7 @@ info:
     authenticated: true
     ingress: user
   x-ess-provenance:
-    contract_digest: slice-sha256/2:9b5bc809b465b33da0ad824ab9b38f1f3e49376218bacc3915b2c1e99015c6b3
+    contract_digest: slice-sha256/2:c7728721e94392bca39fa9435ffc57f45ec56801a8d2f678298f8bebe617d350
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -3053,6 +3133,20 @@ paths:
       tags:
       - channel
       x-ess-consistency: read_your_writes
+  /channel/views/post-picks:
+    get:
+      operationId: agentic.channel.PostPicks
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentic.channel.PostPicks.Response'
+          description: 'Every row of `agentic.channel.PostPicks`, a projection of `agentic.channel.PostPick`. Contains every instance. Read-your-writes: a caller that has just issued a command sees its effect here.'
+      summary: Post picks
+      tags:
+      - channel
+      x-ess-consistency: read_your_writes
   /channel/views/posts:
     get:
       operationId: agentic.channel.Posts
@@ -3378,7 +3472,7 @@ paths:
 tags:
 - description: 'The definition of an agent. An agent is a principal of kind Agent with a name. Its behaviour is fixed by an immutable revision: a role, instructions held as content, a model or route for each use, the tools it may call, the knowledge it is given and its budget limits. A change is a new revision, never an edit. A revision is published, may be retired, and a retired revision is refused wherever it would be used.'
   name: agent
-- description: 'How parties exchange messages. A direct channel joins exactly two parties, each a principal or a harness session, and carries messages from one to the other. A shared channel (a topic, a queue or a board) has the parties that subscribe to it, and carries posts. A channel says how it delivers: in order or not, and whether it may lose a message. Only a party sends, only while the channel is open, and every message and post says whether it requests an action or informs, how its sender claims to be proven, and the delegation it is sent under when it is sent for another party; a delegation counts only when it is active and the caller names its own principal as the delegate. A verifier records that it checked the proof a message or post claims. A session records the turn it read a message in only with a turn of its own. A subscription may relay a principal''s posts into a session, carries a heartbeat and may state how long after it its party counts as online. A control act joins a control post a party clicked to the task, run or decision the click produced, or says it asked a question. An event channel, a topic or a queue, is a named bus: the runtime publishes the events of the blocks on it by their identity in its log, no party sends, and each subscription keeps a cursor; a resume from a cursor older than the channel''s retention is refused, never skipped. The message sequences over a channel are protocols of their own; this block is the contract they run on.'
+- description: 'How parties exchange messages. A direct channel joins exactly two parties, each a principal or a harness session, and carries messages from one to the other. A shared channel (a topic, a queue or a board) has the parties that subscribe to it, and carries posts. A channel says how it delivers: in order or not, and whether it may lose a message. Only a party sends, only while the channel is open, and every message and post says whether it requests an action or informs, how its sender claims to be proven, and the delegation it is sent under when it is sent for another party; a delegation counts only when it is active and the caller names its own principal as the delegate. A verifier records that it checked the proof a message or post claims. A session records the turn it read a message in only with a turn of its own. A subscription may relay a principal''s posts into a session, carries a heartbeat and may state how long after it its party counts as online. The channel policy sets a shared channel''s posting rule: posts only in one principal''s name, a pick of the exact text by one picker, or no post while its audience is unknown; a pick holds only while the rule names its picker. A control act joins a control post a party clicked to the task, run or decision the click produced, or says it asked a question. An event channel, a topic or a queue, is a named bus: the runtime publishes the events of the blocks on it by their identity in its log, no party sends, and each subscription keeps a cursor; a resume from a cursor older than the channel''s retention is refused, never skipped. The message sequences over a channel are protocols of their own; this block is the contract they run on.'
   name: channel
 - description: 'The loop that turns a model into an agent: it sends the context to a model, takes the answer, runs tools, compacts the context when it grows, and stops. A harness is of one kind: a vendor''s loop run as it ships, a loop driven from outside, or a loop native to this system. A harness session is one agent revision running in a harness for a principal. A sub-agent is a session whose parent is another session, so sessions form a tree with a depth that the harness bounds. Every model call of a session is a turn, with the inference it made and its usage. Every call of a tool by a session is a tool call: requested, decided by the authority (allowed or denied, with who decided), and then completed, failed, or recorded as could not read when its result could not be read; a call of a withdrawn tool, of a tool the agent revision does not list, or for a retired agent revision, is refused, and a call that was not allowed cannot complete. A session opens in a permission mode a field of work or a binding registered; the core names no mode. A mode may name the decider of every call, such as a classifier. A session may open under a named model policy, which ranks routes and names a ceiling: a route above it is refused. The policy may name the route its sessions'' sub-agents take. No two open sessions share a name. A session that restarts an ended one names it, and the chain of restarts is its lineage.'
   name: harness

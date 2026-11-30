@@ -157,6 +157,10 @@
         "kind": "Completeness",
         "value": 10.0
       },
+      "as_not_principal": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
       "autonomy_depth": {
         "kind": "Quality",
         "value": 1.0
@@ -782,6 +786,10 @@
       "agents_total": {
         "kind": "Completeness",
         "value": 16.0
+      },
+      "as_not_principal": {
+        "kind": "Correctness",
+        "value": 0.0
       },
       "autonomy_depth": {
         "kind": "Quality",
@@ -11886,6 +11894,10 @@
           "kind": "Completeness",
           "value": 6.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -12276,6 +12288,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 6.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -12668,6 +12684,10 @@
           "kind": "Completeness",
           "value": 6.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -13058,6 +13078,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 8.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -13450,6 +13474,10 @@
           "kind": "Completeness",
           "value": 8.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -13840,6 +13868,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 8.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -14232,6 +14264,10 @@
           "kind": "Completeness",
           "value": 10.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -14622,6 +14658,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 10.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -15014,6 +15054,10 @@
           "kind": "Completeness",
           "value": 10.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -15404,6 +15448,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 12.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -15796,6 +15844,10 @@
           "kind": "Completeness",
           "value": 12.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -16186,6 +16238,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 12.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -16578,6 +16634,10 @@
           "kind": "Completeness",
           "value": 14.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -16968,6 +17028,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 14.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -17360,6 +17424,10 @@
           "kind": "Completeness",
           "value": 14.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -17750,6 +17818,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 16.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -18142,6 +18214,10 @@
           "kind": "Completeness",
           "value": 16.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -18532,6 +18608,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 16.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -18924,6 +19004,10 @@
           "kind": "Completeness",
           "value": 18.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -19314,6 +19398,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 18.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -19706,6 +19794,10 @@
           "kind": "Completeness",
           "value": 18.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -20096,6 +20188,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 20.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -20488,6 +20584,10 @@
           "kind": "Completeness",
           "value": 20.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -20878,6 +20978,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 20.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",
@@ -21270,6 +21374,10 @@
           "kind": "Completeness",
           "value": 22.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -21661,6 +21769,10 @@
           "kind": "Completeness",
           "value": 22.0
         },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "autonomy_depth": {
           "kind": "Quality",
           "value": 1.0
@@ -22051,6 +22163,10 @@
         "agents_total": {
           "kind": "Completeness",
           "value": 22.0
+        },
+        "as_not_principal": {
+          "kind": "Correctness",
+          "value": 0.0
         },
         "autonomy_depth": {
           "kind": "Quality",

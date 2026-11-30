@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: handoff
-ports_digest: be9d0ff24efa716c463c6630e0c187b31b5ba2e5c6a2a44ff00dd44393b23a84
+ports_digest: ad1263f64738e567a330158d8c95cc5955347f24de5b4254a038ce207333ee57
 ports:
   - port: harness.session
     part: a

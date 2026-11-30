@@ -75,8 +75,10 @@ channels:
         - agentic.channel.MessageLost
         - agentic.channel.MessageRead
         - agentic.channel.MessageSent
+        - agentic.channel.PostPicked
         - agentic.channel.PostTaken
         - agentic.channel.Posted
+        - agentic.channel.PostingRuleSet
         - agentic.channel.ProofChecked
         - agentic.channel.SharedChannelOpened
         - agentic.channel.Subscribed
@@ -1486,6 +1488,7 @@ widgets:
           on:
             - agentic.channel.ChannelClosed
             - agentic.channel.ChannelOpened
+            - agentic.channel.PostingRuleSet
             - agentic.channel.SharedChannelOpened
           effect: refetch
           coalesce: 1s
@@ -1504,6 +1507,7 @@ widgets:
           - delegation_id
           - {field: audience, as: badge}
           - {field: retention_seconds, as: number}
+          - {field: posting_rule, as: json}
           - {field: state, as: badge}
   agentic.channel.ControlActs:
     summary: "Rows of the view agentic.channel.ControlActs over ControlAct, keyed by control_act_id."
@@ -1607,6 +1611,32 @@ widgets:
           - sent_by_call
           - received_in_turn
           - {field: state, as: badge}
+  agentic.channel.PostPicks:
+    summary: "Rows of the view agentic.channel.PostPicks over PostPick, keyed by post_pick_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.channel.PostPicks, key: post_pick_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.channel.PostPicked
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - post_pick_id
+          - channel_id
+          - {field: content, as: json}
+          - picked_by
+          - {field: picked_at, as: timestamp}
+          - {field: state, as: badge}
   agentic.channel.Posts:
     summary: "Rows of the view agentic.channel.Posts over Post, keyed by post_id."
     params:
@@ -1640,6 +1670,7 @@ widgets:
           - {field: taken_at, as: timestamp}
           - delegation_id
           - {field: proof, as: badge}
+          - pick_id
           - {field: state, as: badge}
   agentic.channel.ProofChecks:
     summary: "Rows of the view agentic.channel.ProofChecks over ProofCheck, keyed by proof_check_id."
@@ -2440,7 +2471,7 @@ pages:
         grid: [[area_instances], [area_channel]]
         place:
           area_instances: [channel_channels]
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_control_acts, channel_event_posts, channel_messages, channel_post_picks, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
     sections:
       - name: channel_channels
         title: Channels
@@ -2469,6 +2500,10 @@ pages:
       - name: channel_messages
         title: Messages
         component: agentic.channel.Messages
+        args: {architecture: "'large-37'", part: "'alerts'", channel: level}
+      - name: channel_post_picks
+        title: Post picks
+        component: agentic.channel.PostPicks
         args: {architecture: "'large-37'", part: "'alerts'", channel: level}
       - name: channel_posts
         title: Posts
@@ -2518,7 +2553,7 @@ pages:
           area_gateway: {sections: [gateway_calls, gateway_gateways, gateway_upstreams], frame: shared, title: Gateway, collapsed: true}
           area_store: {sections: [store_artifacts, store_present_records, store_queries, store_reads, store_records, store_stores], frame: shared, title: Store, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_post_picks, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
     sections:
       - name: agent_agents
         title: Agents
@@ -2620,6 +2655,10 @@ pages:
         title: Messages
         component: agentic.channel.Messages
         args: {architecture: "'large-37'", part: "'architect'", channel: level}
+      - name: channel_post_picks
+        title: Post picks
+        component: agentic.channel.PostPicks
+        args: {architecture: "'large-37'", part: "'architect'", channel: level}
       - name: channel_posts
         title: Posts
         component: agentic.channel.Posts
@@ -2676,7 +2715,7 @@ pages:
         grid: [[area_instances], [area_channel], [area_resource]]
         place:
           area_instances: [channel_channels]
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_control_acts, channel_event_posts, channel_messages, channel_post_picks, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_resource: {sections: [resource_claims, resource_pools, resource_queue], frame: shared, title: Resource, collapsed: true}
     sections:
       - name: channel_channels
@@ -2706,6 +2745,10 @@ pages:
       - name: channel_messages
         title: Messages
         component: agentic.channel.Messages
+        args: {architecture: "'large-37'", part: "'board'", channel: level}
+      - name: channel_post_picks
+        title: Post picks
+        component: agentic.channel.PostPicks
         args: {architecture: "'large-37'", part: "'board'", channel: level}
       - name: channel_posts
         title: Posts
@@ -3526,7 +3569,7 @@ pages:
           area_per: {sections: [per_repo_workspace_workspaces], frame: shared, title: "One per operator: repo"}
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_post_picks, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
           area_workspace: {sections: [workspace_leases, workspace_proposals, workspace_workspaces], frame: shared, title: Workspace, collapsed: true}
     sections:
@@ -3597,6 +3640,10 @@ pages:
       - name: channel_messages
         title: Messages
         component: agentic.channel.Messages
+        args: {architecture: "'large-37'", part: "'operator'", channel: level}
+      - name: channel_post_picks
+        title: Post picks
+        component: agentic.channel.PostPicks
         args: {architecture: "'large-37'", part: "'operator'", channel: level}
       - name: channel_posts
         title: Posts
@@ -3685,7 +3732,7 @@ pages:
           area_instances: [agent_agents]
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_post_picks, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
     sections:
       - name: agent_agents
         title: Agents
@@ -3750,6 +3797,10 @@ pages:
       - name: channel_messages
         title: Messages
         component: agentic.channel.Messages
+        args: {architecture: "'large-37'", part: "'planner'", channel: level}
+      - name: channel_post_picks
+        title: Post picks
+        component: agentic.channel.PostPicks
         args: {architecture: "'large-37'", part: "'planner'", channel: level}
       - name: channel_posts
         title: Posts
@@ -4142,7 +4193,7 @@ pages:
           area_store: {sections: [store_artifacts, store_present_records, store_queries, store_reads, store_records, store_stores], frame: shared, title: Store, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_model_policies, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_authority: {sections: [authority_budgets, authority_decisions, authority_grants, authority_open_approvals, authority_reservations], frame: shared, title: Authority, collapsed: true}
-          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
+          area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_control_acts, channel_event_posts, channel_messages, channel_post_picks, channel_posts, channel_proof_checks, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
           area_resource: {sections: [resource_claims, resource_pools, resource_queue], frame: shared, title: Resource, collapsed: true}
     sections:
       - name: agent_agents
@@ -4264,6 +4315,10 @@ pages:
       - name: channel_messages
         title: Messages
         component: agentic.channel.Messages
+        args: {architecture: "'large-37'", part: "'testers'", channel: level}
+      - name: channel_post_picks
+        title: Post picks
+        component: agentic.channel.PostPicks
         args: {architecture: "'large-37'", part: "'testers'", channel: level}
       - name: channel_posts
         title: Posts

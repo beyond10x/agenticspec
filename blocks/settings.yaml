@@ -98,6 +98,7 @@ blocks:
       - {name: kind, type: enum, enum: agentic.channel.ChannelKind, narrows: all, summary: "What the channel carries."}
       - {name: distribution, type: enum, enum: agentic.channel.Distribution, default: direct, narrows: all, summary: "Who receives a message; on a topic, queue or board a trigger can listen."}
       - {name: delivery_delay, type: duration, min: 0, default: 0s, summary: "On an event channel: the time from an event a part emits onto it to its delivery to each on_event trigger whose source is the channel."}
+      - {name: audience, type: enum, enum: agentic.channel.Audience, summary: "Who reads what is sent on the channel: only parties of the owner's organization (internal), readers outside it (external), one person alone (private), or not known (unknown)."}
 
   - kind: workspace
     domain: agentic.workspace

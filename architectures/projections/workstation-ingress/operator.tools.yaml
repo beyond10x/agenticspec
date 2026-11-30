@@ -6,7 +6,7 @@ format: agenticspec-tools/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:fdc4b6e252cdb3a762f6d621835e61303bc3a2222f417d8012e2a42fa3f78146
+  source_digest: sha256:37f49f8966fec73dae9238a9a968770f01b912e32ba53c939506dd7ffaf1c9ff
 ingress:
   architecture: workstation-ingress
   audience: admin
@@ -214,6 +214,15 @@ tools:
   - name: messages
     description: Messages
     operation: agentic.channel.Messages
+    annotations:
+      readOnlyHint: true
+    inputSchema:
+      additionalProperties: false
+      properties: {}
+      type: object
+  - name: post-picks
+    description: Post picks
+    operation: agentic.channel.PostPicks
     annotations:
       readOnlyHint: true
     inputSchema:

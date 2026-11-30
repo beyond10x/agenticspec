@@ -202,6 +202,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_post_picks",
+                  "part": "chat",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_posts",
                   "part": "chat",
                   "row_actions": [],
@@ -637,6 +647,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_post_picks",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_posts",
                   "part": "operator",
                   "row_actions": [],
@@ -803,6 +823,16 @@
                   "row_actions": [],
                   "title": "Messages",
                   "widget": "agentic.channel.Messages"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_post_picks",
+                  "part": "owner",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
                 },
                 {
                   "args": {

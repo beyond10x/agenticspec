@@ -120,7 +120,7 @@ architecture:
   sha256: sha256:9f48c790a19597559396e9cb96d13e753d6d7b427c48eaf6bd9a91cd49fdfe99
 nested: {}
 contract:
-  digest: sha256:da1ea4dcf28d86120d066aa70b01c70448f0beed76380401b7c76df074cc80c3
+  digest: sha256:68e8297017ded42af4d9f0c2b616d7715b727cacdb123c9439f71cb80783b7e9
   document:
     architecture: workstation
     border:
@@ -167,6 +167,8 @@ contract:
       name: operator
       operations:
       - kind: command
+        name: agentic.channel.SetPostingRule
+      - kind: command
         name: agentic.gateway.DetachUpstream
       - kind: command
         name: agentic.gateway.DrainGateway
@@ -196,6 +198,8 @@ contract:
         name: agentic.channel.EventPosts
       - kind: view
         name: agentic.channel.Messages
+      - kind: view
+        name: agentic.channel.PostPicks
       - kind: view
         name: agentic.channel.Posts
       - kind: view
@@ -285,9 +289,13 @@ contract:
       - kind: feed
         name: agentic.channel.MessageSent
       - kind: feed
+        name: agentic.channel.PostPicked
+      - kind: feed
         name: agentic.channel.PostTaken
       - kind: feed
         name: agentic.channel.Posted
+      - kind: feed
+        name: agentic.channel.PostingRuleSet
       - kind: feed
         name: agentic.channel.ProofChecked
       - kind: feed
@@ -554,7 +562,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: be9d0ff24efa716c463c6630e0c187b31b5ba2e5c6a2a44ff00dd44393b23a84
+    ports_digest: ad1263f64738e567a330158d8c95cc5955347f24de5b4254a038ce207333ee57
 binding:
   digest: sha256:5de7a02b01eeac21eca86454dc3a9b682121fefa02bd1d8d6e9e7411915bb50a
   document:
@@ -806,4 +814,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:dcac7fde863955ddbc2a9446d0ad327cbce9b528401cf13cd9fd1b2476e78463
+digest: sha256:fcc258254df3308d5686e637f1ddc84ee4c048f26d291789dd7bf3008ef203b4

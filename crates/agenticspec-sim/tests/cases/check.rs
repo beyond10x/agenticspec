@@ -497,6 +497,41 @@ fn swarm_settings_on_a_part_that_is_not_an_agent_are_refused() {
 }
 
 #[test]
+fn a_channel_part_takes_its_audience() {
+    // The channel part's `audience` is a value of agentic.channel.Audience (R141).
+    let mut a = base();
+    a["parts"]["chat"]["audience"] = json!("external");
+    assert_eq!(check(&a), Vec::<Refusal>::new());
+    a["parts"]["chat"]["audience"] = json!("everyone");
+    assert_eq!(refused(&a), vec![("setting_invalid".into(), "chat".into())]);
+}
+
+#[test]
+fn a_link_posts_as_a_principal_part() {
+    // A link's `as` names the principal part it posts for (R141): a name that is no part is
+    // `unknown_link_parts`, an agent part `as_not_principal`.
+    let mut a = base();
+    a["links"][1]["as"] = json!("owner");
+    assert_eq!(check(&a), Vec::<Refusal>::new());
+    a["links"][1]["as"] = json!("ghost");
+    assert_eq!(
+        refused(&a),
+        vec![("unknown_link_parts".into(), "ghost".into())]
+    );
+    a["links"][1]["as"] = json!("worker");
+    assert_eq!(
+        refused(&a),
+        vec![("as_not_principal".into(), "worker".into())]
+    );
+    assert!(GATE_KPIS.contains(&"as_not_principal"));
+    let shown = check(&a)[0].to_string();
+    assert!(
+        shown.contains("link 1 posts as `worker`, which is not a principal part"),
+        "{shown}"
+    );
+}
+
+#[test]
 fn the_trigger_rules_are_gate_kpis() {
     for rule in [
         "trigger_source_not_trigger",

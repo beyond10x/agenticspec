@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: planner-executor
-ports_digest: be9d0ff24efa716c463c6630e0c187b31b5ba2e5c6a2a44ff00dd44393b23a84
+ports_digest: ad1263f64738e567a330158d8c95cc5955347f24de5b4254a038ce207333ee57
 ports:
   - port: resource.claim
     part: builds
@@ -127,6 +127,7 @@ ingress:
     authenticated: true
     exports: [http, event_stream, ui, tool]
     operations:
+      - {kind: command, name: agentic.channel.SetPostingRule}
       - {kind: command, name: agentic.gateway.DetachUpstream}
       - {kind: command, name: agentic.gateway.DrainGateway}
       - {kind: command, name: agentic.gateway.StopGateway}
@@ -145,6 +146,7 @@ ingress:
       - {kind: view, name: agentic.channel.ControlActs}
       - {kind: view, name: agentic.channel.EventPosts}
       - {kind: view, name: agentic.channel.Messages}
+      - {kind: view, name: agentic.channel.PostPicks}
       - {kind: view, name: agentic.channel.Posts}
       - {kind: view, name: agentic.channel.ProofChecks}
       - {kind: view, name: agentic.channel.Subscriptions}
@@ -194,8 +196,10 @@ ingress:
       - {kind: feed, name: agentic.channel.MessageLost}
       - {kind: feed, name: agentic.channel.MessageRead}
       - {kind: feed, name: agentic.channel.MessageSent}
+      - {kind: feed, name: agentic.channel.PostPicked}
       - {kind: feed, name: agentic.channel.PostTaken}
       - {kind: feed, name: agentic.channel.Posted}
+      - {kind: feed, name: agentic.channel.PostingRuleSet}
       - {kind: feed, name: agentic.channel.ProofChecked}
       - {kind: feed, name: agentic.channel.SharedChannelOpened}
       - {kind: feed, name: agentic.channel.Subscribed}

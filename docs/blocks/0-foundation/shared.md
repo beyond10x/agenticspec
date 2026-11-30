@@ -35,7 +35,7 @@ Nothing: this block is the foundation.
 - [process](../5-work/process.md) · layer 5 · 4 references
 - [work](../5-work/work.md) · layer 5 · 19 references
 - [authority](../6-governance/authority.md) · layer 6 · 21 references
-- [channel](../7-collaboration/channel.md) · layer 7 · 16 references
+- [channel](../7-collaboration/channel.md) · layer 7 · 20 references
 - [question](../7-collaboration/question.md) · layer 7 · 9 references
 - [trigger](../7-collaboration/trigger.md) · layer 7 · 7 references
 - [resource](../8-place/resource.md) · layer 8 · 3 references
@@ -108,6 +108,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-poolid" />`PoolId` | an identifier or value | `uuid` |
 | <Anchor id="type-portid" />`PortId` | an identifier or value | `uuid` |
 | <Anchor id="type-postid" />`PostId` | an identifier or value | `uuid` |
+| <Anchor id="type-postpickid" />`PostPickId` | an identifier or value | `uuid` |
 | <Anchor id="type-principalid" />`PrincipalId` | an identifier or value | `uuid` |
 | <Anchor id="type-principalkind" />`PrincipalKind` | one of | `Human`, `Organization`, `Service`, `Agent` |
 | <Anchor id="type-processid" />`ProcessId` | an identifier or value | `uuid` |

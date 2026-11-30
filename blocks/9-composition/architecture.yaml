@@ -360,12 +360,16 @@ entities:
       - {name: to_part_id, type: agentic.shared.PartId}
       - {name: carries, type: agentic.architecture.Carries}
       - {name: over_part_id, type: Optional<agentic.shared.PartId>}
+      - name: as_part_id
+        type: Optional<agentic.shared.PartId>
+        summary: The principal part the link posts for, in whose name what it carries is sent.
       - {name: from_kind, type: agentic.architecture.PartKind}
       - {name: to_kind, type: agentic.architecture.PartKind}
     relations:
       - {name: from, kind: references, target: agentic.architecture.Part, cardinality: one, via: from_part_id}
       - {name: to, kind: references, target: agentic.architecture.Part, cardinality: one, via: to_part_id}
       - {name: over, kind: references, target: agentic.architecture.Part, cardinality: one, via: over_part_id}
+      - {name: as, kind: references, target: agentic.architecture.Part, cardinality: one, via: as_part_id}
     lifecycle:
       initial: Declared
       states: [Declared]
@@ -638,8 +642,8 @@ actors:
         Whoever sets a system up from its architecture document, switches what it set up on and
         off, and takes it down: retires principals, agents, models, routes, harnesses, tools,
         knowledge, processes, KPIs, sandboxes and architectures, drains and stops gateways,
-        closes channels, revokes grants and delegations, enables and disables triggers and
-        schedules, revises knowledge and places workloads. What the deployer issues is configuration; nothing outside the system waits
+        closes channels and sets their posting rules, revokes grants and delegations, enables and
+        disables triggers and schedules, revises knowledge and places workloads. What the deployer issues is configuration; nothing outside the system waits
         on it. It registers the principals of the architecture document, so the principal block
         has an actor for each of its commands. UNMAPPED: the deployer also issues the other
         commands that set these up (DefineAgent, DefineKpi, OpenChannel, ...); listing them all
@@ -667,6 +671,7 @@ actors:
       - agentic.authority.RevokeGrant
       - agentic.channel.CloseChannel
       - agentic.channel.CloseSharedChannel
+      - agentic.channel.SetPostingRule
       - agentic.trigger.PassScheduleChecks
       - agentic.trigger.EnableSchedule
       - agentic.trigger.DisableSchedule
@@ -721,6 +726,8 @@ errors:
     summary: A link, a per or an acts-for names the part itself, and nothing changed.
   - name: agentic.architecture.NotAChannel
     summary: A link travels over a channel part, and the part named is not one; nothing was added.
+  - name: agentic.architecture.AsNotPrincipal
+    summary: A link posts as a principal part, and the part named is not one; nothing was added.
   - name: agentic.architecture.TargetCannotAnswer
     summary: A link carrying questions ends at a principal or an agent part, the only parts that answer; nothing was added.
   - name: agentic.architecture.LinkExists
@@ -1051,7 +1058,8 @@ commands:
             principal_part_id: input.principal_part_id
 
   # Allow one part to call or message another. Both ends, and the channel a link travels over,
-  # are parts of this architecture. A link carrying questions ends at a part that answers.
+  # are parts of this architecture. A link carrying questions ends at a part that answers. A link
+  # that posts as a principal (`as`, R141) names a principal part of this architecture.
   - name: agentic.architecture.AddLink
     naming:
       display: Allow a link
@@ -1061,6 +1069,9 @@ commands:
       - {name: to_part_id, type: agentic.shared.PartId}
       - {name: carries, type: agentic.architecture.Carries}
       - {name: over_part_id, type: Optional<agentic.shared.PartId>}
+      - name: as_part_id
+        type: Optional<agentic.shared.PartId>
+        summary: The principal part the link posts for.
     outcomes:
       - name: self-link
         when: from_part_id == to_part_id
@@ -1077,6 +1088,9 @@ commands:
       - name: no-such-channel-part
         when_related: {via: input.over_part_id, exists: false}
         error: agentic.architecture.NoSuchPart
+      - name: no-such-as-part
+        when_related: {via: input.as_part_id, exists: false}
+        error: agentic.architecture.NoSuchPart
       - name: retired
         when_related: {via: input.architecture_id, predicate: state == Retired}
         error: agentic.architecture.RetiredArchitecture
@@ -1089,9 +1103,15 @@ commands:
       - name: foreign-channel-part
         when_related: {via: input.over_part_id, predicate: architecture_id != input.architecture_id}
         error: agentic.architecture.ForeignPart
+      - name: foreign-as-part
+        when_related: {via: input.as_part_id, predicate: architecture_id != input.architecture_id}
+        error: agentic.architecture.ForeignPart
       - name: not-a-channel
         when_related: {via: input.over_part_id, predicate: kind != Channel}
         error: agentic.architecture.NotAChannel
+      - name: as-not-principal
+        when_related: {via: input.as_part_id, predicate: kind != Principal}
+        error: agentic.architecture.AsNotPrincipal
       - name: trigger-source-not-trigger
         when_related:
           via: input.from_part_id
@@ -1140,6 +1160,7 @@ commands:
           to_part_id: input.to_part_id
           carries: input.carries
           over_part_id: input.over_part_id
+          as_part_id: input.as_part_id
           from_kind: {related: {via: input.from_part_id, field: kind}}
           to_kind: {related: {via: input.to_part_id, field: kind}}
         emits: [agentic.architecture.LinkAdded]

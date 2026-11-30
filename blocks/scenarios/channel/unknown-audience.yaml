@@ -1,0 +1,132 @@
+# A channel's posting rule can refuse a post while nobody knows who reads the channel
+# (agentic.channel, SetPostingRule and PostMessage `audience-unknown`; R141). Three topics, one
+# with no audience, one with the audience Unknown and one Internal, each under a rule that refuses
+# an unknown audience: the posts on the first two are refused, the one on the third is posted.
+type: ess-scenario/7
+domain: agentic.channel
+scenario: unknown-audience
+summary: Under a rule that refuses an unknown audience, a post on a channel with no audience or the audience Unknown is refused, and one on an Internal channel is posted.
+
+arrange:
+  - instance: c1
+    entity: agentic.channel.Channel
+  - instance: c2
+    entity: agentic.channel.Channel
+  - instance: c3
+    entity: agentic.channel.Channel
+
+timeline:
+  - at: 2026-12-03T10:00:00Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input: {kind: Chat, distribution: Topic, ordered: true, may_lose: false}
+    outcome: opened
+    capture: {instance: c1, event: agentic.channel.SharedChannelOpened, field: channel_id}
+  - at: 2026-12-03T10:00:01Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input: {kind: Chat, distribution: Topic, ordered: true, may_lose: false, audience: Unknown}
+    outcome: opened
+    capture: {instance: c2, event: agentic.channel.SharedChannelOpened, field: channel_id}
+  - at: 2026-12-03T10:00:02Z
+    command: agentic.channel.OpenSharedChannel
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input: {kind: Chat, distribution: Topic, ordered: true, may_lose: false, audience: Internal}
+    outcome: opened
+    capture: {instance: c3, event: agentic.channel.SharedChannelOpened, field: channel_id}
+
+  - at: 2026-12-03T10:00:03Z
+    command: agentic.channel.SetPostingRule
+    actor: agentic.channel.ChannelPolicy
+    input:
+      channel_id: {$instance: c1}
+      rule: {requires_pick: false, refuse_unknown_audience: true}
+    outcome: set
+  - at: 2026-12-03T10:00:04Z
+    command: agentic.channel.SetPostingRule
+    actor: agentic.channel.ChannelPolicy
+    input:
+      channel_id: {$instance: c2}
+      rule: {requires_pick: false, refuse_unknown_audience: true}
+    outcome: set
+  - at: 2026-12-03T10:00:05Z
+    command: agentic.channel.SetPostingRule
+    actor: agentic.channel.ChannelPolicy
+    input:
+      channel_id: {$instance: c3}
+      rule: {requires_pick: false, refuse_unknown_audience: true}
+    outcome: set
+
+  - at: 2026-12-03T10:00:06Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input: {channel_id: {$instance: c1}, party: 00000000-0000-4000-8000-0000000141a1}
+    outcome: subscribed
+  - at: 2026-12-03T10:00:07Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input: {channel_id: {$instance: c2}, party: 00000000-0000-4000-8000-0000000141a1}
+    outcome: subscribed
+  - at: 2026-12-03T10:00:08Z
+    command: agentic.channel.Subscribe
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input: {channel_id: {$instance: c3}, party: 00000000-0000-4000-8000-0000000141a1}
+    outcome: subscribed
+
+  # no audience
+  - at: 2026-12-03T10:00:09Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c1}
+      from: 00000000-0000-4000-8000-0000000141a1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+    outcome: audience-unknown
+    error:
+      name: agentic.channel.AudienceUnknown
+    no_events: [agentic.channel.Posted]
+
+  # the audience Unknown
+  - at: 2026-12-03T10:00:10Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c2}
+      from: 00000000-0000-4000-8000-0000000141a1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+    outcome: audience-unknown
+    error:
+      name: agentic.channel.AudienceUnknown
+    no_events: [agentic.channel.Posted]
+
+  # Internal
+  - at: 2026-12-03T10:00:11Z
+    command: agentic.channel.PostMessage
+    actor: agentic.channel.Participant
+    caller: {party: 00000000-0000-4000-8000-0000000141a1, party_kind: Principal, principal: 00000000-0000-4000-8000-0000000141a1}
+    input:
+      channel_id: {$instance: c3}
+      from: 00000000-0000-4000-8000-0000000141a1
+      act: Inform
+      content: {digest: sha256-reply-1, length: 300, class: message}
+    outcome: posted
+    events:
+      - event: agentic.channel.Posted
+        payload:
+          channel_id: {$instance: c3}
+
+assert:
+  - view: agentic.channel.Posts
+    contains:
+      channel_id: {$instance: c3}
+      state: Posted

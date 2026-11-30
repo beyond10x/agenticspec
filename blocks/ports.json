@@ -8,6 +8,7 @@
       "agentic.authority.RevokeGrant",
       "agentic.channel.CloseChannel",
       "agentic.channel.CloseSharedChannel",
+      "agentic.channel.SetPostingRule",
       "agentic.delegation.RevokeDelegation",
       "agentic.deployment.StopDeployment",
       "agentic.gateway.DetachUpstream",
@@ -58,6 +59,9 @@
       "agentic.authority.RejectDecision",
       "agentic.authority.RevokeGrant"
     ],
+    "agentic.channel.ChannelPolicy": [
+      "agentic.channel.SetPostingRule"
+    ],
     "agentic.channel.Participant": [
       "agentic.channel.Beat",
       "agentic.channel.CloseChannel",
@@ -69,6 +73,7 @@
       "agentic.channel.PostMessage",
       "agentic.channel.ReceiveEvent",
       "agentic.channel.RecordControlAct",
+      "agentic.channel.RecordPick",
       "agentic.channel.ResumeSubscription",
       "agentic.channel.SendMessage",
       "agentic.channel.Subscribe",
@@ -455,9 +460,11 @@
         "agentic.channel.PublishEvent": "intent",
         "agentic.channel.ReceiveEvent": "report",
         "agentic.channel.RecordControlAct": "configuration",
+        "agentic.channel.RecordPick": "configuration",
         "agentic.channel.RecordProofCheck": "configuration",
         "agentic.channel.ResumeSubscription": "report",
         "agentic.channel.SendMessage": "intent",
+        "agentic.channel.SetPostingRule": "administration",
         "agentic.channel.Subscribe": "intent",
         "agentic.channel.TakeEvent": "report",
         "agentic.channel.TakePost": "report"
@@ -475,8 +482,10 @@
         "agentic.channel.MessageLost",
         "agentic.channel.MessageRead",
         "agentic.channel.MessageSent",
+        "agentic.channel.PostPicked",
         "agentic.channel.PostTaken",
         "agentic.channel.Posted",
+        "agentic.channel.PostingRuleSet",
         "agentic.channel.ProofChecked",
         "agentic.channel.SharedChannelOpened",
         "agentic.channel.Subscribed",
@@ -491,6 +500,7 @@
         "agentic.channel.ControlActs",
         "agentic.channel.EventPosts",
         "agentic.channel.Messages",
+        "agentic.channel.PostPicks",
         "agentic.channel.Posts",
         "agentic.channel.ProofChecks",
         "agentic.channel.Subscriptions"
@@ -1667,5 +1677,5 @@
       "waiting_state": "agentic.workspace.Workspace.Ready"
     }
   ],
-  "sources_sha256": "be9d0ff24efa716c463c6630e0c187b31b5ba2e5c6a2a44ff00dd44393b23a84"
+  "sources_sha256": "ad1263f64738e567a330158d8c95cc5955347f24de5b4254a038ce207333ee57"
 }

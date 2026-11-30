@@ -28,7 +28,7 @@ A marked place carries `vary`: the value as built and the values a search may tr
 
 ## KPIs that moved
 
-37 of 95 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
+37 of 96 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
 
 | KPI | weight | as built | best variant | change |
 |---|---|---|---|---|
@@ -133,10 +133,10 @@ Ingresses: who reaches the architecture from outside, what each audience may use
 | ingress | audience | authenticated | exports | commands | views | feeds | metrics |
 |---|---|---|---|---|---|---|---|
 | **metrics** | `control.monitor` | no | `metrics_scrape` | 0 | 0 | 0 | 9 |
-| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 8 | 42 | 103 | 0 |
+| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 9 | 43 | 105 | 0 |
 
 - **metrics**: `cache_bust_count`, `cache_hit_share`, `context_size_p90_tokens`, `cost_usd`, `human_prompt_share`, `owner_wait_share`, `priced_message_share`, `sub_agents_started`, `subagent_cost_share`
-- **operator**: `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`, `agentic.question.Answer`, `agentic.trigger.DisableSchedule`, `agentic.trigger.DisableTrigger`, `agentic.trigger.EnableTrigger`, `agentic.trigger.PassScheduleChecks`
+- **operator**: `agentic.channel.SetPostingRule`, `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`, `agentic.question.Answer`, `agentic.trigger.DisableSchedule`, `agentic.trigger.DisableTrigger`, `agentic.trigger.EnableTrigger`, `agentic.trigger.PassScheduleChecks`
 
 ## Parts
 
@@ -181,6 +181,7 @@ Every KPI of the architecture as built and of its best variant:
 | `agent_time_cost_usd` | quality | 192.0 | 383 |
 | `agent_without_model_path` | correctness | 0 | 0 |
 | `agents_total` | completeness | 8 | 16 |
+| `as_not_principal` | correctness | 0 | 0 |
 | `autonomy_depth` | quality | 0 | 0 |
 | `backlog_wait_p50_seconds` | quality | 16872.7 | 113.6 |
 | `backlog_wait_p90_seconds` | quality | 27813.1 | 3657.1 |

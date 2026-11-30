@@ -120,7 +120,7 @@ architecture:
   sha256: sha256:9f48c790a19597559396e9cb96d13e753d6d7b427c48eaf6bd9a91cd49fdfe99
 nested: {}
 contract:
-  digest: sha256:da1ea4dcf28d86120d066aa70b01c70448f0beed76380401b7c76df074cc80c3
+  digest: sha256:68e8297017ded42af4d9f0c2b616d7715b727cacdb123c9439f71cb80783b7e9
   document:
     architecture: workstation
     border:
@@ -167,6 +167,8 @@ contract:
       name: operator
       operations:
       - kind: command
+        name: agentic.channel.SetPostingRule
+      - kind: command
         name: agentic.gateway.DetachUpstream
       - kind: command
         name: agentic.gateway.DrainGateway
@@ -196,6 +198,8 @@ contract:
         name: agentic.channel.EventPosts
       - kind: view
         name: agentic.channel.Messages
+      - kind: view
+        name: agentic.channel.PostPicks
       - kind: view
         name: agentic.channel.Posts
       - kind: view
@@ -285,9 +289,13 @@ contract:
       - kind: feed
         name: agentic.channel.MessageSent
       - kind: feed
+        name: agentic.channel.PostPicked
+      - kind: feed
         name: agentic.channel.PostTaken
       - kind: feed
         name: agentic.channel.Posted
+      - kind: feed
+        name: agentic.channel.PostingRuleSet
       - kind: feed
         name: agentic.channel.ProofChecked
       - kind: feed
@@ -554,7 +562,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: be9d0ff24efa716c463c6630e0c187b31b5ba2e5c6a2a44ff00dd44393b23a84
+    ports_digest: ad1263f64738e567a330158d8c95cc5955347f24de5b4254a038ce207333ee57
 binding:
   digest: sha256:60262f82a7224f467a6b7c470ce13662691942fc39e2e15bd26687777a76da51
   document:
@@ -1109,4 +1117,4 @@ runtimes:
   sha256:0000000000000000000000000000000000000000000000000000000000000001:
     image: registry.example/agenticspec-core@sha256:0000000000000000000000000000000000000000000000000000000000000001
     name: core
-digest: sha256:fdd9d0c690ce7ff23b95f5874385b0128bb81bfc72efc18057baef8df29f2a58
+digest: sha256:36698e5492f35c2097c92238f283244d7db530a8d4ae3a10194d86bf98acd4a2

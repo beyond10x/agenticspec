@@ -38,8 +38,10 @@
       "agentic.channel.MessageLost",
       "agentic.channel.MessageRead",
       "agentic.channel.MessageSent",
+      "agentic.channel.PostPicked",
       "agentic.channel.PostTaken",
       "agentic.channel.Posted",
+      "agentic.channel.PostingRuleSet",
       "agentic.channel.ProofChecked",
       "agentic.channel.SharedChannelOpened",
       "agentic.channel.Subscribed",
@@ -1362,6 +1364,115 @@
                 "columns": [
                   {
                     "as": "text",
+                    "field": "channel_id",
+                    "label": "Channel id"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "kind",
+                    "label": "Kind"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "distribution",
+                    "label": "Distribution"
+                  },
+                  {
+                    "as": "text",
+                    "field": "party_a",
+                    "label": "Party a"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "party_a_kind",
+                    "label": "Party a kind"
+                  },
+                  {
+                    "as": "text",
+                    "field": "party_b",
+                    "label": "Party b"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "party_b_kind",
+                    "label": "Party b kind"
+                  },
+                  {
+                    "as": "text",
+                    "field": "ordered",
+                    "label": "Ordered"
+                  },
+                  {
+                    "as": "text",
+                    "field": "may_lose",
+                    "label": "May lose"
+                  },
+                  {
+                    "as": "json",
+                    "field": "entry_limits",
+                    "label": "Entry limits"
+                  },
+                  {
+                    "as": "text",
+                    "field": "owner",
+                    "label": "Owner"
+                  },
+                  {
+                    "as": "text",
+                    "field": "delegation_id",
+                    "label": "Delegation id"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "audience",
+                    "label": "Audience"
+                  },
+                  {
+                    "as": "number",
+                    "field": "retention_seconds",
+                    "label": "Retention seconds"
+                  },
+                  {
+                    "as": "json",
+                    "field": "posting_rule",
+                    "label": "Posting rule"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "state",
+                    "label": "State"
+                  }
+                ],
+                "key": "channel_id",
+                "name": "ops_chat_channel_channels",
+                "order": null,
+                "part": "chat",
+                "row_actions": [
+                  {
+                    "bind": {
+                      "channel_id": "channel_id"
+                    },
+                    "command": "agentic.channel.SetPostingRule",
+                    "label": "Set a posting rule",
+                    "name": "set_posting_rule"
+                  }
+                ],
+                "title": "Channels of chat",
+                "widget": "agentic.channel.Channels"
+              }
+            ],
+            "title": "chat"
+          },
+          {
+            "collapsed": false,
+            "sections": [
+              {
+                "args": {
+                  "channel": "level"
+                },
+                "columns": [
+                  {
+                    "as": "text",
                     "field": "gateway_id",
                     "label": "Gateway id"
                   },
@@ -2671,6 +2782,115 @@
       {
         "count": "states",
         "field": "state",
+        "label": "Channels of chat",
+        "page": "control.operations",
+        "section": {
+          "args": {
+            "channel": "level"
+          },
+          "columns": [
+            {
+              "as": "text",
+              "field": "channel_id",
+              "label": "Channel id"
+            },
+            {
+              "as": "badge",
+              "field": "kind",
+              "label": "Kind"
+            },
+            {
+              "as": "badge",
+              "field": "distribution",
+              "label": "Distribution"
+            },
+            {
+              "as": "text",
+              "field": "party_a",
+              "label": "Party a"
+            },
+            {
+              "as": "badge",
+              "field": "party_a_kind",
+              "label": "Party a kind"
+            },
+            {
+              "as": "text",
+              "field": "party_b",
+              "label": "Party b"
+            },
+            {
+              "as": "badge",
+              "field": "party_b_kind",
+              "label": "Party b kind"
+            },
+            {
+              "as": "text",
+              "field": "ordered",
+              "label": "Ordered"
+            },
+            {
+              "as": "text",
+              "field": "may_lose",
+              "label": "May lose"
+            },
+            {
+              "as": "json",
+              "field": "entry_limits",
+              "label": "Entry limits"
+            },
+            {
+              "as": "text",
+              "field": "owner",
+              "label": "Owner"
+            },
+            {
+              "as": "text",
+              "field": "delegation_id",
+              "label": "Delegation id"
+            },
+            {
+              "as": "badge",
+              "field": "audience",
+              "label": "Audience"
+            },
+            {
+              "as": "number",
+              "field": "retention_seconds",
+              "label": "Retention seconds"
+            },
+            {
+              "as": "json",
+              "field": "posting_rule",
+              "label": "Posting rule"
+            },
+            {
+              "as": "badge",
+              "field": "state",
+              "label": "State"
+            }
+          ],
+          "key": "channel_id",
+          "name": "ops_chat_channel_channels",
+          "order": null,
+          "part": "chat",
+          "row_actions": [
+            {
+              "bind": {
+                "channel_id": "channel_id"
+              },
+              "command": "agentic.channel.SetPostingRule",
+              "label": "Set a posting rule",
+              "name": "set_posting_rule"
+            }
+          ],
+          "title": "Channels of chat",
+          "widget": "agentic.channel.Channels"
+        }
+      },
+      {
+        "count": "states",
+        "field": "state",
         "label": "Gateways of gateway",
         "page": "control.operations",
         "section": {
@@ -3116,6 +3336,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_post_picks",
+                  "part": "chat",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_posts",
                   "part": "chat",
                   "row_actions": [],
@@ -3507,6 +3737,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "channel_post_picks",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "channel_posts",
                   "part": "operator",
                   "row_actions": [],
@@ -3673,6 +3913,16 @@
                   "row_actions": [],
                   "title": "Messages",
                   "widget": "agentic.channel.Messages"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "channel_post_picks",
+                  "part": "owner",
+                  "row_actions": [],
+                  "title": "Post picks",
+                  "widget": "agentic.channel.PostPicks"
                 },
                 {
                   "args": {

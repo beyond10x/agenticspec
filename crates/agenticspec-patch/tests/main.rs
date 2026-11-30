@@ -217,6 +217,27 @@ mod apply {
     }
 
     #[test]
+    fn a_link_posts_as_a_principal_and_a_null_removes_it() {
+        // A link's `as` names the principal part it posts for (R141). A variable bound to the
+        // absent `over` of the link is null, and a null removes the key.
+        let doc = architecture("workstation");
+        let a = applied(
+            &doc,
+            r#"add(link{from: "operator", to: "worker", carries: "handoff", as: "owner"})."#,
+        );
+        let links = a.document["links"].as_array().unwrap();
+        assert_eq!(links[8]["as"], "owner");
+        assert!(a.check.is_empty(), "{:?}", a.check);
+        let b = applied(
+            &a.document,
+            r#"set(L, as, O) :- link{index: L, from: "operator", to: "worker", carries: "handoff", over: O}."#,
+        );
+        assert!(b.document["links"][8].get("as").is_none());
+        assert_eq!(b.diff.len(), 1);
+        assert_eq!(b.diff[0].path, "links.8.as");
+    }
+
+    #[test]
     fn a_duration_is_written_as_a_duration() {
         let doc = architecture("workstation");
         let a = applied(

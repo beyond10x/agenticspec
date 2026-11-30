@@ -178,12 +178,22 @@
     {
       "architecture": "workstation",
       "channel": "level",
+      "event": "agentic.channel.PostPicked"
+    },
+    {
+      "architecture": "workstation",
+      "channel": "level",
       "event": "agentic.channel.PostTaken"
     },
     {
       "architecture": "workstation",
       "channel": "level",
       "event": "agentic.channel.Posted"
+    },
+    {
+      "architecture": "workstation",
+      "channel": "level",
+      "event": "agentic.channel.PostingRuleSet"
     },
     {
       "architecture": "workstation",

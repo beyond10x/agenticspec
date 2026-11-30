@@ -1,0 +1,8 @@
+{
+  "view": "agentic.channel.PostPicks",
+  "rows": [
+    {"post_pick_id": "00000000-0000-4000-8000-ab9206da0000", "channel_id": "00000000-0000-4000-8000-f4f3536e0000", "content": {"class":"class 1","digest":"digest 1","length":1}, "picked_by": "00000000-0000-4000-8000-322d9f1c0000", "picked_at": "2026-11-20T09:04:00Z", "state": "Recorded"},
+    {"post_pick_id": "00000000-0000-4000-8000-ab9206da0001", "channel_id": "00000000-0000-4000-8000-f4f3536e0001", "content": {"class":"class 2","digest":"digest 2","length":2}, "picked_by": "00000000-0000-4000-8000-322d9f1c0001", "picked_at": "2026-11-20T10:04:00Z", "state": "Recorded"},
+    {"post_pick_id": "00000000-0000-4000-8000-ab9206da0002", "channel_id": "00000000-0000-4000-8000-f4f3536e0002", "content": {"class":"class 3","digest":"digest 3","length":3}, "picked_by": "00000000-0000-4000-8000-322d9f1c0002", "picked_at": "2026-11-20T11:04:00Z", "state": "Recorded"}
+  ]
+}

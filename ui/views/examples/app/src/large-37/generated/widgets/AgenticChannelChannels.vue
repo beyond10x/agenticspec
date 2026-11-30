@@ -8,7 +8,7 @@ import { useRead, useWidget } from '../runtime';
 /** Rows of the view agentic.channel.Channels over Channel, keyed by channel_id. */
 const args = defineProps<{ architecture?: string; channel: string; instance?: number; part?: string; source?: string }>();
 const client = useWidget(args);
-const r_rows = useRead('agentic.channel.Channels', () => ({}), { channel: args['channel'], on: ['agentic.channel.ChannelClosed', 'agentic.channel.ChannelOpened', 'agentic.channel.SharedChannelOpened'], coalesce: 1000 }, client);
+const r_rows = useRead('agentic.channel.Channels', () => ({}), { channel: args['channel'], on: ['agentic.channel.ChannelClosed', 'agentic.channel.ChannelOpened', 'agentic.channel.PostingRuleSet', 'agentic.channel.SharedChannelOpened'], coalesce: 1000 }, client);
 const fields_rows: FieldDef[] = [
   { field: 'channel_id', label: 'Channel id', as: 'text' },
   { field: 'kind', label: 'Kind', as: 'badge' },
@@ -24,6 +24,7 @@ const fields_rows: FieldDef[] = [
   { field: 'delegation_id', label: 'Delegation id', as: 'text' },
   { field: 'audience', label: 'Audience', as: 'badge' },
   { field: 'retention_seconds', label: 'Retention seconds', as: 'number' },
+  { field: 'posting_rule', label: 'Posting rule', as: 'json' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

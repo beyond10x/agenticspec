@@ -67,6 +67,7 @@ types:
   - {name: agentic.shared.PostId, kind: newtype, of: Uuid}
   - {name: agentic.shared.ControlActId, kind: newtype, of: Uuid}
   - {name: agentic.shared.ProofCheckId, kind: newtype, of: Uuid}
+  - {name: agentic.shared.PostPickId, kind: newtype, of: Uuid}
   - {name: agentic.shared.EventPostId, kind: newtype, of: Uuid}
   - {name: agentic.shared.TriggerId, kind: newtype, of: Uuid}
   - {name: agentic.shared.ScheduleId, kind: newtype, of: Uuid}
