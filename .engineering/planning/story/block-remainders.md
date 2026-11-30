@@ -34,7 +34,7 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: website/src/generated
-revision: 18
+revision: 19
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-27T23:44:08Z", actor: "human:operator", revision: 15}
 - {from: "proposed", to: "active", at: "2026-11-27T23:44:08Z", actor: "human:operator", revision: 16}
@@ -65,8 +65,14 @@ M25 and is not repeated here. Each item names the place at `25fbfcb`:
   - a claim is for one unit (`agentic.resource.Claim`, `blocks/8-place/resource.yaml:48-50`;
     `RequestClaim`, `resource.yaml:193-200`): owned by `story:claim-units-and-wait`, not this
     story;
-  - a claim names no run (`resource.yaml:54-68`);
-  - a grant out of queue order is not refused (`resource.yaml:10-11`).
+  - a claim names no run (`resource.yaml:54-68`): taken here as the `RequestClaim` input
+    `run_id: Optional<agentic.shared.RunId>`, the field `Claim.run_id` it sets and the field
+    `run_id` of the `Claims` view.
+
+  A grant out of queue order, listed in M26 at `25fbfcb` (`resource.yaml:10-11`), is refused in
+  the tree today (`out-of-order` and `out-of-priority`, `blocks/8-place/resource.yaml:363-403`;
+  scenario `blocks/scenarios/resource/grant-in-queue-order.yaml`) and is owned by
+  `story:pool-order-priority`; it is not in this story.
 - M27, harness sessions:
   - a session can name a requested route (`blocks/4-agent/harness.yaml:123-127`), but not a named
     model policy with a ceiling;
@@ -89,7 +95,7 @@ M25 and is not repeated here. Each item names the place at `25fbfcb`:
   block names only its own layer or a lower one; a concept that would point upward is turned
   around, as in `design/consumer-gaps.md`.
 - Authored scenarios under `blocks/scenarios/` for every new refusal synthesis cannot reach (the
-  row-set guards of M26 and M28 are the expected cases, see the synthesis cost noted at
+  row-set guard of M28 is the expected case, see the synthesis cost noted at
   `trigger.yaml:182-184`).
 - `kpis/catalogue.yaml`: a KPI per new refusal kind where `scripts/check-kpis.sh` requires it,
   appended as text; generated pages through `task docs:generate`.
@@ -120,8 +126,15 @@ M25 and is not repeated here. Each item names the place at `25fbfcb`:
 - M23: given a route, its record names its authentication kind and its billing kind (taken: an
   enum each, the variants settled here), and opening a route without them is refused or takes a
   stated default.
-- M26: given a claim, it names the run it serves; given two queued claims, granting the later one
-  first is refused. Multi-unit claims are accepted in `story:claim-units-and-wait`.
+- M26, a claim's run; scenario `claim-names-its-run` (steps: `CreatePool` capacity 2;
+  `RequestClaim` with `run_id: 00000000-0000-4000-8000-0000000000c1`; `RequestClaim` without
+  `run_id`). ESS checks views once, at the end of the scenario. Multi-unit claims are accepted in
+  `story:claim-units-and-wait`; queue order in `story:pool-order-priority`.
+  - step 2: the `RequestClaim` input `run_id` is taken: outcome `queued`;
+  - step 3: `run_id` is optional: outcome `queued`;
+  - at the end: the first claim's `Claims` row has `run_id: 00000000-0000-4000-8000-0000000000c1`,
+    read from the field `Claim.run_id` through the view field `run_id`;
+  - at the end: the second claim's `Claims` row has no `run_id`.
 - M27: given a model policy named `standard` with ceiling route R, a session under it that
   requests a route above R is refused; given an open session named `n`, opening a second session
   named `n` is refused while the first is open; a session opened in the classifier mode records

@@ -21,7 +21,7 @@ scope:
   path: docs/blocks/8-place/resource.md
 - confidence: inferred
   path: ui/views
-revision: 7
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:38Z", actor: "human:operator", revision: 2}
 ---
@@ -51,7 +51,8 @@ for a queue) is `story:pool-order-priority`, landed first (edge `depends_on`).
   `CreatePool` sets `free` to `capacity`.
 - `GrantClaim`, `ReleaseClaim`, `ExpireClaim` and `KillClaim` take `units: Integer`, the claim's
   units: a value other than the claim's is refused (`units-mismatch`, error `UnitsMismatch`; a
-  related-row guard `units != input.units`). They set `held` and `free` with
+  related-row guard `units != input.units`, after the state check, `not-queued` or `not-held`,
+  and in `ExpireClaim` after `limit-not-reached`). They set `held` and `free` with
   `{expr: "subject.held + input.units"}` and the like on the pool, the addressed row.
 - `GrantClaim` refuses a claim of more units than are free (`too-few-free-units`, error
   `TooFewFreeUnits`; a related-row guard `free < input.units` on the pool); the claim stays
@@ -123,27 +124,46 @@ state its view items name.
 9. Same scenario, step 6: refused `TooFewFreeUnits`.
 10. At the end of `claim-units-refused`: B's `Claims` row has `state: Queued`.
 11. Scenario `claim-units-after-release` (steps: `CreatePool` capacity 4; claim A of `units: 3`
-    requested and granted; `RequestClaim` B with `units: 2`; `ReleaseClaim` A with `units: 3`;
-    `GrantClaim` B with `units: 2`), step 5: outcome `released`.
-12. Same scenario, step 6: outcome `granted`.
-13. At the end of `claim-units-after-release`: the `Pools` row has `held: 2`.
-14. At the end of `claim-units-after-release`: the `Pools` row has `free: 2`.
-15. Scenario `claim-of-four-for-a-run` (steps: `CreatePool` capacity 40, order `Priority`;
+    requested and granted; `RequestClaim` B with `units: 2`; `ReleaseClaim` A with `units: 2`;
+    `ReleaseClaim` A with `units: 3`; `GrantClaim` B with `units: 2`), step 5: refused
+    `UnitsMismatch`.
+12. Same scenario, step 6: outcome `released`.
+13. Same scenario, step 7: outcome `granted`.
+14. At the end of `claim-units-after-release`: the `Pools` row has `held: 2`.
+15. At the end of `claim-units-after-release`: the `Pools` row has `free: 2`.
+16. Scenario `claim-units-expired` (steps, on 2026-12-01: `CreatePool` capacity 4 at 09:00:00Z;
+    `RequestClaim` A with `units: 3` at 09:00:01Z; `GrantClaim` A with `units: 3`,
+    `held_until: 2026-12-01T09:10:02Z` at 09:00:02Z; `RequestClaim` B with `units: 1` at
+    09:00:03Z; `GrantClaim` B with `units: 1`, `held_until: 2026-12-01T09:20:04Z` at 09:00:04Z;
+    `ExpireClaim` A with `units: 2` at 09:10:05Z; `ExpireClaim` A with `units: 3` at 09:10:06Z),
+    step 6: refused `UnitsMismatch`. A's limit has passed, so `limit-not-reached`
+    (`held_until > now`, `resource.yaml:509-513`) does not answer.
+17. Same scenario, step 7: outcome `expired`.
+18. At the end of `claim-units-expired`: the `Pools` row has `held: 1`.
+19. At the end of `claim-units-expired`: the `Pools` row has `free: 3`.
+20. Scenario `claim-units-killed` (steps: `CreatePool` capacity 4; claim A of `units: 3` requested
+    and granted; claim B of `units: 1` requested and granted; `KillClaim` A with `units: 1`;
+    `KillClaim` A with `units: 3`), step 6: refused `UnitsMismatch`.
+21. Same scenario, step 7: outcome `killed`.
+22. At the end of `claim-units-killed`: the `Pools` row has `held: 1`.
+23. At the end of `claim-units-killed`: the `Pools` row has `free: 3`.
+24. Scenario `claim-of-four-for-a-run` (steps: `CreatePool` capacity 40, order `Priority`;
     `RequestClaim` with `units: 4`, `priority: 10`,
     `run_id: 00000000-0000-4000-8000-0000000000c1`; `GrantClaim` with `units: 4`), step 3: outcome
     `granted`.
-16. At the end of `claim-of-four-for-a-run`: the `Claims` row has
+25. At the end of `claim-of-four-for-a-run`: the `Claims` row has
     `run_id: 00000000-0000-4000-8000-0000000000c1`.
-17. At the end of `claim-of-four-for-a-run`: the `Pools` row has `free: 36`.
-18. Scenario `wait-limit` (steps: `CreatePool` capacity 1; `RequestClaim` at 2026-12-01T09:00:00Z
+26. At the end of `claim-of-four-for-a-run`: the `Pools` row has `free: 36`.
+27. Scenario `wait-limit` (steps: `CreatePool` capacity 1; `RequestClaim` at 2026-12-01T09:00:00Z
     with `wait_until: 2026-12-01T09:10:00Z`, 600 s; `ExpireWait` at 2026-12-01T09:09:59Z, 599 s;
     `ExpireWait` at 2026-12-01T09:10:01Z, 601 s), step 3: refused `WaitNotOver`.
-19. Same scenario, step 4: outcome `wait-expired`.
-20. Same scenario, step 4: event `ClaimWaitExpired` with the claim's `claim_id`.
-21. At the end of `wait-limit`: the `Claims` row has `state: WaitExpired`.
-22. At the end of `wait-limit`: the `Claims` row has `wait_until: 2026-12-01T09:10:00Z`.
-23. At the end of `wait-limit`: the `Queue` view of the pool has 0 rows.
-24. Scenario `wait-no-limit` (steps: `CreatePool` capacity 1; `RequestClaim` without `wait_until`;
+28. Same scenario, step 4: outcome `wait-expired`.
+29. Same scenario, step 4: event `ClaimWaitExpired` with the claim's `claim_id`.
+30. At the end of `wait-limit`: the `Claims` row has `state: WaitExpired`.
+31. At the end of `wait-limit`: the `Claims` row has `wait_until: 2026-12-01T09:10:00Z`.
+32. At the end of `wait-limit`: the `Queue` view of the pool has 0 rows.
+33. Scenario `wait-no-limit` (steps: `CreatePool` capacity 1; `RequestClaim` without `wait_until`;
     `ExpireWait`), step 3: refused `NoWaitLimit`.
-25. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`).
-26. The test step: no test over 60 s, the step within 120 s.
+34. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`).
+35. The test step: no test over 60 s, the step within 120 s.
+
