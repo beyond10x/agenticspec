@@ -1,0 +1,34 @@
+# An instruction for every agent its owner runs, in every organization and repository (R149): the
+# user-global level above Organization. It carries a rank, the one principal who may revise it,
+# and the rule that only a main thread revises it, with the owner's approval of that exact change.
+type: ess-scenario/7
+domain: agentic.knowledge
+scenario: user-global-instruction
+summary: A user-global instruction is published with its rank, its editor and its revision rule.
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.knowledge.PublishKnowledge
+    input:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a1
+      kind: Instruction
+      name: operator-rules
+      scope: UserGlobal
+      content: {digest: sha256-rules-1, length: 900, class: instruction}
+      rank: 2
+      editor: 00000000-0000-4000-8000-0000000149e1
+      main_thread_only: true
+      needs_approval: true
+    outcome: published
+
+assert:
+  - view: agentic.knowledge.Knowledge
+    contains:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a1
+      scope: UserGlobal
+      rank: 2
+      editor: 00000000-0000-4000-8000-0000000149e1
+      main_thread_only: true
+      needs_approval: true
+      revision: 1
+      state: Published

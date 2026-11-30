@@ -3,9 +3,12 @@ domain: agentic.knowledge
 summary: >-
   What an agent is given before it acts: instructions, skills, memory entries, context files and
   concepts. A concept is a named practice an agent applies, such as "test first" or "a default
-  proceeds". An item is published for a scope (an organization or a repository), revised
-  as its content changes, and withdrawn when it no longer applies. Content is held as a digest and
-  a length, never as text.
+  proceeds". An item is published for a scope (every agent its owner runs, an organization or a
+  repository) with a rank among the items of its scope and kind, revised as its content changes,
+  and withdrawn when it no longer applies. An item may name the one principal who revises it, take
+  no revision from a sub-agent session, and need the owner's approval of the exact new content; the
+  caller states who revises, from which kind of session, and the digest the approval named. Content
+  is held as a digest and a length, never as text.
 
 naming:
   wire: knowledge
@@ -23,11 +26,13 @@ types:
 
   - name: agentic.knowledge.KnowledgeScope
     kind: enum
-    variants: [Organization, Repository]
+    variants: [UserGlobal, Organization, Repository]
     naming:
       summary: >-
-        Whom an item applies to. Organization applies to every agent, Repository to agents working
-        in one repository. What one agent is given is listed by its revision in `agentic.agent`.
+        Whom an item applies to. UserGlobal applies to every agent its owner runs, in every
+        organization and repository, above Organization. Organization applies to every agent of
+        the organization, Repository to agents working in one repository. What one agent is given
+        is listed by its revision in `agentic.agent`.
 
 entities:
   - name: agentic.knowledge.KnowledgeItem
@@ -51,13 +56,39 @@ entities:
       - name: revision
         type: Integer
         summary: 1 at publication, one more at each revision.
+      - name: rank
+        type: Integer
+        summary: >-
+          Among items of one scope and kind, a higher rank is read first and wins where two say
+          different things. 0 when publication named none.
+      - name: editor
+        type: Optional<agentic.shared.PrincipalId>
+        summary: The one principal who may revise the item; absent, any author.
+      - name: main_thread_only
+        type: Boolean
+        summary: A sub-agent session may not revise the item; a session's main thread may.
+      - name: needs_approval
+        type: Boolean
+        summary: A revision needs the owner's approval of that exact content.
     invariants:
       - revision >= 1
+      - rank >= 0
+    relations:
+      - name: editor
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: editor
     # Agent-scoped knowledge is expressed by the agent revision, which lists its knowledge ids.
     # UNMAPPED: whether a repository
     # deserves an identifier in `agentic.shared`; it is a String here. Open question for the owner.
     # UNMAPPED: nothing here records that an agent applied a concept. Open question for the owner:
     # whether use is an event of this block or of `agentic.harness`.
+    # R149: who revises an item is a claim of the caller. This block (layer 3) reads no harness
+    # session (layer 4) and no authority decision (layer 6), so ReviseKnowledge takes the revising
+    # principal, whether its session is a sub-agent, and the content digest the owner's approval
+    # named, and checks none of them against a row of those blocks. The approval itself is
+    # `agentic.authority.ApproveDecision` on a decision whose subject is the change.
     lifecycle:
       initial: Published
       states: [Published, Withdrawn]
@@ -86,6 +117,33 @@ errors:
     fields:
       - {name: scope, type: agentic.knowledge.KnowledgeScope}
 
+  - name: agentic.knowledge.NegativeRank
+    summary: The rank is below 0.
+    fields:
+      - {name: rank, type: Integer}
+
+  - name: agentic.knowledge.KnowledgeNotFound
+    summary: No item has this identity.
+    fields:
+      - {name: knowledge_id, type: agentic.shared.KnowledgeId}
+
+  - name: agentic.knowledge.NotTheEditor
+    summary: The item names its editor, and the revising principal is another.
+    fields:
+      - {name: knowledge_id, type: agentic.shared.KnowledgeId}
+
+  - name: agentic.knowledge.SubAgentMayNotRevise
+    summary: The item is revised only from a session's main thread, and the revising session is a sub-agent.
+    fields:
+      - {name: knowledge_id, type: agentic.shared.KnowledgeId}
+
+  - name: agentic.knowledge.ApprovalNotOfThisChange
+    summary: >-
+      The item needs the owner's approval of the new content, and no approval was named or the one
+      named approved other content.
+    fields:
+      - {name: knowledge_id, type: agentic.shared.KnowledgeId}
+
   - name: agentic.knowledge.KnowledgeStateConflict
     summary: The item is not in a state this command acts from; it was withdrawn.
     fields:
@@ -103,6 +161,10 @@ commands:
       - {name: scope, type: agentic.knowledge.KnowledgeScope}
       - {name: repository, type: "Optional<String>"}
       - {name: content, type: agentic.shared.Content}
+      - {name: rank, type: "Optional<Integer>"}
+      - {name: editor, type: "Optional<agentic.shared.PrincipalId>"}
+      - {name: main_thread_only, type: "Optional<Boolean>"}
+      - {name: needs_approval, type: "Optional<Boolean>"}
     outcomes:
       - name: repository-missing
         when:
@@ -114,6 +176,16 @@ commands:
           agentic.knowledge.ScopeTargetMissing:
             scope: input.scope
         summary: The scope is Repository and no repository was named; nothing is published.
+      - name: negative-rank
+        when:
+          all:
+            - defined(rank)
+            - rank < 0
+        error: agentic.knowledge.NegativeRank
+        payload:
+          agentic.knowledge.NegativeRank:
+            rank: input.rank
+        summary: The rank is below 0; nothing is published.
       - name: published
         creates: agentic.knowledge.KnowledgeItem
         instance: knowledge_id
@@ -124,6 +196,10 @@ commands:
           repository: input.repository
           content: input.content
           revision: 1
+          rank: {input: rank, else: 0}
+          editor: input.editor
+          main_thread_only: {input: main_thread_only, else: false}
+          needs_approval: {input: needs_approval, else: false}
         emits: [agentic.knowledge.KnowledgePublished]
         payload:
           agentic.knowledge.KnowledgePublished:
@@ -142,7 +218,62 @@ commands:
     input:
       - {name: knowledge_id, type: agentic.shared.KnowledgeId}
       - {name: content, type: agentic.shared.Content}
+      - name: editor
+        type: agentic.shared.PrincipalId
+        summary: The principal of the revising session.
+      - name: by_sub_agent
+        type: Boolean
+        summary: >-
+          The revising session's role is `agentic.harness.SessionRole.SubAgent`, as the harness
+          that calls states it.
+      - name: approved_digest
+        type: "Optional<String>"
+        summary: The content digest the owner's approval named; absent, no approval.
     outcomes:
+      - name: no-such-item
+        unknown_instance: true
+        error: agentic.knowledge.KnowledgeNotFound
+        payload:
+          agentic.knowledge.KnowledgeNotFound: {knowledge_id: input.knowledge_id}
+        summary: No item has this identity; nothing changed.
+      - name: not-the-editor
+        when_subject:
+          predicate:
+            all:
+              - defined(editor)
+              - editor != input.editor
+        error: agentic.knowledge.NotTheEditor
+        payload:
+          agentic.knowledge.NotTheEditor: {knowledge_id: input.knowledge_id}
+        summary: The item names its editor and another principal revises it; nothing changed.
+      - name: sub-agent-not-main-thread
+        when_subject:
+          predicate:
+            all:
+              - main_thread_only == true
+              - input.by_sub_agent == true
+        error: agentic.knowledge.SubAgentMayNotRevise
+        payload:
+          agentic.knowledge.SubAgentMayNotRevise: {knowledge_id: input.knowledge_id}
+        summary: The item is revised from a main thread only and a sub-agent revises it; nothing changed.
+      - name: approval-not-of-this-change
+        when_subject:
+          predicate:
+            all:
+              - needs_approval == true
+              - any:
+                  - not defined(input.approved_digest)
+                  - input.approved_digest != input.content.digest
+        error: agentic.knowledge.ApprovalNotOfThisChange
+        payload:
+          agentic.knowledge.ApprovalNotOfThisChange: {knowledge_id: input.knowledge_id}
+        summary: >-
+          The item needs the owner's approval of the new content, and none was named or it named
+          other content; nothing changed.
+      # ESS limit (0.99.22): with the three guards above, synthesis finds no witness for `revised`
+      # and the transition `revise` (ESS-SYNTH-001, "no value the guards admit keeps its rows
+      # apart"). The authored scenarios blocks/scenarios/knowledge/revise-rule.yaml and
+      # revise-without-rule.yaml walk it, with and without a revision rule.
       - name: revised
         moves: agentic.knowledge.KnowledgeItem.revise
         instance: knowledge_id
@@ -211,6 +342,10 @@ views:
       - {name: repository, type: Optional<String>}
       - {name: content, type: agentic.shared.Content}
       - {name: revision, type: Integer}
+      - {name: rank, type: Integer}
+      - {name: editor, type: Optional<agentic.shared.PrincipalId>}
+      - {name: main_thread_only, type: Boolean}
+      - {name: needs_approval, type: Boolean}
       - {name: state, type: agentic.knowledge.KnowledgeItem.State}
     naming:
       wire: knowledge

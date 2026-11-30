@@ -41,7 +41,7 @@ The specification declares 26 blocks in 11 layers, with 83 entities, 229 command
 | **3** capability | [tool](3-capability/tool.md) | Something an agent can call. | [shared](0-foundation/shared.md) | 4 |
 |  | [time_source](3-capability/time-source.md) | Where a runtime reads the current time. | [shared](0-foundation/shared.md) | 2 |
 |  | [store](3-capability/store.md) | Data a part writes and another part reads. | [principal](1-principals/principal.md), [shared](0-foundation/shared.md) | 4 |
-|  | [knowledge](3-capability/knowledge.md) | What an agent is given before it acts: instructions, skills, memory entries, context files and concepts. | [shared](0-foundation/shared.md) | 2 |
+|  | [knowledge](3-capability/knowledge.md) | What an agent is given before it acts: instructions, skills, memory entries, context files and concepts. | [principal](1-principals/principal.md), [shared](0-foundation/shared.md) | 2 |
 | **2** intelligence | [model](2-intelligence/model.md) | What a model is and how it is reached. | [shared](0-foundation/shared.md) | 5 |
 |  | [gateway](2-intelligence/gateway.md) | The one place model calls pass. | [model](2-intelligence/model.md), [principal](1-principals/principal.md), [shared](0-foundation/shared.md) | 3 |
 | **1** principals | [principal](1-principals/principal.md) | Who can want something and answer for it. | [shared](0-foundation/shared.md) | 4 |

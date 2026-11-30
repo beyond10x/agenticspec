@@ -163,7 +163,7 @@ export type AgenticHarnessToolCallsRow = { attribution?: Value; decider?: Value;
 export type AgenticHarnessTurnsRow = { at?: Value; context_tokens?: Value; harness_session_id?: Value; inference_id?: Value; turn_id?: Value; usage?: Value };
 
 /** The rows of `agentic.knowledge.Knowledge`, by the fields the document reads. */
-export type AgenticKnowledgeKnowledgeRow = { content?: Value; kind?: Value; knowledge_id?: Value; name?: Value; repository?: Value; revision?: Value; scope?: Value; state?: Value };
+export type AgenticKnowledgeKnowledgeRow = { content?: Value; editor?: Value; kind?: Value; knowledge_id?: Value; main_thread_only?: Value; name?: Value; needs_approval?: Value; rank?: Value; repository?: Value; revision?: Value; scope?: Value; state?: Value };
 
 /** The rows of `agentic.knowledge.PublishedConcepts`, by the fields the document reads. */
 export type AgenticKnowledgePublishedConceptsRow = { knowledge_id?: Value; name?: Value; scope?: Value };

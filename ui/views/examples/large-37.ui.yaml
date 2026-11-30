@@ -466,6 +466,10 @@ widgets:
           - repository
           - {field: content, as: json}
           - {field: revision, as: number}
+          - {field: rank, as: number}
+          - editor
+          - main_thread_only
+          - needs_approval
           - {field: state, as: badge}
   agentic.knowledge.PublishedConcepts:
     summary: "Rows of the view agentic.knowledge.PublishedConcepts over KnowledgeItem, keyed by knowledge_id."

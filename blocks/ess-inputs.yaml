@@ -190,6 +190,10 @@ scenarios:
   - scenarios/store/delete-on-approval.yaml
   - scenarios/store/delete-not-granted-to-writer.yaml
   - scenarios/store/delete-approval-names-other-record.yaml
+  - scenarios/knowledge/user-global-instruction.yaml
+  - scenarios/knowledge/revise-rule.yaml
+  - scenarios/knowledge/revise-without-rule.yaml
+  - scenarios/knowledge/knowledge-refusals.yaml
   - scenarios/derivation/revised-decision-marks-two-steps.yaml
   - scenarios/derivation/record-derivation-refusals.yaml
   - scenarios/question/revise-answer-refusals.yaml
