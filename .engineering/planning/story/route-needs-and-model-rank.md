@@ -28,11 +28,9 @@ scope:
   path: docs/blocks/5-work/process.md
 - confidence: inferred
   path: docs/blocks/5-work/work.md
-- confidence: cited
-  path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 7
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:40Z", actor: "human:operator", revision: 2}
 ---
@@ -97,6 +95,12 @@ What remains:
     `all: [defined(needs_model), needs_model == false, defined(route_id)]`, declared first; new
     error `agentic.process.RouteForModelFreeProcess` (field `process_id`).
   - `ProcessPublished` and the `Processes` view gain both fields.
+  - The request's example "a run whose programs all have budget 0 takes no route" is this field:
+    the publisher states `needs_model: false` for such a process, and `StartRun` then refuses a
+    route for its runs (below). ESS cannot derive it from the steps: a `Process` holds no steps
+    (`process.yaml:14-44`), a run's steps are recorded only after they ended (`RecordStep`,
+    `work.yaml:1057-1131`), so at `StartRun` there is no step to read, and no block holds a model
+    budget per program.
 - `agentic.work.StartRun` reads the process it names through its `process_id` input:
   - `no-such-process` (`when_related` via `input.process_id`, `exists: false`), declared after
     `no-such-assignment` with the other existence checks; the existing error
@@ -120,7 +124,6 @@ blocks: `StartRun` creates its run, so it reads the process beside the assignmen
 - `blocks/5-work/work.yaml`: the three `StartRun` outcomes and two errors.
 - Authored scenarios under `blocks/scenarios/harness` and `blocks/scenarios/work`, listed in
   `blocks/ess-inputs.yaml`.
-- `kpis/catalogue.yaml`: a KPI for each new error where `scripts/check-kpis.sh` requires it.
 - Generated files through `task docs:generate` (`docs/blocks/4-agent/harness.md`,
   `docs/blocks/5-work/process.md`, `docs/blocks/5-work/work.md`, `blocks/ports.json`, `ui/views`).
 
@@ -132,6 +135,12 @@ blocks: `StartRun` creates its run, so it reads the process beside the assignmen
   edge, whichever lands second rebases.
 - `needs_model` is a process's need; `story:guard-readings-and-model-hold` calls a step of kind
   `Agent` a model step. Neither reads the other.
+- `blocks/ess-inputs.yaml`: this story and `story:guard-readings-and-model-hold` both add
+  `scenarios/work/*` entries. This story inserts its work entries directly after
+  `scenarios/work/run-capped-by-budget.yaml` and its harness entries directly after
+  `scenarios/harness/classifier-mode-decides.yaml`; `story:guard-readings-and-model-hold` inserts
+  its work entries directly after `scenarios/work/run-ends-with-declared-outcome.yaml`. The two
+  hunks do not touch; no edge.
 
 ## Not in this story
 

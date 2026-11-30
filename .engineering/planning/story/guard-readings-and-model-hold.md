@@ -31,11 +31,9 @@ scope:
   path: docs/blocks/5-work/work.md
 - confidence: inferred
   path: docs/blocks/9-composition/deployment.md
-- confidence: cited
-  path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 7
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:41Z", actor: "human:operator", revision: 2}
 ---
@@ -145,7 +143,6 @@ hold set; the key is on the input, so `ess-blocker:one-related-row` does not app
   outcomes, the `Requester` actor's `may` list.
 - Authored scenarios under `blocks/scenarios/deployment` and `blocks/scenarios/work`, listed in
   `blocks/ess-inputs.yaml`.
-- `kpis/catalogue.yaml`: a KPI for each new error where `scripts/check-kpis.sh` requires it.
 - Generated files through `task docs:generate` (`docs/blocks/3-capability/time-source.md`,
   `docs/blocks/5-work/work.md`, `docs/blocks/9-composition/deployment.md`, `blocks/ports.json`,
   `ui/views`).
@@ -161,6 +158,15 @@ hold set; the key is on the input, so `ess-blocker:one-related-row` does not app
   Neither story reads the other's fields; no edge.
 - `story:runs-open-refusals` (implemented) owns `runs-open` and `RunsOpen`; this story reads them
   (edge `depends_on`).
+- `blocks/ess-inputs.yaml`: this story and `story:route-needs-and-model-rank` both add
+  `scenarios/work/*` entries. This story inserts its work entries directly after
+  `scenarios/work/run-ends-with-declared-outcome.yaml` and its deployment entries directly after
+  `scenarios/deployment/no-install-while-runs-open.yaml`; `story:route-needs-and-model-rank`
+  inserts its work entries directly after `scenarios/work/run-capped-by-budget.yaml`. The two
+  hunks do not touch; no edge.
+- Kept as one story, not split into guard reading and model hold (D-r2, taken on default):
+  `story:run-step-terms` is implemented in PR #75, which merges before batch r starts, so a split
+  saves no wait.
 
 ## Not in this story
 
@@ -187,7 +193,9 @@ Steps 1-6 of `guard-reading-install`, on 2026-12-01 from 09:00:00Z, are steps 1-
 
 1. Scenario `guard-reading-install` (from 10:00:00Z: 7 `RecordGuardReading`
    `00000000-0000-4000-8000-0000000007e1` guard `runs-open`, subject `desk-runtime`, answer
-   `Unreadable`, no read_failure; 8 the same with read_failure `runner did not answer`; 9 the same
+   `Unreadable`, no read_failure; 8 the same with read_failure `runner did not answer`; 9
+   `RecordGuardReading` `00000000-0000-4000-8000-0000000007e1` guard `runs-open`, subject
+   `desk-runtime`, answer `Unreadable`, read_failure `runner did not answer`, the input of step 8
    again; 10 `RecordGuardReading` `...07e2` answer `Yes`; 11 `RecordGuardReading` `...07e3` answer
    `No`; 12 `DrainInstallation` I1; then `InstallRevision` revision 2 on T, binding
    `sha256-binding-2`, replaces I1: 13 with guard_reading_id `...07e9`, never recorded; 14 with

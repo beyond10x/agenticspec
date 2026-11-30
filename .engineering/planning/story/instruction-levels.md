@@ -19,11 +19,9 @@ scope:
   path: blocks/scenarios/knowledge
 - confidence: inferred
   path: docs/blocks/3-capability/knowledge.md
-- confidence: cited
-  path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 7
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:40Z", actor: "human:operator", revision: 2}
 ---
@@ -106,13 +104,18 @@ and `scripts/check-layers.sh` passed on it.
   view fields and the block summary (a user-global scope; the revision rule).
 - Authored scenarios under `blocks/scenarios/knowledge` (new directory), listed in
   `blocks/ess-inputs.yaml`.
-- `kpis/catalogue.yaml`: a KPI for each new error where `scripts/check-kpis.sh` requires it.
 - Generated files through `task docs:generate` (`docs/blocks/3-capability/knowledge.md`,
   `blocks/ports.json`, `ui/views`).
 
 ## Shared surfaces
 
-No other open story has `knowledge.yaml` in its scope. `story:governance-types` gap 5 owns a
+`story:artifact-references` (active) also has `blocks/3-capability/knowledge.yaml` in its scope: a
+knowledge item's optional store, and `KnowledgeScope` `Repository` in its neutral form, a scope that
+names a store or a workspace. Both stories change `KnowledgeScope`. This story is the adopter's
+request (R149) and lands first; `story:artifact-references` rebases on it (edge
+`story:artifact-references depends_on story:instruction-levels`, D-r3, taken on default).
+
+`story:governance-types` gap 5 owns a
 decision bound to a subject digest; this story neither changes `blocks/6-governance/authority.yaml`
 nor reads its fields.
 

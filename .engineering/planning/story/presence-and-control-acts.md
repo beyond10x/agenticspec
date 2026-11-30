@@ -12,6 +12,8 @@ scope:
 - confidence: cited
   path: blocks/7-collaboration/channel.yaml
 - confidence: cited
+  path: blocks/7-collaboration/question.yaml
+- confidence: cited
   path: blocks/ess-inputs.yaml
 - confidence: inferred
   path: blocks/ports.json
@@ -19,11 +21,11 @@ scope:
   path: blocks/scenarios/channel
 - confidence: inferred
   path: docs/blocks/7-collaboration/channel.md
-- confidence: cited
-  path: kpis/catalogue.yaml
+- confidence: inferred
+  path: docs/blocks/7-collaboration/question.md
 - confidence: inferred
   path: ui/views
-revision: 7
+revision: 11
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:41Z", actor: "human:operator", revision: 2}
 ---
@@ -62,14 +64,16 @@ A control act, recorded by one channel command from the ids the click produced:
   (`post_id: agentic.shared.PostId`, the control post clicked; `party: agentic.channel.PartyId`,
   who clicked; `task_id: Optional<agentic.shared.TaskId>`; `run_id:
   Optional<agentic.shared.RunId>`; `decision_id: Optional<agentic.shared.DecisionId>`;
+  `asked_question: Boolean`, the click asked a question, which names this act (below);
   `acted_at: Timestamp`), relations `references` `Post`, `agentic.work.Task`, `agentic.work.Run`
   (layer 5) and `agentic.authority.Decision` (layer 6), lifecycle `Recorded` only.
 - New command `RecordControlAct` (actor `Participant`; inputs `post_id`, `party`, `task_id`,
-  `run_id`, `decision_id`, `at`), outcomes in this declared order:
+  `run_id`, `decision_id`, `asked_question: Optional<Boolean>`, `at`; sets
+  `asked_question: {input: asked_question, else: false}`), outcomes in this declared order:
   - `party-not-the-caller`: `party != caller.party`, the existing error `NotTheCaller`;
   - `produced-nothing`: input-only `when:` over
-    `all: [not defined(task_id), not defined(run_id), not defined(decision_id)]`, new error
-    `ControlActProducedNothing`;
+    `all: [not defined(task_id), not defined(run_id), not defined(decision_id), any: [not
+    defined(asked_question), asked_question == false]]`, new error `ControlActProducedNothing`;
   - `unknown-post`: `when_related` via `input.post_id`, `exists: false`, the existing error
     `UnknownPost`;
   - `recorded`: creates the act and emits `ControlActRecorded` (`control_act_id`, `post_id`,
@@ -80,18 +84,36 @@ A control act, recorded by one channel command from the ids the click produced:
   (layer 5) or `agentic.authority` (layer 6) names a post or writes a channel row: that would read
   upward, which `scripts/check-layers.sh` rule 1 refuses.
 
+The question a click asked, joined from the question's side (`agentic.question`,
+`blocks/7-collaboration/question.yaml`, layer 7):
+
+- `agentic.question.Question` gains `control_act_id: Optional<agentic.shared.ControlActId>`
+  (relation `produced_by`, `references` `agentic.channel.ControlAct`): the click that asked it.
+  `Ask` takes it as an optional input and sets it in `asked`; `QuestionAsked` and the `Questions`
+  view gain it.
+- Why this direction: `agentic.question` already depends on `agentic.channel`
+  (`question.yaml:99-101`, `channel.PartyId`), so a `QuestionId` on `ControlAct` would make the two
+  layer-7 blocks depend on each other (rule 5). The question naming the act adds no new edge:
+  `agentic.channel` reads nothing of `agentic.question`.
+- Order: the runtime records the act first, with `asked_question: true` and whatever else the
+  click produced, and asks the question with the `control_act_id` that `ControlActRecorded`
+  carries. `Ask` does not check that the act exists, as `RecordControlAct` does not check its ids.
+
 `ess specify validate --strict-requires` (0.99.22) accepted both parts on a copy of the blocks, and
-`scripts/check-layers.sh` passed on it.
+`scripts/check-layers.sh` passed on it. With `ControlActId`, the `ControlAct` entity and
+`Question.control_act_id` with its relation and `Ask` input added to a second copy,
+`scripts/check-layers.sh` passed: `agentic.question -> agentic.channel` only, no cycle.
 
 ## Scope
 
 - `blocks/7-collaboration/channel.yaml`: the field, input, outcome, errors, event fields, entity,
   command, event, view, the `Participant` actor's `may` list and the block summary.
 - `blocks/0-foundation/shared.yaml`: `ControlActId`.
+- `blocks/7-collaboration/question.yaml`: the field, relation, `Ask` input, event field and view
+  field above.
 - Authored scenarios under `blocks/scenarios/channel`, listed in `blocks/ess-inputs.yaml`.
-- `kpis/catalogue.yaml`: a KPI for each new error where `scripts/check-kpis.sh` requires it.
 - Generated files through `task docs:generate` (`docs/blocks/7-collaboration/channel.md`,
-  `blocks/ports.json`, `ui/views`).
+  `docs/blocks/7-collaboration/question.md`, `blocks/ports.json`, `ui/views`).
 
 ## Shared surfaces
 
@@ -101,18 +123,23 @@ A control act, recorded by one channel command from the ids the click produced:
 to `Subscription`, `Subscribe` and new rows, and changes none of their commands; no edge,
 whichever lands second rebases.
 
+`blocks/7-collaboration/question.yaml` is in the scope of `story:governance-types` (its gap 6, the
+only one on `Ask`, moved to `story:decision-kinds`, implemented) and `story:posting-rules`
+(`AnswerOption.binds` gains `channel_id`; stopped). This story adds a field to `Question`, an input
+to `Ask` and a field to `QuestionAsked` and `Questions`, and reads none of theirs; no edge,
+whichever lands second rebases.
+
 ## Not in this story
 
 - A view field `online` (`ess-blocker:guard-arithmetic`): it compares `now` with
   `last_beat_at` plus `online_for_seconds`, a stored time plus a stored integer, which no ESS view
   or guard states (ESS-VIEW-001 for a computed field; the filter does not parse). A reader computes
   it from the two stored fields.
-- The question a click answered. `agentic.question` already depends on `agentic.channel`
-  (`question.yaml:99-101`, `channel.PartyId`); a `QuestionId` on `ControlAct` would make the two
-  layer-7 blocks depend on each other (rule 5). The answer the click gave is the question's own
-  record.
-- Checking that the task, run or decision exists, or that the clicking party may see the post: the
-  ids are recorded as the runtime states them.
+- A `QuestionId` on `ControlAct` (rule 5, above); the question names the act instead. The answer a
+  click gave to a question is the question's own record.
+- Checking that the task, run or decision exists, that a question's `control_act_id` names a
+  recorded act, or that the clicking party may see the post: the ids are recorded as the runtime
+  states them.
 - `StartRun` or another work or authority command naming a post.
 
 ## Acceptance
@@ -150,19 +177,29 @@ distribution `Topic`, ordered true, may_lose false (channel Q, captured).
     `00000000-0000-4000-8000-0000000016d1`; 14 `RecordControlAct` post P, party `...16a1`, no
     task, run or decision; 15 `RecordControlAct` post
     `00000000-0000-4000-8000-0000000016ff`, never posted, party `...16a1`, run_id R; 16
-    `RecordControlAct` post P, party `00000000-0000-4000-8000-0000000016a2`, run_id R. Step 12:
-    outcome `recorded`.
+    `RecordControlAct` post P, party `00000000-0000-4000-8000-0000000016a2`, run_id R; 17
+    `RecordControlAct` post P, party `...16a1`, asked_question true, no task, run or decision (act
+    A, captured from `ControlActRecorded`); 18, actor `Asker`, caller party `...16a1`: `Ask`
+    addressee `...16a2`, kind `Choice`, text `{digest: sha256-which-fix, length: 120, class:
+    question}`, options `{letter: A, label: retry, meaning: Choice}` and `{letter: B, label: skip,
+    meaning: Choice}`, no default and no deadline, control_act_id A. Step 12: outcome `recorded`.
 11. Same scenario, step 12: event `ControlActRecorded` with `run_id` R.
 12. Same scenario, step 13: outcome `recorded`.
 13. Same scenario, step 14: refused `ControlActProducedNothing`.
 14. Same scenario, step 15: refused `UnknownPost`.
 15. Same scenario, step 16, a party other than the caller: refused `NotTheCaller`.
-16. At the end of `click-joins-run`: the `ControlActs` view contains a row with `post_id` P and
+16. Same scenario, step 17, an act that only asked a question: outcome `recorded`.
+17. Same scenario, step 18: outcome `asked`.
+18. Same scenario, step 18: event `QuestionAsked` with `control_act_id` A.
+19. At the end of `click-joins-run`: the `ControlActs` view contains a row with `post_id` P and
     `run_id` R.
-17. At the end of `click-joins-run`: the `ControlActs` view contains a row with `post_id` P and
+20. At the end of `click-joins-run`: the `ControlActs` view contains a row with `post_id` P and
     `task_id` T.
-18. At the end of `click-joins-run`: the `ControlActs` view contains a row with `post_id` P and
+21. At the end of `click-joins-run`: the `ControlActs` view contains a row with `post_id` P and
     `decision_id: 00000000-0000-4000-8000-0000000016d1`.
-19. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires` and
-    `task check:layers`), with the existing channel scenarios unchanged.
-20. The test step: no test over 60 s, the step within 120 s.
+22. At the end of `click-joins-run`: the `ControlActs` view contains a row with
+    `control_act_id` A and `asked_question: true`.
+23. At the end of `click-joins-run`: the `Questions` view contains a row with `control_act_id` A.
+24. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires` and
+    `task check:layers`), with the existing channel and question scenarios unchanged.
+25. The test step: no test over 60 s, the step within 120 s.
