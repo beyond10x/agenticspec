@@ -24,7 +24,7 @@ scope:
   path: crates/agenticspec-sim/src/sim/swarm.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 6
+revision: 7
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:42Z", actor: "human:operator", revision: 2}
 ---
@@ -55,8 +55,11 @@ What is there:
     `{field, op, value}`), parsed by a new setting type `condition` in `settings.rs`.
   - `condition_share`: a number from 0 to 1, a simulator parameter beside `model_share`.
 - Carried fields: a table `CARRIED` in `events.rs`, beside the trigger rows, names the fields a
-  simulated event carries and where each value comes from: `part` (the stamp's part path) and
-  `kind` (the task kind of the stamp's task). Every other field is uncarried.
+  simulated event carries and where each value comes from: `part` (the path of the part the stamp
+  is at) and `moment` (the stamp's timeline kind, such as `task_arrived`). Both are defined at every
+  event kind. Every other field is uncarried. On a carried field, `Equal`, `NotEqual`, `Defined`
+  (always true) and `NotDefined` (always false) are evaluated; `Less` to `GreaterOrEqual` are
+  refused by `sim check` (`op_unsupported`).
 - Evaluation, in a new module `sim/condition.rs` so the change to `fires_on` is one call:
   - comparisons on carried fields are evaluated on the event;
   - `all:` with uncarried comparisons fires when the carried ones hold and a draw under
@@ -66,10 +69,14 @@ What is there:
 - The draw uses a stream of its own (`Rng::stream(seed, <trigger index>)`), taken only for a
   trigger with `condition_share`, so a run without one draws the same numbers as before.
 - `sim check` refuses:
-  - an `event_name` outside `events::TABLE`: `event_unknown` (the build-time refusal moves here);
+  - an `event_name` outside `events::TABLE`: `event_unknown` (the build-time refusal in
+    `swarm.rs` stays, so `sim run` refuses it too);
   - a condition with an uncarried comparison and no `condition_share`: `condition_unmodelled`;
   - a `condition_share` outside 0 to 1: `share_invalid`;
   - a `condition_share` on a trigger with no uncarried comparison: `share_unused`.
+
+Order: after `story:time-source-block`, which also edits `sim.rs` and `swarm.rs`; no acceptance
+item reads time.
 
 ## Scope
 
@@ -80,26 +87,30 @@ What is there:
 ## Acceptance
 
 1. Given a trigger with `event_name: agentic.x.NotEmitted`, `sim check` refuses with
-   `event_unknown`; the committed experiments and `tests/cases` triggers on
-   `agentic.work.TaskCompleted` still pass `sim check`.
-2. Test `condition-false-no-firing`: condition `all: [{field: kind, op: eq, value: review}]`;
-   a matched event of task kind `build` gives no firing, one of kind `review` gives one.
-3. Test `condition-any`: `any: [{field: kind, op: eq, value: review}, {field: part, op: eq,
-   value: lane-b}]` fires on an event of kind `build` at part `lane-b`.
-4. Given a condition with a comparison on `customer_tier` and no `condition_share`, `sim check`
+   `event_unknown`, and `sim run` of the same experiment still refuses it.
+2. Given the committed experiments and the triggers of `tests/cases/fidelity.rs`,
+   `tests/cases/bus_events.rs` and `tests/cases/contract.rs` (on `agentic.work.TaskCompleted`),
+   `sim check` passes.
+3. Test `condition-false-no-firing`: workers `lane-a` and `lane-b`, condition
+   `all: [{field: part, op: Equal, value: lane-a}]`; an event at `lane-b` gives no firing, one at
+   `lane-a` gives one.
+4. Test `condition-any`: `any: [{field: part, op: Equal, value: lane-a}, {field: moment, op:
+   Equal, value: task_reworked}]` fires on a `task_reworked` event at `lane-b`.
+5. Given `{field: part, op: Less, value: lane-a}`, `sim check` refuses with `op_unsupported`.
+6. Given a condition with a comparison on `customer_tier` and no `condition_share`, `sim check`
    refuses with `condition_unmodelled`.
-5. Given `condition_share: 1.5`, `sim check` refuses with `share_invalid`.
-6. Given `condition_share: 0.5` on a trigger whose condition reads only `kind`, `sim check`
+7. Given `condition_share: 1.5`, `sim check` refuses with `share_invalid`.
+8. Given `condition_share: 0.5` on a trigger whose condition reads only `part`, `sim check`
    refuses with `share_unused`.
-7. Test `condition-share`: seed 7, 1,000 matched events, a condition on an uncarried field and
+9. Test `condition-share`: seed 7, 1,000 matched events, a condition on `customer_tier` and
    `condition_share: 0.25` give between 220 and 280 firings; the same seed gives the same count.
-8. Test `condition-share-mixed`: `all: [{field: kind, op: eq, value: review}, {field:
-   customer_tier, op: eq, value: gold}]` with `condition_share: 1` fires on every `review` event
-   and on no `build` event.
-9. Test `condition-share-spend`: seed 7, policy `parallel` with `max_parallel` above the arrivals,
-   `condition_share: 0.5`: the firings are between 45 % and 55 % of the run with no condition, and
-   the trigger's target part books between 40 % and 60 % of its `cost_usd` there.
-10. Given every committed experiment, whose triggers declare no condition, its `result.json` is the
+10. Test `condition-share-mixed`: `all: [{field: part, op: Equal, value: lane-a}, {field:
+    customer_tier, op: Equal, value: gold}]` with `condition_share: 1` fires on every event at
+    `lane-a` and on none at `lane-b`.
+11. Test `condition-share-spend`: seed 7, policy `parallel` with `max_parallel` above the arrivals,
+    `condition_share: 0.5`: the firings are between 45 % and 55 % of the run with no condition,
+    and the trigger's target part books between 40 % and 60 % of its `cost_usd` there.
+12. Given every committed experiment, whose triggers declare no condition, its `result.json` is the
     same bytes as before.
-11. Given the test step, each new test runs under 5 s, no test runs over 60 s and the step ends
+13. Given the test step, each new test runs under 5 s, no test runs over 60 s and the step ends
     within 120 s. Builds and tests through `slot`; a pool job over 10 minutes is killed.
