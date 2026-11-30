@@ -1,5 +1,5 @@
 format: agenticspec-deployment/1
-generator: agenticspec 0.6.0
+generator: agenticspec 0.7.0
 architecture:
   document:
     architecture: workstation
@@ -786,4 +786,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:d43c3c0754c6cfba2f047164e145b81786483f0ebaa2dc1dc670e8c8c29b373d
+digest: sha256:6207386a5584c54d52f3730af85a453cd9421dfda964faa7bd615ffad32d343b
