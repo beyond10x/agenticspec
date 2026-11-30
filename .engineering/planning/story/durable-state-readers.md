@@ -15,6 +15,8 @@ scope:
 - confidence: cited
   path: blocks/settings.yaml
 - confidence: cited
+  path: bundles/sources.sha256
+- confidence: cited
   path: crates/agenticspec-sim/src/check.rs
 - confidence: cited
   path: crates/agenticspec-sim/src/deploy/binding.rs
@@ -30,7 +32,7 @@ scope:
   path: docs/deployment.md
 - confidence: inferred
   path: website/static/catalog
-revision: 7
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:44Z", actor: "human:operator", revision: 2}
 ---
@@ -68,20 +70,33 @@ What remains: no setting names the readers.
   `STATE_WRITERS` (`:811-818`).
 - `crates/agenticspec-sim/src/deploy/bundle.rs`: `volumes` (`:1375-1398`).
 - `crates/agenticspec-sim/src/check.rs`: `beside` (`:737-741`).
-- `crates/agenticspec-sim/tests/cases/settings.rs` and `tests/cases/deploy_state.rs`.
+- `crates/agenticspec-sim/tests/cases/settings.rs`: one new test, placed right after
+  `a_runtime_part_with_durable_state_may_name_the_outside_writers_of_it` (`:226-302`); and
+  `tests/cases/deploy_state.rs`.
 - `docs/deployment.md`: the claims table (`:364`) and "Durable state" (`:418-437`).
 - `AGENTS.md:246`: the crate map names `state_readers` beside `state_writers`.
 - Through `task docs:generate`: `docs/blocks/8-place/runtime.md`.
 - `website/static/catalog/*/sources.sha256`, rewritten by `task catalog:generate` (they digest
   `check.rs` and `blocks/settings.yaml`); every `result.json` keeps its bytes.
+- `bundles/sources.sha256`, generated: rewritten by `task bundles:generate` (it digests every `.rs`
+  under `crates/agenticspec-sim/src`, among them `check.rs`, `deploy/binding.rs` and
+  `deploy/bundle.rs`).
 - `CHANGELOG.md`.
 
 ## Shared surfaces
 
-`story:sim-runtime-process-steps` adds `process` to the same `runtime` entry of
-`blocks/settings.yaml` and refusals to `check.rs`; `story:sim-model-part-price` and
-`story:posting-rules` edit other entries of `blocks/settings.yaml`. The catalog digests are
-regenerated once after the merges.
+`story:sim-runtime-process-steps` (R155) edits the same `runtime` entry of `blocks/settings.yaml`
+(lines 111-122) and `check.rs`: it inserts `process` after `route` (line 122), and adds its two
+refusals as new functions after `question_default` (`check.rs:670-694`), called from `settings`.
+This story inserts `state_readers` after `state_writers` (line 117) and extends `beside`
+(`check.rs:737-765`, its runtime arm at `:739-741`); the two insertions in the entry are five lines
+apart and neither story edits the other's function. `story:sim-model-part-price` (R156) adds its
+price test to `tests/cases/settings.rs` after `a_shares_setting_maps_parts_to_shares`
+(`:182-197`); this story's test goes after
+`a_runtime_part_with_durable_state_may_name_the_outside_writers_of_it` (`:226-302`).
+`story:sim-model-part-price` and `story:posting-rules` edit other entries of
+`blocks/settings.yaml`. The catalog digests and `bundles/sources.sha256` are regenerated once
+after the merges.
 
 ## Not in this story
 
@@ -113,9 +128,11 @@ part `flow`.
 6. Same bundle: `architecture.document.parts.flow.state_readers` is `[chat-follower, post-guard]`,
    and `deploy check` with `bundles/cloudspec-accepts.yaml` admits the bundle read back.
 7. A bundle without `state_readers` has no `readers` key (`deploy_state.rs:188-191`, extended).
-8. Every committed bundle keeps its bytes (`task check:bundles`), and every committed
-   `website/static/catalog/*/result.json` keeps its bytes; `task check:docs` passes after
-   `task catalog:generate` and `task docs:generate`.
-9. `task check` passes for the steps `test`, `check:bundles`, `check:docs` and `check:rust`. Each
+8. Every committed bundle keeps its bytes (`task slow:bundles`), and every committed
+   `website/static/catalog/*/result.json` keeps its bytes: after `task catalog:generate`,
+   `git diff --exit-code -- 'website/static/catalog/*/result.json'` exits 0; `task check:docs`
+   passes after `task catalog:generate` and `task docs:generate`.
+9. `task bundles:generate` rewrites `bundles/sources.sha256`, and `task check:bundles` passes.
+   `task check` passes for the steps `test`, `check:bundles`, `check:docs` and `check:rust`. Each
    new test under 5 s.
 10. The test step: no test over 60 s, the step within 120 s.

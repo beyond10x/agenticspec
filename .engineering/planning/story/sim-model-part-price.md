@@ -13,7 +13,13 @@ scope:
 - confidence: cited
   path: blocks/settings.yaml
 - confidence: cited
+  path: bundles/sources.sha256
+- confidence: cited
   path: crates/agenticspec-docs/src/arch.rs
+- confidence: cited
+  path: crates/agenticspec-sim/src/marked.rs
+- confidence: cited
+  path: crates/agenticspec-sim/src/profile.rs
 - confidence: cited
   path: crates/agenticspec-sim/src/settings.rs
 - confidence: cited
@@ -28,7 +34,7 @@ scope:
   path: docs/blocks/2-intelligence/model.md
 - confidence: inferred
   path: website/static/catalog
-revision: 7
+revision: 12
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:43Z", actor: "human:operator", revision: 2}
 ---
@@ -53,13 +59,23 @@ a model part on a route the profile does not price is refused.
 
 ## Outcome
 
-- Model part setting `price`, new setting type `price`: a map with the four classes of
-  `agentic.model.TokenPrice`, each a number of at least 0, and optional `per` (`1M_tokens_usd`, the
-  default, `1K_tokens_usd` or `token_usd`), the form of a profile's price
-  (`crates/agenticspec-sim/src/profile.rs:357-369`).
+- Model part setting `price`, new setting type `price`: a map with exactly the four classes of
+  `agentic.model.TokenPrice`, each a number of at least 0, in USD per million tokens, the unit of
+  `TokenPrice` and of a profile's default `per` (`crates/agenticspec-sim/src/profile.rs:357-369`).
+  A part price takes no `per`: R156 needs one unit.
+- The conversion of a price to USD per token is one function of `profile.rs`,
+  `token_prices(price, per) -> [f64; 4]` (the classes of `TOKEN_CLASSES`, `profile.rs:84`, each
+  divided by `per`), taken out of the profile's parse (`profile.rs:367-370`). The profile calls it
+  with the `per` it reads; `routes` calls it with 10⁶ for a part's `price`.
 - A call to a model part with `price` is priced by it; the profile's route price applies only to a
   part without one, and a route the profile does not price is refused only then.
 - A model whose `billing` is not `metered` costs nothing per token, with or without `price`.
+
+The experiment search keeps a part's `price` fixed: under `optimize: all` it varies every
+non-zero number of an architecture (`crates/agenticspec-sim/src/marked.rs:121-170`), and a
+search scored partly on cost would lower prices, which a design cannot choose. A price is skipped
+the way a requirement's target is (`marked.rs`, "a constraint of the search, never a place of
+it"). Decision D-r4, 2026-11-30, taken on default.
 
 ## Scope
 
@@ -67,26 +83,41 @@ a model part on a route the profile does not price is refused.
   (lines 6-13).
 - `crates/agenticspec-sim/src/settings.rs`: `Kind::Price`, its parse (`:432-447`), check, `describe`
   and `name` (`:629`, `:652-661`).
+- `crates/agenticspec-sim/src/profile.rs`: `token_prices`, and the price loop of `Profile::parse`
+  (`:352-372`) calling it.
 - `crates/agenticspec-sim/src/sim.rs`: `PART_READS` (`:491`) and `routes` (`:708-781`).
-- `crates/agenticspec-sim/tests/cases/billing.rs` and `tests/cases/settings.rs`.
-- `crates/agenticspec-docs/src/arch.rs:796` and, through `task docs:generate`,
+- `crates/agenticspec-sim/tests/cases/billing.rs`, and `tests/cases/settings.rs`: one new test,
+  `a_price_setting_maps_the_four_token_classes_to_prices`, placed right after
+  `a_shares_setting_maps_parts_to_shares` (`settings.rs:182-197`), among the tests of one setting
+  type each.
+- `crates/agenticspec-docs/src/arch.rs`: the Models bullet only (`:796-800`) of the string literal
+  of "What the simulator models", and, through `task docs:generate`,
   `docs/architectures/index.md` and `docs/blocks/2-intelligence/model.md`.
 - `website/static/catalog/*/sources.sha256`, rewritten by `task catalog:generate` (they digest
-  `sim.rs`, `settings.rs` and `blocks/settings.yaml`); every `result.json` keeps its bytes.
+  `sim.rs`, `settings.rs`, `profile.rs` and `blocks/settings.yaml`); every `result.json` keeps its
+  bytes.
+- `bundles/sources.sha256`, generated: rewritten by `task bundles:generate` (it digests every `.rs`
+  under `crates/agenticspec-sim/src`, among them `sim.rs`, `settings.rs` and `profile.rs`).
 - `CHANGELOG.md`.
 
 ## Shared surfaces
 
 `story:sim-runtime-process-steps` edits other parts of `sim.rs`, the `runtime` and `process`
-entries of `blocks/settings.yaml` and the same catalog digests; `story:durable-state-readers` and
-`story:posting-rules` edit other entries of `blocks/settings.yaml`, and `story:posting-rules`
-`settings.rs`. The digests are regenerated once after the merges.
+entries of `blocks/settings.yaml`, the same catalog digests and `bundles/sources.sha256`, and the
+same string literal of `crates/agenticspec-docs/src/arch.rs`: this story edits only the Models
+bullet (`:796-800`), that story only the Runtimes bullet (`:801-803`); the two bullets are adjacent
+lines, so the second of the two to merge rebases on the first. `story:durable-state-readers` adds
+its `state_readers` test to `tests/cases/settings.rs` beside
+`a_runtime_part_with_durable_state_may_name_the_outside_writers_of_it` (`settings.rs:226-302`);
+this story's test goes after `a_shares_setting_maps_parts_to_shares` (`:182-197`), so the two
+insertions are about 100 lines apart. `story:durable-state-readers` and `story:posting-rules` edit
+other entries of `blocks/settings.yaml`, and `story:posting-rules` `src/settings.rs`. The digests
+are regenerated once after the merges.
 
 ## Not in this story
 
 - A price per route in the architecture document: the route's price stays the profile's.
 - A price for thinking tokens: `TokenPrice` has no class for it (`model.yaml:75-77`).
-- An experiment that mutates `price`.
 - Nothing here is stated in ESS, so no ESS blocker applies.
 
 ## Acceptance
@@ -97,10 +128,11 @@ route `frontier`, `billing: metered`, `cheap` with `price: {input: 1, cache_read
 50}`.
 
 1. `settings::table().setting("model", "price")` has the type named `price` and no default (test
-   in `settings.rs`).
+   `a_price_setting_maps_the_four_token_classes_to_prices` in `settings.rs`).
 2. `agenticspec sim check` on `TWO_PRICES`: no refusal.
 3. `sim check` refuses `setting_invalid` on the part for each of: `price: {input: 1}` (a class
-   missing), `output: -1`, an extra key `thinking: 1`, `per: per_hour`, `price: "1"`.
+   missing), `output: -1`, an extra key `thinking: 1`, `per: 1M_tokens_usd` (a part price takes
+   no `per`), `price: "1"`.
 4. A run of `TWO_PRICES`: `per_part.cheap.cost_usd` = Σ `tokens_<c>` × (1, 0.1, 1.25, 5) / 10⁶
    over the four classes, relative error below 10⁻⁹.
 5. Same run: `per_part.dear.cost_usd` = Σ `tokens_<c>` × (10, 1, 12.5, 50) / 10⁶, relative error
@@ -112,8 +144,13 @@ route `frontier`, `billing: metered`, `cheap` with `price: {input: 1, cache_read
 8. `TWO_PRICES` with `dear` on `billing: subscription`: `per_part.dear.cost_usd` is 0 and its
    tokens are counted.
 9. The tests of `billing.rs` without `price` pass unchanged, and every committed
-   `website/static/catalog/*/result.json` keeps its bytes; `task check:docs` passes after
-   `task catalog:generate` and `task docs:generate`.
-10. `task check` passes for the steps `test`, `check:docs` and `check:rust`. Each new test under
-    5 s.
-11. The test step: no test over 60 s, the step within 120 s.
+   `website/static/catalog/*/result.json` keeps its bytes: after `task catalog:generate`,
+   `git diff --exit-code -- 'website/static/catalog/*/result.json'` exits 0; `task check:docs`
+   passes after `task catalog:generate` and `task docs:generate`.
+10. `task bundles:generate` rewrites `bundles/sources.sha256`, and `task check:bundles` passes.
+    `task check` passes for the steps `test`, `check:bundles`, `check:docs` and `check:rust`. Each
+    new test under 5 s.
+11. `marked::collect(&architecture, true)` (the places of `optimize: all`) on `TWO_PRICES` lists no path under
+    a part's `price`, and still lists the part's other numbers (test in
+    `crates/agenticspec-sim/tests/cases/best.rs`, which already calls `collect`).
+12. The test step: no test over 60 s, the step within 120 s.

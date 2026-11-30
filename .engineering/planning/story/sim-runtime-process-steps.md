@@ -13,6 +13,8 @@ scope:
 - confidence: cited
   path: blocks/settings.yaml
 - confidence: cited
+  path: bundles/sources.sha256
+- confidence: cited
   path: crates/agenticspec-docs/src/arch.rs
 - confidence: cited
   path: crates/agenticspec-sim/src/check.rs
@@ -30,7 +32,7 @@ scope:
   path: docs/blocks/8-place/runtime.md
 - confidence: inferred
   path: website/static/catalog
-revision: 8
+revision: 10
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:43Z", actor: "human:operator", revision: 2}
 ---
@@ -68,8 +70,23 @@ a turn of its role, a model call when the part reaches a model.
   runtime's (or process part's) `question` link reaches, answered with that part's delay. The role
   is the process's `role`, else the runtime's. Its role's `task_turns` and `questions_per_task`
   are not read.
+- A program step is a new `Step::Program` (`enum Step`, `crates/agenticspec-sim/src/sim.rs:1210`),
+  handled by its own arm of `advance` (`sim.rs:2089-2235`, beside `Step::Turn | Step::Rework |
+  Step::Review` at `:2100` and `Step::Build` at `:2203`): no route, no gateway admission, no
+  tokens, no cost and no spend-cap check; it lasts the role's `turn_seconds`, adds to the busy
+  time, to `turns` (reported as `run_steps`) and to a new `program_steps` count, and ends with
+  `StepDone`. An agent step is a `Step::Turn`, a person step a `Step::Question` (`ask`, `:2497`).
+  `start_task` (`sim.rs:1936-2050`) builds the run's steps.
+- For a run that follows a process with `agent_steps` or `person_steps`, the chain of the role
+  (`sim.rs:1969-2030`) is skipped: `builds_per_task`, `step_pass_first`, `step_pass_after_pass`,
+  `step_pass_after_fail`, `rework_turns` and `false_completion` are not read, so the run has no
+  `Build` or `Rework` step (a rework turn is a model call), counts as passed, and `work_done`
+  starts no rework. A process with neither keeps the chain unchanged.
 - `result.json` reports `program_steps` for such a part beside `run_steps` (program and agent
-  steps, the steps that take a turn, as today), `model_calls` and `person_steps`.
+  steps, the steps that take a turn, as today), `model_calls` and `person_steps`. A process part
+  given runs, or a runtime whose `process` names a process, with neither `agent_steps` nor
+  `person_steps` reports `program_steps` 0: its every step is a turn of the role. With
+  `person_steps` alone, `agent_steps` reads as 0: the other steps are program steps.
 - `agenticspec sim check` refuses (`setting_invalid`) a `process` that names a part whose block is
   not `process`, and `agent_steps` plus `person_steps` above `steps`.
 - A run of a part whose process has person steps and that has no `question` link is refused by
@@ -77,32 +94,52 @@ a turn of its role, a model call when the part reaches a model.
 
 ## Scope
 
-- `blocks/settings.yaml`: `process` on `runtime` (lines 111-122), `agent_steps` and `person_steps`
-  on `process` (lines 191-196).
+- `blocks/settings.yaml`: `process` on `runtime` (lines 111-122), inserted as the entry's last
+  setting, after `route` (line 122); `agent_steps` and `person_steps` on `process` (lines 191-196).
 - `crates/agenticspec-sim/src/sim.rs`: `PART_READS` (`:486-487`), the worker kinds (`:870-955`),
-  the steps of a run (`:1955-2050`), the result (`:2975-2979`).
-- `crates/agenticspec-sim/src/check.rs`: the two refusals.
+  `enum Step` (`:1210`), the steps of a run in `start_task` (`:1936-2050`), the `Step::Program`
+  arm of `advance` (`:2089-2235`), the result (`:2975-2979`).
+- `crates/agenticspec-sim/src/check.rs`: the two refusals, each in a new function after
+  `question_default` (`:670-694`), called from `settings` beside `question_default` and
+  `question_kind` (`:632-633`): `runtime_process` (a runtime's `process` names a part whose block
+  is not `process`) and `process_step_kinds` (`agent_steps` plus `person_steps` above `steps`).
+  Neither touches `beside` (`:737-765`).
 - `crates/agenticspec-sim/tests/cases/process_steps.rs` (new, listed in `tests/cases/mod.rs`).
-- `crates/agenticspec-docs/src/arch.rs:801` and, through `task docs:generate`,
+- `crates/agenticspec-docs/src/arch.rs`: the Runtimes bullet only (`:801-803`) of the string
+  literal of "What the simulator models", and, through `task docs:generate`,
   `docs/architectures/index.md`, `docs/blocks/5-work/process.md`, `docs/blocks/8-place/runtime.md`.
 - `website/static/catalog/*/sources.sha256`, rewritten by `task catalog:generate` (they digest
   `sim.rs`, `check.rs` and `blocks/settings.yaml`); every `result.json` keeps its bytes.
+- `bundles/sources.sha256`, generated: rewritten by `task bundles:generate` (it digests every `.rs`
+  under `crates/agenticspec-sim/src`, among them `sim.rs` and `check.rs`).
 - `CHANGELOG.md`.
 
 ## Shared surfaces
 
 `story:sim-model-part-price` edits `sim.rs` (`routes`, `:708-781`), `blocks/settings.yaml` (the
-`model` entry) and the same catalog digests; `story:durable-state-readers` edits `check.rs` and the
-`runtime` entry of `blocks/settings.yaml`; `story:posting-rules` edits `blocks/settings.yaml`. The
-entries differ; the digests are regenerated once after the merges.
+`model` entry), the same catalog digests and `bundles/sources.sha256`, and the same string literal
+of `crates/agenticspec-docs/src/arch.rs`: it edits only the Models bullet (`:796-800`), this story
+only the Runtimes bullet (`:801-803`); the two bullets are adjacent lines, so the second of the
+two to merge rebases on the first. `story:durable-state-readers` edits the same `runtime` entry
+of `blocks/settings.yaml` (lines 111-122) and `check.rs`: it inserts `state_readers` after
+`state_writers` (line 117) and extends `beside` (`check.rs:737-765`); this story inserts `process`
+after `route` (line 122) and adds two new functions after `question_default`, so the two
+insertions are five lines apart and neither story edits the other's function.
+`story:posting-rules` edits `blocks/settings.yaml`. The catalog digests and
+`bundles/sources.sha256` are regenerated once after the merges.
 
 ## Not in this story
 
 - A model budget per step. A run's spend cap exists (a runtime's `per_run_usd`, a budget part's
   `per_run_usd` through its grant, `sim.rs:846-868`); per-process budgets in the authority block
-  (batch q, R142) are not read by the simulator.
+  (batch q, R142) are not read by the simulator. Home: `story:budget-reservations` (R142), which
+  adds budgets per process and money reserved before a paid step to the authority block; a
+  simulator that reads them is not planned.
 - The process block declaring its steps: `agentic.process.Process` holds a process by identifier,
-  name, version and digest only (`blocks/5-work/process.yaml:3-7`).
+  name, version and digest only (`blocks/5-work/process.yaml:3-7`). None planned, because the
+  block leaves a process's procedure to its source and to an external evaluator
+  (`process.yaml:3-7`); the step counts are settings of the process part, which the simulator
+  reads.
 - A scenario's expectation that names a process stays unchecked (`crates/agenticspec-sim/src/scenario.rs:1527-1529`).
 - Nothing here is stated in ESS, so no ESS blocker applies.
 
@@ -132,8 +169,15 @@ within the 4 h horizon.
 11. The process part of `PROCESS` (`tests/cases/fidelity.rs:120-133`) runs as before: test
     `a_trigger_wakes_a_process_part_that_runs_the_steps_of_its_program` (`fidelity.rs:393`) passes
     unchanged.
-12. Every committed `website/static/catalog/*/result.json` keeps its bytes; `task check:docs`
-    passes after `task catalog:generate` and `task docs:generate`.
-13. `task check` passes for the steps `test`, `check:docs` and `check:rust`. Each new test under
-    5 s.
-14. The test step: no test over 60 s, the step within 120 s.
+12. Same run of `PROCESS` (a process with neither `agent_steps` nor `person_steps`):
+    `per_part.release.program_steps` is 0 (new test in `process_steps.rs`).
+13. `FOLLOWS` with `protocol: {block: process, steps: 4, person_steps: 1}` (no `agent_steps`):
+    `per_part.daemon.program_steps` = 3 × `tasks_started`, `model_calls` = 0, `person_steps` =
+    `tasks_started` and `run_steps` = 3 × `tasks_started`.
+14. Every committed `website/static/catalog/*/result.json` keeps its bytes: after
+    `task catalog:generate`, `git diff --exit-code -- 'website/static/catalog/*/result.json'`
+    exits 0; `task check:docs` passes after `task catalog:generate` and `task docs:generate`.
+15. `task bundles:generate` rewrites `bundles/sources.sha256`, and `task check:bundles` passes.
+    `task check` passes for the steps `test`, `check:bundles`, `check:docs` and `check:rust`. Each
+    new test under 5 s.
+16. The test step: no test over 60 s, the step within 120 s.
