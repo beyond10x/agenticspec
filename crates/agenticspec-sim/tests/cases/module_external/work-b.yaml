@@ -1,0 +1,19 @@
+format: agenticspec-architecture/1
+architecture: work
+summary: >-
+  The work module of work-a.yaml swapped for another with the same border: the same inbox,
+  triggers, build slots and gateway seen from outside, a daily clock and one hosted route inside.
+
+parts:
+  inbox:    { block: channel, kind: agent_message, distribution: board }
+  on_task:  { block: trigger, kind: on_message, channel: inbox, policy: queue, max_parallel: 1 }
+  daily:    { block: schedule, every: 24h }
+  on_clock: { block: trigger, kind: on_schedule, schedule: daily, policy: skip, max_parallel: 1 }
+  builds:   { block: pool, kind: build_slots, capacity: 2, job_limit: 10m }
+  gateway:  { block: gateway, rate_limit_per_minute: 30 }
+  route:    { block: model, route: frontier }
+
+links:
+  - { from: gateway, to: route, carries: model_call }
+
+border: [inbox, on_task, on_clock, builds, gateway]

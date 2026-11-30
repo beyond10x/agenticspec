@@ -1,0 +1,24 @@
+format: agenticspec-architecture/1
+architecture: work
+summary: >-
+  The work of an operations setup as a module of its own, nested as one part: an inbox and the
+  trigger that wakes the lead on each message, an hourly clock, the build slots, and a gateway
+  that routes model calls to two hosted routes. Its border is what the nesting document reaches.
+
+parts:
+  inbox:        { block: channel, kind: agent_message, distribution: board }
+  on_task:      { block: trigger, kind: on_message, channel: inbox, policy: parallel, max_parallel: 4 }
+  clock:        { block: schedule, every: 1h }
+  on_clock:     { block: trigger, kind: on_schedule, schedule: clock, policy: skip, max_parallel: 1 }
+  builds:       { block: pool, kind: build_slots, capacity: 4, job_limit: 10m }
+  gateway:      { block: gateway, rate_limit_per_minute: 60 }
+  route_opus:   { block: model, route: frontier }
+  route_sonnet: { block: model, route: frontier }
+  route_haiku:  { block: model, route: frontier }
+
+links:
+  - { from: gateway, to: route_opus,   carries: model_call }
+  - { from: gateway, to: route_sonnet, carries: model_call }
+  - { from: gateway, to: route_haiku,  carries: model_call }
+
+border: [inbox, on_task, on_clock, builds, gateway]

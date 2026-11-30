@@ -245,7 +245,8 @@ fn replicated(kind: &str) -> bool {
 /// Resolve the `packing:` section of a binding (`Null` when absent) for one architecture
 /// document. Refused, with every problem of the section's form, when it names an unknown key,
 /// strategy, kind or part, or two units of one name. A part placed twice or nowhere is not a
-/// problem of the form: admission names it.
+/// problem of the form: admission names it. Under `units:`, a nested architecture's part named
+/// in a unit or in `external:` stands for its flattened parts ([`expand`]).
 pub fn resolve(arch: &Value, section: &Value) -> Result<Packing, Vec<String>> {
     let empty = Map::new();
     let parts = arch["parts"].as_object().unwrap_or(&empty);
@@ -275,7 +276,8 @@ pub fn resolve(arch: &Value, section: &Value) -> Result<Packing, Vec<String>> {
                 ));
             }
         }
-        let units = explicit(section, &known, &mut problems);
+        let expand = |name: &str| expand(arch, parts, name);
+        let units = explicit(section, &known, &expand, &mut problems);
         let mut external = Vec::new();
         let mut reach = BTreeMap::new();
         match &section["external"] {
@@ -285,8 +287,19 @@ pub fn resolve(arch: &Value, section: &Value) -> Result<Packing, Vec<String>> {
                     let Some(part) = external_entry(e, i, parts, &mut reach, &mut problems) else {
                         continue;
                     };
-                    known(&part, "external", &mut problems);
-                    external.push(part);
+                    let each = expand(&part);
+                    // The reach of a module is the reach of each of its flattened parts.
+                    if each != [part.as_str()]
+                        && let Some(r) = reach.remove(&part)
+                    {
+                        for p in &each {
+                            reach.insert(p.clone(), r.clone());
+                        }
+                    }
+                    for p in each {
+                        known(&p, "external", &mut problems);
+                        external.push(p);
+                    }
                 }
             }
             _ => problems.push("packing: `external:` is a list".into()),
@@ -479,6 +492,20 @@ fn external_entry(
     }
 }
 
+/// The parts a name of `units[].parts` or `external:` stands for: the part itself, or for the
+/// part of a nested architecture the document was flattened from, its flattened parts
+/// (`work` for `work.inbox`, `work.gateway`, ...) in the order of the flattened document
+/// ([`crate::nest::module_parts`]). A name that is neither stands for itself and is refused.
+fn expand(arch: &Value, parts: &Map<String, Value>, name: &str) -> Vec<String> {
+    if parts.contains_key(name) {
+        return vec![name.to_owned()];
+    }
+    match crate::nest::module_parts(arch, name) {
+        Some(list) if !list.is_empty() => list,
+        _ => vec![name.to_owned()],
+    }
+}
+
 fn names(v: &Value) -> Vec<String> {
     v.as_array()
         .into_iter()
@@ -499,10 +526,12 @@ fn check_names(units: &[Unit], problems: &mut Vec<String>) {
 /// The units listed under `units:`. A listed unit's `image:`, `env:`, `args:`, `secret_files:` and
 /// `scratch:` are the binding's, checked and read by [`crate::deploy::binding`],
 /// [`crate::deploy::config`] and [`crate::deploy::scratch`]; its `image:` is read through
-/// [`crate::deploy::binding::unit_image`].
+/// [`crate::deploy::binding::unit_image`]. A unit's part that names a nested architecture stands
+/// for its flattened parts (`expand`).
 fn explicit(
     section: &Value,
     known: &dyn Fn(&str, &str, &mut Vec<String>),
+    expand: &dyn Fn(&str) -> Vec<String>,
     problems: &mut Vec<String>,
 ) -> Vec<Unit> {
     let Some(list) = section["units"].as_array() else {
@@ -544,7 +573,7 @@ fn explicit(
                 UNIT_KINDS.join(", ")
             ));
         }
-        let parts = names(&u["parts"]);
+        let parts: Vec<String> = names(&u["parts"]).iter().flat_map(|p| expand(p)).collect();
         for p in &parts {
             known(p, &format!("unit {name}"), problems);
         }

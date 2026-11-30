@@ -1,0 +1,18 @@
+format: agenticspec-binding/1
+binding: module-unit
+architecture: ops
+summary: Binding U with the module work-a.yaml written out - its 9 flattened parts in the unit work, in the order of the flattened document.
+target: {images: local}
+runtimes:
+  core: {image: agenticspec-core, tag: dev}
+parts:
+  owner: {egress: [work.inbox]}
+  lead: {egress: [work.builds, work.gateway]}
+  work.on_task: {egress: [lead]}
+  work.on_clock: {egress: [lead]}
+  work.gateway: {state: service}
+transports: {message: a2a, trigger: a2a, model_call: http, claim: http}
+packing:
+  units:
+    - {name: rest, kind: core, parts: [lead, owner]}
+    - {name: work, kind: agent, parts: [work.builds, work.clock, work.gateway, work.inbox, work.on_clock, work.on_task, work.route_haiku, work.route_opus, work.route_sonnet]}
