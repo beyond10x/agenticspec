@@ -5,7 +5,8 @@ summary: >-
   lease names who works in it; it is requested, then granted, and an exclusive workspace has at
   most one live lease. Only the holder of a live lease writes, and a change leaves the workspace
   only as a proposal, which is merged, rejected or superseded. A proposal hands its change back
-  as an artifact of a store (`agentic.store`).
+  as an artifact of a store (`agentic.store`). A workspace with no live lease may be removed; it
+  names the archive it can be recovered from and takes no lease afterwards.
 
 naming:
   wire: workspace
@@ -42,14 +43,26 @@ entities:
         type: agentic.shared.Sharing
       - name: base_revision
         type: agentic.workspace.Revision
+      - name: archive
+        type: Optional<agentic.shared.RecordId>
+        summary: >-
+          The record of an artifact store (`agentic.store`) that holds the archive the workspace can
+          be recovered from, once it is removed.
+    relations:
+      - name: archive_artifact
+        kind: references
+        target: agentic.store.Record
+        cardinality: one
+        via: archive
     # An Exclusive workspace is Held while its one live lease lasts; that state is what refuses a
     # second exclusive lease. A shared workspace stays Ready under any number of leases.
-    # UNMAPPED: removing a workspace (a checkout deleted, a worktree pruned) is not modelled; the
-    # design names no rule for it.
+    # A removed workspace (a checkout deleted, a worktree pruned) keeps its row, Removed, and takes
+    # no lease: RequestLease and GrantLease refuse it. It is removed only when no lease on it is
+    # live, so a Held workspace is refused by its lease, never by its state.
     lifecycle:
       initial: Ready
-      states: [Ready, Held]
-      terminal: []
+      states: [Ready, Held, Removed]
+      terminal: [Removed]
       transitions:
         - name: hold
           from: [Ready]
@@ -57,6 +70,9 @@ entities:
         - name: free
           from: [Held]
           to: Ready
+        - name: remove
+          from: [Ready, Held]
+          to: Removed
 
   - name: agentic.workspace.Lease
     naming:
@@ -197,6 +213,7 @@ actors:
     may:
       - agentic.workspace.GrantLease
       - agentic.workspace.ExpireLease
+      - agentic.workspace.RemoveWorkspace
       - agentic.workspace.MergeProposal
       - agentic.workspace.RejectProposal
       - agentic.workspace.SupersedeProposal
@@ -206,6 +223,21 @@ errors:
     summary: No workspace has this identity.
     fields:
       - {name: workspace_id, type: agentic.shared.WorkspaceId}
+
+  - name: agentic.workspace.WorkspaceIsRemoved
+    summary: The workspace is removed; it takes no lease.
+    fields:
+      - {name: workspace_id, type: agentic.shared.WorkspaceId}
+
+  - name: agentic.workspace.LeasesLive
+    summary: A lease on the workspace is live; a workspace is removed only when none is.
+    fields:
+      - {name: workspace_id, type: agentic.shared.WorkspaceId}
+
+  - name: agentic.workspace.WorkspaceStateConflict
+    summary: The workspace is not in a state this command acts from.
+    fields:
+      - {name: state, type: agentic.workspace.Workspace.State}
 
   - name: agentic.workspace.LeaseHeld
     summary: The workspace is exclusive and another live lease holds it.
@@ -300,6 +332,13 @@ commands:
         error: agentic.workspace.UnknownWorkspace
         payload:
           agentic.workspace.UnknownWorkspace: {workspace_id: input.workspace_id}
+      - name: workspace-removed
+        when_related:
+          via: input.workspace_id
+          predicate: state == Removed
+        error: agentic.workspace.WorkspaceIsRemoved
+        payload:
+          agentic.workspace.WorkspaceIsRemoved: {workspace_id: input.workspace_id}
       - name: requested
         creates: agentic.workspace.Lease
         instance: lease_id
@@ -323,10 +362,12 @@ commands:
       display: Grant a lease
       summary: A requested lease goes live; an exclusive workspace is held by it.
     # The workspace is read through the lease's stored reference, not named again in the input.
-    # RequestLease, the only writer of Lease.workspace_id, refuses an unknown workspace and nothing
-    # deletes a workspace, so no missing-workspace outcome is declared (ess/30). An input naming the
-    # workspace again, refused when it differs from the lease's, made ESS 0.99.2 synthesize grant
-    # scenarios whose input names another workspace than the lease's, which then failed.
+    # RequestLease, the only writer of Lease.workspace_id, refuses an unknown workspace, and a
+    # removed workspace keeps its row (Removed), so no missing-workspace outcome is declared
+    # (ess/30); a lease requested before the removal is refused here and stays Requested. An input
+    # naming the workspace again, refused when it differs from the lease's, made ESS 0.99.2
+    # synthesize grant scenarios whose input names another workspace than the lease's, which then
+    # failed.
     input:
       - {name: lease_id, type: agentic.shared.LeaseId}
     outcomes:
@@ -335,6 +376,13 @@ commands:
         error: agentic.workspace.UnknownLease
         payload:
           agentic.workspace.UnknownLease: {lease_id: input.lease_id}
+      - name: workspace-removed
+        when_related:
+          via: workspace_id
+          predicate: state == Removed
+        error: agentic.workspace.WorkspaceIsRemoved
+        payload:
+          agentic.workspace.WorkspaceIsRemoved: {workspace_id: {subject: workspace_id}}
       - name: exclusive-held
         when_related:
           via: workspace_id
@@ -368,6 +416,52 @@ commands:
         error: agentic.workspace.LeaseStateConflict
         payload:
           agentic.workspace.LeaseStateConflict: {state: {subject: state}}
+
+  - name: agentic.workspace.RemoveWorkspace
+    naming:
+      wire: remove-workspace
+      display: Remove a workspace
+      summary: >-
+        The workspace ends (a checkout deleted, a worktree pruned) and names the archive it can be
+        recovered from. Refused while a lease on it is live; a removed workspace takes no lease.
+    input:
+      - {name: workspace_id, type: agentic.shared.WorkspaceId}
+      - {name: archive, type: Optional<agentic.shared.RecordId>}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: unknown
+        unknown_instance: true
+        error: agentic.workspace.UnknownWorkspace
+        payload:
+          agentic.workspace.UnknownWorkspace: {workspace_id: input.workspace_id}
+      # A Held workspace always has a live lease, so this answers on it before its state does; a
+      # shared workspace stays Ready under live leases, and this refuses it too.
+      - name: leases-live
+        when_related:
+          entity: agentic.workspace.Lease
+          where: {all: [workspace_id == input.workspace_id, state == Live]}
+          exists: true
+        error: agentic.workspace.LeasesLive
+        payload:
+          agentic.workspace.LeasesLive: {workspace_id: input.workspace_id}
+      # UNMAPPED: that the archive record exists is not checked: the lease row set above is the
+      # one related read of this command.
+      - name: removed
+        moves: agentic.workspace.Workspace.remove
+        instance: workspace_id
+        sets:
+          archive: input.archive
+        emits: [agentic.workspace.WorkspaceRemoved]
+        payload:
+          agentic.workspace.WorkspaceRemoved:
+            workspace_id: input.workspace_id
+            archive: input.archive
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.workspace.WorkspaceStateConflict
+        payload:
+          agentic.workspace.WorkspaceStateConflict: {state: {subject: state}}
 
   - name: agentic.workspace.ReleaseLease
     naming:
@@ -657,6 +751,12 @@ events:
       - {name: sharing, type: agentic.shared.Sharing}
       - {name: base_revision, type: agentic.workspace.Revision}
 
+  - name: agentic.workspace.WorkspaceRemoved
+    fields:
+      - {name: workspace_id, type: agentic.shared.WorkspaceId}
+      - {name: archive, type: Optional<agentic.shared.RecordId>}
+      - {name: at, type: Timestamp}
+
   - name: agentic.workspace.LeaseRequested
     fields:
       - {name: lease_id, type: agentic.shared.LeaseId}
@@ -716,6 +816,7 @@ views:
       - {name: kind, type: agentic.workspace.WorkspaceKind}
       - {name: sharing, type: agentic.shared.Sharing}
       - {name: base_revision, type: agentic.workspace.Revision}
+      - {name: archive, type: Optional<agentic.shared.RecordId>}
       - {name: state, type: agentic.workspace.Workspace.State}
     naming:
       wire: workspaces

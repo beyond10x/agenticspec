@@ -84,7 +84,7 @@ architecture:
   sha256: sha256:434ee4ca406f0bde030ae8ad1f892115a912b87f1579e1a23884021017afb36f
 nested: {}
 contract:
-  digest: sha256:0be9506262992b2b39a2b253e46224dcc9075d853539fd5c9cde9cf059fdc021
+  digest: sha256:7cfff543249b50af0889b7fedd613f828fe937c29068235665915658ddc95010
   document:
     architecture: orchestrator-workers
     border: []
@@ -307,6 +307,8 @@ contract:
         name: agentic.workspace.ProposalSuperseded
       - kind: feed
         name: agentic.workspace.WorkspaceCreated
+      - kind: feed
+        name: agentic.workspace.WorkspaceRemoved
     invariants:
     - link: workers -> owner carries question
       port: question.question
@@ -397,7 +399,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: 79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a
+    ports_digest: 8605bb18bc6b9e1e73742603b87114b8b6f741a85b6f9e89304dd1d51f2d3564
 binding:
   digest: sha256:887d55908dff77fdd9648945eadcb3b1237b965309997ce0c21b84fda9b5e72f
   document:
@@ -621,4 +623,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:dbcd3285751c903686873b345e88a0906fd15d8639e7e8e5b536a7e17a5d0e05
+digest: sha256:91b8da31d11df9ac03a49c239430e8ab89934f3fb5edcc1dfec2e3dfc4ca8d5a

@@ -1,0 +1,101 @@
+# A merge armed to happen when the checks pass: a running pipeline is recorded and nothing is due;
+# the passed verdict of the head makes the merge due (MergeDue), and the merge is made at that head
+# with its approval and under an active grant. Synthesis reaches no approved change request (an
+# approval reads a submitted Review of the same head), so this path is walked by hand.
+type: ess-scenario/7
+domain: agentic.scm.change
+scenario: armed-merge-is-due
+summary: An armed change request becomes due when the checks of its head pass, and then merges.
+
+arrange:
+  - instance: grant
+    entity: agentic.authority.Grant
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c01, kind: Human, name: owner, at: 2026-12-01T09:00:00Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c02, kind: Agent, name: merger, at: 2026-12-01T09:00:01Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c03, kind: Human, name: reviewer, at: 2026-12-01T09:00:02Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.scm.forge.RegisterForge
+    actor: agentic.scm.forge.ForgeAdministrator
+    input: {forge_id: 00000000-0000-4000-8000-000000000c10, name: forge, registered_by: 00000000-0000-4000-8000-000000000c01, at: 2026-12-01T09:00:03Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.scm.repository.CreateRepository
+    actor: agentic.scm.repository.RepositoryManager
+    input: {repository_id: 00000000-0000-4000-8000-000000000c20, forge_id: 00000000-0000-4000-8000-000000000c10, name: service, default_reference: main, created_by: 00000000-0000-4000-8000-000000000c01, at: 2026-12-01T09:00:04Z}
+    outcome: created
+
+  - at: 2026-12-01T09:00:05Z
+    command: agentic.scm.change.OpenChangeRequest
+    actor: agentic.scm.change.Contributor
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c60, repository_id: 00000000-0000-4000-8000-000000000c20, source_reference: agent/fix-42, target_reference: main, head: rev-1, title: {digest: sha256-title-1, length: 13, class: title}, opened_by: 00000000-0000-4000-8000-000000000c02, at: 2026-12-01T09:00:05Z}
+    outcome: opened
+  - at: 2026-12-01T09:00:06Z
+    command: agentic.scm.change.SubmitReview
+    actor: agentic.scm.change.Reviewer
+    input: {review_id: 00000000-0000-4000-8000-000000000c61, change_request_id: 00000000-0000-4000-8000-000000000c60, reviewer: 00000000-0000-4000-8000-000000000c03, head: rev-1, verdict: Approve, body: {digest: sha256-review-1, length: 11, class: review}, at: 2026-12-01T09:00:06Z}
+    outcome: reviewed
+  - at: 2026-12-01T09:00:07Z
+    command: agentic.scm.change.ApproveHead
+    actor: agentic.scm.change.Reviewer
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c60, review_id: 00000000-0000-4000-8000-000000000c61, head: rev-1, at: 2026-12-01T09:00:07Z}
+    outcome: approved
+  - at: 2026-12-01T09:00:08Z
+    command: agentic.authority.GrantAuthority
+    actor: agentic.authority.Steward
+    input: {grantee_kind: Principal, grantee_id: 00000000-0000-4000-8000-000000000c02, action_class: Execute, scope: repository service, expires_at: 2026-12-02T09:00:00Z, granted_by: 00000000-0000-4000-8000-000000000c01, effect: Allow, excludes: [], at: 2026-12-01T09:00:08Z}
+    outcome: granted
+    capture: {instance: grant, event: agentic.authority.GrantIssued, field: grant_id}
+
+  # the merge is armed to happen when the checks pass
+  - at: 2026-12-01T09:00:09Z
+    command: agentic.scm.change.ArmMerge
+    actor: agentic.scm.change.Merger
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c60, armed_by: 00000000-0000-4000-8000-000000000c02, at: 2026-12-01T09:00:09Z}
+    outcome: armed
+    events:
+      - event: agentic.scm.change.MergeArmed
+        payload: {change_request_id: 00000000-0000-4000-8000-000000000c60, armed_by: 00000000-0000-4000-8000-000000000c02}
+
+  # a running pipeline makes nothing due
+  - at: 2026-12-01T09:00:10Z
+    command: agentic.scm.change.RecordChecks
+    actor: agentic.scm.change.CheckReporter
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c60, head: rev-1, verdict: Running, at: 2026-12-01T09:00:10Z}
+    outcome: recorded
+    no_events: [agentic.scm.change.MergeDue]
+
+  # the checks of the head passed: the armed merge is due
+  - at: 2026-12-01T09:00:11Z
+    command: agentic.scm.change.RecordChecks
+    actor: agentic.scm.change.CheckReporter
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c60, head: rev-1, verdict: Passed, at: 2026-12-01T09:00:11Z}
+    outcome: merge-due
+    events:
+      - event: agentic.scm.change.ChecksRecorded
+        payload: {change_request_id: 00000000-0000-4000-8000-000000000c60, head: rev-1, verdict: Passed}
+      - event: agentic.scm.change.MergeDue
+        payload: {change_request_id: 00000000-0000-4000-8000-000000000c60, head: rev-1, armed_by: 00000000-0000-4000-8000-000000000c02}
+
+  - at: 2026-12-01T09:00:12Z
+    command: agentic.scm.change.MergeChangeRequest
+    actor: agentic.scm.change.Merger
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c60, head: rev-1, merged_revision: rev-m1, merged_by: 00000000-0000-4000-8000-000000000c02, merged_under: {$instance: grant}, at: 2026-12-01T09:00:12Z}
+    outcome: merged
+
+assert:
+  - view: agentic.scm.change.ChangeRequests
+    contains:
+      change_request_id: 00000000-0000-4000-8000-000000000c60
+      armed: true
+      state: Merged

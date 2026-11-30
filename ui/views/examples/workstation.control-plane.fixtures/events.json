@@ -489,6 +489,11 @@
       "architecture": "workstation",
       "channel": "level",
       "event": "agentic.workspace.WorkspaceCreated"
+    },
+    {
+      "architecture": "workstation",
+      "channel": "level",
+      "event": "agentic.workspace.WorkspaceRemoved"
     }
   ],
   "view": "agentic.architecture.ControlEvents"

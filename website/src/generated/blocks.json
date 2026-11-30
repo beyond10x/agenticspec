@@ -545,9 +545,9 @@
       "y": 290.0
     },
     {
-      "commands": 10,
+      "commands": 11,
       "entities": 3,
-      "events": 10,
+      "events": 11,
       "family": "place",
       "h": 92.0,
       "kpis": 2,
@@ -716,7 +716,7 @@
       "to": "authority"
     },
     {
-      "count": 5,
+      "count": 10,
       "d": "M436.3 382 C436.3 399.5 536 389.5 536 407 L536 975 C536 992.5 626.8 982.5 626.8 1000",
       "from": "workspace",
       "to": "store"

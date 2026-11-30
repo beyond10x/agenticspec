@@ -100,7 +100,8 @@
       "agentic.workspace.ProposalMerged",
       "agentic.workspace.ProposalRejected",
       "agentic.workspace.ProposalSuperseded",
-      "agentic.workspace.WorkspaceCreated"
+      "agentic.workspace.WorkspaceCreated",
+      "agentic.workspace.WorkspaceRemoved"
     ],
     "metrics": [
       {

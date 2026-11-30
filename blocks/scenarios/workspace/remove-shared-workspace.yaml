@@ -1,0 +1,49 @@
+# A shared workspace stays Ready under its live leases, so its state does not refuse a removal;
+# the live lease does.
+type: ess-scenario/7
+domain: agentic.workspace
+scenario: remove-shared-workspace
+summary: A shared workspace with a live lease is not removed.
+
+arrange:
+  - instance: shared
+    entity: agentic.workspace.Workspace
+  - instance: lease
+    entity: agentic.workspace.Lease
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.workspace.CreateWorkspace
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input: {kind: Checkout, sharing: SharedReadWrite, base_revision: rev-1}
+    outcome: created
+    capture: {instance: shared, event: agentic.workspace.WorkspaceCreated, field: workspace_id}
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.workspace.RequestLease
+    actor: agentic.workspace.Worker
+    caller: {party: 00000000-0000-4000-8000-0000000000b1}
+    input: {workspace_id: {$instance: shared}, expires_at: 2026-12-01T10:00:00Z}
+    outcome: requested
+    capture: {instance: lease, event: agentic.workspace.LeaseRequested, field: lease_id}
+
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.workspace.GrantLease
+    actor: agentic.workspace.Keeper
+    input: {lease_id: {$instance: lease}}
+    outcome: granted-shared
+
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.workspace.RemoveWorkspace
+    actor: agentic.workspace.Keeper
+    input: {workspace_id: {$instance: shared}, at: 2026-12-01T09:00:03Z}
+    outcome: leases-live
+    error: {name: agentic.workspace.LeasesLive}
+    no_events: [agentic.workspace.WorkspaceRemoved]
+
+assert:
+  - view: agentic.workspace.Workspaces
+    contains:
+      workspace_id: {$instance: shared}
+      state: Ready

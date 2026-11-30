@@ -287,6 +287,7 @@
       "agentic.workspace.GrantLease",
       "agentic.workspace.MergeProposal",
       "agentic.workspace.RejectProposal",
+      "agentic.workspace.RemoveWorkspace",
       "agentic.workspace.SupersedeProposal"
     ],
     "agentic.workspace.Worker": [
@@ -998,7 +999,7 @@
     },
     "agentic.workspace": {
       "commands": {
-        "agentic.workspace.CreateWorkspace": "configuration",
+        "agentic.workspace.CreateWorkspace": "intent",
         "agentic.workspace.ExpireLease": "report",
         "agentic.workspace.GrantLease": "report",
         "agentic.workspace.MergeProposal": "report",
@@ -1006,6 +1007,7 @@
         "agentic.workspace.RecordWrite": "report",
         "agentic.workspace.RejectProposal": "report",
         "agentic.workspace.ReleaseLease": "report",
+        "agentic.workspace.RemoveWorkspace": "report",
         "agentic.workspace.RequestLease": "intent",
         "agentic.workspace.SupersedeProposal": "report"
       },
@@ -1019,7 +1021,8 @@
         "agentic.workspace.ProposalMerged",
         "agentic.workspace.ProposalRejected",
         "agentic.workspace.ProposalSuperseded",
-        "agentic.workspace.WorkspaceCreated"
+        "agentic.workspace.WorkspaceCreated",
+        "agentic.workspace.WorkspaceRemoved"
       ],
       "views": [
         "agentic.workspace.Leases",
@@ -1570,7 +1573,18 @@
         "agentic.workspace.SupersedeProposal"
       ],
       "waiting_state": "agentic.workspace.Proposal.Proposed"
+    },
+    {
+      "block": "workspace",
+      "intent_event": "agentic.workspace.WorkspaceCreated",
+      "kind": "Outbound",
+      "name": "workspace.workspace",
+      "protocol": "CreateWorkspace RemoveWorkspace",
+      "reports": [
+        "agentic.workspace.RemoveWorkspace"
+      ],
+      "waiting_state": "agentic.workspace.Workspace.Ready"
     }
   ],
-  "sources_sha256": "79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a"
+  "sources_sha256": "8605bb18bc6b9e1e73742603b87114b8b6f741a85b6f9e89304dd1d51f2d3564"
 }

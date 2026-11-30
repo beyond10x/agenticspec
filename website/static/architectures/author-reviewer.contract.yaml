@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: author-reviewer
-ports_digest: 79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a
+ports_digest: 8605bb18bc6b9e1e73742603b87114b8b6f741a85b6f9e89304dd1d51f2d3564
 ports:
   - port: sandbox.sandbox
     part: box
@@ -270,3 +270,4 @@ ingress:
       - {kind: feed, name: agentic.workspace.ProposalRejected}
       - {kind: feed, name: agentic.workspace.ProposalSuperseded}
       - {kind: feed, name: agentic.workspace.WorkspaceCreated}
+      - {kind: feed, name: agentic.workspace.WorkspaceRemoved}

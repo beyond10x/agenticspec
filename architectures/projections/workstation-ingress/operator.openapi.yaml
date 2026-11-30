@@ -2712,6 +2712,7 @@ components:
       enum:
       - Held
       - Ready
+      - Removed
       title: State
       type: string
       x-ess-kind: enum
@@ -2740,6 +2741,8 @@ components:
     agentic.workspace.Workspaces.Row:
       additionalProperties: false
       properties:
+        archive:
+          $ref: '#/components/schemas/agentic.shared.RecordId'
         base_revision:
           $ref: '#/components/schemas/agentic.workspace.Revision'
         kind:
@@ -2778,7 +2781,7 @@ info:
     authenticated: true
     ingress: operator
   x-ess-provenance:
-    contract_digest: slice-sha256/2:013e82348c532f7be9e5dff31e3cb2cc40660109bc3f2e02ed28fcdbcc6ea4aa
+    contract_digest: slice-sha256/2:5b5de73e14f9e5317e84e74e2c82509c72f9bd296ac14f2111c609ce36a4133c
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -3607,5 +3610,5 @@ tags:
   name: resource
 - description: 'What a workload can reach: an isolation level, the paths it may write, the hosts and ports it may connect to, and the secrets it may read, by name only. Default deny: a reach no rule names is refused. A secret''s value is never part of the contract.'
   name: sandbox
-- description: 'The files an agent works on: a checkout, a scratch copy or a worktree, at a base revision. A lease names who works in it; it is requested, then granted, and an exclusive workspace has at most one live lease. Only the holder of a live lease writes, and a change leaves the workspace only as a proposal, which is merged, rejected or superseded. A proposal hands its change back as an artifact of a store (`agentic.store`).'
+- description: 'The files an agent works on: a checkout, a scratch copy or a worktree, at a base revision. A lease names who works in it; it is requested, then granted, and an exclusive workspace has at most one live lease. Only the holder of a live lease writes, and a change leaves the workspace only as a proposal, which is merged, rejected or superseded. A proposal hands its change back as an artifact of a store (`agentic.store`). A workspace with no live lease may be removed; it names the archive it can be recovered from and takes no lease afterwards.'
   name: workspace

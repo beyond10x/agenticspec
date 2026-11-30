@@ -1,0 +1,90 @@
+# A change request carries the forge's own terms: its reference on the forge, draft, review
+# requested and the change requests it depends on. A draft is neither armed for a merge nor merged;
+# once marked ready and a review is requested, a running pipeline is recorded as Running.
+type: ess-scenario/7
+domain: agentic.scm.change
+scenario: change-request-terms
+summary: A draft change request with a review reference and a dependency refuses an armed merge and a merge until it is marked ready.
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c01, kind: Human, name: owner, at: 2026-12-01T09:00:00Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c02, kind: Agent, name: merger, at: 2026-12-01T09:00:01Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c03, kind: Human, name: reviewer, at: 2026-12-01T09:00:02Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.scm.forge.RegisterForge
+    actor: agentic.scm.forge.ForgeAdministrator
+    input: {forge_id: 00000000-0000-4000-8000-000000000c10, name: forge, registered_by: 00000000-0000-4000-8000-000000000c01, at: 2026-12-01T09:00:03Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.scm.repository.CreateRepository
+    actor: agentic.scm.repository.RepositoryManager
+    input: {repository_id: 00000000-0000-4000-8000-000000000c20, forge_id: 00000000-0000-4000-8000-000000000c10, name: service, default_reference: main, created_by: 00000000-0000-4000-8000-000000000c01, at: 2026-12-01T09:00:04Z}
+    outcome: created
+
+  - at: 2026-12-01T09:00:05Z
+    command: agentic.scm.change.OpenChangeRequest
+    actor: agentic.scm.change.Contributor
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c50, repository_id: 00000000-0000-4000-8000-000000000c20, source_reference: agent/fix-42, target_reference: main, head: rev-1, title: {digest: sha256-title-1, length: 13, class: title}, opened_by: 00000000-0000-4000-8000-000000000c02, review_ref: "!42", draft: true, depends_on: [00000000-0000-4000-8000-000000000c30], at: 2026-12-01T09:00:05Z}
+    outcome: opened
+
+  # a draft is not armed for a merge
+  - at: 2026-12-01T09:00:06Z
+    command: agentic.scm.change.ArmMerge
+    actor: agentic.scm.change.Merger
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c50, armed_by: 00000000-0000-4000-8000-000000000c02, at: 2026-12-01T09:00:06Z}
+    outcome: draft
+    error: {name: agentic.scm.change.ChangeRequestIsDraft}
+    no_events: [agentic.scm.change.MergeArmed]
+
+  # nor merged
+  - at: 2026-12-01T09:00:07Z
+    command: agentic.scm.change.MergeChangeRequest
+    actor: agentic.scm.change.Merger
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c50, head: rev-1, merged_revision: rev-m1, merged_by: 00000000-0000-4000-8000-000000000c02, merged_under: 00000000-0000-4000-8000-000000000c99, at: 2026-12-01T09:00:07Z}
+    outcome: draft
+    error: {name: agentic.scm.change.ChangeRequestIsDraft}
+    no_events: [agentic.scm.change.ChangeRequestMerged]
+
+  # marked ready, a review is requested, a pipeline runs
+  - at: 2026-12-01T09:00:08Z
+    command: agentic.scm.change.SetDraft
+    actor: agentic.scm.change.Contributor
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c50, draft: false, at: 2026-12-01T09:00:08Z}
+    outcome: draft-set
+    events:
+      - event: agentic.scm.change.DraftSet
+        payload: {change_request_id: 00000000-0000-4000-8000-000000000c50, draft: false}
+  - at: 2026-12-01T09:00:09Z
+    command: agentic.scm.change.RequestReview
+    actor: agentic.scm.change.Contributor
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c50, at: 2026-12-01T09:00:09Z}
+    outcome: review-requested
+    events:
+      - event: agentic.scm.change.ReviewRequested
+        payload: {change_request_id: 00000000-0000-4000-8000-000000000c50}
+  - at: 2026-12-01T09:00:10Z
+    command: agentic.scm.change.RecordChecks
+    actor: agentic.scm.change.CheckReporter
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c50, head: rev-1, verdict: Running, at: 2026-12-01T09:00:10Z}
+    outcome: recorded
+
+assert:
+  - view: agentic.scm.change.ChangeRequests
+    contains:
+      change_request_id: 00000000-0000-4000-8000-000000000c50
+      source_reference: agent/fix-42
+      review_ref: "!42"
+      draft: false
+      review_requested: true
+      depends_on: [00000000-0000-4000-8000-000000000c30]
+      checks: Running
+      state: Open
