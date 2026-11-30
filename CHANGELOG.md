@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
 ### Added
 
 - A nested architecture can be off for part of a run (R160). A part of block `architecture` takes `active`, the window of the run it works in (`{from, until}`, durations from the start of the run, either left out) or a list of such windows, and `handback`, the part of the architecture that nests it where its tasks go while it is off: a part of that document outside the nested one, or a border part of another nested architecture (`<part>.<border part>`). The two come together. While it is off, its worker and reviewer parts take no task, and the tasks they hold or have queued, and every task that reaches it, go to the hand-back part: a post on a shared channel, a task handed to an agent that takes them over an `order` link, otherwise the backlog. After its window ends it works again. The result of a run with `active` counts `handed_back` (overall and on the hand-back part) and `tasks_open`, the tasks still held at the end, so `tasks_arrived` is `tasks_done` plus `tasks_open` when no task is lost; a run without it reports neither, and every committed result keeps its bytes. `agenticspec sim check` refuses a hand-back part that is not a part of the outer architecture, or is inside the nested one, a window that does not run forward, and either setting without the other (`setting_invalid`), and lists `active` and `handback` with the nested architecture. The settings table has the type `windows`.
