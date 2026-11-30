@@ -517,6 +517,20 @@ in the pool).
   took 17 s as at 0. `opt-level = 2` cut the step to 18 to 20 s but that build to 37 s, more than
   it saved per change; `agenticspec-ui` optimized doubled its build and shortened no test.
 
+## Builds stay on the build node
+
+Every build and test of a session or a sub-agent runs through `slot` on the build node of this
+repository (`slot nodes route`); its target directory stays on the node. No `slot --here`,
+`slot --local` or `SLOT_SHIM_OFF=1` around a command that runs `cargo`, so no `target/debug`
+grows in a worktree on the workstation; an output the checkout needs comes back with
+`slot --fetch <path>`. The exception is a generator that writes into the checkout
+(`task docs:generate`, § site, and the regeneration after a merge), run with `slot --here`; the
+`target/debug` it leaves is deleted when it ends. An
+agent's scratch files go in its session scratch directory, not under `target/`. A worktree whose
+`target/` holds `debug/` when its agent ends has that `target/` deleted. Every sub-agent brief
+names this rule. Added on the owner's order of 2026-11-30, after two private target directories of
+1.2 GB and 0.9 GB in one night.
+
 ## Commits
 
 Every commit and push is `b10x-bot[bot]`'s through `b10x-gates bot --repository
