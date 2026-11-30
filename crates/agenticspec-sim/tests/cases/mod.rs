@@ -31,6 +31,7 @@ mod ingress;
 mod ladder;
 mod live;
 mod marked;
+mod module_external;
 mod module_link_cycles;
 mod module_window;
 mod nest;

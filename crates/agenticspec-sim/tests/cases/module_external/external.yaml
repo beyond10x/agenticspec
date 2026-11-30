@@ -1,0 +1,14 @@
+format: agenticspec-binding/1
+binding: module-external
+architecture: ops
+summary: Binding E - the module work outside by its name, every other part in the unit rest.
+target: {images: local}
+runtimes:
+  core: {image: agenticspec-core, tag: dev}
+parts:
+  owner: {egress: [work.inbox]}
+  lead: {egress: [work.builds, work.gateway]}
+packing:
+  units:
+    - {name: rest, kind: core, parts: [lead, owner]}
+  external: [work]
