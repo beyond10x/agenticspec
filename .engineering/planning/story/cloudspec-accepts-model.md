@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:cloudspec-accepts-model
 kind: story
-status: active
+status: implemented
 title: A model unit is admitted against cloudspec's accepted list
 scope:
 - confidence: inferred
@@ -15,10 +15,11 @@ scope:
   path: crates/agenticspec-sim/tests/cases/deploy_kinds.rs
 - confidence: inferred
   path: docs/deployment.md
-revision: 8
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-30T18:46:38Z", actor: "human:operator", revision: 7}
 - {from: "proposed", to: "active", at: "2026-11-30T18:46:38Z", actor: "human:operator", revision: 8}
+- {from: "active", to: "implemented", at: "2026-11-30T18:54:20Z", actor: "human:operator", revision: 9, decided_on: {"recorded":{"test_result":1}}}
 ---
 # A model unit is admitted against cloudspec's accepted list
 
