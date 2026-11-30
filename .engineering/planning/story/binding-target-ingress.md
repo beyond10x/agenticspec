@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:binding-target-ingress
 kind: story
-status: active
+status: implemented
 title: A binding names how the target serves ingress, and the bundle carries it
 scope:
 - confidence: cited
@@ -15,10 +15,11 @@ scope:
   path: crates/agenticspec-sim/tests/cases
 - confidence: cited
   path: docs/deployment.md
-revision: 10
+revision: 11
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-30T13:54:43Z", actor: "human:operator", revision: 8}
 - {from: "proposed", to: "active", at: "2026-11-30T13:54:43Z", actor: "human:operator", revision: 9}
+- {from: "active", to: "implemented", at: "2026-11-30T14:04:14Z", actor: "human:operator", revision: 11, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 
