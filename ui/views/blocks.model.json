@@ -3042,6 +3042,19 @@
         "display": "Disable a trigger"
       }
     },
+    "agentic.trigger.DryRunTrigger": {
+      "input": [
+        {
+          "name": "trigger_id"
+        },
+        {
+          "name": "subject_keys"
+        }
+      ],
+      "naming": {
+        "display": "List the firings a trigger would make"
+      }
+    },
     "agentic.trigger.EnableSchedule": {
       "input": [
         {
@@ -3733,6 +3746,7 @@
     "agentic.store.Store": {},
     "agentic.tool.Tool": {},
     "agentic.tool.ToolProvider": {},
+    "agentic.trigger.DryRun": {},
     "agentic.trigger.Firing": {},
     "agentic.trigger.Schedule": {},
     "agentic.trigger.Trigger": {},
@@ -5006,6 +5020,13 @@
         ]
       }
     },
+    "agentic.trigger.DryRun.State": {
+      "body": {
+        "variants": [
+          "Listed"
+        ]
+      }
+    },
     "agentic.trigger.Firing.State": {
       "body": {
         "variants": [
@@ -5443,6 +5464,9 @@
     },
     "agentic.tool.Tools": {
       "source": "agentic.tool.Tool"
+    },
+    "agentic.trigger.DryRuns": {
+      "source": "agentic.trigger.DryRun"
     },
     "agentic.trigger.Firings": {
       "source": "agentic.trigger.Firing"

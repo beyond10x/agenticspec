@@ -190,6 +190,15 @@ callables:
       architecture_refused: agenticspec.cli.Refusal
       simulation_refused: agenticspec.cli.Refusal
       out_unwritable: agenticspec.cli.Refusal
+  sim_triggers:
+    target: {kind: local, owner: agenticspec.cli, action: sim_triggers}
+    input: agenticspec.cli.SimTriggersInput
+    result: agenticspec.cli.SimTriggersResult
+    errors:
+      dry_run_required: agenticspec.cli.Refusal
+      document_unreadable: agenticspec.cli.Refusal
+      architecture_refused: agenticspec.cli.Refusal
+      simulation_refused: agenticspec.cli.Refusal
   sim_score:
     target: {kind: local, owner: agenticspec.cli, action: sim_score}
     input: agenticspec.cli.SimScoreInput
@@ -468,6 +477,15 @@ commands:
       - {field: seed, source: {kind: option, long: seed}}
       - {field: horizon, source: {kind: option, long: horizon}}
       - {field: out, source: {kind: option, long: out}}
+  - path: [sim, triggers]
+    callable: sim_triggers
+    about: List the firings each trigger of an architecture would make over the generated inputs of a window, with their subject, reaction and target, and start none (--dry-run, required)
+    arguments:
+      - {field: architecture, source: {kind: positional, index: 1}}
+      - {field: profile, source: {kind: option, long: profile}}
+      - {field: seed, source: {kind: option, long: seed}}
+      - {field: horizon, source: {kind: option, long: horizon}}
+      - {field: dry_run, source: {kind: flag, long: dry-run}}
   - path: [sim, score]
     callable: sim_score
     about: Simulate each architecture once as written, a marked place at its value, and print its KPIs and per-part KPIs as JSON; with --batch or more than one document a list in their order

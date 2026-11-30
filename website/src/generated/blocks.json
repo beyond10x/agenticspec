@@ -402,9 +402,9 @@
       "y": 432.0
     },
     {
-      "commands": 14,
-      "entities": 3,
-      "events": 15,
+      "commands": 15,
+      "entities": 4,
+      "events": 16,
       "family": "other",
       "h": 92.0,
       "kpis": 8,
@@ -420,7 +420,7 @@
         "agent",
         "harness"
       ],
-      "views": 5,
+      "views": 6,
       "w": 181.5,
       "x": 557.0,
       "y": 432.0
@@ -743,7 +743,7 @@
       "to": "process"
     },
     {
-      "count": 6,
+      "count": 11,
       "d": "M626.8 524 C626.8 541.5 540.3 531.5 540.3 549 L540.3 833 C540.3 850.5 443.3 840.5 443.3 858",
       "from": "trigger",
       "to": "agent"

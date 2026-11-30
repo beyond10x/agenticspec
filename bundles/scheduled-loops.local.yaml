@@ -107,7 +107,7 @@ architecture:
   sha256: sha256:2af94059ae00c1db726e3b40ce42186064d1120bda2b4e26694d29dc14ba76f4
 nested: {}
 contract:
-  digest: sha256:675edcf41ad488e488fb7c15d2d2b16bc1d28989ec6fb72f71395810003c5fcd
+  digest: sha256:272defe71a3359cc9401ea3d62519338b5d30ff51eddfb396671093b2d36b9cd
   document:
     architecture: scheduled-loops
     border: []
@@ -204,6 +204,8 @@ contract:
         name: agentic.resource.Pools
       - kind: view
         name: agentic.resource.Queue
+      - kind: view
+        name: agentic.trigger.DryRuns
       - kind: view
         name: agentic.trigger.Firings
       - kind: view
@@ -343,6 +345,8 @@ contract:
       - kind: feed
         name: agentic.trigger.TriggerDisabled
       - kind: feed
+        name: agentic.trigger.TriggerDryRun
+      - kind: feed
         name: agentic.trigger.TriggerEnabled
       - kind: feed
         name: agentic.trigger.TriggerFired
@@ -476,7 +480,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: db7c540e2012aa941097283b8081854277dfaf9516e114120b68e2811577d472
+    ports_digest: d17454f138e69a6d36cf4b474d91bd91b7a0a54731acbab39741b8caccfa5c8f
 binding:
   digest: sha256:228f9313158bb7eb7f944867c2444452ec096a2d12f02e84bc2f9eaf60ce8bec
   document:
@@ -735,4 +739,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:95536ba36363bdaa73667234c71de7404082344f7db505eea224b3e5517b590c
+digest: sha256:6d2793f7af2f68434333150a0d0aa605870f123f74718d3bd632ba3d821b3688

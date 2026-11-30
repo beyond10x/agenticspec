@@ -235,6 +235,7 @@
     ],
     "agentic.trigger.Scheduler": [
       "agentic.trigger.AdvanceSchedule",
+      "agentic.trigger.DryRunTrigger",
       "agentic.trigger.FireTrigger"
     ],
     "agentic.trigger.TriggerOwner": [
@@ -860,6 +861,7 @@
         "agentic.trigger.CreateTrigger": "configuration",
         "agentic.trigger.DisableSchedule": "administration",
         "agentic.trigger.DisableTrigger": "administration",
+        "agentic.trigger.DryRunTrigger": "configuration",
         "agentic.trigger.EnableSchedule": "intent",
         "agentic.trigger.EnableTrigger": "administration",
         "agentic.trigger.FireTrigger": "intent",
@@ -884,10 +886,12 @@
         "agentic.trigger.ScheduleEnabled",
         "agentic.trigger.TriggerCreated",
         "agentic.trigger.TriggerDisabled",
+        "agentic.trigger.TriggerDryRun",
         "agentic.trigger.TriggerEnabled",
         "agentic.trigger.TriggerFired"
       ],
       "views": [
+        "agentic.trigger.DryRuns",
         "agentic.trigger.Firings",
         "agentic.trigger.RecentFirings",
         "agentic.trigger.Schedules",
@@ -1499,5 +1503,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "db7c540e2012aa941097283b8081854277dfaf9516e114120b68e2811577d472"
+  "sources_sha256": "d17454f138e69a6d36cf4b474d91bd91b7a0a54731acbab39741b8caccfa5c8f"
 }

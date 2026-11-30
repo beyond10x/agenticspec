@@ -77,7 +77,7 @@ architecture:
   sha256: sha256:b70807a8341d44d3cec3f862bdc46e7d57c610d6aa29f37f3199c2a0b167491b
 nested: {}
 contract:
-  digest: sha256:8f16d9fd58f08e114ccefb5b0e5aed9004621c3bdaf66d38c3e7b334fb122a1c
+  digest: sha256:42b5f54fb82dd8796ee440accddc23a27064a7363445f0e0497901d8010c6ceb
   document:
     architecture: shared-board
     border: []
@@ -190,6 +190,8 @@ contract:
         name: agentic.resource.Pools
       - kind: view
         name: agentic.resource.Queue
+      - kind: view
+        name: agentic.trigger.DryRuns
       - kind: view
         name: agentic.trigger.Firings
       - kind: view
@@ -369,6 +371,8 @@ contract:
       - kind: feed
         name: agentic.trigger.TriggerDisabled
       - kind: feed
+        name: agentic.trigger.TriggerDryRun
+      - kind: feed
         name: agentic.trigger.TriggerEnabled
       - kind: feed
         name: agentic.trigger.TriggerFired
@@ -500,7 +504,7 @@ contract:
       protocol: Propose (MergeProposal | RejectProposal | SupersedeProposal)
       settings:
         sharing: exclusive
-    ports_digest: db7c540e2012aa941097283b8081854277dfaf9516e114120b68e2811577d472
+    ports_digest: d17454f138e69a6d36cf4b474d91bd91b7a0a54731acbab39741b8caccfa5c8f
 binding:
   digest: sha256:b709a7de99fbb1d9d3343afdc2e9b8aee0a84caae8524bcbcdd5ff5d785d47dc
   document:
@@ -737,4 +741,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:7b75062b350f3bbe54c27bd994f0ea1ded34ec93da3a5a3274e88a04aa2e9b31
+digest: sha256:571d1f45d231abb6912b66d1edc77431fdcfdb111fd56e79ad47182cd44ea33f

@@ -103,6 +103,33 @@ impl Trigger {
     }
 }
 
+/// What a firing is for, named by a dry run.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum Cause {
+    /// Schedule `sc` ticked.
+    Tick(usize),
+    /// Post `post` reached channel `c`.
+    Post(usize, usize),
+    /// A post of channel `c` still waits after a run ended.
+    Waiting(usize),
+    /// The event a trigger waits for occurred, with the event's subject.
+    Event(Option<usize>),
+}
+
+/// The name of what trigger `t` fires on: its schedule or channel part, or its block event;
+/// empty for a source it never fires on.
+pub(super) fn source_name(m: &super::Model, t: &Trigger) -> String {
+    match t.source {
+        Source::Schedule(sc) => m.schedules[sc].part.clone(),
+        Source::Channel(c) => m.channels[c].clone(),
+        Source::Event(kind) => events::triggers()
+            .find(|(_, k)| *k == kind)
+            .map_or(kind, |(e, _)| e)
+            .to_string(),
+        Source::Never => String::new(),
+    }
+}
+
 /// A firing waiting for a free copy or for a run to end: when it fired, the topic copy it
 /// carries, and its number.
 type Waiting = (f64, Option<usize>, usize);
@@ -490,20 +517,20 @@ impl Sim<'_> {
                     } else {
                         self.new_task(now, Some(id))
                     };
-                    self.fire(tr, now, Some(copy));
+                    self.fire(tr, now, Some(copy), Cause::Post(c, post));
                 }
             }
             Distribution::Queue => {
                 self.posts[c].push_back(id);
                 let open = subs.iter().copied().find(|tr| !self.at_limit(*tr));
                 if let Some(tr) = open.or(subs.first().copied()) {
-                    self.fire(tr, now, None);
+                    self.fire(tr, now, None, Cause::Post(c, post));
                 }
             }
             Distribution::Board => {
                 self.posts[c].push_back(id);
                 for tr in subs {
-                    self.fire(tr, now, None);
+                    self.fire(tr, now, None, Cause::Post(c, post));
                 }
             }
             Distribution::Direct => self.backlog.push_back(id),
@@ -516,7 +543,7 @@ impl Sim<'_> {
         self.rec(now, &m.schedules[sc].part, "schedule_ticked", None, None);
         for tr in 0..m.triggers.len() {
             if m.triggers[tr].source == Source::Schedule(sc) {
-                self.fire(tr, now, None);
+                self.fire(tr, now, None, Cause::Tick(sc));
             }
         }
         self.at(now + m.schedules[sc].every, super::Ev::Tick(sc));
@@ -528,9 +555,12 @@ impl Sim<'_> {
         a.running + a.waiting.len() >= self.m.triggers[tr].max_parallel
     }
 
-    fn fire(&mut self, tr: usize, now: f64, item: Option<usize>) {
+    fn fire(&mut self, tr: usize, now: f64, item: Option<usize>, cause: Cause) {
         let t = &self.m.triggers[tr];
         self.trig[tr].fired += 1.0;
+        if self.m.dry_run {
+            return self.list_dry(tr, now, cause);
+        }
         let firing = next(&mut self.ids.firing);
         self.rec(now, &t.part, "trigger_fired", Some(firing), None);
         if self.at_limit(tr) {
@@ -624,9 +654,33 @@ impl Sim<'_> {
         }
     }
 
-    /// An event of the simulation fired trigger `tr`.
-    pub(super) fn fire_on_event(&mut self, tr: usize, now: f64) {
-        self.fire(tr, now, None);
+    /// A dry run lists the firing of trigger `tr` for `cause` and starts nothing.
+    fn list_dry(&mut self, tr: usize, now: f64, cause: Cause) {
+        let m = self.m;
+        let t = &m.triggers[tr];
+        let subject = match cause {
+            Cause::Tick(sc) => format!("tick {} of {}", self.ticks[sc], m.schedules[sc].part),
+            Cause::Post(c, post) => format!("post {post} on {}", m.channels[c]),
+            Cause::Waiting(c) => format!("a waiting post on {}", m.channels[c]),
+            Cause::Event(subject) => {
+                let kind = match t.source {
+                    Source::Event(kind) => kind,
+                    _ => "event",
+                };
+                subject.map_or(kind.to_string(), |n| format!("{kind} {n}"))
+            }
+        };
+        self.dry.push(super::DryFiring {
+            trigger: t.part.clone(),
+            at: now,
+            subject,
+            targets: m.targets(t),
+        });
+    }
+
+    /// An event of the simulation, with its subject, fired trigger `tr`.
+    pub(super) fn fire_on_event(&mut self, tr: usize, now: f64, subject: Option<usize>) {
+        self.fire(tr, now, None, Cause::Event(subject));
     }
 
     /// What a run takes: a schedule's or an event's firing makes a task from its template or
@@ -723,7 +777,7 @@ impl Sim<'_> {
             && matches!(m.distribution[c], Distribution::Queue | Distribution::Board)
             && self.posts[c].len() > a.waiting.len()
         {
-            self.fire(tr, now, None);
+            self.fire(tr, now, None, Cause::Waiting(c));
         }
         self.dispatch_firings(tr, now);
     }

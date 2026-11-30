@@ -8,7 +8,7 @@
     "x-ess-provenance": {
       "system": "agenticspec",
       "specification_version": "v1",
-      "contract_digest": "slice-sha256/2:6de6be879eef2292b63e8eb4e414dee05c42c4b53fb8a3327b5e05e92d1d9d09"
+      "contract_digest": "slice-sha256/2:c2e638f18f193cdb9d752052c0d9541f6172671e4130da003114091bfe566de5"
     },
     "x-ess-reached-by": "network"
   },

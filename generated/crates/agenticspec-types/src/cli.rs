@@ -1,5 +1,5 @@
 // generated from agenticspec v1
-// contract digest ccb8808b577e000f62b25eea26b56257870a4af7bcbda0f276d5b2bb26a8a862
+// contract digest 522e4b3329517295b9a0dead56bb361cdb442b65d25c77f20a0effce2e9db96b
 // do not edit: regenerate with `ess synthesize`
 
 //! cli — `agenticspec.cli`.
@@ -994,6 +994,23 @@ pub struct SimDigestResult {
     pub digest: String,
 }
 
+/// SimDryFiring — `agenticspec.cli.SimDryFiring`.
+///
+/// One firing a trigger would make, which the dry run did not start.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SimDryFiring {
+    /// `trigger` — `String`.
+    pub trigger: String,
+    /// `at_seconds` — `Integer`.
+    pub at_seconds: i64,
+    /// `subject` — `String`.
+    pub subject: String,
+    /// `reaction` — `String`.
+    pub reaction: String,
+    /// `targets` — `List<String>`.
+    pub targets: Vec<String>,
+}
+
 /// SimInvariantCheck — `agenticspec.cli.SimInvariantCheck`.
 ///
 /// The check of one routing invariant on a trace. An invariant whose predicate names a port the trace does not record is not checked, never held.
@@ -1234,6 +1251,59 @@ pub struct SimTraceResult {
     pub written: bool,
     /// `trace` — `Optional<String>`.
     pub trace: Option<String>,
+}
+
+/// SimTriggerDryRun — `agenticspec.cli.SimTriggerDryRun`.
+///
+/// One trigger of the architecture and the firings it would make in the window.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SimTriggerDryRun {
+    /// `trigger` — `String`.
+    pub trigger: String,
+    /// `source` — `String`.
+    pub source: String,
+    /// `reaction` — `String`.
+    pub reaction: String,
+    /// `targets` — `List<String>`.
+    pub targets: Vec<String>,
+    /// `firings` — `Integer`.
+    pub firings: i64,
+    /// `started` — `Integer`.
+    pub started: i64,
+}
+
+/// SimTriggersInput — `agenticspec.cli.SimTriggersInput`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SimTriggersInput {
+    /// `architecture` — `String`.
+    pub architecture: String,
+    /// `profile` — `String`.
+    pub profile: String,
+    /// `seed` — `Optional<Integer>`.
+    pub seed: Option<i64>,
+    /// `horizon` — `Optional<String>`.
+    pub horizon: Option<String>,
+    /// `dry_run` — `Boolean`.
+    pub dry_run: bool,
+}
+
+/// SimTriggersResult — `agenticspec.cli.SimTriggersResult`.
+///
+/// The firings each trigger of an architecture would make over the generated inputs of the window, in the order they would happen, none of them started.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SimTriggersResult {
+    /// `architecture` — `String`.
+    pub architecture: String,
+    /// `seed` — `Integer`.
+    pub seed: i64,
+    /// `horizon_seconds` — `Integer`.
+    pub horizon_seconds: i64,
+    /// `triggers` — `List<agenticspec.cli.SimTriggerDryRun>`.
+    pub triggers: Vec<SimTriggerDryRun>,
+    /// `firings` — `List<agenticspec.cli.SimDryFiring>`.
+    pub firings: Vec<SimDryFiring>,
+    /// `started` — `Integer`.
+    pub started: i64,
 }
 
 /// StepKind — `agenticspec.cli.StepKind`: one of a closed set of names.

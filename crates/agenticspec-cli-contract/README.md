@@ -404,6 +404,20 @@ Error `out_unwritable`: `agenticspec.cli.Refusal`.
 
 Error `simulation_refused`: `agenticspec.cli.Refusal`.
 
+### `sim triggers`
+
+List the firings each trigger of an architecture would make over the generated inputs of a window, with their subject, reaction and target, and start none (--dry-run, required)
+
+Callable: `sim_triggers`. Input: `agenticspec.cli.SimTriggersInput`. Result: `agenticspec.cli.SimTriggersResult`.
+
+Error `architecture_refused`: `agenticspec.cli.Refusal`.
+
+Error `document_unreadable`: `agenticspec.cli.Refusal`.
+
+Error `dry_run_required`: `agenticspec.cli.Refusal`.
+
+Error `simulation_refused`: `agenticspec.cli.Refusal`.
+
 ### `sync`
 
 Lift the new and changed sessions of a window into the local store
@@ -530,6 +544,7 @@ Error `sources_conflict`: `agenticspec.cli.Refusal`.
 - handler:sim_scenario: implement the owner-qualified callable and its declared result/error contract
 - handler:sim_score: implement the owner-qualified callable and its declared result/error contract
 - handler:sim_trace: implement the owner-qualified callable and its declared result/error contract
+- handler:sim_triggers: implement the owner-qualified callable and its declared result/error contract
 - handler:sync: implement the owner-qualified callable and its declared result/error contract
 - handler:ui_build: implement the owner-qualified callable and its declared result/error contract
 - handler:ui_conform: implement the owner-qualified callable and its declared result/error contract

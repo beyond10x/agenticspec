@@ -47,6 +47,7 @@ views:
   agentic.channel.Subscriptions: agentic.channel.Subscriptions.json
   agentic.question.OpenQuestions: agentic.question.OpenQuestions.json
   agentic.question.Questions: agentic.question.Questions.json
+  agentic.trigger.DryRuns: agentic.trigger.DryRuns.json
   agentic.trigger.Firings: agentic.trigger.Firings.json
   agentic.trigger.RecentFirings: agentic.trigger.RecentFirings.json
   agentic.trigger.Schedules: agentic.trigger.Schedules.json

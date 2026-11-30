@@ -46,5 +46,6 @@ mod suite;
 mod swarm;
 mod table_refusals;
 mod trace;
+mod triggers;
 mod unavailable;
 mod whole;
