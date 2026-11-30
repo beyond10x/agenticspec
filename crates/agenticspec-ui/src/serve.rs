@@ -38,6 +38,11 @@
 //! fixtures, with no scripted outcome. Every plane (the operator UI's, the control plane's, each other ingress's)
 //! answers from the one run, kept to its own views, channels and feeds.
 //!
+//! `agenticspec sim run --live` serves a run the simulator appends to while it runs
+//! ([`Fixtures::live`], a [`Feed`]): R2 serves each stream of the run as the channel of its name,
+//! with the stream's `seq` as the cursor, each event as it is appended, and an end marker
+//! ([`END_EVENT`]) after the last event of an ended stream.
+//!
 //! A row or event whose top-level `scope` field holds a scope of the architecture is answered
 //! only at that scope and the scopes above it, on fixtures and on a run alike
 //! ([`interface::named_in_scope`]). Every view of the plane is served, so the server never
@@ -176,6 +181,245 @@ pub struct Fixtures {
     /// The first cursor each channel still holds, by channel as served.
     retention: BTreeMap<String, u64>,
     replay: Option<Replay>,
+    /// A run appended to while it is served: each of its streams is a channel.
+    feed: Option<Feed>,
+}
+
+/// The event R2 sends after the last event of a stream of a [`Feed`], once the stream is ended.
+pub const END_EVENT: &str = "end";
+
+/// One event of a stream of a [`Feed`] as R2 sends it: its cursor, its event name, its data
+/// (lines R2 sends as they are) and where it happened.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FeedEvent {
+    /// The cursor: 1 for the first event of the stream.
+    pub seq: u64,
+    pub event: String,
+    pub data: String,
+    pub at: At,
+}
+
+/// A run the simulator appends to while the server serves it (`sim run --live`): named streams,
+/// each the channel of its name, each event appended once in the order of its `seq`, and an end
+/// marker ([`END_EVENT`]) once the stream is ended. A client gets every event of the stream from
+/// its first, or after its `Last-Event-ID`, then each event as it is appended, then the end
+/// marker; the connection stays open until the client leaves.
+///
+/// [`Feed::hold_after`] is a hook for tests: the append after the first `n` events waits until
+/// [`Feed::release`].
+#[derive(Clone, Default)]
+pub struct Feed(Arc<FeedShared>);
+
+#[derive(Default)]
+struct FeedShared {
+    state: Mutex<FeedState>,
+    changed: std::sync::Condvar,
+}
+
+#[derive(Default)]
+struct FeedState {
+    streams: Vec<FeedStream>,
+    /// The clients connected to any stream.
+    clients: usize,
+    /// Appends wait while this many events are appended.
+    hold: Option<usize>,
+    /// An append waits at the hold.
+    waiting: bool,
+    appended: usize,
+}
+
+struct FeedStream {
+    name: String,
+    events: Vec<FeedEvent>,
+    end: Option<String>,
+}
+
+impl std::fmt::Debug for Feed {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let s = self.lock();
+        let streams: Vec<(&str, usize, bool)> = s
+            .streams
+            .iter()
+            .map(|x| (x.name.as_str(), x.events.len(), x.end.is_some()))
+            .collect();
+        f.debug_struct("Feed").field("streams", &streams).finish()
+    }
+}
+
+impl PartialEq for Feed {
+    fn eq(&self, other: &Feed) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+/// A client of a stream while it is connected.
+struct Connected<'a>(&'a Feed);
+
+impl Drop for Connected<'_> {
+    fn drop(&mut self) {
+        let mut s = self.0.lock();
+        s.clients = s.clients.saturating_sub(1);
+        self.0.0.changed.notify_all();
+    }
+}
+
+impl Feed {
+    /// A feed of the streams `names`, each empty and open.
+    pub fn new(names: &[&str]) -> Feed {
+        let feed = Feed::default();
+        feed.lock().streams = names
+            .iter()
+            .map(|n| FeedStream {
+                name: (*n).to_string(),
+                events: Vec::new(),
+                end: None,
+            })
+            .collect();
+        feed
+    }
+
+    fn lock(&self) -> std::sync::MutexGuard<'_, FeedState> {
+        self.0.state.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn has(&self, stream: &str) -> bool {
+        self.lock().streams.iter().any(|s| s.name == stream)
+    }
+
+    /// Appends `event` to `stream`, after waiting while the feed is held; an unknown stream
+    /// takes nothing.
+    pub fn append(&self, stream: &str, event: FeedEvent) {
+        let mut s = self.lock();
+        while s.hold.is_some_and(|n| s.appended >= n) {
+            s.waiting = true;
+            self.0.changed.notify_all();
+            s = self.0.changed.wait(s).unwrap_or_else(|e| e.into_inner());
+        }
+        s.waiting = false;
+        if let Some(x) = s.streams.iter_mut().find(|x| x.name == stream) {
+            x.events.push(event);
+            s.appended += 1;
+        }
+        self.0.changed.notify_all();
+    }
+
+    /// Ends `stream`: its end marker carries `data`.
+    pub fn end(&self, stream: &str, data: String) {
+        let mut s = self.lock();
+        if let Some(x) = s.streams.iter_mut().find(|x| x.name == stream) {
+            x.end = Some(data);
+        }
+        self.0.changed.notify_all();
+    }
+
+    /// Whether every stream is ended.
+    pub fn ended(&self) -> bool {
+        self.lock().streams.iter().all(|s| s.end.is_some())
+    }
+
+    /// The events appended so far, over every stream.
+    pub fn appended(&self) -> usize {
+        self.lock().appended
+    }
+
+    /// The clients connected now.
+    pub fn clients(&self) -> usize {
+        self.lock().clients
+    }
+
+    /// A test hook: the append after the first `n` events of the feed waits until [`Feed::release`].
+    pub fn hold_after(&self, n: usize) {
+        self.lock().hold = Some(n);
+    }
+
+    /// Lets every held append go on, and every later one.
+    pub fn release(&self) {
+        self.lock().hold = None;
+        self.0.changed.notify_all();
+    }
+
+    /// Whether an append waits at the hold within `timeout`.
+    pub fn wait_held(&self, timeout: Duration) -> bool {
+        let deadline = std::time::Instant::now() + timeout;
+        let mut s = self.lock();
+        while !s.waiting {
+            let left = deadline.saturating_duration_since(std::time::Instant::now());
+            if left.is_zero() {
+                return false;
+            }
+            s = self
+                .0
+                .changed
+                .wait_timeout(s, left)
+                .unwrap_or_else(|e| e.into_inner())
+                .0;
+        }
+        true
+    }
+
+    /// Waits until every stream is ended, then until no client is connected: at once when the
+    /// last one leaves, or after `linger` when none came.
+    pub fn wait_done(&self, linger: Duration) {
+        let mut s = self.lock();
+        while !s.streams.iter().all(|x| x.end.is_some()) {
+            s = self.0.changed.wait(s).unwrap_or_else(|e| e.into_inner());
+        }
+        let deadline = std::time::Instant::now() + linger;
+        let mut seen = false;
+        loop {
+            if s.clients > 0 {
+                seen = true;
+                s = self.0.changed.wait(s).unwrap_or_else(|e| e.into_inner());
+                continue;
+            }
+            let left = deadline.saturating_duration_since(std::time::Instant::now());
+            if seen || left.is_zero() {
+                return;
+            }
+            s = self
+                .0
+                .changed
+                .wait_timeout(s, left)
+                .unwrap_or_else(|e| e.into_inner())
+                .0;
+        }
+    }
+
+    fn connect(&self) -> Connected<'_> {
+        self.lock().clients += 1;
+        self.0.changed.notify_all();
+        Connected(self)
+    }
+
+    /// The events of `stream` from the `from`th on and its end marker unless `end_sent`, after
+    /// waiting up to `wait` while there is neither.
+    fn since(
+        &self,
+        stream: &str,
+        from: usize,
+        end_sent: bool,
+        wait: Duration,
+    ) -> (Vec<FeedEvent>, Option<String>) {
+        let deadline = std::time::Instant::now() + wait;
+        let mut s = self.lock();
+        loop {
+            let Some(x) = s.streams.iter().find(|x| x.name == stream) else {
+                return (Vec::new(), None);
+            };
+            let fresh = x.events.get(from..).unwrap_or_default();
+            let end = x.end.as_ref().filter(|_| !end_sent);
+            let left = deadline.saturating_duration_since(std::time::Instant::now());
+            if !fresh.is_empty() || end.is_some() || left.is_zero() {
+                return (fresh.to_vec(), end.cloned());
+            }
+            s = self
+                .0
+                .changed
+                .wait_timeout(s, left)
+                .unwrap_or_else(|e| e.into_inner())
+                .0;
+        }
+    }
 }
 
 /// Where an event of a replayed run happened: a part by its path, and the copy of the part
@@ -483,6 +727,7 @@ impl Fixtures {
             outcomes: file.outcomes,
             retention: BTreeMap::new(),
             replay: None,
+            feed: None,
         })
     }
 
@@ -495,6 +740,16 @@ impl Fixtures {
             outcomes: Vec::new(),
             retention: BTreeMap::new(),
             replay: Some(replay),
+            feed: None,
+        }
+    }
+
+    /// A run the simulator appends to while it is served (`sim run --live`): R2 serves each
+    /// stream of `feed` as the channel of its name, as it grows; R1 answers no row.
+    pub fn live(feed: Feed) -> Fixtures {
+        Fixtures {
+            feed: Some(feed),
+            ..Fixtures::replay(Replay::default())
         }
     }
 }
@@ -1146,6 +1401,11 @@ impl Shared {
         channel: &str,
         out: &mut TcpStream,
     ) -> io::Result<()> {
+        if let Some(feed) = &self.fixtures.feed
+            && feed.has(channel)
+        {
+            return self.stream_feed(feed, r, scope, channel, out);
+        }
         let Some(events) = self.events(plane, scope, channel) else {
             let (s, b) = error(
                 404,
@@ -1182,6 +1442,57 @@ impl Shared {
         while !self.stop.load(Ordering::SeqCst) {
             std::thread::sleep(Duration::from_millis(200));
             out.write_all(b": keep-alive\n\n")?;
+            out.flush()?;
+        }
+        Ok(())
+    }
+
+    /// A stream of a run appended to while it is served: every event at the scope after the
+    /// cursor, then each one as it is appended, then the end marker once the stream is ended,
+    /// then keep-alives until the client leaves or the server stops.
+    fn stream_feed(
+        &self,
+        feed: &Feed,
+        r: &Request,
+        scope: &Scope,
+        channel: &str,
+        out: &mut TcpStream,
+    ) -> io::Result<()> {
+        let after = r
+            .header(&interface::cursor_header())
+            .and_then(|v| v.trim().parse::<u64>().ok());
+        out.write_all(
+            b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n",
+        )?;
+        out.flush()?;
+        let _client = feed.connect();
+        let (mut next, mut end_sent) = (0usize, false);
+        while !self.stop.load(Ordering::SeqCst) {
+            let (events, end) = feed.since(channel, next, end_sent, Duration::from_millis(200));
+            if events.is_empty() && end.is_none() {
+                out.write_all(b": keep-alive\n\n")?;
+                out.flush()?;
+                continue;
+            }
+            let mut text = String::new();
+            next += events.len();
+            for e in events {
+                if after.is_some_and(|c| e.seq <= c)
+                    || !e.at.within(scope.part.as_deref(), scope.instance)
+                {
+                    continue;
+                }
+                text.push_str(&wire::event_text(
+                    &e.event,
+                    Some(&e.seq.to_string()),
+                    &e.data,
+                ));
+            }
+            if let Some(data) = end {
+                text.push_str(&wire::event_text(END_EVENT, None, &data));
+                end_sent = true;
+            }
+            out.write_all(text.as_bytes())?;
             out.flush()?;
         }
         Ok(())

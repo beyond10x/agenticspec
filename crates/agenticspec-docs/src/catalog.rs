@@ -545,6 +545,20 @@ one line per building-block event (`agentic.work.TaskCreated`, `agentic.resource
 sequence number, time, part, copy and subject key (`task-3`). The same seed writes the same lines, and \
 `result.json` does not change.\n\n",
     );
+    s.push_str(
+        "It also writes `out/replay.json`, and `out/index.html` plays it back over the graph: the baseline and the \
+best variant at every seed, each part's waiting and busy items and its spend over simulated time, and the links \
+that carry an item at the time shown. Play, pause, a speed, a scrubber and a choice of run and seed move it; \
+open the page from the directory, it needs no server.\n\n",
+    );
+    s.push_str(
+        "With `--live`, the run streams to that page while it runs: the first line it prints is the address, \
+`agenticspec sim: live on http://127.0.0.1:<port>/`, on this machine only. The baseline at the first seed is \
+streamed before the search and the shown run after it, paced in simulated time (`--pace`, simulated seconds per \
+second, 60 by default), each event as `events.jsonl` writes it, and the graph moves as the events arrive; the \
+scrubber ends at the last one. When both are sent the command ends once the last page closes its connection, or \
+after `--linger` seconds (0 by default) when none is open. The files it writes are the same bytes.\n\n",
+    );
 
     s.push_str("## Deploy\n\n");
     s.push_str(

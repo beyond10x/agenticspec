@@ -1,0 +1,26 @@
+{
+  "work": {
+    "about": "Lower is better. Written by WORK_RATCHET=write from target/work/<step> (scripts/work-count.sh, ui/app/e2e/work.ts): the instructions retired in user space by every process of the step, and per type the resources its pages load, each counted once, and their bytes.",
+    "tolerances": {
+      "instructions": "5 % of the value",
+      "requests": "exact (0)",
+      "bytes": "0.5 % of the value, at least 1024"
+    },
+    "instructions": {
+      "value": 40232687291,
+      "tolerance": 2011634365
+    },
+    "network": {
+      "document": {
+        "requests": {
+          "value": 4,
+          "tolerance": 0
+        },
+        "bytes": {
+          "value": 6125582,
+          "tolerance": 30628
+        }
+      }
+    }
+  }
+}

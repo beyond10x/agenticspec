@@ -441,3 +441,56 @@ fn score_batch_answers_each_path_in_order_byte_equal_to_its_single_run() {
     assert_eq!(one.status.code(), Some(0));
     assert_eq!(stdout(&one), format!("{{\"results\":[{}]}}\n", singles[0]));
 }
+
+/// `sim run --live` with no client: the address on standard error first, then the run streams,
+/// ends, and the process exits 0 with no linger; `result.json` and every other file it writes are
+/// the same bytes as without it.
+#[test]
+fn run_live_prints_its_address_first_and_exits_0_with_the_files_of_a_plain_run() {
+    let dir = scratch("run-live");
+    let exp = repo().join("ui/sim-page/fixture/experiment.yaml");
+    let run = |out: &str, live: bool| {
+        let out = dir.join(out);
+        let mut args: Vec<&std::ffi::OsStr> = vec![
+            "run".as_ref(),
+            exp.as_os_str(),
+            "--out".as_ref(),
+            out.as_os_str(),
+            "--threads".as_ref(),
+            "2".as_ref(),
+            "--events".as_ref(),
+        ];
+        if live {
+            args.extend(["--live", "--pace", "1000000000"].map(std::ffi::OsStr::new));
+        }
+        sim(&args)
+    };
+    let live = run("live", true);
+    let stderr = String::from_utf8_lossy(&live.stderr).into_owned();
+    result(&live);
+    let first = stderr.lines().next().unwrap_or("");
+    let url = first
+        .strip_prefix("agenticspec sim: live on http://127.0.0.1:")
+        .unwrap_or_else(|| panic!("{stderr}"));
+    let port = url.strip_suffix('/').unwrap_or_else(|| panic!("{first}"));
+    assert!(port.parse::<u16>().is_ok_and(|p| p > 0), "{first}");
+    result(&run("plain", false));
+    let files = |d: &str| {
+        let mut names: Vec<_> = std::fs::read_dir(dir.join(d))
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name())
+            .collect();
+        names.sort();
+        names
+    };
+    assert_eq!(files("live"), files("plain"));
+    assert!(files("live").iter().any(|n| n == "result.json"));
+    for name in files("plain") {
+        let read = |d: &str| std::fs::read(dir.join(d).join(&name)).unwrap();
+        assert!(
+            read("live") == read("plain"),
+            "{name:?} differs with --live"
+        );
+    }
+}

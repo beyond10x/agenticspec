@@ -2909,8 +2909,23 @@
             "experiment": {
               "kind": "string"
             },
+            "linger": {
+              "kind": "optional",
+              "of": {
+                "kind": "integer"
+              }
+            },
+            "live": {
+              "kind": "boolean"
+            },
             "out": {
               "kind": "string"
+            },
+            "pace": {
+              "kind": "optional",
+              "of": {
+                "kind": "integer"
+              }
             },
             "threads": {
               "kind": "optional",
@@ -2963,6 +2978,28 @@
           }
         },
         "out_unwritable": {
+          "type_ref": "agenticspec.cli.Refusal",
+          "shape": {
+            "kind": "struct",
+            "fields": {
+              "detail": {
+                "kind": "string"
+              }
+            }
+          }
+        },
+        "pace_invalid": {
+          "type_ref": "agenticspec.cli.Refusal",
+          "shape": {
+            "kind": "struct",
+            "fields": {
+              "detail": {
+                "kind": "string"
+              }
+            }
+          }
+        },
+        "port_unavailable": {
           "type_ref": "agenticspec.cli.Refusal",
           "shape": {
             "kind": "struct",
@@ -5240,7 +5277,7 @@
       ],
       "aliases": [],
       "callable": "sim_run",
-      "about": "Simulate an experiment, search its marked places, and write result.json, index.html and best.yaml, with --events also events.jsonl",
+      "about": "Simulate an experiment, search its marked places, and write result.json, index.html and best.yaml, with --events also events.jsonl and replay.json, with --live streaming the run to its page while it runs",
       "arguments": [
         {
           "field": "experiment",
@@ -5268,6 +5305,27 @@
           "source": {
             "kind": "flag",
             "long": "events"
+          }
+        },
+        {
+          "field": "live",
+          "source": {
+            "kind": "flag",
+            "long": "live"
+          }
+        },
+        {
+          "field": "pace",
+          "source": {
+            "kind": "option",
+            "long": "pace"
+          }
+        },
+        {
+          "field": "linger",
+          "source": {
+            "kind": "option",
+            "long": "linger"
           }
         }
       ]

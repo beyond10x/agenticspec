@@ -1,0 +1,11 @@
+.replay-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.replay-controls label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.replay-controls select, .replay-controls button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line, rgba(127, 127, 127, 0.35)); background: transparent; color: inherit; }
+.replay-controls button[aria-pressed='true'] { background: var(--accent-wash); color: var(--accent-text); border-color: var(--accent); }
+.replay-controls input[type='range'] { flex: 1 1 240px; min-width: 160px; accent-color: var(--accent); }
+.replay-controls output { font-variant-numeric: tabular-nums; font-size: 13px; min-width: 14ch; }
+.replay-parts { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.replay-parts th, .replay-parts td { padding: 3px 14px 3px 0; text-align: right; }
+.replay-parts th[scope='row'], .replay-parts thead th:first-child { text-align: left; font-weight: 500; }
+.edge[data-carrying] { stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 6 4; opacity: 1; }
+.node[data-busy]:not([data-busy='0']) .card-bg { stroke: var(--accent); stroke-width: 2; }
