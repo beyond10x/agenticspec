@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:graph-opens-readable
 kind: story
-status: proposed
+status: active
 title: A large architecture graph opens at a readable zoom
 relations:
 - decomposes: epic:docs-site
@@ -29,9 +29,10 @@ scope:
   path: website/static/catalog
 - confidence: inferred
   path: website/static/fields/coding/auto-merger.html
-revision: 11
+revision: 12
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:44Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T11:05:02Z", actor: "human:operator", revision: 12}
 ---
 ## Problem
 

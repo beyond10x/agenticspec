@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:session-lift-harness-rows
 kind: story
-status: proposed
+status: active
 title: The session lift writes harness session, turn and tool call rows
 relations:
 - decomposes: epic:evaluation-loop
@@ -23,9 +23,10 @@ scope:
   path: docs/queries.md
 - confidence: cited
   path: queries/blocks.sq
-revision: 9
+revision: 10
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:42Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T11:04:58Z", actor: "human:operator", revision: 10}
 ---
 ## Problem
 
