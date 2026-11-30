@@ -502,6 +502,8 @@ A part `trigger`:
 | `max_parallel` | integer |  | `1` | `trigger.firing` | How many runs may go at once under the parallel policy. |
 | `takes` | enum: `all` |  |  |  | `all`: one run takes every waiting task, not one. |
 | `task_template` | string |  |  |  | The template of the task each firing starts. |
+| `condition` | condition |  |  |  | What an event must meet to fire an on_event trigger, as agentic.trigger.Condition writes it: `all` and `any`, each a list of comparisons `{field, op, value}`. The simulated events carry the field `part`, the part the event is at, compared by equal, not_equal, defined and not_defined; a comparison on any other field holds in the share `condition_share` of the events. |
+| `condition_share` | number |  |  |  | The share of the events, from 0 to 1, on which the comparisons of the condition on fields the simulated events do not carry hold; a simulator parameter, beside such a comparison only. |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |
 | `notes` | notes |  |  |  | Free notes on the part, a map with keys and values of any kind: what no setting of its block types. The check takes any map; the simulator, the search and the contract never read it. |

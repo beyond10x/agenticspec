@@ -81,7 +81,7 @@ links:
 "#;
 
 /// Every task a worker ships wakes a notifier runtime, which makes one notice from its template.
-const ON_EVENT: &str = r#"
+pub(super) const ON_EVENT: &str = r#"
 format: agenticspec-architecture/1
 architecture: on-event
 parts:
@@ -98,7 +98,7 @@ links:
 
 /// A runtime with two inputs: every task a worker ships wakes it through an `on_event` trigger,
 /// which makes a notice from its template, and a lead hands it every task of its own as a run.
-const WOKEN_AND_HANDED: &str = r#"
+pub(super) const WOKEN_AND_HANDED: &str = r#"
 format: agenticspec-architecture/1
 architecture: woken-and-handed
 parts:
@@ -118,7 +118,7 @@ links:
 "#;
 
 /// Every task a worker ships wakes a process part whose program has two steps.
-const PROCESS: &str = r#"
+pub(super) const PROCESS: &str = r#"
 format: agenticspec-architecture/1
 architecture: process
 parts:

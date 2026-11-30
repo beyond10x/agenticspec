@@ -53,6 +53,7 @@ mod table_refusals;
 mod time_source;
 mod trace;
 mod triggers;
+mod trigger_conditions;
 mod unavailable;
 mod view_groups;
 mod whole;
