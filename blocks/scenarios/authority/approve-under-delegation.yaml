@@ -84,6 +84,7 @@ timeline:
       requester_id: 00000000-0000-4000-8000-0000000007f1
       action_class: Execute
       scope: repo
+      cases: []
       verdict: ApprovalRequired
       decider: Rule
       attribution: Known

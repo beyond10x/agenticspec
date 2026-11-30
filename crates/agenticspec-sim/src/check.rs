@@ -683,7 +683,8 @@ fn shares_reach(
 /// What setting `key` (value `v`) of a part of block `b` needs beside it, when the part lacks
 /// it: a runtime's `state_writers` names writers of its durable state, so it needs
 /// `durable_state: true` (R109); a store of scope `part` is kept for the part its `per` names;
-/// only a semantic store makes or is given vectors.
+/// only a semantic store makes or is given vectors; an open-ended grant names no expiry, as the
+/// block's grant without `expires_at` is the one that stands until revoked.
 fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
     match (b, key) {
         ("runtime", crate::deploy::binding::STATE_WRITERS) => (*value(&p["durable_state"])
@@ -693,6 +694,11 @@ fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
             .then_some("`part` on a store with `per` naming the part it is kept for"),
         ("store", "vectors") => (s(value(&p["kind"])) != Some("semantic"))
             .then_some("supplied or made, on a store of kind semantic"),
+        ("authority", "open_ended") => {
+            (*v == Value::Bool(true) && !value(&p["expires_after"]).is_null()).then_some(
+                "true on a grant that names no `expires_after`: an open-ended grant has no expiry",
+            )
+        }
         (crate::nest::BLOCK, "active") => value(&p["handback"]).is_null().then_some(
             "windows of the run, beside a `handback` naming where its tasks go while it is off",
         ),

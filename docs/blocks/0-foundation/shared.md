@@ -37,6 +37,7 @@ Nothing: this block is the foundation.
 - [authority](../6-governance/authority.md) · layer 6 · 17 references
 - [channel](../7-collaboration/channel.md) · layer 7 · 13 references
 - [question](../7-collaboration/question.md) · layer 7 · 5 references
+- [trigger](../7-collaboration/trigger.md) · layer 7 · 3 references
 - [resource](../8-place/resource.md) · layer 8 · 3 references
 - [runtime](../8-place/runtime.md) · layer 8 · 7 references
 - [sandbox](../8-place/sandbox.md) · layer 8 · 4 references
@@ -60,6 +61,9 @@ Nothing: this block is the foundation.
 | <Anchor id="type-budgetid" />`BudgetId` | an identifier or value | `uuid` |
 | <Anchor id="type-channelid" />`ChannelId` | an identifier or value | `uuid` |
 | <Anchor id="type-claimid" />`ClaimId` | an identifier or value | `uuid` |
+| <Anchor id="type-comparison" />`Comparison` | a record | `field` string, `op` [ComparisonOp](#type-comparisonop), `value` optional string |
+| <Anchor id="type-comparisonop" />`ComparisonOp` | one of | `Equal`, `NotEqual`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Defined`, `NotDefined` |
+| <Anchor id="type-condition" />`Condition` | a record | `all` list of [Comparison](#type-comparison), `any` list of [Comparison](#type-comparison) |
 | <Anchor id="type-content" />`Content` | a record | `digest` string, `length` integer, `class` string |
 | <Anchor id="type-contractid" />`ContractId` | an identifier or value | `uuid` |
 | <Anchor id="type-decider" />`Decider` | one of | `PermissionMode`, `Classifier`, `Hook`, `Rule`, `Delegate`, `Human`, `NotRecorded` |

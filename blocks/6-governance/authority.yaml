@@ -41,6 +41,15 @@ types:
         window, opened by the meter when the window starts; no command resets what was spent, and
         the timezone of a day is not stated (consumer gap G3).
 
+  - name: agentic.authority.Act
+    kind: enum
+    variants: [Commit, Push, Merge, Tag, Release, Post, Other]
+    naming:
+      summary: >-
+        The act a grant permits within its action class, and the act a request asks for: record a
+        change, publish it to a shared copy, merge it, tag a revision, release it, post a message,
+        or another act. A grant without an act covers every act of its action class.
+
   - name: agentic.authority.BudgetResource
     kind: enum
     variants: [Tokens, Money, WallTime, ToolCalls]
@@ -54,9 +63,11 @@ entities:
   - name: agentic.authority.Grant
     naming:
       summary: >-
-        A principal or an agent revision may perform an action class on a scope until the grant
-        expires or is revoked. UNMAPPED: a scope is matched by equality of its text; prefix, glob or
-        path-tree matching belongs to the evaluator that mints scopes.
+        A principal or an agent revision may perform an action class, or one act of it, on a scope
+        until the grant expires or is revoked; a grant with no expiry stands until it is revoked.
+        UNMAPPED: a scope is matched by equality of its text; prefix, glob or path-tree matching
+        belongs to the evaluator that mints scopes, and a request names the grant's scope it falls
+        in and, as its cases, the narrower item it acts on.
     identity:
       name: grant_id
       type: agentic.shared.GrantId
@@ -68,10 +79,14 @@ entities:
         summary: A PrincipalId or an AgentRevisionId, as grantee_kind says.
       - name: action_class
         type: agentic.shared.ToolCategory
+      - name: act
+        type: Optional<agentic.authority.Act>
+        summary: The one act of the action class the grant covers; absent, it covers every act of it.
       - name: scope
         type: String
       - name: expires_at
-        type: Timestamp
+        type: Optional<Timestamp>
+        summary: When the grant ends; absent, it is open-ended and stands until it is revoked.
       - name: granted_by
         type: agentic.shared.PrincipalId
       - name: granted_at
@@ -83,14 +98,18 @@ entities:
           approved; Deny is a standing prohibition, under which no Allow or ApprovalRequired
           decision is recorded.
       - name: condition
-        type: Optional<String>
+        type: Optional<agentic.shared.Condition>
         summary: >-
-          A condition over state outside the request under which the grant applies, such as no
-          pipeline running. UNMAPPED: its grammar and who evaluates it are not stated; the
-          evaluator that names the grant checks it (consumer gap G2).
+          A condition over state outside the request under which the grant applies, such as the
+          pipeline running, pending or succeeded, in the form a trigger's condition has. UNMAPPED:
+          DecideRequest does not evaluate it, since it reads state the request does not carry; the
+          evaluator that names the grant checks it.
       - name: excludes
         type: List<agentic.shared.Name>
-        summary: The cases the grant does not cover, by name, though they fall in its action class and scope.
+        summary: >-
+          The cases the grant does not cover, by name, though they fall in its action class and
+          scope: narrower scopes and flags of a subject. A request that names one of them among its
+          cases is not covered.
       - name: supersedes
         type: Optional<agentic.shared.GrantId>
         summary: The earlier grant this one replaces; revoking that one is a separate command.
@@ -167,6 +186,8 @@ entities:
         type: Uuid
       - name: action_class
         type: agentic.shared.ToolCategory
+      - name: act
+        type: Optional<agentic.authority.Act>
       - name: scope
         type: String
       - name: verdict
@@ -417,16 +438,19 @@ commands:
         type: Uuid
       - name: action_class
         type: agentic.shared.ToolCategory
+      - name: act
+        type: Optional<agentic.authority.Act>
       - name: scope
         type: String
       - name: expires_at
-        type: Timestamp
+        type: Optional<Timestamp>
+        summary: When the grant ends; left out, the grant is open-ended and stands until revoked.
       - name: granted_by
         type: agentic.shared.PrincipalId
       - name: effect
         type: agentic.shared.Verdict
       - name: condition
-        type: Optional<String>
+        type: Optional<agentic.shared.Condition>
       - name: excludes
         type: List<agentic.shared.Name>
       - name: supersedes
@@ -435,7 +459,7 @@ commands:
         type: Timestamp
     outcomes:
       - name: already-expired
-        when: expires_at <= at
+        when: {all: [defined(expires_at), expires_at <= at]}
         error: agentic.authority.GrantAlreadyExpired
         payload:
           agentic.authority.GrantAlreadyExpired:
@@ -447,6 +471,7 @@ commands:
           grantee_kind: input.grantee_kind
           grantee_id: input.grantee_id
           action_class: input.action_class
+          act: input.act
           scope: input.scope
           expires_at: input.expires_at
           granted_by: input.granted_by
@@ -463,6 +488,7 @@ commands:
             grantee_kind: input.grantee_kind
             grantee_id: input.grantee_id
             action_class: input.action_class
+            act: input.act
             scope: input.scope
             expires_at: input.expires_at
             granted_by: input.granted_by
@@ -635,11 +661,13 @@ commands:
         DenyRequest, which needs no grant. An ApprovalRequired decision awaits approval until
         approved or rejected; under a grant whose effect is ApprovalRequired an Allow is refused.
         A grant covers the request only when its grantee, action class and scope equal the
-        request's and it has not expired at the request's instant; any other grant is refused as
-        no grant covering it. A request to delete a store record names the record and has action
-        class Delete; it is recorded only as ApprovalRequired, and its approval deletes the
-        record. UNMAPPED: the grant's condition and exclusions are not evaluated here; the
-        evaluator that names the grant checks them.
+        request's, its act (when it names one) is the request's, none of the request's cases is
+        among its exclusions, and it has not expired at the request's instant (a grant with no
+        expiry never does); any other grant is refused as no grant covering it. A request to
+        delete a store record names the record and has action class Delete; it is recorded only
+        as ApprovalRequired, and its approval deletes the record. UNMAPPED: the grant's condition
+        is not evaluated here, since it reads state the request does not carry; the evaluator
+        that names the grant checks it.
     input:
       - name: grant_id
         type: agentic.shared.GrantId
@@ -649,8 +677,17 @@ commands:
         type: Uuid
       - name: action_class
         type: agentic.shared.ToolCategory
+      - name: act
+        type: Optional<agentic.authority.Act>
+        summary: The act the request asks for, when its action class has acts a grant tells apart.
       - name: scope
         type: String
+      - name: cases
+        type: List<agentic.shared.Name>
+        summary: >-
+          What the request is on, narrower than its scope, by name: the item it acts on and the
+          flags of its subject (group-a/x, draft). A grant whose exclusions name one of them does
+          not cover the request.
       - name: verdict
         type: agentic.shared.Verdict
       - name: decider
@@ -713,15 +750,18 @@ commands:
               - grantee_id != input.requester_id
               - action_class != input.action_class
               - scope != input.scope
-              - expires_at <= input.at
+              - {all: [defined(expires_at), expires_at <= input.at]}
+              - {all: [defined(act), act != input.act]}
+              - exists: {in: excludes, as: excluded, that: {exists: {in: input.cases, as: case, that: excluded == case}}}
         error: agentic.authority.NoGrantCovers
         payload:
           agentic.authority.NoGrantCovers:
             action_class: input.action_class
             scope: input.scope
         summary: >-
-          The grant is for another grantee, action class or scope, or expired at the request's
-          instant: it does not cover the request, which is refused as by no grant (default deny).
+          The grant is for another grantee, action class, act or scope, excludes one of the
+          request's cases, or expired at the request's instant: it does not cover the request,
+          which is refused as by no grant (default deny).
       - name: grant-forbids
         when_related: {via: input.grant_id, predicate: effect == Deny}
         error: agentic.authority.GrantForbids
@@ -742,6 +782,7 @@ commands:
           requester_kind: input.requester_kind
           requester_id: input.requester_id
           action_class: input.action_class
+          act: input.act
           scope: input.scope
           verdict: input.verdict
           decider: input.decider
@@ -758,6 +799,7 @@ commands:
             requester_kind: input.requester_kind
             requester_id: input.requester_id
             action_class: input.action_class
+            act: input.act
             scope: input.scope
             verdict: input.verdict
             decider: input.decider
@@ -780,6 +822,8 @@ commands:
         type: Uuid
       - name: action_class
         type: agentic.shared.ToolCategory
+      - name: act
+        type: Optional<agentic.authority.Act>
       - name: scope
         type: String
       - name: decider
@@ -810,6 +854,7 @@ commands:
           requester_kind: input.requester_kind
           requester_id: input.requester_id
           action_class: input.action_class
+          act: input.act
           scope: input.scope
           verdict: Deny
           decider: input.decider
@@ -826,6 +871,7 @@ commands:
             requester_kind: input.requester_kind
             requester_id: input.requester_id
             action_class: input.action_class
+            act: input.act
             scope: input.scope
             verdict: Deny
             decider: input.decider
@@ -997,8 +1043,9 @@ events:
       - {name: grantee_kind, type: agentic.authority.SubjectKind}
       - {name: grantee_id, type: Uuid}
       - {name: action_class, type: agentic.shared.ToolCategory}
+      - {name: act, type: "Optional<agentic.authority.Act>"}
       - {name: scope, type: String}
-      - {name: expires_at, type: Timestamp}
+      - {name: expires_at, type: "Optional<Timestamp>"}
       - {name: granted_by, type: agentic.shared.PrincipalId}
       - {name: effect, type: agentic.shared.Verdict}
       - {name: supersedes, type: "Optional<agentic.shared.GrantId>"}
@@ -1037,6 +1084,7 @@ events:
       - {name: requester_kind, type: agentic.authority.SubjectKind}
       - {name: requester_id, type: Uuid}
       - {name: action_class, type: agentic.shared.ToolCategory}
+      - {name: act, type: "Optional<agentic.authority.Act>"}
       - {name: scope, type: String}
       - {name: verdict, type: agentic.shared.Verdict}
       - {name: decider, type: agentic.shared.Decider}
@@ -1072,12 +1120,13 @@ views:
       - {name: grantee_kind, type: agentic.authority.SubjectKind}
       - {name: grantee_id, type: Uuid}
       - {name: action_class, type: agentic.shared.ToolCategory}
+      - {name: act, type: "Optional<agentic.authority.Act>"}
       - {name: scope, type: String}
-      - {name: expires_at, type: Timestamp}
+      - {name: expires_at, type: "Optional<Timestamp>"}
       - {name: granted_by, type: agentic.shared.PrincipalId}
       - {name: granted_at, type: Timestamp}
       - {name: effect, type: agentic.shared.Verdict}
-      - {name: condition, type: "Optional<String>"}
+      - {name: condition, type: "Optional<agentic.shared.Condition>"}
       - {name: excludes, type: "List<agentic.shared.Name>"}
       - {name: supersedes, type: "Optional<agentic.shared.GrantId>"}
       - {name: state, type: agentic.authority.Grant.State}
@@ -1109,6 +1158,7 @@ views:
       - {name: requester_kind, type: agentic.authority.SubjectKind}
       - {name: requester_id, type: Uuid}
       - {name: action_class, type: agentic.shared.ToolCategory}
+      - {name: act, type: "Optional<agentic.authority.Act>"}
       - {name: scope, type: String}
       - {name: verdict, type: agentic.shared.Verdict}
       - {name: decider, type: agentic.shared.Decider}

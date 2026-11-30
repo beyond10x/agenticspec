@@ -155,8 +155,12 @@ blocks:
     settings:
       - {name: kind, type: string, narrows: all, summary: "What the authority is; a budget uses the budget port."}
       - {name: action_class, type: enum, enum: agentic.shared.ToolCategory, summary: "The category of actions a grant permits."}
+      - {name: act, type: enum, enum: agentic.authority.Act, summary: "The one act of its action class a grant permits; without it, every act of the class."}
       - {name: scope, type: string, summary: "What a grant covers."}
       - {name: expires_after, type: duration, min: 0, summary: "How long a grant holds after it is issued."}
+      - {name: open_ended, type: boolean, default: false, summary: "A standing grant: it has no expiry and holds until it is revoked, so it names no `expires_after`."}
+      - {name: condition, type: condition, summary: "The condition over state outside the request under which a grant applies, as agentic.shared.Condition writes it: `all` and `any`, each a list of comparisons `{field, op, value}`. The evaluator that names the grant checks it; the simulator does not read it."}
+      - {name: excludes, type: string, list: true, summary: "The cases a grant does not cover though they fall in its action class and scope: narrower scopes and flags of a subject, by name."}
       - {name: per_day_usd, type: number, unit: USD, min: 0, summary: "The spend cap a budget holds per calendar day; without it, no cap."}
       - {name: per_month_usd, type: number, unit: USD, min: 0, summary: "The spend cap a budget holds per calendar month; without it, no cap."}
       - {name: per_run_usd, type: number, unit: USD, min: 0, summary: "The spend cap a budget holds per run, for every run of a part its grant link ends at, or whose model calls pass the part it ends at (a gateway, a model): a run that has spent it makes no further model call and ends; without it, no cap."}

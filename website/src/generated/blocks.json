@@ -27,6 +27,7 @@
         "authority",
         "channel",
         "question",
+        "trigger",
         "resource",
         "runtime",
         "sandbox",
@@ -467,7 +468,8 @@
         "process",
         "work",
         "agent",
-        "harness"
+        "harness",
+        "shared"
       ],
       "views": 6,
       "w": 181.5,

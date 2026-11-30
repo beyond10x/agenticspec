@@ -167,3 +167,31 @@ types:
       - {name: micro_usd, type: Integer}
     invariants:
       - micro_usd >= 0
+
+  # How one comparison of a condition tests one field, as a guard of the blocks does: `==`, `!=`,
+  # `<`, `<=`, `>`, `>=`, `defined(...)` and `not defined(...)`.
+  - name: agentic.shared.ComparisonOp
+    kind: enum
+    variants: [Equal, NotEqual, Less, LessOrEqual, Greater, GreaterOrEqual, Defined, NotDefined]
+
+  # One comparison of a field with a literal, such as `kind == Artifact`. The field is named as
+  # where it is read (an event's field for a trigger, a fact outside the request for a grant), a
+  # member of a struct field as `field.member`. The value is the literal in the field's wire form;
+  # Defined and NotDefined take none. Less to GreaterOrEqual order integers, decimals, durations
+  # and timestamps.
+  - name: agentic.shared.Comparison
+    kind: struct
+    fields:
+      - {name: field, type: String}
+      - {name: op, type: agentic.shared.ComparisonOp}
+      - {name: value, type: Optional<String>}
+
+  # A condition in the form of a guard of the blocks: `all: [c1, c2, any: [c3, c4]]`. It holds
+  # when every comparison of `all` holds and, when `any` names comparisons, at least one of them
+  # holds. A trigger's condition reads the event's fields; a grant's reads state outside the
+  # request.
+  - name: agentic.shared.Condition
+    kind: struct
+    fields:
+      - {name: all, type: List<agentic.shared.Comparison>}
+      - {name: any, type: List<agentic.shared.Comparison>}
