@@ -10,10 +10,18 @@ relations:
 - informed_by: story:agent-run-lift
 scope:
 - confidence: cited
-  path: crates/agenticspec-records/src
+  path: CHANGELOG.md
 - confidence: cited
-  path: crates/agenticspec-records/tests
-revision: 4
+  path: crates/agenticspec-records/src/blocks.rs
+- confidence: cited
+  path: crates/agenticspec-records/tests/lift/mod.rs
+- confidence: cited
+  path: crates/agenticspec/tests/blocks/mod.rs
+- confidence: cited
+  path: docs/queries.md
+- confidence: cited
+  path: queries/blocks.sq
+revision: 6
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:42Z", actor: "human:operator", revision: 2}
 ---

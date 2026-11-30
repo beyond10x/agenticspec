@@ -9,16 +9,28 @@ relations:
 - informed_by: story:durable-state-writers
 scope:
 - confidence: cited
+  path: AGENTS.md
+- confidence: cited
+  path: CHANGELOG.md
+- confidence: cited
   path: blocks/settings.yaml
 - confidence: cited
   path: crates/agenticspec-sim/src/check.rs
 - confidence: cited
-  path: crates/agenticspec-sim/src/deploy
+  path: crates/agenticspec-sim/src/deploy/binding.rs
 - confidence: cited
-  path: crates/agenticspec-sim/src/settings.rs
+  path: crates/agenticspec-sim/src/deploy/bundle.rs
 - confidence: cited
-  path: crates/agenticspec-sim/tests
-revision: 4
+  path: crates/agenticspec-sim/tests/cases/deploy_state.rs
+- confidence: cited
+  path: crates/agenticspec-sim/tests/cases/settings.rs
+- confidence: inferred
+  path: docs/blocks/8-place/runtime.md
+- confidence: cited
+  path: docs/deployment.md
+- confidence: inferred
+  path: website/static/catalog
+revision: 7
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:44Z", actor: "human:operator", revision: 2}
 ---

@@ -3,7 +3,7 @@ format: aep.planning-md/3
 id: story:sim-runtime-process-steps
 kind: story
 status: proposed
-title: The simulator draws a runtime's steps from its linked process
+title: The simulator takes a runtime's steps and their kinds from the process it follows
 relations:
 - decomposes: epic:simulator-and-search
 - informed_by: story:simulator-fidelity
@@ -13,14 +13,24 @@ scope:
 - confidence: cited
   path: blocks/settings.yaml
 - confidence: cited
-  path: crates/agenticspec-sim/src/settings.rs
+  path: crates/agenticspec-docs/src/arch.rs
 - confidence: cited
-  path: crates/agenticspec-sim/src/sim
+  path: crates/agenticspec-sim/src/check.rs
 - confidence: cited
   path: crates/agenticspec-sim/src/sim.rs
 - confidence: cited
-  path: crates/agenticspec-sim/tests
-revision: 4
+  path: crates/agenticspec-sim/tests/cases/mod.rs
+- confidence: cited
+  path: crates/agenticspec-sim/tests/cases/process_steps.rs
+- confidence: inferred
+  path: docs/architectures/index.md
+- confidence: inferred
+  path: docs/blocks/5-work/process.md
+- confidence: inferred
+  path: docs/blocks/8-place/runtime.md
+- confidence: inferred
+  path: website/static/catalog
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:43Z", actor: "human:operator", revision: 2}
 ---

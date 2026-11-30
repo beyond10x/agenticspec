@@ -3,21 +3,31 @@ format: aep.planning-md/3
 id: story:graph-opens-readable
 kind: story
 status: proposed
-title: A large architecture graph opens at a readable zoom, with Fit as a button
+title: A large architecture graph opens at a readable zoom
 relations:
 - decomposes: epic:docs-site
 - informed_by: story:large-graph-view
 - informed_by: story:render-bands-and-panels
 scope:
 - confidence: cited
+  path: CHANGELOG.md
+- confidence: cited
   path: crates/agenticspec-render/assets/page.js
 - confidence: cited
   path: crates/agenticspec-render/src/page.rs
 - confidence: cited
-  path: crates/agenticspec-render/tests
+  path: crates/agenticspec-render/tests/page/mod.rs
+- confidence: inferred
+  path: ux/site/baseline.json
 - confidence: cited
-  path: website/e2e
-revision: 4
+  path: website/e2e/graph.spec.ts
+- confidence: inferred
+  path: website/static/architectures
+- confidence: inferred
+  path: website/static/catalog
+- confidence: inferred
+  path: website/static/fields/coding/auto-merger.html
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:44Z", actor: "human:operator", revision: 2}
 ---

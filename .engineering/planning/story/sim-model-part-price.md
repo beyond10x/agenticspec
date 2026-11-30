@@ -13,12 +13,22 @@ scope:
 - confidence: cited
   path: blocks/settings.yaml
 - confidence: cited
+  path: crates/agenticspec-docs/src/arch.rs
+- confidence: cited
   path: crates/agenticspec-sim/src/settings.rs
 - confidence: cited
   path: crates/agenticspec-sim/src/sim.rs
 - confidence: cited
-  path: crates/agenticspec-sim/tests
-revision: 4
+  path: crates/agenticspec-sim/tests/cases/billing.rs
+- confidence: cited
+  path: crates/agenticspec-sim/tests/cases/settings.rs
+- confidence: inferred
+  path: docs/architectures/index.md
+- confidence: inferred
+  path: docs/blocks/2-intelligence/model.md
+- confidence: inferred
+  path: website/static/catalog
+revision: 7
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:43Z", actor: "human:operator", revision: 2}
 ---
