@@ -68,7 +68,7 @@ architecture:
   sha256: sha256:39c335debbd256f23afd3fc1a0398b7c728ee8a687156b5ba9ba9cfbd703d8ab
 nested: {}
 contract:
-  digest: sha256:d2c7bc7495da474734c6f108a504da13c0415bf9b381449537ce2f680301ddca
+  digest: sha256:343f589b7a128ddfb79fe03bcebd00e847fd1ebc87c8683bc7f906a052596c2a
   document:
     architecture: scope-partition
     border: []
@@ -276,6 +276,8 @@ contract:
       - kind: feed
         name: agentic.resource.ClaimReleased
       - kind: feed
+        name: agentic.resource.ClaimWaitExpired
+      - kind: feed
         name: agentic.resource.ClaimWithdrawn
       - kind: feed
         name: agentic.resource.PoolCreated
@@ -319,7 +321,7 @@ contract:
     - instances: 1
       part: builds
       port: resource.claim
-      protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
+      protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings:
         capacity: 8
         job_limit: 10m
@@ -361,7 +363,7 @@ contract:
     - instances: 4
       part: team
       port: resource.claim
-      protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
+      protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
     - instances: 4
       part: tree
@@ -375,7 +377,7 @@ contract:
       protocol: Propose (MergeProposal | RejectProposal | SupersedeProposal)
       settings:
         sharing: exclusive
-    ports_digest: 9c4622e9427660bebfa55c511300e40d4e27de9d940d6b4bb94bf6ac2f07c4c4
+    ports_digest: 7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f
 binding:
   digest: sha256:e99ff68f3307575c4a6ce1306538683c6a1006db68535eecf602bee00c0da6c1
   document:
@@ -586,4 +588,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:4c0fc9565bb0ff714c03f14ea909860c977f430e8a41e979b77c4dfc4519584c
+digest: sha256:208cee26d576a6f592ad5d3a453e1bbdbefccf2aecd0595915ecbd840503e39f

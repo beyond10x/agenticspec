@@ -1,10 +1,10 @@
 format: agenticspec-contract/1
 architecture: scope-partition
-ports_digest: 9c4622e9427660bebfa55c511300e40d4e27de9d940d6b4bb94bf6ac2f07c4c4
+ports_digest: 7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f
 ports:
   - port: resource.claim
     part: builds
-    protocol: "RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)"
+    protocol: "RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)"
     instances: 1
     settings: {capacity: 8, job_limit: 10m, kind: build_slots}
   - port: gateway.call
@@ -39,7 +39,7 @@ ports:
     settings: {}
   - port: resource.claim
     part: team
-    protocol: "RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)"
+    protocol: "RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)"
     instances: 4
     settings: {}
   - port: workspace.lease
@@ -171,6 +171,7 @@ ingress:
       - {kind: feed, name: agentic.resource.ClaimKilled}
       - {kind: feed, name: agentic.resource.ClaimQueued}
       - {kind: feed, name: agentic.resource.ClaimReleased}
+      - {kind: feed, name: agentic.resource.ClaimWaitExpired}
       - {kind: feed, name: agentic.resource.ClaimWithdrawn}
       - {kind: feed, name: agentic.resource.PoolCreated}
       - {kind: feed, name: agentic.workspace.ChangeProposed}

@@ -342,10 +342,10 @@ Called by: Worker.
 | `result` | [`StepResult`](#type-stepresult) |  |
 | `person_required` | `optional boolean` | The process marks the step as requiring a person. |
 | `decided_by` | `optional` [`PrincipalId`](../0-foundation/shared.md#type-principalid) | The person whose answer or approval ended the step. |
-| `effect` | `optional` [`StepEffect`](#type-stepeffect) |  |
+| `effect` | `optional` [`StepEffect`](#type-stepeffect) | Whether the step only read or also wrote. |
 | `result_name` | `optional` [`Name`](../0-foundation/shared.md#type-name) | The process's own name for the step's result. |
-| `exit_code` | `optional integer` |  |
-| `timed_out` | `optional boolean` |  |
+| `exit_code` | `optional integer` | The exit code of the step's program. |
+| `timed_out` | `optional boolean` | The step ended at its time-out. |
 | `started_at` | `optional timestamp` | When the step started. |
 | `person_switch` | `optional` [`PersonSwitch`](#type-personswitch) | Whether the process lets the submitter switch the step's person approval to none. |
 | `person_switched_off` | `optional boolean` | The submitter switched the step's person approval to none for this run. |

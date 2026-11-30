@@ -34,7 +34,7 @@ Nothing: this block is the foundation.
 - [harness](../4-agent/harness.md) · layer 4 · 34 references
 - [process](../5-work/process.md) · layer 5 · 4 references
 - [work](../5-work/work.md) · layer 5 · 18 references
-- [authority](../6-governance/authority.md) · layer 6 · 17 references
+- [authority](../6-governance/authority.md) · layer 6 · 21 references
 - [channel](../7-collaboration/channel.md) · layer 7 · 13 references
 - [question](../7-collaboration/question.md) · layer 7 · 9 references
 - [trigger](../7-collaboration/trigger.md) · layer 7 · 3 references
@@ -116,6 +116,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-questionid" />`QuestionId` | an identifier or value | `uuid` |
 | <Anchor id="type-readid" />`ReadId` | an identifier or value | `uuid` |
 | <Anchor id="type-recordid" />`RecordId` | an identifier or value | `uuid` |
+| <Anchor id="type-reservationid" />`ReservationId` | an identifier or value | `uuid` |
 | <Anchor id="type-routeid" />`RouteId` | an identifier or value | `uuid` |
 | <Anchor id="type-runid" />`RunId` | an identifier or value | `uuid` |
 | <Anchor id="type-runtimeid" />`RuntimeId` | an identifier or value | `uuid` |

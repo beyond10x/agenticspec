@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: workstation-ingress
-ports_digest: 9c4622e9427660bebfa55c511300e40d4e27de9d940d6b4bb94bf6ac2f07c4c4
+ports_digest: 7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f
 ports:
   - port: sandbox.sandbox
     part: box
@@ -9,7 +9,7 @@ ports:
     settings: {egress: [gateway], isolation: process}
   - port: resource.claim
     part: builds
-    protocol: "RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)"
+    protocol: "RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)"
     instances: 1
     settings: {capacity: 16, job_limit: 10m, kind: build_slots}
   - port: channel.message
@@ -84,7 +84,7 @@ ports:
     settings: {}
   - port: resource.claim
     part: worker
-    protocol: "RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)"
+    protocol: "RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)"
     instances: 12
     settings: {}
 invariants:
@@ -237,6 +237,7 @@ ingress:
       - {kind: feed, name: agentic.resource.ClaimKilled}
       - {kind: feed, name: agentic.resource.ClaimQueued}
       - {kind: feed, name: agentic.resource.ClaimReleased}
+      - {kind: feed, name: agentic.resource.ClaimWaitExpired}
       - {kind: feed, name: agentic.resource.ClaimWithdrawn}
       - {kind: feed, name: agentic.resource.PoolCreated}
       - {kind: feed, name: agentic.sandbox.SandboxDefined}
