@@ -438,6 +438,9 @@
           "name": "approver"
         },
         {
+          "name": "approver_principal"
+        },
+        {
           "name": "delegation"
         },
         {
@@ -496,6 +499,15 @@
           "name": "record_id"
         },
         {
+          "name": "author_id"
+        },
+        {
+          "name": "approver_rule"
+        },
+        {
+          "name": "named_approver"
+        },
+        {
           "name": "at"
         }
       ],
@@ -539,6 +551,9 @@
           "name": "record_id"
         },
         {
+          "name": "author_id"
+        },
+        {
           "name": "at"
         }
       ],
@@ -577,6 +592,15 @@
         },
         {
           "name": "excludes"
+        },
+        {
+          "name": "approver_rule"
+        },
+        {
+          "name": "named_approver"
+        },
+        {
+          "name": "attribution"
         },
         {
           "name": "supersedes"
@@ -4173,6 +4197,15 @@
           "Release",
           "Post",
           "Other"
+        ]
+      }
+    },
+    "agentic.authority.ApproverRule": {
+      "body": {
+        "variants": [
+          "NamedPrincipal",
+          "HumanNotRequester",
+          "NotAuthor"
         ]
       }
     },

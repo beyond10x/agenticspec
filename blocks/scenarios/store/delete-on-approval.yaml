@@ -187,6 +187,7 @@ timeline:
     input:
       decision_id: {$instance: approve-me}
       approver: Human
+      approver_principal: 00000000-0000-4000-8000-0000000000a1
       record_id: {$instance: gone}
       at: 2026-01-15T11:00:11Z
     outcome: approved

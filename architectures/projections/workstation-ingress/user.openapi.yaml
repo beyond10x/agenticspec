@@ -2303,7 +2303,7 @@ info:
     authenticated: true
     ingress: user
   x-ess-provenance:
-    contract_digest: slice-sha256/2:ec3f30f2b126d7417b7ac3380db512c6efcc935ec1af772ee00e54816657633b
+    contract_digest: slice-sha256/2:a395f7f06c2be041274563e29010c983ef843377e2f6ec9138c9f7b570a97236
     specification_version: v1
     system: agentic
   x-ess-reached-by: network

@@ -22,6 +22,9 @@ const fields_rows: FieldDef[] = [
   { field: 'effect', label: 'Effect', as: 'badge' },
   { field: 'condition', label: 'Condition', as: 'json' },
   { field: 'excludes', label: 'Excludes', as: 'list' },
+  { field: 'approver_rule', label: 'Approver rule', as: 'badge' },
+  { field: 'named_approver', label: 'Named approver', as: 'text' },
+  { field: 'attribution', label: 'Attribution', as: 'badge' },
   { field: 'supersedes', label: 'Supersedes', as: 'text' },
   { field: 'state', label: 'State', as: 'badge' },
 ];

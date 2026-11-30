@@ -1,0 +1,82 @@
+# An approver rule on the grant (authority.yaml, Grant.approver_rule HumanNotRequester): a request
+# made under the grant is approved by a human other than its requester. The requester approving
+# its own request is refused with ApproverNotPermitted and the decision still awaits approval;
+# another human approves it, and the decision records who approved it (approved_by_principal).
+# The authority names the grant's approver rule again on the request, and the decision records it.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: requester-cannot-approve
+summary: Under a grant whose approver rule is HumanNotRequester, the requester's own approval is refused and another human's is taken and recorded.
+
+arrange:
+  - instance: grant
+    entity: agentic.authority.Grant
+  - instance: pending
+    entity: agentic.authority.Decision
+
+timeline:
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.authority.GrantAuthority
+    actor: agentic.authority.Steward
+    input:
+      grantee_kind: Principal
+      grantee_id: 00000000-0000-4000-8000-0000000b3901
+      action_class: Execute
+      scope: cloud/resources
+      granted_by: 00000000-0000-4000-8000-0000000b3900
+      effect: ApprovalRequired
+      approver_rule: HumanNotRequester
+      excludes: []
+      at: 2026-11-30T09:00:00Z
+    outcome: granted
+    capture: {instance: grant, event: agentic.authority.GrantIssued, field: grant_id}
+
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: Principal
+      requester_id: 00000000-0000-4000-8000-0000000b3901
+      action_class: Execute
+      scope: cloud/resources
+      cases: []
+      verdict: ApprovalRequired
+      decider: Rule
+      attribution: Known
+      approver_rule: HumanNotRequester
+      at: 2026-11-30T09:00:01Z
+    outcome: recorded
+    capture: {instance: pending, event: agentic.authority.DecisionRecorded, field: decision_id}
+
+  - at: 2026-11-30T09:00:02Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input:
+      decision_id: {$instance: pending}
+      approver: Human
+      approver_principal: 00000000-0000-4000-8000-0000000b3901
+      at: 2026-11-30T09:00:02Z
+    outcome: requester-cannot-approve
+    error:
+      name: agentic.authority.ApproverNotPermitted
+      fields: {approver: Human, approver_principal: 00000000-0000-4000-8000-0000000b3901}
+    no_events: [agentic.authority.ApprovalGranted]
+
+  - at: 2026-11-30T09:00:03Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input:
+      decision_id: {$instance: pending}
+      approver: Human
+      approver_principal: 00000000-0000-4000-8000-0000000b3902
+      at: 2026-11-30T09:00:03Z
+    outcome: approved
+
+assert:
+  - view: agentic.authority.Decisions
+    contains:
+      decision_id: {$instance: pending}
+      approved_by: Human
+      approved_by_principal: 00000000-0000-4000-8000-0000000b3902
+      state: Approved

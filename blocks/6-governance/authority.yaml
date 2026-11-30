@@ -59,6 +59,14 @@ types:
         in milliseconds, ToolCalls in calls. UNMAPPED: the unit per resource is a convention of this
         description; no type carries it.
 
+  - name: agentic.authority.ApproverRule
+    kind: enum
+    variants: [NamedPrincipal, HumanNotRequester, NotAuthor]
+    naming:
+      summary: >-
+        Who approves a request made under a grant: the one person the grant names, any human
+        other than the request's requester, or anyone but the author of the request's subject.
+
 entities:
   - name: agentic.authority.Grant
     naming:
@@ -110,6 +118,17 @@ entities:
           The cases the grant does not cover, by name, though they fall in its action class and
           scope: narrower scopes and flags of a subject. A request that names one of them among its
           cases is not covered.
+      - name: approver_rule
+        type: Optional<agentic.authority.ApproverRule>
+        summary: >-
+          Who approves a request decided under the grant; absent, any human, or a delegate whose
+          delegation covers approval, approves.
+      - name: named_approver
+        type: Optional<agentic.shared.PrincipalId>
+        summary: The one person who approves under the approver rule NamedPrincipal.
+      - name: attribution
+        type: Optional<agentic.shared.Attribution>
+        summary: How it is known that the grantor issued the grant.
       - name: supersedes
         type: Optional<agentic.shared.GrantId>
         summary: The earlier grant this one replaces; revoking that one is a separate command.
@@ -119,6 +138,11 @@ entities:
         target: agentic.principal.Principal
         cardinality: one
         via: granted_by
+      - name: approver
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: named_approver
       - name: superseded
         kind: references
         target: agentic.authority.Grant
@@ -204,6 +228,9 @@ entities:
         type: Optional<agentic.shared.Decider>
       - name: approval_delegation
         type: Optional<agentic.shared.DelegationId>
+      - name: approved_by_principal
+        type: Optional<agentic.shared.PrincipalId>
+        summary: The person, or the delegate, who approved the decision.
       - name: resolved_at
         type: Optional<Timestamp>
       - name: grant_id
@@ -211,6 +238,15 @@ entities:
         summary: >-
           The grant the decision rests on: the one an Allow or ApprovalRequired was recorded under,
           or the standing prohibition a Deny names. Absent on a Deny no grant names.
+      - name: author_id
+        type: Optional<agentic.shared.PrincipalId>
+        summary: The author of the request's subject, such as of the change it asks to merge, when the request names one.
+      - name: approver_rule
+        type: Optional<agentic.authority.ApproverRule>
+        summary: The approver rule of the grant the decision was recorded under, as the request names it.
+      - name: named_approver
+        type: Optional<agentic.shared.PrincipalId>
+        summary: The named approver of that grant, as the request names it.
       - name: record_id
         type: Optional<agentic.shared.RecordId>
         summary: >-
@@ -232,6 +268,21 @@ entities:
         target: agentic.delegation.Delegation
         cardinality: one
         via: approval_delegation
+      - name: approved_by_person
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: approved_by_principal
+      - name: author
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: author_id
+      - name: rule_approver
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: named_approver
       - name: record
         kind: references
         target: agentic.store.Record
@@ -368,10 +419,18 @@ errors:
     fields: []
 
   - name: agentic.authority.ApproverNotPermitted
-    summary: Only a human, or a delegate whose delegation covers approval, may approve.
+    summary: >-
+      Only a human, or a delegate whose delegation covers approval, may approve, and under a grant
+      with an approver rule only the person the rule admits.
     fields:
       - name: approver
         type: agentic.shared.Decider
+      - name: approver_principal
+        type: agentic.shared.PrincipalId
+
+  - name: agentic.authority.NamedApproverRequired
+    summary: A grant whose approver rule is NamedPrincipal names its approver.
+    fields: []
 
   - name: agentic.authority.DelegationScopeLacksApproval
     summary: The delegation is not an active delegation of approval, so it does not cover approval.
@@ -453,6 +512,13 @@ commands:
         type: Optional<agentic.shared.Condition>
       - name: excludes
         type: List<agentic.shared.Name>
+      - name: approver_rule
+        type: Optional<agentic.authority.ApproverRule>
+      - name: named_approver
+        type: Optional<agentic.shared.PrincipalId>
+        summary: The one person who approves, required under the approver rule NamedPrincipal.
+      - name: attribution
+        type: Optional<agentic.shared.Attribution>
       - name: supersedes
         type: Optional<agentic.shared.GrantId>
       - name: at
@@ -464,6 +530,9 @@ commands:
         payload:
           agentic.authority.GrantAlreadyExpired:
             expires_at: input.expires_at
+      - name: named-approver-required
+        when: {all: [defined(approver_rule), approver_rule == NamedPrincipal, not defined(named_approver)]}
+        error: agentic.authority.NamedApproverRequired
       - name: granted
         creates: agentic.authority.Grant
         instance: grant_id
@@ -479,6 +548,9 @@ commands:
           effect: input.effect
           condition: input.condition
           excludes: input.excludes
+          approver_rule: input.approver_rule
+          named_approver: input.named_approver
+          attribution: input.attribution
           supersedes: input.supersedes
         emits:
           - agentic.authority.GrantIssued
@@ -493,6 +565,9 @@ commands:
             expires_at: input.expires_at
             granted_by: input.granted_by
             effect: input.effect
+            approver_rule: input.approver_rule
+            named_approver: input.named_approver
+            attribution: input.attribution
             supersedes: input.supersedes
             at: input.at
 
@@ -702,6 +777,22 @@ commands:
       - name: record_id
         type: Optional<agentic.shared.RecordId>
         summary: The store record the request asks to delete, when it is a request to delete one.
+      - name: author_id
+        type: Optional<agentic.shared.PrincipalId>
+        summary: >-
+          The author of what the request acts on, such as of the change it asks to merge; under a
+          grant whose approver rule is NotAuthor, the author does not approve the request.
+      - name: approver_rule
+        type: Optional<agentic.authority.ApproverRule>
+        summary: >-
+          The approver rule of the grant, named again by the authority that decides the request; the
+          decision records it and ApproveDecision holds the approver to it. UNMAPPED: nothing checks
+          that it is the grant's; read from the grant (a related value) or compared with it, ESS
+          0.99.22 arranges no decision awaiting approval, and ApproveDecision and the binding
+          allow-tool-call-on-approval lose every scenario (ESS-SYNTH-003).
+      - name: named_approver
+        type: Optional<agentic.shared.PrincipalId>
+        summary: The named approver of the grant, named again with approver_rule.
       - name: at
         type: Timestamp
     outcomes:
@@ -791,6 +882,9 @@ commands:
           decided_at: input.at
           grant_id: input.grant_id
           record_id: input.record_id
+          author_id: input.author_id
+          approver_rule: input.approver_rule
+          named_approver: input.named_approver
         emits:
           - agentic.authority.DecisionRecorded
         payload:
@@ -808,6 +902,7 @@ commands:
             grant_id: input.grant_id
             tool_call_id: input.tool_call_id
             record_id: input.record_id
+            author_id: input.author_id
             at: input.at
 
   - name: agentic.authority.DenyRequest
@@ -841,6 +936,9 @@ commands:
       - name: record_id
         type: Optional<agentic.shared.RecordId>
         summary: The store record the request asked to delete, when it is a request to delete one; a denial leaves it present.
+      - name: author_id
+        type: Optional<agentic.shared.PrincipalId>
+        summary: The author of what the request acts on, when it names one (see DecideRequest).
       - name: at
         type: Timestamp
     outcomes:
@@ -863,6 +961,7 @@ commands:
           decided_at: input.at
           grant_id: input.grant_id
           record_id: input.record_id
+          author_id: input.author_id
         emits:
           - agentic.authority.DecisionRecorded
         payload:
@@ -880,6 +979,7 @@ commands:
             grant_id: input.grant_id
             tool_call_id: input.tool_call_id
             record_id: input.record_id
+            author_id: input.author_id
             at: input.at
 
   - name: agentic.authority.ApproveDecision
@@ -888,12 +988,17 @@ commands:
       display: Approve a pending decision
       summary: >-
         Only a human, or a delegate whose delegation scope covers approval, approves: a delegate
-        names an active delegation (agentic.delegation) whose action is Approve.
+        names an active delegation (agentic.delegation) whose action is Approve. Under a grant
+        with an approver rule, only the person the rule admits approves: the named approver, a
+        person other than the requester, or a person other than the author.
     input:
       - name: decision_id
         type: agentic.shared.DecisionId
       - name: approver
         type: agentic.shared.Decider
+      - name: approver_principal
+        type: agentic.shared.PrincipalId
+        summary: The person, or the delegate, who approves.
       - name: delegation
         type: Optional<agentic.shared.DelegationId>
       - name: tool_call_id
@@ -920,6 +1025,7 @@ commands:
         payload:
           agentic.authority.ApproverNotPermitted:
             approver: input.approver
+            approver_principal: input.approver_principal
       - name: delegation-required
         when: {all: [approver == Delegate, not defined(delegation)]}
         error: agentic.authority.DelegationRequired
@@ -945,6 +1051,33 @@ commands:
         summary: >-
           A decision recorded for a store record is approved only by an approval naming that
           record, so delete-record-on-approval deletes the record the request asked to delete.
+      - name: requester-cannot-approve
+        when_subject:
+          predicate: {all: [defined(approver_rule), approver_rule == HumanNotRequester, requester_id == input.approver_principal]}
+        error: agentic.authority.ApproverNotPermitted
+        payload:
+          agentic.authority.ApproverNotPermitted:
+            approver: input.approver
+            approver_principal: input.approver_principal
+        summary: Under the approver rule HumanNotRequester, the requester does not approve its own request.
+      - name: not-named-approver
+        when_subject:
+          predicate: {all: [defined(approver_rule), approver_rule == NamedPrincipal, defined(named_approver), named_approver != input.approver_principal]}
+        error: agentic.authority.ApproverNotPermitted
+        payload:
+          agentic.authority.ApproverNotPermitted:
+            approver: input.approver
+            approver_principal: input.approver_principal
+        summary: Under the approver rule NamedPrincipal, only the grant's named approver approves.
+      - name: author-cannot-approve
+        when_subject:
+          predicate: {all: [defined(approver_rule), approver_rule == NotAuthor, defined(author_id), author_id == input.approver_principal]}
+        error: agentic.authority.ApproverNotPermitted
+        payload:
+          agentic.authority.ApproverNotPermitted:
+            approver: input.approver
+            approver_principal: input.approver_principal
+        summary: Under the approver rule NotAuthor, the author of the request's subject does not approve it.
       - name: unknown-delegation
         when_related: {via: input.delegation, exists: false}
         error: agentic.authority.UnknownDelegation
@@ -969,6 +1102,7 @@ commands:
         instance: decision_id
         sets:
           approved_by: input.approver
+          approved_by_principal: input.approver_principal
           approval_delegation: input.delegation
           resolved_at: input.at
         emits:
@@ -977,6 +1111,7 @@ commands:
           agentic.authority.ApprovalGranted:
             decision_id: input.decision_id
             approver: input.approver
+            approver_principal: input.approver_principal
             delegation: input.delegation
             tool_call_id: input.tool_call_id
             record_id: input.record_id
@@ -1048,6 +1183,9 @@ events:
       - {name: expires_at, type: "Optional<Timestamp>"}
       - {name: granted_by, type: agentic.shared.PrincipalId}
       - {name: effect, type: agentic.shared.Verdict}
+      - {name: approver_rule, type: "Optional<agentic.authority.ApproverRule>"}
+      - {name: named_approver, type: "Optional<agentic.shared.PrincipalId>"}
+      - {name: attribution, type: "Optional<agentic.shared.Attribution>"}
       - {name: supersedes, type: "Optional<agentic.shared.GrantId>"}
       - {name: at, type: Timestamp}
 
@@ -1093,12 +1231,14 @@ events:
       - {name: grant_id, type: "Optional<agentic.shared.GrantId>"}
       - {name: tool_call_id, type: "Optional<agentic.shared.ToolCallId>"}
       - {name: record_id, type: "Optional<agentic.shared.RecordId>"}
+      - {name: author_id, type: "Optional<agentic.shared.PrincipalId>"}
       - {name: at, type: Timestamp}
 
   - name: agentic.authority.ApprovalGranted
     fields:
       - {name: decision_id, type: agentic.shared.DecisionId}
       - {name: approver, type: agentic.shared.Decider}
+      - {name: approver_principal, type: agentic.shared.PrincipalId}
       - {name: delegation, type: "Optional<agentic.shared.DelegationId>"}
       - {name: tool_call_id, type: "Optional<agentic.shared.ToolCallId>"}
       - {name: record_id, type: "Optional<agentic.shared.RecordId>"}
@@ -1128,6 +1268,9 @@ views:
       - {name: effect, type: agentic.shared.Verdict}
       - {name: condition, type: "Optional<agentic.shared.Condition>"}
       - {name: excludes, type: "List<agentic.shared.Name>"}
+      - {name: approver_rule, type: "Optional<agentic.authority.ApproverRule>"}
+      - {name: named_approver, type: "Optional<agentic.shared.PrincipalId>"}
+      - {name: attribution, type: "Optional<agentic.shared.Attribution>"}
       - {name: supersedes, type: "Optional<agentic.shared.GrantId>"}
       - {name: state, type: agentic.authority.Grant.State}
     naming:
@@ -1167,9 +1310,13 @@ views:
       - {name: decided_at, type: Timestamp}
       - {name: approved_by, type: "Optional<agentic.shared.Decider>"}
       - {name: approval_delegation, type: "Optional<agentic.shared.DelegationId>"}
+      - {name: approved_by_principal, type: "Optional<agentic.shared.PrincipalId>"}
       - {name: resolved_at, type: "Optional<Timestamp>"}
       - {name: grant_id, type: "Optional<agentic.shared.GrantId>"}
       - {name: record_id, type: "Optional<agentic.shared.RecordId>"}
+      - {name: author_id, type: "Optional<agentic.shared.PrincipalId>"}
+      - {name: approver_rule, type: "Optional<agentic.authority.ApproverRule>"}
+      - {name: named_approver, type: "Optional<agentic.shared.PrincipalId>"}
       - {name: state, type: agentic.authority.Decision.State}
     naming:
       wire: decisions
