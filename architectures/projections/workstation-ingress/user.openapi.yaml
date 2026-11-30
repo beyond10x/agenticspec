@@ -1536,6 +1536,28 @@ components:
       type: string
       x-ess-kind: enum
       x-ess-name: agentic.model.Route.State
+    agentic.model.RouteAuth:
+      description: 'How a route authenticates to its endpoint: not at all (a local server), with a provider''s API key, with an OAuth token of a person''s subscription login, or with the identity of a cloud workload (a role or service account, no stored secret). The secret itself is the sandbox''s or the gateway''s, never the route''s.'
+      enum:
+      - None
+      - ApiKey
+      - OAuthToken
+      - CloudIdentity
+      title: RouteAuth
+      type: string
+      x-ess-kind: enum
+      x-ess-name: agentic.model.RouteAuth
+    agentic.model.RouteBilling:
+      description: 'How a call on a route is paid for: per token at the model''s price, under a flat subscription with limits of its own, by the time of a rented server (Managed hosting, agentic.runtime), or not at all (a server on the owner''s own machine).'
+      enum:
+      - PerToken
+      - Subscription
+      - ComputeTime
+      - Free
+      title: RouteBilling
+      type: string
+      x-ess-kind: enum
+      x-ess-name: agentic.model.RouteBilling
     agentic.model.Routes.Response:
       additionalProperties: false
       description: The rows of `agentic.model.Routes`.
@@ -1551,6 +1573,10 @@ components:
     agentic.model.Routes.Row:
       additionalProperties: false
       properties:
+        auth:
+          $ref: '#/components/schemas/agentic.model.RouteAuth'
+        billing:
+          $ref: '#/components/schemas/agentic.model.RouteBilling'
         endpoint_id:
           $ref: '#/components/schemas/agentic.shared.EndpointId'
         model_id:
@@ -1566,6 +1592,8 @@ components:
       - name
       - endpoint_id
       - model_id
+      - auth
+      - billing
       - state
       title: Routes row
       type: object
@@ -2365,7 +2393,7 @@ info:
     authenticated: true
     ingress: user
   x-ess-provenance:
-    contract_digest: slice-sha256/2:013e82348c532f7be9e5dff31e3cb2cc40660109bc3f2e02ed28fcdbcc6ea4aa
+    contract_digest: slice-sha256/2:ba0d255e47cf13845253ec44c2d26ddef48879338d0acef892b31b54e06fd615
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -2972,7 +3000,7 @@ tags:
   name: channel
 - description: 'The loop that turns a model into an agent: it sends the context to a model, takes the answer, runs tools, compacts the context when it grows, and stops. A harness is of one kind: a vendor''s loop run as it ships, a loop driven from outside, or a loop native to this system. A harness session is one agent revision running in a harness for a principal. A sub-agent is a session whose parent is another session, so sessions form a tree with a depth that the harness bounds. Every model call of a session is a turn, with the inference it made and its usage. Every call of a tool by a session is a tool call: requested, decided by the authority (allowed or denied, with who decided), and then completed, failed, or recorded as could not read when its result could not be read; a call of a withdrawn tool, of a tool the agent revision does not list, or for a retired agent revision, is refused, and a call that was not allowed cannot complete. A session opens in a permission mode a field of work or a binding registered; the core names no mode. A session that restarts an ended one names it, and the chain of restarts is its lineage.'
   name: harness
-- description: What a model is and how it is reached. A provider offers models; a model has capabilities, a context window and a price per token class; an endpoint is where one model is served; a route is a name that resolves to one endpoint and model. An inference is one request on a route with its usage, latency and outcome. A retired route accepts no new inference.
+- description: What a model is and how it is reached. A provider offers models; a model has capabilities, a context window and a price per token class; an endpoint is where one model is served; a route is a name that resolves to one endpoint and model, and says how it authenticates and how it is billed. An inference is one request on a route with its usage, latency and outcome. A retired route accepts no new inference.
   name: model
 - description: 'A message that needs an answer. A question offers lettered options and names either the option it takes by default and a deadline, past which the default is taken, or neither: a question without a default never takes one and waits until it is answered. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject. A decision taken is changed by revising the answer to another offered option. Which decisions never take a default is set by policy, not by the asker: the policy registers decision kinds, a question names its kind, and a kind that never defaults refuses a default when asked and when the clock comes; a kind may take an answer after the deadline while no default was taken.'
   name: question

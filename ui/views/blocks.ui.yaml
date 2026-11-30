@@ -205,6 +205,7 @@ channels:
         - agentic.authority.ApprovalRejected
         - agentic.authority.BudgetExhausted
         - agentic.authority.BudgetOpened
+        - agentic.authority.BudgetReset
         - agentic.authority.DecisionRecorded
         - agentic.authority.GrantIssued
         - agentic.authority.GrantRevoked
@@ -697,6 +698,8 @@ widgets:
           - name
           - endpoint_id
           - model_id
+          - {field: auth, as: badge}
+          - {field: billing, as: badge}
           - {field: state, as: badge}
   agentic.knowledge.Knowledge:
     summary: "Rows of the view agentic.knowledge.Knowledge over KnowledgeItem, keyed by knowledge_id."
@@ -1477,6 +1480,7 @@ widgets:
           on:
             - agentic.authority.BudgetExhausted
             - agentic.authority.BudgetOpened
+            - agentic.authority.BudgetReset
             - agentic.authority.SpendRecorded
           effect: refetch
           coalesce: 1s
@@ -1486,6 +1490,7 @@ widgets:
           - owner_id
           - {field: resource, as: badge}
           - {field: window, as: badge}
+          - {field: window_start, as: timestamp}
           - {field: limit, as: number}
           - {field: spent, as: number}
           - {field: state, as: badge}

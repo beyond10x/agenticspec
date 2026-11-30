@@ -516,6 +516,8 @@
       "at": "52s",
       "event": "agentic.model.RouteDefined",
       "payload": {
+        "auth": "None",
+        "billing": "PerToken",
         "endpoint_id": "00000000-0000-4000-8000-b24dcd040000",
         "model_id": "00000000-0000-4000-8000-83c6d66d0000",
         "name": "name 1",

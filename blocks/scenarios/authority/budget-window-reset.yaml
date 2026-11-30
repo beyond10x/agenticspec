@@ -1,0 +1,60 @@
+# A budget of window Day names the start of its window, the instant it opened. The meter spends it
+# to its limit, which exhausts it; when the next day opens, the meter resets it: the record names
+# the new window's start, its spent count is 0 and it is Open again.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: budget-window-reset
+summary: A daily budget names its window's start; a reset at the next day opens a new count of 0 and reopens an exhausted budget.
+
+arrange:
+  - instance: budget
+    entity: agentic.authority.Budget
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.authority.OpenBudget
+    actor: agentic.authority.Steward
+    input:
+      owner_kind: Route
+      owner_id: 00000000-0000-4000-8000-00000000b101
+      resource: Tokens
+      window: Day
+      limit: 100
+      at: 2026-11-28T09:00:00Z
+    outcome: opened
+    capture: {instance: budget, event: agentic.authority.BudgetOpened, field: budget_id}
+    events:
+      - event: agentic.authority.BudgetOpened
+        payload: {window: Day, window_start: 2026-11-28T09:00:00Z}
+
+  - at: 2026-11-28T18:00:00Z
+    command: agentic.authority.RecordSpend
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: budget}
+      spent_total: 100
+      at: 2026-11-28T18:00:00Z
+    outcome: exhausted
+
+  - at: 2026-11-29T00:00:01Z
+    command: agentic.authority.ResetBudget
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: budget}
+      window_start: 2026-11-29T00:00:00Z
+      at: 2026-11-29T00:00:01Z
+    outcome: reset
+    events:
+      - event: agentic.authority.BudgetReset
+        payload:
+          budget_id: {$instance: budget}
+          window_start: 2026-11-29T00:00:00Z
+
+assert:
+  - view: agentic.authority.Budgets
+    contains:
+      budget_id: {$instance: budget}
+      window: Day
+      window_start: 2026-11-29T00:00:00Z
+      spent: 0
+      state: Open

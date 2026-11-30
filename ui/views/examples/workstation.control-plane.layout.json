@@ -1381,6 +1381,16 @@
                   },
                   {
                     "as": "badge",
+                    "field": "auth",
+                    "label": "Auth"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "billing",
+                    "label": "Billing"
+                  },
+                  {
+                    "as": "badge",
                     "field": "state",
                     "label": "State"
                   }
@@ -2583,6 +2593,16 @@
               "as": "text",
               "field": "model_id",
               "label": "Model id"
+            },
+            {
+              "as": "badge",
+              "field": "auth",
+              "label": "Auth"
+            },
+            {
+              "as": "badge",
+              "field": "billing",
+              "label": "Billing"
             },
             {
               "as": "badge",

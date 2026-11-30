@@ -91,7 +91,7 @@ export type AgenticModelInferencesRow = { inference_id?: Value; latency?: Value;
 export type AgenticModelModelsRow = { capabilities?: Value; context_window?: Value; model_id?: Value; name?: Value; price?: Value; provider_id?: Value; state?: Value };
 
 /** The rows of `agentic.model.Routes`, by the fields the document reads. */
-export type AgenticModelRoutesRow = { endpoint_id?: Value; model_id?: Value; name?: Value; route_id?: Value; state?: Value };
+export type AgenticModelRoutesRow = { auth?: Value; billing?: Value; endpoint_id?: Value; model_id?: Value; name?: Value; route_id?: Value; state?: Value };
 
 /** The rows of `agentic.principal.Principals`, by the fields the document reads. */
 export type AgenticPrincipalPrincipalsRow = { kind?: Value; name?: Value; principal_id?: Value; registered_at?: Value; state?: Value };

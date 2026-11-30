@@ -1,0 +1,109 @@
+# A start of a workload whose instance is Pending or Running joins that instance: it records the
+# join, naming the instance, and starts none. The first start creates the instance; a second start
+# while it is Pending and a third while it is Running each join it. After it exited, a start
+# creates a new instance. The workload has two instances in the end, never two at once.
+type: ess-scenario/7
+domain: agentic.runtime
+scenario: start-joins-running-instance
+summary: A start while an instance of the workload is Pending or Running joins it and creates no second one; after it exited a start creates a new one.
+
+arrange:
+  - instance: sandbox
+    entity: agentic.sandbox.Sandbox
+  - instance: runtime
+    entity: agentic.runtime.Runtime
+  - instance: workload
+    entity: agentic.runtime.Workload
+  - instance: first
+    entity: agentic.runtime.Instance
+  - instance: second
+    entity: agentic.runtime.Instance
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.sandbox.DefineSandbox
+    actor: agentic.sandbox.Operator
+    input: {isolation: Container, writable_paths: [], egress: [], secret_grants: []}
+    outcome: defined
+    capture: {instance: sandbox, event: agentic.sandbox.SandboxDefined, field: sandbox_id}
+
+  - at: 2026-11-28T09:00:01Z
+    command: agentic.runtime.RegisterRuntime
+    actor: agentic.runtime.Operator
+    input: {name: gpu-pool, kinds: [Model], min_isolation: Container}
+    outcome: registered
+    capture: {instance: runtime, event: agentic.runtime.RuntimeRegistered, field: runtime_id}
+
+  - at: 2026-11-28T09:00:02Z
+    command: agentic.runtime.DefineWorkload
+    actor: agentic.runtime.Operator
+    input:
+      runtime_id: {$instance: runtime}
+      kind: Model
+      package: sha256-model-server
+      shape: {cpu_millis: 4000, memory_mib: 16384}
+      sandbox_id: {$instance: sandbox}
+    outcome: defined
+    capture: {instance: workload, event: agentic.runtime.WorkloadDefined, field: workload_id}
+
+  - at: 2026-11-28T09:00:03Z
+    command: agentic.runtime.StartInstance
+    actor: agentic.runtime.Operator
+    input: {workload_id: {$instance: workload}}
+    outcome: started
+    capture: {instance: first, event: agentic.runtime.InstanceStarted, field: instance_id}
+
+  - at: 2026-11-28T09:00:04Z
+    command: agentic.runtime.StartInstance
+    actor: agentic.runtime.Operator
+    input: {workload_id: {$instance: workload}}
+    outcome: joined
+    no_events: [agentic.runtime.InstanceStarted]
+    events:
+      - event: agentic.runtime.InstanceJoined
+        payload: {instance_id: {$instance: first}, workload_id: {$instance: workload}}
+
+  - at: 2026-11-28T09:00:05Z
+    command: agentic.runtime.ReportRunning
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: first}}
+    outcome: running
+
+  - at: 2026-11-28T09:00:06Z
+    command: agentic.runtime.StartInstance
+    actor: agentic.runtime.Operator
+    input: {workload_id: {$instance: workload}}
+    outcome: joined
+    no_events: [agentic.runtime.InstanceStarted]
+    events:
+      - event: agentic.runtime.InstanceJoined
+        payload: {instance_id: {$instance: first}, workload_id: {$instance: workload}}
+
+  - at: 2026-11-28T09:00:07Z
+    command: agentic.runtime.ReportExited
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: first}, exit_code: 0}
+    outcome: exited
+
+  - at: 2026-11-28T09:00:08Z
+    command: agentic.runtime.StartInstance
+    actor: agentic.runtime.Operator
+    input: {workload_id: {$instance: workload}}
+    outcome: started
+    capture: {instance: second, event: agentic.runtime.InstanceStarted, field: instance_id}
+
+assert:
+  - view: agentic.runtime.Instances
+    counts:
+      at_least: 2
+      at_most: 2
+  - view: agentic.runtime.Instances
+    contains:
+      instance_id: {$instance: first}
+      workload_id: {$instance: workload}
+      state: Exited
+  - view: agentic.runtime.Instances
+    contains:
+      instance_id: {$instance: second}
+      workload_id: {$instance: workload}
+      state: Pending

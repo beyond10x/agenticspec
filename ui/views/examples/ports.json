@@ -44,7 +44,8 @@
       "agentic.authority.DenyRequest"
     ],
     "agentic.authority.Meter": [
-      "agentic.authority.RecordSpend"
+      "agentic.authority.RecordSpend",
+      "agentic.authority.ResetBudget"
     ],
     "agentic.authority.Steward": [
       "agentic.authority.ApproveDecision",
@@ -391,6 +392,7 @@
         "agentic.authority.OpenBudget": "intent",
         "agentic.authority.RecordSpend": "report",
         "agentic.authority.RejectDecision": "report",
+        "agentic.authority.ResetBudget": "report",
         "agentic.authority.RevokeGrant": "administration"
       },
       "events": [
@@ -398,6 +400,7 @@
         "agentic.authority.ApprovalRejected",
         "agentic.authority.BudgetExhausted",
         "agentic.authority.BudgetOpened",
+        "agentic.authority.BudgetReset",
         "agentic.authority.DecisionRecorded",
         "agentic.authority.GrantIssued",
         "agentic.authority.GrantRevoked",
@@ -807,6 +810,7 @@
       "events": [
         "agentic.runtime.InstanceExited",
         "agentic.runtime.InstanceFailed",
+        "agentic.runtime.InstanceJoined",
         "agentic.runtime.InstanceRunning",
         "agentic.runtime.InstanceStarted",
         "agentic.runtime.InstanceStopped",
@@ -1116,9 +1120,10 @@
       "intent_event": "agentic.authority.BudgetOpened",
       "kind": "Outbound",
       "name": "authority.budget",
-      "protocol": "OpenBudget RecordSpend* RecordSpend",
+      "protocol": "OpenBudget (RecordSpend | RecordSpend ResetBudget | ResetBudget)* RecordSpend",
       "reports": [
-        "agentic.authority.RecordSpend"
+        "agentic.authority.RecordSpend",
+        "agentic.authority.ResetBudget"
       ],
       "waiting_state": "agentic.authority.Budget.Open"
     },
@@ -1572,5 +1577,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a"
+  "sources_sha256": "e37cae0170b2ad3e2158f980bfcf404f8db16a0c65736782480173b0a22203a5"
 }

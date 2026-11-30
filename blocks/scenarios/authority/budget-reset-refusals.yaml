@@ -1,0 +1,112 @@
+# A reset opens the next window of a windowed budget. A budget of window Total has no next window,
+# so its reset is refused; a reset whose window starts at or before the current one is refused; a
+# reset of a budget that does not exist is refused. None of them changes a budget: each keeps the
+# window start it opened with and what it had spent.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: budget-reset-refusals
+summary: A reset of a Total budget, of a window not after the current one, or of no budget is refused and changes nothing.
+
+arrange:
+  - instance: total
+    entity: agentic.authority.Budget
+  - instance: daily
+    entity: agentic.authority.Budget
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.authority.OpenBudget
+    actor: agentic.authority.Steward
+    input:
+      owner_kind: Principal
+      owner_id: 00000000-0000-4000-8000-00000000b201
+      resource: Money
+      window: Total
+      limit: 5000000
+      at: 2026-11-28T09:00:00Z
+    outcome: opened
+    capture: {instance: total, event: agentic.authority.BudgetOpened, field: budget_id}
+
+  - at: 2026-11-28T09:00:01Z
+    command: agentic.authority.OpenBudget
+    actor: agentic.authority.Steward
+    input:
+      owner_kind: Route
+      owner_id: 00000000-0000-4000-8000-00000000b202
+      resource: ModelCalls
+      window: Day
+      limit: 30
+      at: 2026-11-28T09:00:01Z
+    outcome: opened
+    capture: {instance: daily, event: agentic.authority.BudgetOpened, field: budget_id}
+
+  - at: 2026-11-28T10:00:00Z
+    command: agentic.authority.RecordSpend
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: daily}
+      spent_total: 12
+      at: 2026-11-28T10:00:00Z
+    outcome: recorded
+
+  - at: 2026-11-29T00:00:01Z
+    command: agentic.authority.ResetBudget
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: total}
+      window_start: 2026-11-29T00:00:00Z
+      at: 2026-11-29T00:00:01Z
+    outcome: not-windowed
+    error:
+      name: agentic.authority.BudgetNotWindowed
+    no_events: [agentic.authority.BudgetReset]
+
+  - at: 2026-11-29T00:00:02Z
+    command: agentic.authority.ResetBudget
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: daily}
+      window_start: 2026-11-28T09:00:01Z
+      at: 2026-11-29T00:00:02Z
+    outcome: window-not-after
+    error:
+      name: agentic.authority.WindowNotAfter
+    no_events: [agentic.authority.BudgetReset]
+
+  - at: 2026-11-29T00:00:03Z
+    command: agentic.authority.ResetBudget
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: daily}
+      window_start: 2026-11-27T00:00:00Z
+      at: 2026-11-29T00:00:03Z
+    outcome: window-not-after
+    error:
+      name: agentic.authority.WindowNotAfter
+    no_events: [agentic.authority.BudgetReset]
+
+  - at: 2026-11-29T00:00:04Z
+    command: agentic.authority.ResetBudget
+    actor: agentic.authority.Meter
+    input:
+      budget_id: 00000000-0000-4000-8000-00000000b2ff
+      window_start: 2026-11-29T00:00:00Z
+      at: 2026-11-29T00:00:04Z
+    outcome: no-such-budget
+    error:
+      name: agentic.authority.BudgetNotFound
+    no_events: [agentic.authority.BudgetReset]
+
+assert:
+  - view: agentic.authority.Budgets
+    contains:
+      budget_id: {$instance: total}
+      window_start: 2026-11-28T09:00:00Z
+      spent: 0
+      state: Open
+  - view: agentic.authority.Budgets
+    contains:
+      budget_id: {$instance: daily}
+      window_start: 2026-11-28T09:00:01Z
+      spent: 12
+      state: Open

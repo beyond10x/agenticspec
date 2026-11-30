@@ -673,6 +673,22 @@
         "display": "Reject a pending decision"
       }
     },
+    "agentic.authority.ResetBudget": {
+      "input": [
+        {
+          "name": "budget_id"
+        },
+        {
+          "name": "window_start"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Reset a budget"
+      }
+    },
     "agentic.authority.RevokeGrant": {
       "input": [
         {
@@ -2212,6 +2228,12 @@
         },
         {
           "name": "model_id"
+        },
+        {
+          "name": "auth"
+        },
+        {
+          "name": "billing"
         }
       ],
       "naming": {
@@ -4277,7 +4299,8 @@
           "Tokens",
           "Money",
           "WallTime",
-          "ToolCalls"
+          "ToolCalls",
+          "ModelCalls"
         ]
       }
     },
@@ -4955,6 +4978,26 @@
         "variants": [
           "Active",
           "Retired"
+        ]
+      }
+    },
+    "agentic.model.RouteAuth": {
+      "body": {
+        "variants": [
+          "None",
+          "ApiKey",
+          "OAuthToken",
+          "CloudIdentity"
+        ]
+      }
+    },
+    "agentic.model.RouteBilling": {
+      "body": {
+        "variants": [
+          "PerToken",
+          "Subscription",
+          "ComputeTime",
+          "Free"
         ]
       }
     },

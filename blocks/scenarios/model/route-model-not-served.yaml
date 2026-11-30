@@ -56,6 +56,8 @@ timeline:
       name: route-other
       endpoint_id: 00000000-0000-4000-8000-0000000000e1
       model_id: 00000000-0000-4000-8000-0000000000c2
+      auth: ApiKey
+      billing: PerToken
     outcome: model-not-served
     error:
       name: agentic.model.ModelNotServed
@@ -69,6 +71,8 @@ timeline:
       name: route-served
       endpoint_id: 00000000-0000-4000-8000-0000000000e1
       model_id: 00000000-0000-4000-8000-0000000000c1
+      auth: ApiKey
+      billing: PerToken
     outcome: defined
 
 assert:

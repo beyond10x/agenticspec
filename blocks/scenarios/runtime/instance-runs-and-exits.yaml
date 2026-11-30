@@ -1,0 +1,132 @@
+# The lifecycle of an instance that runs and exits, and the reports each state refuses. Synthesis
+# reaches no instance once StartInstance has its join (see `joined` in blocks/8-place/runtime.yaml),
+# so this scenario walks what it walked before: an exit while Pending is refused, a second running
+# report is refused, and an Exited instance refuses every report and a stop.
+type: ess-scenario/7
+domain: agentic.runtime
+scenario: instance-runs-and-exits
+summary: An instance runs and exits; Pending refuses an exit, Running a second running report, and Exited every report and a stop.
+
+arrange:
+  - instance: sandbox
+    entity: agentic.sandbox.Sandbox
+  - instance: runtime
+    entity: agentic.runtime.Runtime
+  - instance: workload
+    entity: agentic.runtime.Workload
+  - instance: copy
+    entity: agentic.runtime.Instance
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.sandbox.DefineSandbox
+    actor: agentic.sandbox.Operator
+    input: {isolation: Container, writable_paths: [], egress: [], secret_grants: []}
+    outcome: defined
+    capture: {instance: sandbox, event: agentic.sandbox.SandboxDefined, field: sandbox_id}
+
+  - at: 2026-11-28T09:00:01Z
+    command: agentic.runtime.RegisterRuntime
+    actor: agentic.runtime.Operator
+    input: {name: jobs, kinds: [Job], min_isolation: Container}
+    outcome: registered
+    capture: {instance: runtime, event: agentic.runtime.RuntimeRegistered, field: runtime_id}
+
+  - at: 2026-11-28T09:00:02Z
+    command: agentic.runtime.DefineWorkload
+    actor: agentic.runtime.Operator
+    input:
+      runtime_id: {$instance: runtime}
+      kind: Job
+      package: sha256-nightly-job
+      shape: {cpu_millis: 1000, memory_mib: 512}
+      sandbox_id: {$instance: sandbox}
+    outcome: defined
+    capture: {instance: workload, event: agentic.runtime.WorkloadDefined, field: workload_id}
+
+  - at: 2026-11-28T09:00:03Z
+    command: agentic.runtime.StartInstance
+    actor: agentic.runtime.Operator
+    input: {workload_id: {$instance: workload}}
+    outcome: started
+    capture: {instance: copy, event: agentic.runtime.InstanceStarted, field: instance_id}
+
+  - at: 2026-11-28T09:00:04Z
+    command: agentic.runtime.ReportExited
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: copy}, exit_code: 0}
+    outcome: wrong-state
+    error:
+      name: agentic.runtime.InstanceStateConflict
+    no_events: [agentic.runtime.InstanceExited]
+
+  - at: 2026-11-28T09:00:05Z
+    command: agentic.runtime.ReportRunning
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: copy}}
+    outcome: running
+    events:
+      - event: agentic.runtime.InstanceRunning
+        payload: {instance_id: {$instance: copy}}
+
+  - at: 2026-11-28T09:00:06Z
+    command: agentic.runtime.ReportRunning
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: copy}}
+    outcome: wrong-state
+    error:
+      name: agentic.runtime.InstanceStateConflict
+    no_events: [agentic.runtime.InstanceRunning]
+
+  - at: 2026-11-28T09:00:07Z
+    command: agentic.runtime.ReportExited
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: copy}, exit_code: 3}
+    outcome: exited
+    events:
+      - event: agentic.runtime.InstanceExited
+        payload: {instance_id: {$instance: copy}, exit_code: 3}
+
+  - at: 2026-11-28T09:00:08Z
+    command: agentic.runtime.ReportExited
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: copy}, exit_code: 0}
+    outcome: wrong-state
+    error:
+      name: agentic.runtime.InstanceStateConflict
+    no_events: [agentic.runtime.InstanceExited]
+
+  - at: 2026-11-28T09:00:09Z
+    command: agentic.runtime.ReportFailed
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: copy}, reason: out of memory}
+    outcome: wrong-state
+    error:
+      name: agentic.runtime.InstanceStateConflict
+    no_events: [agentic.runtime.InstanceFailed]
+
+  - at: 2026-11-28T09:00:10Z
+    command: agentic.runtime.ReportRunning
+    actor: agentic.runtime.Host
+    input: {instance_id: {$instance: copy}}
+    outcome: wrong-state
+    error:
+      name: agentic.runtime.InstanceStateConflict
+    no_events: [agentic.runtime.InstanceRunning]
+
+  - at: 2026-11-28T09:00:11Z
+    command: agentic.runtime.StopInstance
+    actor: agentic.runtime.Operator
+    input: {instance_id: {$instance: copy}}
+    outcome: wrong-state
+    error:
+      name: agentic.runtime.InstanceStateConflict
+    no_events: [agentic.runtime.InstanceStopped]
+
+assert:
+  - view: agentic.runtime.Instances
+    contains:
+      instance_id: {$instance: copy}
+      workload_id: {$instance: workload}
+      exit_code: 3
+      state: Exited

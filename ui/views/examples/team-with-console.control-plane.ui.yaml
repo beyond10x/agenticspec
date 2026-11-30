@@ -355,6 +355,8 @@ widgets:
           - name
           - endpoint_id
           - model_id
+          - {field: auth, as: badge}
+          - {field: billing, as: badge}
           - {field: state, as: badge}
   agentic.agent.AgentRevisions:
     summary: "Rows of the view agentic.agent.AgentRevisions over AgentRevision, keyed by agent_revision_id."
