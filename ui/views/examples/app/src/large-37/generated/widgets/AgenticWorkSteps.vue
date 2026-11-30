@@ -17,6 +17,8 @@ const fields_rows: FieldDef[] = [
   { field: 'harness_session_id', label: 'Harness session id', as: 'text' },
   { field: 'result', label: 'Result', as: 'badge' },
   { field: 'recorded_at', label: 'Recorded at', as: 'timestamp' },
+  { field: 'person_required', label: 'Person required', as: 'text' },
+  { field: 'decided_by', label: 'Decided by', as: 'text' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

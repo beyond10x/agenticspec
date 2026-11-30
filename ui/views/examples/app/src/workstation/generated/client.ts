@@ -106,7 +106,7 @@ export type AgenticQuestionOpenQuestionsRow = { asked_by?: Value; deadline?: Val
 export type AgenticQuestionQuestionsRow = { addressee?: Value; answered_by?: Value; answered_via?: Value; asked_by?: Value; chosen?: Value; deadline?: Value; decision_kind?: Value; default_option?: Value; kind?: Value; options?: Value; question_id?: Value; read_failure?: Value; run_id?: Value; state?: Value; text?: Value; topic?: Value };
 
 /** The rows of `agentic.resource.Claims`, by the fields the document reads. */
-export type AgenticResourceClaimsRow = { claim_id?: Value; held_until?: Value; holder?: Value; pool_id?: Value; queued_at?: Value; state?: Value; time_limit_seconds?: Value };
+export type AgenticResourceClaimsRow = { claim_id?: Value; held_until?: Value; holder?: Value; pool_id?: Value; queued_at?: Value; run_id?: Value; state?: Value; step_id?: Value; time_limit_seconds?: Value };
 
 /** The rows of `agentic.resource.Pools`, by the fields the document reads. */
 export type AgenticResourcePoolsRow = { capacity?: Value; held?: Value; kind?: Value; name?: Value; pool_id?: Value; state?: Value };

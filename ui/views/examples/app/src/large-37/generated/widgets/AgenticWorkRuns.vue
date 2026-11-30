@@ -17,6 +17,8 @@ const fields_rows: FieldDef[] = [
   { field: 'outcome', label: 'Outcome', as: 'badge' },
   { field: 'ended_at', label: 'Ended at', as: 'timestamp' },
   { field: 'route_id', label: 'Route id', as: 'text' },
+  { field: 'process_id', label: 'Process id', as: 'text' },
+  { field: 'outcome_name', label: 'Outcome name', as: 'text' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

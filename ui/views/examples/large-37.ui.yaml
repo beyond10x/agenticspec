@@ -1049,6 +1049,8 @@ widgets:
           - {field: outcome, as: badge}
           - {field: ended_at, as: timestamp}
           - route_id
+          - process_id
+          - outcome_name
           - {field: state, as: badge}
   agentic.work.Steps:
     summary: "Rows of the view agentic.work.Steps over Step, keyed by step_id."
@@ -1077,6 +1079,8 @@ widgets:
           - harness_session_id
           - {field: result, as: badge}
           - {field: recorded_at, as: timestamp}
+          - person_required
+          - decided_by
           - {field: state, as: badge}
   agentic.work.Tasks:
     summary: "Rows of the view agentic.work.Tasks over Task, keyed by task_id."
@@ -1843,6 +1847,8 @@ widgets:
           - {field: time_limit_seconds, as: number}
           - {field: held_until, as: timestamp}
           - {field: queued_at, as: timestamp}
+          - run_id
+          - step_id
           - {field: state, as: badge}
   agentic.resource.Pools:
     summary: "Rows of the view agentic.resource.Pools over Pool, keyed by pool_id."

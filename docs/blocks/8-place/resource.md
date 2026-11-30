@@ -19,6 +19,7 @@ What agents share and wait for: a pool of a fixed capacity (build slots, a rate 
 ## Depends on
 
 - [channel](../7-collaboration/channel.md) · layer 7 · 7 references
+- [work](../5-work/work.md) · layer 5 · 5 references
 - [shared](../0-foundation/shared.md) · layer 0 · 3 references
 
 ## Used by
@@ -41,10 +42,14 @@ Identified by `claim_id` ([`ClaimId`](../0-foundation/shared.md#type-claimid)).
 | `queued_at` | `timestamp` | When the claim joined the queue; the pool grants queued claims in this order, after priority on a pool of order Priority. |
 | `priority` | `optional integer` | The claim's priority on a pool of order Priority, higher first; a claim without one waits behind every claim with one. A pool of order Fifo takes none. |
 | `held_until` | `optional timestamp` |  |
+| `run_id` | `optional` [`RunId`](../0-foundation/shared.md#type-runid) | The run the claim was made for; absent for a claim of no run. |
+| `step_id` | `optional` [`StepId`](../0-foundation/shared.md#type-stepid) | The step of that run that holds the claim. A step (agentic.work, a lower layer) names no claim, so the claim names the step it was held for. |
 
 Relations:
 
 - `pool` references **Pool** (one, by `pool_id`)
+- `run` references **Run** of [work](../5-work/work.md) (one, by `run_id`)
+- `step` references **Step** of [work](../5-work/work.md) (one, by `step_id`)
 
 Always holds: `time_limit_seconds > 0`.
 
@@ -175,15 +180,17 @@ Called by: Claimant.
 
 ### RequestClaim
 
-**Request a claim.** The caller joins the queue of a pool for one unit, for at most the time limit, with a priority if it names one.
+**Request a claim.** The caller joins the queue of a pool for one unit, for at most the time limit, with a priority if it names one, and for the run and step it names, if any.
 
 Called by: Claimant.
 
-| field | type |
-|---|---|
-| `pool_id` | [`PoolId`](../0-foundation/shared.md#type-poolid) |
-| `time_limit_seconds` | `integer` |
-| `priority` | `optional integer` |
+| field | type | meaning |
+|---|---|---|
+| `pool_id` | [`PoolId`](../0-foundation/shared.md#type-poolid) |  |
+| `time_limit_seconds` | `integer` |  |
+| `priority` | `optional integer` |  |
+| `run_id` | `optional` [`RunId`](../0-foundation/shared.md#type-runid) | The run the claim is made for. |
+| `step_id` | `optional` [`StepId`](../0-foundation/shared.md#type-stepid) | The step of that run that will hold the claim. |
 
 | outcome | when | result |
 |---|---|---|
@@ -227,7 +234,7 @@ Called by: Claimant.
 
 | view | rows | fields |
 |---|---|---|
-| `Claims`<br/>Claims | each **Claim** | `claim_id` [ClaimId](../0-foundation/shared.md#type-claimid), `pool_id` [PoolId](../0-foundation/shared.md#type-poolid), `holder` [PartyId](../7-collaboration/channel.md#type-partyid), `time_limit_seconds` integer, `held_until` optional timestamp, `queued_at` timestamp, `state` State |
+| `Claims`<br/>Claims | each **Claim** | `claim_id` [ClaimId](../0-foundation/shared.md#type-claimid), `pool_id` [PoolId](../0-foundation/shared.md#type-poolid), `holder` [PartyId](../7-collaboration/channel.md#type-partyid), `time_limit_seconds` integer, `held_until` optional timestamp, `queued_at` timestamp, `run_id` optional [RunId](../0-foundation/shared.md#type-runid), `step_id` optional [StepId](../0-foundation/shared.md#type-stepid), `state` State |
 | `Pools`<br/>Pools | each **Pool** | `pool_id` [PoolId](../0-foundation/shared.md#type-poolid), `name` [Name](../0-foundation/shared.md#type-name), `kind` [PoolKind](#type-poolkind), `capacity` integer, `held` integer, `state` State |
 | `Queue`<br/>Queue of a pool | each **Claim** with `pool_id == param.pool_id and state == Queued`<br/>asked with `pool_id` [PoolId](../0-foundation/shared.md#type-poolid) | `claim_id` [ClaimId](../0-foundation/shared.md#type-claimid), `holder` [PartyId](../7-collaboration/channel.md#type-partyid), `time_limit_seconds` integer, `queued_at` timestamp |
 

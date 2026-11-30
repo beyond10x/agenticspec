@@ -922,6 +922,8 @@ widgets:
           - {field: time_limit_seconds, as: number}
           - {field: held_until, as: timestamp}
           - {field: queued_at, as: timestamp}
+          - run_id
+          - step_id
           - {field: state, as: badge}
   agentic.resource.Pools:
     summary: "Rows of the view agentic.resource.Pools over Pool, keyed by pool_id."

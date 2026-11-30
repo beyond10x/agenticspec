@@ -1,0 +1,38 @@
+# A claim names the run it was made for (consumer gap M26): the claim's record and the Claims view
+# carry the run's identifier, so a held build slot or seat is traced back to the run that waits on
+# it.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: claim-names-its-run
+summary: A claim requested for a run names that run in its record.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+  - instance: claim
+    entity: agentic.resource.Claim
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: build-slots, kind: BuildSlots, capacity: 2}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input:
+      pool_id: {$instance: pool}
+      time_limit_seconds: 600
+      run_id: 00000000-0000-4000-8000-0000000000c1
+    outcome: queued
+    capture: {instance: claim, event: agentic.resource.ClaimQueued, field: claim_id}
+
+assert:
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: claim}
+      run_id: 00000000-0000-4000-8000-0000000000c1

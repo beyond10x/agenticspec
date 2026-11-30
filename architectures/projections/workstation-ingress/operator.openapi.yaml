@@ -2028,8 +2028,12 @@ components:
         queued_at:
           format: date-time
           type: string
+        run_id:
+          $ref: '#/components/schemas/agentic.shared.RunId'
         state:
           $ref: '#/components/schemas/agentic.resource.Claim.State'
+        step_id:
+          $ref: '#/components/schemas/agentic.shared.StepId'
         time_limit_seconds:
           type: integer
       required:
@@ -2509,6 +2513,13 @@ components:
       type: string
       x-ess-kind: enum
       x-ess-name: agentic.shared.Sharing
+    agentic.shared.StepId:
+      format: uuid
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      title: StepId
+      type: string
+      x-ess-kind: newtype
+      x-ess-name: agentic.shared.StepId
     agentic.shared.SubscriptionId:
       format: uuid
       pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
@@ -2778,7 +2789,7 @@ info:
     authenticated: true
     ingress: operator
   x-ess-provenance:
-    contract_digest: slice-sha256/2:013e82348c532f7be9e5dff31e3cb2cc40660109bc3f2e02ed28fcdbcc6ea4aa
+    contract_digest: slice-sha256/2:5c5b512113601db1e3b265b50b3930717c8f2c9d528ec5a4a0ee5f6fef60a7c7
     specification_version: v1
     system: agentic
   x-ess-reached-by: network

@@ -1,0 +1,29 @@
+# A claim made for no run names none (consumer gap M26): the run is optional, and a claim without
+# one leaves the field absent rather than publishing a value for it.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: claim-without-run
+summary: A claim requested without a run names no run.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: build-slots, kind: BuildSlots, capacity: 2}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600}
+    outcome: queued
+
+assert:
+  - view: agentic.resource.Claims
+    satisfies: not defined(run_id)
