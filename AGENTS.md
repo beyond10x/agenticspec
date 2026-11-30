@@ -456,7 +456,10 @@ by their wall time on the forge.
   moves on (two runs with the same totals moved 8 requests and 520 KB between architecture pages).
   A `<link rel="prefetch">` is not counted, for the same reason.
 - A host without a counter of retired instructions (no `perf`, or a virtual machine that exposes
-  no hardware counters) holds the network only and prints `instructions not counted`.
+  no hardware counters) holds the network only and prints `instructions not counted`. The build
+  node this repository's jobs run on has none, so there the steps hold the network ratchet and the
+  hang guard, and instructions are counted only where a counter exists (the owner's decision of
+  2026-11-30; no `slot --here` run to reach one).
 - A hang guard ends the command after `WORK_HANG_S` seconds of wall time (480 by default).
 - The script prints the wall time and the load average at the start and the end, for reading.
 
