@@ -151,7 +151,7 @@ export type AgenticHarnessHarnessSessionsRow = { agent_revision_id?: Value; brie
 export type AgenticHarnessHarnessesRow = { context_window?: Value; harness_id?: Value; kind?: Value; max_depth?: Value; name?: Value; registered_at?: Value; state?: Value };
 
 /** The rows of `agentic.harness.ModelPolicies`, by the fields the document reads. */
-export type AgenticHarnessModelPoliciesRow = { ceiling_route?: Value; model_policy_id?: Value; name?: Value; registered_at?: Value; routes?: Value; state?: Value };
+export type AgenticHarnessModelPoliciesRow = { ceiling_route?: Value; model_policy_id?: Value; name?: Value; registered_at?: Value; routes?: Value; state?: Value; sub_agent_route?: Value };
 
 /** The rows of `agentic.harness.PermissionModes`, by the fields the document reads. */
 export type AgenticHarnessPermissionModesRow = { decider?: Value; name?: Value; permission_mode_id?: Value; registered_at?: Value; state?: Value; summary?: Value };
@@ -193,7 +193,7 @@ export type AgenticModelRoutesRow = { auth?: Value; billing?: Value; endpoint_id
 export type AgenticPrincipalPrincipalsRow = { kind?: Value; name?: Value; principal_id?: Value; registered_at?: Value; state?: Value };
 
 /** The rows of `agentic.process.Processes`, by the fields the document reads. */
-export type AgenticProcessProcessesRow = { name?: Value; outcome_names?: Value; process_id?: Value; source_digest?: Value; state?: Value; version?: Value };
+export type AgenticProcessProcessesRow = { name?: Value; needs_model?: Value; outcome_names?: Value; process_id?: Value; route_id?: Value; source_digest?: Value; state?: Value; version?: Value };
 
 /** The rows of `agentic.question.DecisionKinds`, by the fields the document reads. */
 export type AgenticQuestionDecisionKindsRow = { answer_until_default?: Value; decision_kind_id?: Value; name?: Value; no_default?: Value; proof?: Value; recommended_separate?: Value; state?: Value };

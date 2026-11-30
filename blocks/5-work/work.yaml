@@ -539,6 +539,18 @@ errors:
       - name: process_id
         type: agentic.shared.ProcessId
 
+  - name: agentic.work.ProcessNeedsNoModel
+    summary: The run names a route, and the process it follows needs no model; no run was started.
+    fields:
+      - name: process_id
+        type: agentic.shared.ProcessId
+
+  - name: agentic.work.NotTheProcessRoute
+    summary: The run names a route other than the one its process names; no run was started.
+    fields:
+      - name: process_id
+        type: agentic.shared.ProcessId
+
   - name: agentic.work.UnknownParentTask
     fields:
       - name: parent_task_id
@@ -1015,7 +1027,10 @@ commands:
         type: Optional<agentic.shared.RouteId>
       - name: process_id
         type: Optional<agentic.shared.ProcessId>
-        summary: The process the run follows, the one its task names; EndRun reads its declared outcomes.
+        summary: >-
+          The process the run follows, the one its task names: the run takes no route when the
+          process needs no model, and the process's route when it names one. EndRun reads its
+          declared outcomes.
       - name: at
         type: Timestamp
       - name: time_read
@@ -1030,6 +1045,15 @@ commands:
         payload:
           agentic.work.AssignmentNotFound:
             assignment_id: input.assignment_id
+      # A run that names a process follows that process's route need (R148); a run that names none
+      # is not checked.
+      - name: no-such-process
+        when_related: {via: input.process_id, exists: false}
+        error: agentic.work.UnknownProcess
+        payload:
+          agentic.work.UnknownProcess:
+            process_id: input.process_id
+        summary: A run of a process nobody published is refused.
       - name: assignment-not-active
         when_related: {via: input.assignment_id, predicate: state != Active}
         error: agentic.work.AssignmentNotActive
@@ -1037,6 +1061,29 @@ commands:
           agentic.work.AssignmentNotActive:
             assignment_id: input.assignment_id
         summary: A run on an assignment that is not Active (offered, completed or released) is refused.
+      # The input's route is tested in `when:`, the process's fields in `when_related:`: with
+      # `defined(input.route_id)` inside the related predicate, synthesis (ESS 0.99.22) gave
+      # `started` a process that needs no model and a route, and no witness for these two outcomes.
+      - name: process-needs-no-model
+        when: defined(route_id)
+        when_related:
+          via: input.process_id
+          predicate: needs_model == false
+        error: agentic.work.ProcessNeedsNoModel
+        payload:
+          agentic.work.ProcessNeedsNoModel:
+            process_id: input.process_id
+        summary: A run of a process that needs no model takes no route.
+      - name: not-the-process-route
+        when: defined(route_id)
+        when_related:
+          via: input.process_id
+          predicate: {all: [defined(route_id), route_id != input.route_id]}
+        error: agentic.work.NotTheProcessRoute
+        payload:
+          agentic.work.NotTheProcessRoute:
+            process_id: input.process_id
+        summary: A run of a process that names a route takes that route.
       - name: run-open
         when_related:
           entity: agentic.work.Run

@@ -156,11 +156,16 @@ scenarios:
   - scenarios/authority/grant-act-and-excludes.yaml
   - scenarios/agent/max-cost-refuses-further-spend.yaml
   - scenarios/work/run-capped-by-budget.yaml
+  - scenarios/work/model-free-process.yaml
+  - scenarios/work/process-route.yaml
+  - scenarios/work/ended-run-refuses.yaml
   - scenarios/harness/tool-call-for-retired-revision.yaml
   - scenarios/harness/tool-call-must-be-listed.yaml
   - scenarios/harness/model-policy-ceiling.yaml
   - scenarios/harness/session-name-in-use.yaml
   - scenarios/harness/classifier-mode-decides.yaml
+  - scenarios/harness/sub-agent-route.yaml
+  - scenarios/harness/sub-agent-route-optional.yaml
   - scenarios/agent/publish-invalid-number-without-model.yaml
   - scenarios/work/complete-offered-assignment.yaml
   - scenarios/work/offer-to-retired-revision.yaml

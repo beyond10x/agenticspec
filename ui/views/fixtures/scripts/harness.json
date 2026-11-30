@@ -3,7 +3,7 @@
   "events": [
     {"at": "1s", "event": "agentic.harness.HarnessRegistered", "payload": {"harness_id": "00000000-0000-4000-8000-a444a03c0000", "kind": "Vendor", "context_window": 1, "max_depth": 1, "at": "2026-11-20T09:04:00Z"}},
     {"at": "2s", "event": "agentic.harness.HarnessRetired", "payload": {"harness_id": "00000000-0000-4000-8000-a444a03c0000", "at": "2026-11-20T09:01:00Z"}},
-    {"at": "3s", "event": "agentic.harness.ModelPolicyRegistered", "payload": {"model_policy_id": "00000000-0000-4000-8000-4cc19f610000", "name": "name 1", "ceiling_route": "00000000-0000-4000-8000-176f59df0000", "at": "2026-11-20T09:03:00Z"}},
+    {"at": "3s", "event": "agentic.harness.ModelPolicyRegistered", "payload": {"model_policy_id": "00000000-0000-4000-8000-4cc19f610000", "name": "name 1", "ceiling_route": "00000000-0000-4000-8000-176f59df0000", "sub_agent_route": "00000000-0000-4000-8000-176f59df0000", "at": "2026-11-20T09:04:00Z"}},
     {"at": "4s", "event": "agentic.harness.PermissionModeRegistered", "payload": {"permission_mode_id": "00000000-0000-4000-8000-1551be920000", "name": "name 1", "decider": "PermissionMode", "at": "2026-11-20T09:03:00Z"}},
     {"at": "5s", "event": "agentic.harness.PermissionModeRetired", "payload": {"permission_mode_id": "00000000-0000-4000-8000-1551be920000", "at": "2026-11-20T09:01:00Z"}},
     {"at": "6s", "event": "agentic.harness.RouteRequested", "payload": {"harness_session_id": "00000000-0000-4000-8000-a83fcb5e0000", "route_id": "00000000-0000-4000-8000-176f59df0000"}},

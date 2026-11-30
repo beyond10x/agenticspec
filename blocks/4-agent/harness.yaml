@@ -13,9 +13,9 @@ summary: >-
   agent revision, is refused, and a call that was not allowed cannot complete. A session opens
   in a permission mode a field of work or a binding registered; the core names no mode. A mode may
   name the decider of every call, such as a classifier. A session may open under a named model
-  policy, which ranks routes and names a ceiling: a route above it is refused. No two open sessions
-  share a name. A session that restarts an ended one names it, and the chain of restarts is its
-  lineage.
+  policy, which ranks routes and names a ceiling: a route above it is refused. The policy may name
+  the route its sessions' sub-agents take. No two open sessions share a name. A session that
+  restarts an ended one names it, and the chain of restarts is its lineage.
 
 naming:
   wire: harness
@@ -50,6 +50,10 @@ naming:
 # `model_policy_id`: a `when_related via` names the input or the subject, not a field of another
 # related row. RequestRoute holds it afterwards. Taken: the harness asks for a sub-agent's route
 # within the policy.
+# UNMAPPED (R148): SpawnSubAgent does not set a sub-agent's `requested_route` from its policy's
+# `sub_agent_route` when the spawn names none: the same second hop through the parent's
+# `model_policy_id`. Taken: the harness applies the policy's sub-agent route, as it applies the
+# policy's routes to turns, and RegisterModelPolicy holds that route to the policy's ranks.
 # UNMAPPED: that a call's `mode_decider` is its session's is a claim of the calling harness.
 # RequestToolCall reads no session row: a guard over it needs a refusal for a session never opened
 # (ESS-COMMAND-005), which left RequestToolCall without synthesized witnesses (ESS-SYNTH-003).
@@ -121,8 +125,9 @@ entities:
         A named limit on the routes a session may ask for, such as `standard`: the routes it knows,
         each with a rank, and its ceiling, the highest route a session under it may ask for. A
         session under the policy that asks for a route ranked above the ceiling's rank, or for a
-        route the policy does not rank, is not opened. Which route a turn then uses is applied by
-        the evaluator of the harness, not here.
+        route the policy does not rank, is not opened. It may name the route a sub-agent takes when
+        its spawn names none, one it ranks at or below the ceiling. Which route a turn then uses is
+        applied by the evaluator of the harness, not here.
     identity:
       name: model_policy_id
       type: agentic.shared.ModelPolicyId
@@ -135,6 +140,12 @@ entities:
       - name: ceiling_route
         type: agentic.shared.RouteId
         summary: The highest route a session under the policy may ask for; one of its ranked routes.
+      - name: sub_agent_route
+        type: Optional<agentic.shared.RouteId>
+        summary: >-
+          The route a sub-agent of a session under the policy takes when its spawn names none; one
+          of its ranked routes, at or below the ceiling. The harness applies it. Absent, a sub-agent
+          names its route itself.
       - name: registered_at
         type: Timestamp
     relations:
@@ -143,6 +154,11 @@ entities:
         target: agentic.model.Route
         cardinality: one
         via: ceiling_route
+      - name: sub_agent
+        kind: references
+        target: agentic.model.Route
+        cardinality: one
+        via: sub_agent_route
     lifecycle:
       initial: Registered
       states: [Registered]
@@ -503,6 +519,18 @@ errors:
       - name: ceiling_route
         type: agentic.shared.RouteId
 
+  - name: agentic.harness.SubAgentRouteNotRanked
+    summary: The sub-agent route of a model policy is a route the policy does not rank; nothing was registered.
+    fields:
+      - name: sub_agent_route
+        type: agentic.shared.RouteId
+
+  - name: agentic.harness.SubAgentRouteAboveCeiling
+    summary: The sub-agent route of a model policy is ranked above its ceiling; nothing was registered.
+    fields:
+      - name: sub_agent_route
+        type: agentic.shared.RouteId
+
   - name: agentic.harness.RouteNotInPolicy
     summary: The session asks for a route its model policy does not rank; its route is unchanged.
     fields:
@@ -684,6 +712,7 @@ events:
       - {name: model_policy_id, type: agentic.shared.ModelPolicyId}
       - {name: name, type: agentic.shared.Name}
       - {name: ceiling_route, type: agentic.shared.RouteId}
+      - {name: sub_agent_route, type: Optional<agentic.shared.RouteId>}
       - {name: at, type: Timestamp}
 
   - name: agentic.harness.PermissionModeRetired
@@ -834,6 +863,9 @@ commands:
       - {name: name, type: agentic.shared.Name}
       - {name: routes, type: List<agentic.harness.RankedRoute>}
       - {name: ceiling_route, type: agentic.shared.RouteId}
+      - name: sub_agent_route
+        type: Optional<agentic.shared.RouteId>
+        summary: The route a sub-agent takes when its spawn names none; absent, none is set.
       - {name: at, type: Timestamp}
     outcomes:
       - name: ceiling-not-ranked
@@ -841,6 +873,33 @@ commands:
         error: agentic.harness.CeilingNotRanked
         payload:
           agentic.harness.CeilingNotRanked: {ceiling_route: input.ceiling_route}
+      # The sub-agent route is held to the policy's own ranks (R148), read from the input as
+      # RequestRoute reads them from the stored policy.
+      - name: sub-agent-route-not-ranked
+        when:
+          all:
+            - defined(sub_agent_route)
+            - forall: {in: routes, as: r, that: r.route_id != input.sub_agent_route}
+        error: agentic.harness.SubAgentRouteNotRanked
+        payload:
+          agentic.harness.SubAgentRouteNotRanked: {sub_agent_route: input.sub_agent_route}
+      - name: sub-agent-route-above-ceiling
+        when:
+          all:
+            - defined(sub_agent_route)
+            - exists:
+                in: routes
+                as: asked
+                that:
+                  all:
+                    - asked.route_id == input.sub_agent_route
+                    - exists:
+                        in: routes
+                        as: top
+                        that: {all: [top.route_id == input.ceiling_route, asked.rank > top.rank]}
+        error: agentic.harness.SubAgentRouteAboveCeiling
+        payload:
+          agentic.harness.SubAgentRouteAboveCeiling: {sub_agent_route: input.sub_agent_route}
       - name: registered
         creates: agentic.harness.ModelPolicy
         instance: model_policy_id
@@ -848,6 +907,7 @@ commands:
           name: input.name
           routes: input.routes
           ceiling_route: input.ceiling_route
+          sub_agent_route: input.sub_agent_route
           registered_at: input.at
         emits: [agentic.harness.ModelPolicyRegistered]
         payload:
@@ -855,6 +915,7 @@ commands:
             model_policy_id: input.model_policy_id
             name: input.name
             ceiling_route: input.ceiling_route
+            sub_agent_route: input.sub_agent_route
             at: input.at
         summary: Sessions may open under the policy.
 
@@ -1767,6 +1828,7 @@ views:
       - {name: name, type: agentic.shared.Name}
       - {name: routes, type: List<agentic.harness.RankedRoute>}
       - {name: ceiling_route, type: agentic.shared.RouteId}
+      - {name: sub_agent_route, type: Optional<agentic.shared.RouteId>}
       - {name: registered_at, type: Timestamp}
       - {name: state, type: agentic.harness.ModelPolicy.State}
     naming:

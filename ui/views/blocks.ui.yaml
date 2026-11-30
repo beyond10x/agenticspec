@@ -1274,6 +1274,7 @@ widgets:
           - name
           - {field: routes, as: json}
           - ceiling_route
+          - sub_agent_route
           - {field: registered_at, as: timestamp}
           - {field: state, as: badge}
   agentic.harness.PermissionModes:
@@ -1389,6 +1390,8 @@ widgets:
           - {field: version, as: number}
           - source_digest
           - {field: outcome_names, as: list}
+          - needs_model
+          - route_id
           - {field: state, as: badge}
   agentic.work.Assignments:
     summary: "Rows of the view agentic.work.Assignments over Assignment, keyed by assignment_id."

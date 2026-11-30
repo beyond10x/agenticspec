@@ -3,8 +3,9 @@ domain: agentic.process
 summary: >-
   The procedure a task follows, held by identifier only. A process has a name, a version and the
   digest of its source; it is published or withdrawn. It may declare the named outcomes a run of
-  it ends with (`merged`, `abandoned`). Whether a step of a task is legitimate under
-  the process is decided by an external evaluator, never here.
+  it ends with (`merged`, `abandoned`). It states whether it needs a model and may name the route
+  its runs take; a process that needs no model takes no route. Whether a step of a task is
+  legitimate under the process is decided by an external evaluator, never here.
 
 naming:
   wire: process
@@ -33,6 +34,23 @@ entities:
           The outcomes the process declares for a run of it, such as `merged` and `abandoned`. A run
           of the process that ends with a named outcome names one of these (agentic.work EndRun);
           a process that declares none takes no named outcome.
+      - name: needs_model
+        type: Boolean
+        summary: >-
+          Whether a step of the process makes a model call. False for a process whose steps make
+          none, such as one whose programs all have a model budget of 0: a run of it takes no route
+          (agentic.work StartRun).
+      - name: route_id
+        type: Optional<agentic.shared.RouteId>
+        summary: >-
+          The route the runs of the process take; a run of it on another route is refused
+          (agentic.work StartRun). Absent, a run takes any route.
+    relations:
+      - name: route
+        kind: references
+        target: agentic.model.Route
+        cardinality: one
+        via: route_id
     lifecycle:
       initial: Published
       states: [Published, Withdrawn]
@@ -71,6 +89,12 @@ errors:
       - name: version
         type: Integer
 
+  - name: agentic.process.RouteForModelFreeProcess
+    summary: A process that needs no model names a route; nothing was published.
+    fields:
+      - name: process_id
+        type: agentic.shared.ProcessId
+
   - name: agentic.process.ProcessStateConflict
     summary: The process is not in a state this command acts from.
     fields:
@@ -93,9 +117,23 @@ commands:
         type: String
       - name: outcome_names
         type: Optional<List<agentic.shared.Name>>
+      - name: needs_model
+        type: Optional<Boolean>
+        summary: False for a process whose steps make no model call; absent, the process needs a model.
+      - name: route_id
+        type: Optional<agentic.shared.RouteId>
+        summary: The route the runs of the process take; absent, a run takes any route.
       - name: at
         type: Timestamp
     outcomes:
+      - name: route-without-model
+        when:
+          all: [defined(needs_model), needs_model == false, defined(route_id)]
+        error: agentic.process.RouteForModelFreeProcess
+        payload:
+          agentic.process.RouteForModelFreeProcess:
+            process_id: input.process_id
+        summary: A process that needs no model takes no route.
       - name: invalid-version
         when: version < 1
         error: agentic.process.InvalidVersion
@@ -111,6 +149,8 @@ commands:
           version: input.version
           source_digest: input.source_digest
           outcome_names: input.outcome_names
+          needs_model: {input: needs_model, else: true}
+          route_id: input.route_id
         emits:
           - agentic.process.ProcessPublished
         payload:
@@ -120,6 +160,8 @@ commands:
             version: input.version
             source_digest: input.source_digest
             outcome_names: input.outcome_names
+            needs_model: {input: needs_model, else: true}
+            route_id: input.route_id
             at: input.at
         summary: Tasks may now name the process.
       - name: already-published
@@ -170,6 +212,8 @@ events:
       - {name: version, type: Integer}
       - {name: source_digest, type: String}
       - {name: outcome_names, type: "Optional<List<agentic.shared.Name>>"}
+      - {name: needs_model, type: Boolean}
+      - {name: route_id, type: Optional<agentic.shared.RouteId>}
       - {name: at, type: Timestamp}
 
   - name: agentic.process.ProcessWithdrawn
@@ -187,6 +231,8 @@ views:
       - {name: version, type: Integer}
       - {name: source_digest, type: String}
       - {name: outcome_names, type: "Optional<List<agentic.shared.Name>>"}
+      - {name: needs_model, type: Boolean}
+      - {name: route_id, type: Optional<agentic.shared.RouteId>}
       - {name: state, type: agentic.process.Process.State}
     naming:
       wire: processes

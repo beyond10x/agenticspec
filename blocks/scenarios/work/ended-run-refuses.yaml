@@ -1,0 +1,137 @@
+# An ended run is not ended, suspended or resumed again. Synthesis (ESS 0.99.22) arranges no
+# ended run since StartRun reads the process its input names (R148): EndRun reads the run's stored
+# process, which StartRun relates to its other inputs, so EndRun has no synthesized `ended` and
+# the Ended state none of its refusals (ESS-SYNTH-003, ESS-SYNTH-004). This scenario walks them.
+type: ess-scenario/7
+domain: agentic.work
+scenario: ended-run-refuses
+summary: A run that has ended refuses EndRun, SuspendRun and ResumeRun.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: run
+    entity: agentic.work.Run
+
+timeline:
+  # a principal, an agent and its revision
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e0a1, kind: Agent, name: coder, at: 2026-12-01T09:00:00Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e0a2, principal_id: 00000000-0000-4000-8000-00000000e0a1, name: coder, at: 2026-12-01T09:00:01Z}
+    outcome: defined
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      agent_id: 00000000-0000-4000-8000-00000000e0a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e0a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-12-01T09:00:02Z
+    outcome: published
+
+  # a process, a task that follows it, an active assignment and a run of it
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c103
+      name: tidy
+      version: 1
+      source_digest: sha256-process-tidy
+      at: 2026-12-01T09:00:03Z
+    outcome: published
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-tidy, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000000a1
+      process_id: 00000000-0000-4000-8000-00000000c103
+      at: 2026-12-01T09:00:04Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+  - at: 2026-12-01T09:00:05Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d103
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      on_behalf_of: 00000000-0000-4000-8000-0000000000a1
+      at: 2026-12-01T09:00:05Z
+    outcome: offered
+  - at: 2026-12-01T09:00:06Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d103
+      at: 2026-12-01T09:00:06Z
+    outcome: activated
+  - at: 2026-12-01T09:00:07Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d103
+      harness_session_id: 00000000-0000-4000-8000-00000000f103
+      process_id: 00000000-0000-4000-8000-00000000c103
+      at: 2026-12-01T09:00:07Z
+    outcome: started
+    capture: {instance: run, event: agentic.work.RunStarted, field: run_id}
+
+  # the run ends; it is not ended, suspended or resumed again
+  - at: 2026-12-01T09:00:08Z
+    command: agentic.work.EndRun
+    actor: agentic.work.Worker
+    input:
+      run_id: {$instance: run}
+      outcome: Done
+      at: 2026-12-01T09:00:08Z
+    outcome: ended
+  - at: 2026-12-01T09:00:09Z
+    command: agentic.work.EndRun
+    actor: agentic.work.Worker
+    input:
+      run_id: {$instance: run}
+      outcome: Stopped
+      at: 2026-12-01T09:00:09Z
+    outcome: wrong-state
+    error:
+      name: agentic.work.RunStateConflict
+    no_events: [agentic.work.RunEnded]
+  - at: 2026-12-01T09:00:10Z
+    command: agentic.work.SuspendRun
+    actor: agentic.work.Worker
+    input:
+      run_id: {$instance: run}
+      reason: Requested
+      at: 2026-12-01T09:00:10Z
+    outcome: wrong-state
+    error:
+      name: agentic.work.RunStateConflict
+    no_events: [agentic.work.RunSuspended]
+  - at: 2026-12-01T09:00:11Z
+    command: agentic.work.ResumeRun
+    actor: agentic.work.Worker
+    input:
+      run_id: {$instance: run}
+      at: 2026-12-01T09:00:11Z
+    outcome: wrong-state
+    error:
+      name: agentic.work.RunStateConflict
+    no_events: [agentic.work.RunResumed]
+
+assert:
+  - view: agentic.work.Runs
+    contains:
+      run_id: {$instance: run}
+      process_id: 00000000-0000-4000-8000-00000000c103
+      outcome: Done
+      state: Ended

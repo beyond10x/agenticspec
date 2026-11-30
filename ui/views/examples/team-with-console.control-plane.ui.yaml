@@ -541,6 +541,7 @@ widgets:
           - name
           - {field: routes, as: json}
           - ceiling_route
+          - sub_agent_route
           - {field: registered_at, as: timestamp}
           - {field: state, as: badge}
   agentic.harness.PermissionModes:

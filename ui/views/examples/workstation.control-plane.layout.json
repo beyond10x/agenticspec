@@ -1177,6 +1177,11 @@
                     "label": "Ceiling route"
                   },
                   {
+                    "as": "text",
+                    "field": "sub_agent_route",
+                    "label": "Sub agent route"
+                  },
+                  {
                     "as": "timestamp",
                     "field": "registered_at",
                     "label": "Registered at"
@@ -1313,6 +1318,11 @@
                     "as": "text",
                     "field": "ceiling_route",
                     "label": "Ceiling route"
+                  },
+                  {
+                    "as": "text",
+                    "field": "sub_agent_route",
+                    "label": "Sub agent route"
                   },
                   {
                     "as": "timestamp",
@@ -2473,6 +2483,11 @@
               "label": "Ceiling route"
             },
             {
+              "as": "text",
+              "field": "sub_agent_route",
+              "label": "Sub agent route"
+            },
+            {
               "as": "timestamp",
               "field": "registered_at",
               "label": "Registered at"
@@ -2621,6 +2636,11 @@
               "as": "text",
               "field": "ceiling_route",
               "label": "Ceiling route"
+            },
+            {
+              "as": "text",
+              "field": "sub_agent_route",
+              "label": "Sub agent route"
             },
             {
               "as": "timestamp",
