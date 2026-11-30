@@ -438,6 +438,9 @@
           "name": "approver"
         },
         {
+          "name": "approver_principal"
+        },
+        {
           "name": "delegation"
         },
         {
@@ -469,7 +472,13 @@
           "name": "action_class"
         },
         {
+          "name": "act"
+        },
+        {
           "name": "scope"
+        },
+        {
+          "name": "cases"
         },
         {
           "name": "verdict"
@@ -490,6 +499,15 @@
           "name": "record_id"
         },
         {
+          "name": "author_id"
+        },
+        {
+          "name": "approver_rule"
+        },
+        {
+          "name": "named_approver"
+        },
+        {
           "name": "at"
         }
       ],
@@ -507,6 +525,9 @@
         },
         {
           "name": "action_class"
+        },
+        {
+          "name": "act"
         },
         {
           "name": "scope"
@@ -530,6 +551,9 @@
           "name": "record_id"
         },
         {
+          "name": "author_id"
+        },
+        {
           "name": "at"
         }
       ],
@@ -549,6 +573,9 @@
           "name": "action_class"
         },
         {
+          "name": "act"
+        },
+        {
           "name": "scope"
         },
         {
@@ -565,6 +592,15 @@
         },
         {
           "name": "excludes"
+        },
+        {
+          "name": "approver_rule"
+        },
+        {
+          "name": "named_approver"
+        },
+        {
+          "name": "attribution"
         },
         {
           "name": "supersedes"
@@ -1005,6 +1041,9 @@
         },
         {
           "name": "action"
+        },
+        {
+          "name": "subject"
         },
         {
           "name": "at"
@@ -1764,6 +1803,9 @@
           "name": "harness_session_id"
         },
         {
+          "name": "requested_by"
+        },
+        {
           "name": "at"
         }
       ],
@@ -1812,6 +1854,15 @@
         },
         {
           "name": "replaces"
+        },
+        {
+          "name": "brief"
+        },
+        {
+          "name": "ordered_by"
+        },
+        {
+          "name": "requested_by"
         }
       ],
       "naming": {
@@ -2368,6 +2419,9 @@
         },
         {
           "name": "run_id"
+        },
+        {
+          "name": "decision_kind"
         }
       ],
       "naming": {
@@ -2388,6 +2442,31 @@
       ],
       "naming": {
         "display": "Record that an answer could not be read"
+      }
+    },
+    "agentic.question.RegisterDecisionKind": {
+      "input": [
+        {
+          "name": "decision_kind_id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "no_default"
+        },
+        {
+          "name": "answer_until_default"
+        },
+        {
+          "name": "recommended_separate"
+        },
+        {
+          "name": "proof"
+        }
+      ],
+      "naming": {
+        "display": "Register a decision kind"
       }
     },
     "agentic.question.ReviseAnswer": {
@@ -3868,6 +3947,7 @@
     "agentic.model.Route": {},
     "agentic.principal.Principal": {},
     "agentic.process.Process": {},
+    "agentic.question.DecisionKind": {},
     "agentic.question.Question": {},
     "agentic.resource.Claim": {},
     "agentic.resource.Pool": {},
@@ -4151,6 +4231,28 @@
         ]
       }
     },
+    "agentic.authority.Act": {
+      "body": {
+        "variants": [
+          "Commit",
+          "Push",
+          "Merge",
+          "Tag",
+          "Release",
+          "Post",
+          "Other"
+        ]
+      }
+    },
+    "agentic.authority.ApproverRule": {
+      "body": {
+        "variants": [
+          "NamedPrincipal",
+          "HumanNotRequester",
+          "NotAuthor"
+        ]
+      }
+    },
     "agentic.authority.Budget.State": {
       "body": {
         "variants": [
@@ -4335,7 +4437,10 @@
           "AnswerQuestions",
           "Approve",
           "Merge",
-          "Publish"
+          "Publish",
+          "ControlSession",
+          "Commit",
+          "Push"
         ]
       }
     },
@@ -4879,6 +4984,13 @@
         ]
       }
     },
+    "agentic.question.DecisionKind.State": {
+      "body": {
+        "variants": [
+          "Registered"
+        ]
+      }
+    },
     "agentic.question.OptionMeaning": {
       "body": {
         "variants": [
@@ -4994,6 +5106,20 @@
           "Known",
           "Inferred",
           "NotRecorded"
+        ]
+      }
+    },
+    "agentic.shared.ComparisonOp": {
+      "body": {
+        "variants": [
+          "Equal",
+          "NotEqual",
+          "Less",
+          "LessOrEqual",
+          "Greater",
+          "GreaterOrEqual",
+          "Defined",
+          "NotDefined"
         ]
       }
     },
@@ -5190,20 +5316,6 @@
           "Shell",
           "Connector",
           "Agent"
-        ]
-      }
-    },
-    "agentic.trigger.ComparisonOp": {
-      "body": {
-        "variants": [
-          "Equal",
-          "NotEqual",
-          "Less",
-          "LessOrEqual",
-          "Greater",
-          "GreaterOrEqual",
-          "Defined",
-          "NotDefined"
         ]
       }
     },
@@ -5618,6 +5730,9 @@
     },
     "agentic.process.Processes": {
       "source": "agentic.process.Process"
+    },
+    "agentic.question.DecisionKinds": {
+      "source": "agentic.question.DecisionKind"
     },
     "agentic.question.OpenQuestions": {
       "source": "agentic.question.Question"

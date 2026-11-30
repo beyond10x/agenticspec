@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-30T07:00:00Z",
+  "actor": "human:operator",
+  "artifact": "story:delegated-session-control",
+  "kind": "story",
+  "revision": 6,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "task check on integration/2026-11-30-o (1048 tests passed, every step green)",
+    "reference": "https://github.com/beyond10x/agenticspec/commit/28b0ca96"
+  }
+}

@@ -77,6 +77,7 @@ channels:
         - agentic.model.RouteRetired
         - agentic.question.AnswerNotRead
         - agentic.question.AnswerRevised
+        - agentic.question.DecisionKindRegistered
         - agentic.question.DefaultTaken
         - agentic.question.QuestionAnswered
         - agentic.question.QuestionAsked
@@ -319,6 +320,9 @@ widgets:
           - requested_route
           - replaces
           - lineage
+          - {field: brief, as: json}
+          - ordered_by
+          - requested_by
           - {field: state, as: badge}
   agentic.harness.Harnesses:
     summary: "Rows of the view agentic.harness.Harnesses over Harness, keyed by harness_id."
@@ -701,6 +705,33 @@ widgets:
           - {field: last_beat_at, as: timestamp}
           - {field: cursor, as: number}
           - {field: state, as: badge}
+  agentic.question.DecisionKinds:
+    summary: "Rows of the view agentic.question.DecisionKinds over DecisionKind, keyed by decision_kind_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.question.DecisionKinds, key: decision_kind_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.question.DecisionKindRegistered
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - decision_kind_id
+          - name
+          - no_default
+          - answer_until_default
+          - recommended_separate
+          - {field: proof, as: badge}
+          - {field: state, as: badge}
   agentic.question.OpenQuestions:
     summary: "Rows of the view agentic.question.OpenQuestions over Question, keyed by question_id."
     params:
@@ -771,6 +802,7 @@ widgets:
           - topic
           - run_id
           - read_failure
+          - decision_kind
           - {field: state, as: badge}
 
 pages:
@@ -902,7 +934,7 @@ pages:
           area_model: {sections: [model_endpoints, model_inferences, model_models, model_routes], frame: shared, title: Model, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
           area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
-          area_question: {sections: [question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
+          area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
     sections:
       - name: agent_agents
         title: Agents
@@ -984,6 +1016,10 @@ pages:
         title: Subscriptions
         component: agentic.channel.Subscriptions
         args: {architecture: "'workstation-ingress'", part: "'operator'", channel: level}
+      - name: question_decision_kinds
+        title: Decision kinds
+        component: agentic.question.DecisionKinds
+        args: {architecture: "'workstation-ingress'", part: "'operator'", channel: level}
       - name: question_open_questions
         title: Open questions of an addressee
         component: agentic.question.OpenQuestions
@@ -1001,7 +1037,7 @@ pages:
         grid: [[area_channel], [area_question]]
         place:
           area_channel: {sections: [channel_channel_events, channel_channel_messages, channel_channel_posts, channel_channels, channel_event_posts, channel_messages, channel_posts, channel_subscriptions], frame: shared, title: Channel, collapsed: true}
-          area_question: {sections: [question_open_questions, question_questions], frame: shared, title: Question}
+          area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question}
     sections:
       - name: channel_channel_events
         title: Events of a channel
@@ -1034,6 +1070,10 @@ pages:
       - name: channel_subscriptions
         title: Subscriptions
         component: agentic.channel.Subscriptions
+        args: {architecture: "'workstation-ingress'", part: "'owner'", channel: level}
+      - name: question_decision_kinds
+        title: Decision kinds
+        component: agentic.question.DecisionKinds
         args: {architecture: "'workstation-ingress'", part: "'owner'", channel: level}
       - name: question_open_questions
         title: Open questions of an addressee
@@ -1075,7 +1115,7 @@ pages:
           area_agent: {sections: [agent_agent_revisions, agent_revision_usages], frame: shared, title: Agent, collapsed: true}
           area_model: {sections: [model_endpoints, model_inferences, model_models, model_routes], frame: shared, title: Model, collapsed: true}
           area_harness: {sections: [harness_harness_sessions, harness_harnesses, harness_permission_modes, harness_tool_calls, harness_turns], frame: shared, title: Harness, collapsed: true}
-          area_question: {sections: [question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
+          area_question: {sections: [question_decision_kinds, question_open_questions, question_questions], frame: shared, title: Question, collapsed: true}
     sections:
       - name: agent_agents
         title: Agents
@@ -1124,6 +1164,10 @@ pages:
       - name: harness_turns
         title: Turns
         component: agentic.harness.Turns
+        args: {architecture: "'workstation-ingress'", part: "'worker'", channel: level}
+      - name: question_decision_kinds
+        title: Decision kinds
+        component: agentic.question.DecisionKinds
         args: {architecture: "'workstation-ingress'", part: "'worker'", channel: level}
       - name: question_open_questions
         title: Open questions of an addressee

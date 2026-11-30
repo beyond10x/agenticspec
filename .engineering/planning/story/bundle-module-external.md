@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:bundle-module-external
 kind: story
-status: active
+status: implemented
 title: A binding names a nested module as one external part
 relations:
 - decomposes: epic:architecture-deployment
@@ -18,10 +18,11 @@ scope:
   path: crates/agenticspec-sim/src/nest.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 14
+revision: 15
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:22:44Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T01:25:39Z", actor: "human:operator", revision: 14}
+- {from: "active", to: "implemented", at: "2026-11-30T06:37:19Z", actor: "human:operator", revision: 15, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

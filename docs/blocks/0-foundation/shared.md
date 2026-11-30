@@ -22,7 +22,7 @@ Nothing: this block is the foundation.
 
 ## Used by
 
-- [delegation](../1-principals/delegation.md) · layer 1 · 5 references
+- [delegation](../1-principals/delegation.md) · layer 1 · 8 references
 - [principal](../1-principals/principal.md) · layer 1 · 4 references
 - [gateway](../2-intelligence/gateway.md) · layer 2 · 10 references
 - [model](../2-intelligence/model.md) · layer 2 · 18 references
@@ -31,12 +31,13 @@ Nothing: this block is the foundation.
 - [time_source](../3-capability/time-source.md) · layer 3 · 4 references
 - [tool](../3-capability/tool.md) · layer 3 · 8 references
 - [agent](../4-agent/agent.md) · layer 4 · 9 references
-- [harness](../4-agent/harness.md) · layer 4 · 26 references
+- [harness](../4-agent/harness.md) · layer 4 · 28 references
 - [process](../5-work/process.md) · layer 5 · 4 references
 - [work](../5-work/work.md) · layer 5 · 11 references
 - [authority](../6-governance/authority.md) · layer 6 · 17 references
 - [channel](../7-collaboration/channel.md) · layer 7 · 13 references
-- [question](../7-collaboration/question.md) · layer 7 · 5 references
+- [question](../7-collaboration/question.md) · layer 7 · 9 references
+- [trigger](../7-collaboration/trigger.md) · layer 7 · 3 references
 - [resource](../8-place/resource.md) · layer 8 · 3 references
 - [runtime](../8-place/runtime.md) · layer 8 · 7 references
 - [sandbox](../8-place/sandbox.md) · layer 8 · 4 references
@@ -60,10 +61,14 @@ Nothing: this block is the foundation.
 | <Anchor id="type-budgetid" />`BudgetId` | an identifier or value | `uuid` |
 | <Anchor id="type-channelid" />`ChannelId` | an identifier or value | `uuid` |
 | <Anchor id="type-claimid" />`ClaimId` | an identifier or value | `uuid` |
+| <Anchor id="type-comparison" />`Comparison` | a record | `field` string, `op` [ComparisonOp](#type-comparisonop), `value` optional string |
+| <Anchor id="type-comparisonop" />`ComparisonOp` | one of | `Equal`, `NotEqual`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Defined`, `NotDefined` |
+| <Anchor id="type-condition" />`Condition` | a record | `all` list of [Comparison](#type-comparison), `any` list of [Comparison](#type-comparison) |
 | <Anchor id="type-content" />`Content` | a record | `digest` string, `length` integer, `class` string |
 | <Anchor id="type-contractid" />`ContractId` | an identifier or value | `uuid` |
 | <Anchor id="type-decider" />`Decider` | one of | `PermissionMode`, `Classifier`, `Hook`, `Rule`, `Delegate`, `Human`, `NotRecorded` |
 | <Anchor id="type-decisionid" />`DecisionId` | an identifier or value | `uuid` |
+| <Anchor id="type-decisionkindid" />`DecisionKindId` | an identifier or value | `uuid` |
 | <Anchor id="type-delegationid" />`DelegationId` | an identifier or value | `uuid` |
 | <Anchor id="type-deliverableid" />`DeliverableId` | an identifier or value | `uuid` |
 | <Anchor id="type-deploymentid" />`DeploymentId` | an identifier or value | `uuid` |

@@ -1,0 +1,84 @@
+# An approver rule on the grant (authority.yaml, Grant.approver_rule NamedPrincipal): a request
+# made under the grant is approved only by the person the grant names (named_approver), such as
+# the owner of a cloud resource. Another person's approval is refused with ApproverNotPermitted and
+# the decision still awaits approval; the named person approves it, and the decision records it.
+# The authority names the grant's approver rule again on the request, and the decision records it.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: named-approver
+summary: Under a grant whose approver rule is NamedPrincipal, an approval by anyone but the named approver is refused and the named approver's is taken and recorded.
+
+arrange:
+  - instance: grant
+    entity: agentic.authority.Grant
+  - instance: pending
+    entity: agentic.authority.Decision
+
+timeline:
+  - at: 2026-11-30T10:00:00Z
+    command: agentic.authority.GrantAuthority
+    actor: agentic.authority.Steward
+    input:
+      grantee_kind: AgentRevision
+      grantee_id: 00000000-0000-4000-8000-0000000b39f1
+      action_class: Execute
+      scope: cloud/resources
+      granted_by: 00000000-0000-4000-8000-0000000b3910
+      effect: ApprovalRequired
+      approver_rule: NamedPrincipal
+      named_approver: 00000000-0000-4000-8000-0000000b3910
+      excludes: []
+      at: 2026-11-30T10:00:00Z
+    outcome: granted
+    capture: {instance: grant, event: agentic.authority.GrantIssued, field: grant_id}
+
+  - at: 2026-11-30T10:00:01Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: AgentRevision
+      requester_id: 00000000-0000-4000-8000-0000000b39f1
+      action_class: Execute
+      scope: cloud/resources
+      cases: []
+      verdict: ApprovalRequired
+      decider: Rule
+      attribution: Known
+      approver_rule: NamedPrincipal
+      named_approver: 00000000-0000-4000-8000-0000000b3910
+      at: 2026-11-30T10:00:01Z
+    outcome: recorded
+    capture: {instance: pending, event: agentic.authority.DecisionRecorded, field: decision_id}
+
+  - at: 2026-11-30T10:00:02Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input:
+      decision_id: {$instance: pending}
+      approver: Human
+      approver_principal: 00000000-0000-4000-8000-0000000b3911
+      at: 2026-11-30T10:00:02Z
+    outcome: not-named-approver
+    error:
+      name: agentic.authority.ApproverNotPermitted
+      fields: {approver: Human, approver_principal: 00000000-0000-4000-8000-0000000b3911}
+    no_events: [agentic.authority.ApprovalGranted]
+
+  - at: 2026-11-30T10:00:03Z
+    command: agentic.authority.ApproveDecision
+    actor: agentic.authority.Steward
+    input:
+      decision_id: {$instance: pending}
+      approver: Human
+      approver_principal: 00000000-0000-4000-8000-0000000b3910
+      at: 2026-11-30T10:00:03Z
+    outcome: approved
+
+assert:
+  - view: agentic.authority.Decisions
+    contains:
+      decision_id: {$instance: pending}
+      approved_by: Human
+      approved_by_principal: 00000000-0000-4000-8000-0000000b3910
+      state: Approved

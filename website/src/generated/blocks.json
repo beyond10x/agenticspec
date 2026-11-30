@@ -27,6 +27,7 @@
         "authority",
         "channel",
         "question",
+        "trigger",
         "resource",
         "runtime",
         "sandbox",
@@ -426,9 +427,9 @@
       "y": 432.0
     },
     {
-      "commands": 6,
-      "entities": 1,
-      "events": 6,
+      "commands": 7,
+      "entities": 2,
+      "events": 7,
       "family": "collab",
       "h": 92.0,
       "kpis": 7,
@@ -445,7 +446,7 @@
         "delegation",
         "shared"
       ],
-      "views": 2,
+      "views": 3,
       "w": 181.5,
       "x": 768.5,
       "y": 432.0
@@ -467,7 +468,8 @@
         "process",
         "work",
         "agent",
-        "harness"
+        "harness",
+        "shared"
       ],
       "views": 6,
       "w": 181.5,
@@ -571,7 +573,7 @@
       "events": 19,
       "family": "composition",
       "h": 92.0,
-      "kpis": 46,
+      "kpis": 47,
       "layer": 9,
       "name": "architecture",
       "route": "/docs/blocks/9-composition/architecture",
@@ -810,7 +812,7 @@
       "to": "store"
     },
     {
-      "count": 11,
+      "count": 15,
       "d": "M768.5 478 L527 478",
       "from": "question",
       "to": "channel"
@@ -846,7 +848,7 @@
       "to": "delegation"
     },
     {
-      "count": 7,
+      "count": 19,
       "d": "M654.8 666 C654.8 683.5 753.5 673.5 753.5 691 L753.5 1259 C753.5 1276.5 647.8 1266.5 647.8 1284",
       "from": "authority",
       "to": "principal"
@@ -930,7 +932,7 @@
       "to": "model"
     },
     {
-      "count": 8,
+      "count": 14,
       "d": "M661.8 950 C661.8 967.5 761.5 957.5 761.5 975 L761.5 1259 C761.5 1276.5 675.8 1266.5 675.8 1284",
       "from": "harness",
       "to": "principal"

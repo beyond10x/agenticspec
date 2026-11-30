@@ -23,6 +23,7 @@ What wakes an agent or issues a command. A trigger names what it waits for (a po
 - [work](../5-work/work.md) · layer 5 · 6 references
 - [agent](../4-agent/agent.md) · layer 4 · 11 references
 - [harness](../4-agent/harness.md) · layer 4 · 6 references
+- [shared](../0-foundation/shared.md) · layer 0 · 3 references
 
 ## Used by
 
@@ -113,7 +114,7 @@ Identified by `trigger_id` ([`TriggerId`](../0-foundation/shared.md#type-trigger
 | `policy` | [`ConcurrencyPolicy`](#type-concurrencypolicy) |  |
 | `max_parallel` | `integer` | How many of its runs may overlap; 1 under Skip and Queue. |
 | `running` | `integer` | Its firings started and not yet ended. |
-| `condition` | `optional` [`Condition`](#type-condition) | A predicate over the fields of the event an OnEvent trigger waits for; the trigger fires for an event only when it holds. The scheduler evaluates it on the event alone. |
+| `condition` | `optional` [`Condition`](../0-foundation/shared.md#type-condition) | A predicate over the fields of the event an OnEvent trigger waits for; the trigger fires for an event only when it holds. The scheduler evaluates it on the event alone. |
 | `process_id` | `optional` [`ProcessId`](../0-foundation/shared.md#type-processid) | The process the task it starts follows. |
 | `intake` | `optional` `list of` [`IntakeField`](#type-intakefield) | The input of a Command trigger's command, each named input taken from one field of the event. |
 | `start_mode` | `optional` [`StartMode`](#type-startmode) | Absent means Auto. |
@@ -188,7 +189,7 @@ Called by: Trigger owner.
 | `task_template` | `optional string` |
 | `policy` | [`ConcurrencyPolicy`](#type-concurrencypolicy) |
 | `max_parallel` | `integer` |
-| `condition` | `optional` [`Condition`](#type-condition) |
+| `condition` | `optional` [`Condition`](../0-foundation/shared.md#type-condition) |
 | `process_id` | `optional` [`ProcessId`](../0-foundation/shared.md#type-processid) |
 | `intake` | `optional` `list of` [`IntakeField`](#type-intakefield) |
 | `start_mode` | `optional` [`StartMode`](#type-startmode) |
@@ -445,17 +446,14 @@ Called by: Dispatcher.
 | `Firings` | each **Firing** | `firing_id` [FiringId](../0-foundation/shared.md#type-firingid), `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid), `fired_at` timestamp, `post_id` optional [PostId](../0-foundation/shared.md#type-postid), `tick` optional timestamp, `run_id` optional [RunId](../0-foundation/shared.md#type-runid), `harness_session_id` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `started_at` optional timestamp, `ended_at` optional timestamp, `failure` optional string, `subject_key` optional string, `command` optional string, `state` State |
 | `RecentFirings` | each **Firing** with `trigger_id == param.trigger_id`<br/>asked with `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid) | `firing_id` [FiringId](../0-foundation/shared.md#type-firingid), `fired_at` timestamp, `post_id` optional [PostId](../0-foundation/shared.md#type-postid), `tick` optional timestamp, `run_id` optional [RunId](../0-foundation/shared.md#type-runid), `harness_session_id` optional [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `state` State |
 | `Schedules` | each **Schedule** | `schedule_id` [ScheduleId](../0-foundation/shared.md#type-scheduleid), `expression` string, `timezone` string, `next_fire_at` timestamp, `checks_passed_at` optional timestamp, `state` State |
-| `Triggers` | each **Trigger** | `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid), `kind` [TriggerKind](#type-triggerkind), `subscription_id` optional [SubscriptionId](../0-foundation/shared.md#type-subscriptionid), `schedule_id` optional [ScheduleId](../0-foundation/shared.md#type-scheduleid), `event_name` optional string, `reaction` [ReactionKind](#type-reactionkind), `agent_revision_id` optional [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `command` optional string, `task_template` optional string, `policy` [ConcurrencyPolicy](#type-concurrencypolicy), `max_parallel` integer, `running` integer, `condition` optional [Condition](#type-condition), `process_id` optional [ProcessId](../0-foundation/shared.md#type-processid), `intake` optional list of [IntakeField](#type-intakefield), `start_mode` optional [StartMode](#type-startmode), `subject_policy` optional [SubjectPolicy](#type-subjectpolicy), `state` State |
+| `Triggers` | each **Trigger** | `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid), `kind` [TriggerKind](#type-triggerkind), `subscription_id` optional [SubscriptionId](../0-foundation/shared.md#type-subscriptionid), `schedule_id` optional [ScheduleId](../0-foundation/shared.md#type-scheduleid), `event_name` optional string, `reaction` [ReactionKind](#type-reactionkind), `agent_revision_id` optional [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid), `command` optional string, `task_template` optional string, `policy` [ConcurrencyPolicy](#type-concurrencypolicy), `max_parallel` integer, `running` integer, `condition` optional [Condition](../0-foundation/shared.md#type-condition), `process_id` optional [ProcessId](../0-foundation/shared.md#type-processid), `intake` optional list of [IntakeField](#type-intakefield), `start_mode` optional [StartMode](#type-startmode), `subject_policy` optional [SubjectPolicy](#type-subjectpolicy), `state` State |
 | `TriggersOfRevision` | each **Trigger** with `agent_revision_id == param.agent_revision_id`<br/>asked with `agent_revision_id` [AgentRevisionId](../0-foundation/shared.md#type-agentrevisionid) | `trigger_id` [TriggerId](../0-foundation/shared.md#type-triggerid), `kind` [TriggerKind](#type-triggerkind), `policy` [ConcurrencyPolicy](#type-concurrencypolicy), `max_parallel` integer, `running` integer, `state` State |
 
 ## Types
 
 | type | is | values or fields |
 |---|---|---|
-| <Anchor id="type-comparison" />`Comparison` | a record | `field` string, `op` [ComparisonOp](#type-comparisonop), `value` optional string |
-| <Anchor id="type-comparisonop" />`ComparisonOp` | one of | `Equal`, `NotEqual`, `Less`, `LessOrEqual`, `Greater`, `GreaterOrEqual`, `Defined`, `NotDefined` |
 | <Anchor id="type-concurrencypolicy" />`ConcurrencyPolicy` | one of | `Skip`, `Queue`, `Parallel` |
-| <Anchor id="type-condition" />`Condition` | a record | `all` list of [Comparison](#type-comparison), `any` list of [Comparison](#type-comparison) |
 | <Anchor id="type-intakefield" />`IntakeField` | a record | `input` string, `field` string |
 | <Anchor id="type-reactionkind" />`ReactionKind`<br/>Wake starts a run of the trigger's agent revision; Command issues the trigger's command, a named command of the blocks, with its input taken from the event's fields by the intake. | one of | `Wake`, `Command` |
 | <Anchor id="type-startmode" />`StartMode`<br/>Auto starts the run when the trigger fires; Offer waits in Fired until a principal accepts the firing (a question), and the dispatcher then records the start. | one of | `Auto`, `Offer` |

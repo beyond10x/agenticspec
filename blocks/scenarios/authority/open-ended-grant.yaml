@@ -1,0 +1,54 @@
+# A standing grant (authority.yaml, Grant.expires_at): a grant made without `expires_at` never
+# expires. Ten years after it was made, a request it covers is still decided under it; only a
+# revocation ends it.
+type: ess-scenario/7
+domain: agentic.authority
+scenario: open-ended-grant
+summary: A grant with no expires_at is granted, and a request ten years later is decided under it rather than refused as not covered.
+
+arrange:
+  - instance: grant
+    entity: agentic.authority.Grant
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.authority.GrantAuthority
+    actor: agentic.authority.Steward
+    input:
+      grantee_kind: AgentRevision
+      grantee_id: 00000000-0000-4000-8000-00000000f201
+      action_class: Execute
+      scope: repo
+      granted_by: 00000000-0000-4000-8000-00000000a201
+      effect: Allow
+      excludes: []
+      at: 2026-11-29T09:00:00Z
+    outcome: granted
+    capture: {instance: grant, event: agentic.authority.GrantIssued, field: grant_id}
+
+  - at: 2036-11-26T09:00:00Z
+    command: agentic.authority.DecideRequest
+    actor: agentic.authority.Authority
+    input:
+      grant_id: {$instance: grant}
+      requester_kind: AgentRevision
+      requester_id: 00000000-0000-4000-8000-00000000f201
+      action_class: Execute
+      scope: repo
+      cases: []
+      verdict: Allow
+      decider: Rule
+      attribution: Known
+      at: 2036-11-26T09:00:00Z
+    outcome: recorded
+
+assert:
+  - view: agentic.authority.Grants
+    contains:
+      grant_id: {$instance: grant}
+      state: Active
+  - view: agentic.authority.Decisions
+    contains:
+      grant_id: {$instance: grant}
+      verdict: Allow
+      decided_at: 2036-11-26T09:00:00Z

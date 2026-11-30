@@ -95,6 +95,13 @@ pub enum Refusal {
         value: String,
         expected: String,
     },
+    /// A question part names a `decision_kind` the architecture does not declare under
+    /// `decision_kinds`.
+    DecisionKindUnknown {
+        part: String,
+        kind: String,
+        declared: Vec<String>,
+    },
     /// A part's `per` names no part.
     PerWithoutPart { part: String, names: String },
     /// A part's `acts_for` names no part.
@@ -202,6 +209,7 @@ pub const GATE_KPIS: &[&str] = &[
     "unknown_carries",
     "setting_unknown",
     "setting_invalid",
+    "decision_kind_unknown",
     "per_without_part",
     "acts_for_without_part",
     "egress_without_part",
@@ -238,6 +246,7 @@ impl Refusal {
             Refusal::UnknownCarries { .. } => "unknown_carries",
             Refusal::SettingUnknown { .. } => "setting_unknown",
             Refusal::SettingInvalid { .. } => "setting_invalid",
+            Refusal::DecisionKindUnknown { .. } => "decision_kind_unknown",
             Refusal::PerWithoutPart { .. } => "per_without_part",
             Refusal::ActsForWithoutPart { .. } => "acts_for_without_part",
             Refusal::EgressWithoutPart { .. } => "egress_without_part",
@@ -276,6 +285,7 @@ impl Refusal {
             | Refusal::UnknownCarries { part, .. }
             | Refusal::SettingUnknown { part, .. }
             | Refusal::SettingInvalid { part, .. }
+            | Refusal::DecisionKindUnknown { part, .. }
             | Refusal::PerWithoutPart { part, .. }
             | Refusal::ActsForWithoutPart { part, .. }
             | Refusal::EgressWithoutPart { part, .. }
@@ -332,6 +342,14 @@ impl fmt::Display for Refusal {
                 expected,
                 ..
             } => format!("setting `{setting}` is {value}, expected {expected}"),
+            Refusal::DecisionKindUnknown { kind, declared, .. } => format!(
+                "decision kind `{kind}` is not declared under decision_kinds ({})",
+                if declared.is_empty() {
+                    "none is".to_string()
+                } else {
+                    format!("declared: {}", declared.join(", "))
+                }
+            ),
             Refusal::PerWithoutPart { names, .. } => format!("per `{names}` names no part"),
             Refusal::ActsForWithoutPart { names, .. } => {
                 format!("acts_for `{names}` names no part")
@@ -612,8 +630,39 @@ fn settings(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec
             }
         }
         out.extend(question_default(name, b, p));
+        out.extend(question_kind(architecture, name, b, p));
     }
     out
+}
+
+/// The key of an architecture that declares its decision kinds: a map from a kind's name to its
+/// rules (`no_default`, `answer_until_default`, `recommended_separate`), as the question block's
+/// `DecisionKind` holds them.
+pub const DECISION_KINDS: &str = "decision_kinds";
+
+/// A question part's `decision_kind` names a kind the architecture declares under
+/// `decision_kinds`; a part of a kind with `no_default: true` names no default, as the block
+/// refuses a default on such a kind (`DefaultForbiddenForKind`).
+fn question_kind(architecture: &Value, name: &str, block: &str, p: &Value) -> Option<Refusal> {
+    if block != "question" {
+        return None;
+    }
+    let kind = s(value(&p["decision_kind"]))?;
+    let kinds = architecture[DECISION_KINDS].as_object();
+    let Some(rules) = kinds.and_then(|k| k.get(kind)) else {
+        return Some(Refusal::DecisionKindUnknown {
+            part: name.to_string(),
+            kind: kind.to_string(),
+            declared: kinds.into_iter().flat_map(|k| k.keys().cloned()).collect(),
+        });
+    };
+    let default = value(&p["default"]);
+    (rules["no_default"] == true && !default.is_null()).then(|| Refusal::SettingInvalid {
+        part: name.to_string(),
+        setting: "default".to_string(),
+        value: default.to_string(),
+        expected: format!("no default: decision kind `{kind}` never takes one (no_default)"),
+    })
 }
 
 /// A question part names its default and its deadline together or neither, as the block refuses
@@ -683,7 +732,8 @@ fn shares_reach(
 /// What setting `key` (value `v`) of a part of block `b` needs beside it, when the part lacks
 /// it: a runtime's `state_writers` names writers of its durable state, so it needs
 /// `durable_state: true` (R109); a store of scope `part` is kept for the part its `per` names;
-/// only a semantic store makes or is given vectors.
+/// only a semantic store makes or is given vectors; an open-ended grant names no expiry, as the
+/// block's grant without `expires_at` is the one that stands until revoked.
 fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
     match (b, key) {
         ("runtime", crate::deploy::binding::STATE_WRITERS) => (*value(&p["durable_state"])
@@ -693,6 +743,11 @@ fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
             .then_some("`part` on a store with `per` naming the part it is kept for"),
         ("store", "vectors") => (s(value(&p["kind"])) != Some("semantic"))
             .then_some("supplied or made, on a store of kind semantic"),
+        ("authority", "open_ended") => {
+            (*v == Value::Bool(true) && !value(&p["expires_after"]).is_null()).then_some(
+                "true on a grant that names no `expires_after`: an open-ended grant has no expiry",
+            )
+        }
         (crate::nest::BLOCK, "active") => value(&p["handback"]).is_null().then_some(
             "windows of the run, beside a `handback` naming where its tasks go while it is off",
         ),

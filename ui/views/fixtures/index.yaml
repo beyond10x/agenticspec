@@ -50,6 +50,7 @@ views:
   agentic.derivation.Derivations: agentic.derivation.Derivations.json
   agentic.derivation.DerivedFrom: agentic.derivation.DerivedFrom.json
   agentic.derivation.DerivedFromDecision: agentic.derivation.DerivedFromDecision.json
+  agentic.question.DecisionKinds: agentic.question.DecisionKinds.json
   agentic.question.OpenQuestions: agentic.question.OpenQuestions.json
   agentic.question.Questions: agentic.question.Questions.json
   agentic.trigger.DryRuns: agentic.trigger.DryRuns.json

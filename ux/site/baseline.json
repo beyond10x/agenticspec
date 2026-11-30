@@ -276,9 +276,9 @@
         "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
-        "value": 241,
-        "tolerance": 12.05,
-        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
+        "value": 337,
+        "tolerance": 16.85,
+        "decision": "batch o (R138): the question page gains DecisionKind, RegisterDecisionKind, the Policy actor and the decision_kind input of Ask; decision D-o5, 2026-11-30: taken on default, take the longer page"
       },
       "layout_shift.score": {
         "value": 0,
@@ -316,9 +316,9 @@
         "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
-        "value": 223,
-        "tolerance": 11.15,
-        "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
+        "value": 298,
+        "tolerance": 14.9,
+        "decision": "batch o (R138): the question page gains DecisionKind, RegisterDecisionKind, the Policy actor and the decision_kind input of Ask; decision D-o5, 2026-11-30: taken on default, take the longer page"
       },
       "layout_shift.score": {
         "value": 0,
@@ -664,9 +664,9 @@
           "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 26464732,
-          "tolerance": 132324,
-          "decision": "batch m (R130, R131, R162): the new derivation block page is one more document and script, and the catalog results carry the new KPIs; decision D-m2, 2026-11-30: taken on default A"
+          "value": 26641849,
+          "tolerance": 133209,
+          "decision": "batch o (R136-R139): the governance block pages gain decision kinds, standing grants, approver rules and delegated session control; decision D-o5, 2026-11-30: taken on default"
         }
       },
       "font": {
@@ -697,9 +697,9 @@
           "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 4186426,
-          "tolerance": 20932,
-          "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
+          "value": 4235638,
+          "tolerance": 21178,
+          "decision": "batch o (R136-R139): the governance block pages gain decision kinds, standing grants, approver rules and delegated session control; decision D-o5, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {

@@ -35,6 +35,7 @@ views:
   agentic.model.Models: ../../fixtures/agentic.model.Models.json
   agentic.model.Routes: ../../fixtures/agentic.model.Routes.json
   agentic.principal.Principals: ../../fixtures/agentic.principal.Principals.json
+  agentic.question.DecisionKinds: ../../fixtures/agentic.question.DecisionKinds.json
   agentic.question.OpenQuestions: ../../fixtures/agentic.question.OpenQuestions.json
   agentic.question.Questions: ../../fixtures/agentic.question.Questions.json
   agentic.resource.Claims: ../../fixtures/agentic.resource.Claims.json

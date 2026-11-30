@@ -120,7 +120,7 @@ architecture:
   sha256: sha256:9f48c790a19597559396e9cb96d13e753d6d7b427c48eaf6bd9a91cd49fdfe99
 nested: {}
 contract:
-  digest: sha256:40c9a52e85f2af12b409161ec672ded097c81a03125bfebc58169e8624dc37cb
+  digest: sha256:f8cd965bb7bbd4fee2ce27619b23572f7f667a67eeb0c91f074e698b85777f2b
   document:
     architecture: workstation
     border:
@@ -224,6 +224,8 @@ contract:
         name: agentic.model.Routes
       - kind: view
         name: agentic.principal.Principals
+      - kind: view
+        name: agentic.question.DecisionKinds
       - kind: view
         name: agentic.question.OpenQuestions
       - kind: view
@@ -358,6 +360,8 @@ contract:
         name: agentic.question.AnswerNotRead
       - kind: feed
         name: agentic.question.AnswerRevised
+      - kind: feed
+        name: agentic.question.DecisionKindRegistered
       - kind: feed
         name: agentic.question.DefaultTaken
       - kind: feed
@@ -530,7 +534,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: cf4801de27e1bb2b3c3314e0d1ffc2e2a055f3f612d6e93ea68de0feace09930
+    ports_digest: 79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a
 binding:
   digest: sha256:5de7a02b01eeac21eca86454dc3a9b682121fefa02bd1d8d6e9e7411915bb50a
   document:
@@ -782,4 +786,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:875aadb4ff2e9a7312fe454ca76085e7ef383e91c5ce82aef4e477169314c755
+digest: sha256:6207386a5584c54d52f3730af85a453cd9421dfda964faa7bd615ffad32d343b

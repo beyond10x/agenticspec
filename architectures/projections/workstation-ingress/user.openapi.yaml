@@ -1088,6 +1088,8 @@ components:
       properties:
         agent_revision_id:
           $ref: '#/components/schemas/agentic.shared.AgentRevisionId'
+        brief:
+          $ref: '#/components/schemas/agentic.shared.Content'
         context_window:
           type: integer
         depth:
@@ -1105,6 +1107,8 @@ components:
         opened_at:
           format: date-time
           type: string
+        ordered_by:
+          $ref: '#/components/schemas/agentic.shared.PrincipalId'
         parent_session_id:
           $ref: '#/components/schemas/agentic.shared.HarnessSessionId'
         permission_mode:
@@ -1113,6 +1117,8 @@ components:
           $ref: '#/components/schemas/agentic.shared.PrincipalId'
         replaces:
           $ref: '#/components/schemas/agentic.shared.HarnessSessionId'
+        requested_by:
+          $ref: '#/components/schemas/agentic.shared.PrincipalId'
         requested_route:
           $ref: '#/components/schemas/agentic.shared.RouteId'
         role:
@@ -1645,7 +1651,7 @@ components:
       type: object
     agentic.question.Answer.deadline-passed.Response:
       additionalProperties: false
-      description: Taken when the existing subject's stored fields satisfy `(defined(deadline) and deadline <= now)`.
+      description: Taken when the existing subject's stored fields satisfy `(defined(deadline) and deadline <= now and not ((defined(answer_until_default) and answer_until_default == true)))`.
       properties:
         error:
           const: agentic.question.DeadlinePassed
@@ -1819,6 +1825,53 @@ components:
       type: object
       x-ess-kind: struct
       x-ess-name: agentic.question.AnswerOption
+    agentic.question.DecisionKind.State:
+      enum:
+      - Registered
+      title: State
+      type: string
+      x-ess-kind: enum
+      x-ess-name: agentic.question.DecisionKind.State
+    agentic.question.DecisionKinds.Response:
+      additionalProperties: false
+      description: The rows of `agentic.question.DecisionKinds`.
+      properties:
+        rows:
+          description: Every row the projection holds, in the order it holds them.
+          items:
+            $ref: '#/components/schemas/agentic.question.DecisionKinds.Row'
+          type: array
+      required:
+      - rows
+      type: object
+    agentic.question.DecisionKinds.Row:
+      additionalProperties: false
+      properties:
+        answer_until_default:
+          type: boolean
+        decision_kind_id:
+          $ref: '#/components/schemas/agentic.shared.DecisionKindId'
+        name:
+          $ref: '#/components/schemas/agentic.shared.Name'
+        no_default:
+          type: boolean
+        proof:
+          $ref: '#/components/schemas/agentic.channel.Proof'
+        recommended_separate:
+          type: boolean
+        state:
+          $ref: '#/components/schemas/agentic.question.DecisionKind.State'
+      required:
+      - decision_kind_id
+      - name
+      - no_default
+      - answer_until_default
+      - recommended_separate
+      - state
+      title: Decision kinds row
+      type: object
+      x-ess-kind: view-row
+      x-ess-name: agentic.question.DecisionKinds
     agentic.question.DelegationNotForAnswers.Error:
       additionalProperties: false
       description: The delegation is not an active delegation to answer questions (agentic.delegation, action AnswerQuestions); nothing was recorded.
@@ -1971,6 +2024,8 @@ components:
         deadline:
           format: date-time
           type: string
+        decision_kind:
+          $ref: '#/components/schemas/agentic.shared.DecisionKindId'
         default_option:
           $ref: '#/components/schemas/agentic.question.OptionLetter'
         kind:
@@ -2088,6 +2143,13 @@ components:
       type: string
       x-ess-kind: enum
       x-ess-name: agentic.shared.Decider
+    agentic.shared.DecisionKindId:
+      format: uuid
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      title: DecisionKindId
+      type: string
+      x-ess-kind: newtype
+      x-ess-name: agentic.shared.DecisionKindId
     agentic.shared.DelegationId:
       format: uuid
       pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
@@ -2303,7 +2365,7 @@ info:
     authenticated: true
     ingress: user
   x-ess-provenance:
-    contract_digest: slice-sha256/2:25451d05c359e0a9d680c34698ea5c9679dfb4be049cd6eb129303afbfe53043
+    contract_digest: slice-sha256/2:013e82348c532f7be9e5dff31e3cb2cc40660109bc3f2e02ed28fcdbcc6ea4aa
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -2854,6 +2916,20 @@ paths:
       x-ess-may-invoke:
       - agentic.architecture.Principal
       - agentic.question.Answerer
+  /question/views/decision-kinds:
+    get:
+      operationId: agentic.question.DecisionKinds
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentic.question.DecisionKinds.Response'
+          description: 'Every row of `agentic.question.DecisionKinds`, a projection of `agentic.question.DecisionKind`. Contains every instance. Read-your-writes: a caller that has just issued a command sees its effect here.'
+      summary: Decision kinds
+      tags:
+      - question
+      x-ess-consistency: read_your_writes
   /question/views/open-questions:
     get:
       operationId: agentic.question.OpenQuestions
@@ -2898,5 +2974,5 @@ tags:
   name: harness
 - description: What a model is and how it is reached. A provider offers models; a model has capabilities, a context window and a price per token class; an endpoint is where one model is served; a route is a name that resolves to one endpoint and model. An inference is one request on a route with its usage, latency and outcome. A retired route accepts no new inference.
   name: model
-- description: 'A message that needs an answer. A question offers lettered options and names either the option it takes by default and a deadline, past which the default is taken, or neither: a question without a default never takes one and waits until it is answered. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject. A decision taken is changed by revising the answer to another offered option.'
+- description: 'A message that needs an answer. A question offers lettered options and names either the option it takes by default and a deadline, past which the default is taken, or neither: a question without a default never takes one and waits until it is answered. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject. A decision taken is changed by revising the answer to another offered option. Which decisions never take a default is set by policy, not by the asker: the policy registers decision kinds, a question names its kind, and a kind that never defaults refuses a default when asked and when the clock comes; a kind may take an answer after the deadline while no default was taken.'
   name: question

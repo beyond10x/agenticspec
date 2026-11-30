@@ -1,0 +1,55 @@
+# A decision kind the policy marks `no_default` never takes a default on silence, whoever asks.
+# The policy registers the kind; a question of it is asked with neither a default option nor a
+# deadline; the clock's TakeDefault a day later is refused for the kind (NoDefaultForKind), and
+# the question stays Open.
+type: ess-scenario/7
+domain: agentic.question
+scenario: reserved-never-defaults
+summary: A question of a kind that never defaults is asked without a default; TakeDefault is refused for its kind and the question stays Open.
+
+arrange:
+  - instance: reserved
+    entity: agentic.question.Question
+
+timeline:
+  - at: 2026-01-15T09:00:00Z
+    command: agentic.question.RegisterDecisionKind
+    actor: agentic.question.Policy
+    input:
+      decision_kind_id: 00000000-0000-4000-8000-0000000016d1
+      name: money
+      no_default: true
+      answer_until_default: false
+      recommended_separate: true
+    outcome: registered
+
+  - at: 2026-01-15T10:00:00Z
+    command: agentic.question.Ask
+    actor: agentic.question.Asker
+    caller: {party: 00000000-0000-4000-8000-0000000016a1}
+    input:
+      addressee: 00000000-0000-4000-8000-0000000016b1
+      kind: Choice
+      text: {digest: sha256-reserved-kind, length: 40, class: prompt}
+      options:
+        - {letter: A, label: pay, meaning: Choice}
+        - {letter: B, label: hold, meaning: Choice}
+      decision_kind: 00000000-0000-4000-8000-0000000016d1
+    outcome: asked
+    capture: {instance: reserved, event: agentic.question.QuestionAsked, field: question_id}
+
+  - at: 2026-01-16T10:00:00Z
+    command: agentic.question.TakeDefault
+    actor: agentic.question.Clock
+    input: {question_id: {$instance: reserved}}
+    outcome: no-default-for-kind
+    error:
+      name: agentic.question.NoDefaultForKind
+    no_events: [agentic.question.DefaultTaken]
+
+assert:
+  - view: agentic.question.Questions
+    contains:
+      question_id: {$instance: reserved}
+      decision_kind: 00000000-0000-4000-8000-0000000016d1
+      state: Open

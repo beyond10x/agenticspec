@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:review-trigger-throughput
 kind: story
-status: active
+status: implemented
 title: A reviewer woken by on_message finishes as many tasks as one fed from the backlog
 relations:
 - decomposes: epic:simulator-and-search
@@ -19,10 +19,11 @@ scope:
   path: crates/agenticspec-sim/src/sim/swarm.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 9
+revision: 11
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:22:43Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T01:23:52Z", actor: "human:operator", revision: 9}
+- {from: "active", to: "implemented", at: "2026-11-30T06:37:19Z", actor: "human:operator", revision: 11, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 
@@ -59,3 +60,17 @@ Each test under 5 s; builds and tests through `slot` on the build node.
 - `crates/agenticspec-sim/tests`, `CHANGELOG.md`.
 - Order: after story:trigger-dry-run (shares trigger firing in `sim/swarm.rs` and `sim.rs`) and
   story:spend-caps-run-agent (run ending in `sim.rs`).
+
+## Cause
+
+`crates/agenticspec-sim/src/sim/swarm.rs`, `work_done`: `end_run` runs before `assign`, and
+`end_run` calls `dispatch_firings`, which hands the copy that just finished a new firing;
+`assign` would have given that copy its kind's rejected task (`returned[k]`) first. Under load a
+rejected task waits until the channel is empty. Under `takes: all`, `end_run` goes straight on
+to the next post with the same effect.
+
+The run: both forms of the example over seeds 1 to 4 on ba74e791 (test
+`a_reviewed_kind_woken_by_on_message_finishes_as_many_tasks_as_one_fed_from_the_backlog`):
+woken 62/53/59/68 tasks done, mean 60.5; backlog-fed 93/85/85/92, mean 88.75; both busy 0.986
+of the time, the woken form finishing 96 reviews against 144. With only the `dispatch_firings`
+filter added, the woken form gives 93/85/85/92.

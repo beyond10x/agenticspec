@@ -1,0 +1,24 @@
+format: agenticspec-architecture/1
+architecture: ops
+summary: >-
+  An operations setup whose work is a module nested as one part, work: the owner posts to the
+  module's inbox, the module's triggers wake the lead, and the lead reaches the module's gateway
+  and build slots. Every link into or out of the module names a part of its border.
+
+parts:
+  owner: { block: principal, kind: human }
+  work:  { block: architecture, ref: work-a.yaml, digest: sha256:70a741d496e1b9b43a007b121994073022489c5349fce4d56d1fad2f53ae9cd6 }
+  lead:  { block: agent, harness: coding }
+
+links:
+  - { from: owner,         to: work.inbox,   carries: message }
+  - { from: work.on_task,  to: lead,         carries: trigger }
+  - { from: work.on_clock, to: lead,         carries: trigger }
+  - { from: lead,          to: work.gateway, carries: model_call }
+  - { from: lead,          to: work.builds,  carries: claim }
+  - { from: lead,          to: owner,        carries: question }
+
+border: [work.inbox]
+
+policies:
+  question_default_after: 15m

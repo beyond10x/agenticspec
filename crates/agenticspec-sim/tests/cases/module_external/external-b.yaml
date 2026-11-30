@@ -1,0 +1,14 @@
+format: agenticspec-binding/1
+binding: module-external
+architecture: ops
+summary: Binding E with the module work-b.yaml written out - its 7 flattened parts outside, in the order of the flattened document.
+target: {images: local}
+runtimes:
+  core: {image: agenticspec-core, tag: dev}
+parts:
+  owner: {egress: [work.inbox]}
+  lead: {egress: [work.builds, work.gateway]}
+packing:
+  units:
+    - {name: rest, kind: core, parts: [lead, owner]}
+  external: [work.builds, work.daily, work.gateway, work.inbox, work.on_clock, work.on_task, work.route]

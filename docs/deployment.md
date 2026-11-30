@@ -258,7 +258,10 @@ packing:
 
 In the resolved form, `units:` lists every unit (`name`, `kind`, `parts`, `replicas` for a unit
 that runs as copies, `schedule` for a scheduled unit with a cron rule, `image` for a core or service unit that runs an image of its own, `env`, `args` and `secret_files` for its [configuration](#configuration-of-a-unit), `scratch` for its [scratch directories](#scratch-directories-of-a-unit)) and `external:` the parts outside, each a part's name or `{part: <name>, reach:
-{...}}`; `strategy`, `groups` and `parts` do not go with it. A section of the wrong form (an unknown key, strategy, kind or part, two units of one
+{...}}`; `strategy`, `groups` and `parts` do not go with it. A nested architecture's part
+named in a unit's `parts` or in `external:` stands for its flattened parts (`work` for
+`work.inbox`, `work.gateway`, ...), in the order of the flattened document, so a module swapped
+for one with the same border needs no change of the binding. A section of the wrong form (an unknown key, strategy, kind or part, two units of one
 name) is refused with every problem as `binding_invalid`.
 
 ## Admission

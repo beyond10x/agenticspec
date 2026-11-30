@@ -3,6 +3,7 @@
 <script setup lang="ts">
 import { KitPanel, KitShell, KitStack } from '@kit';
 import { useShell } from '../runtime';
+import AgenticQuestionDecisionKinds from '../widgets/AgenticQuestionDecisionKinds.vue';
 import AgenticQuestionOpenQuestions from '../widgets/AgenticQuestionOpenQuestions.vue';
 import AgenticQuestionQuestions from '../widgets/AgenticQuestionQuestions.vue';
 
@@ -17,6 +18,9 @@ const shell = useShell();
       </KitPanel>
       <KitPanel name="area_question" title="Question" collapsible :collapsed="true">
         <KitStack :padded="false">
+          <KitPanel name="question_decision_kinds" title="Decision kinds" collapsible>
+            <AgenticQuestionDecisionKinds :architecture="'large-37'" :channel="'level'" :part="'approvals'" />
+          </KitPanel>
           <KitPanel name="question_questions" title="Questions" collapsible>
             <AgenticQuestionQuestions :architecture="'large-37'" :channel="'level'" :part="'approvals'" />
           </KitPanel>

@@ -161,6 +161,21 @@ entities:
           The first session of the chain of restarts this one belongs to, read from the session it
           replaces; absent for a session that restarts none, which is the first of its own chain.
           History and KPIs of a restarted session group by it.
+      - name: brief
+        type: Optional<agentic.shared.Content>
+        summary: >-
+          The written brief this session starts from when it restarts an ended one. Recorded by
+          RecordRestart; absent for a session that restarts none.
+      - name: ordered_by
+        type: Optional<agentic.shared.PrincipalId>
+        summary: >-
+          The principal that ordered the restart, such as the owner a delegate acts for. Recorded
+          by RecordRestart.
+      - name: requested_by
+        type: Optional<agentic.shared.PrincipalId>
+        summary: >-
+          The principal that asked for the restart to be recorded: the session's own principal, or
+          a delegate that controls its sessions. Recorded by RecordRestart.
     relations:
       - name: replaced
         kind: references
@@ -192,6 +207,16 @@ entities:
         target: agentic.principal.Principal
         cardinality: one
         via: principal_id
+      - name: restart_orderer
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: ordered_by
+      - name: restart_requester
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: requested_by
       - name: parent
         kind: references
         target: agentic.harness.HarnessSession
@@ -554,6 +579,9 @@ events:
       - {name: harness_session_id, type: agentic.shared.HarnessSessionId}
       - {name: replaces, type: agentic.shared.HarnessSessionId}
       - {name: lineage, type: Optional<agentic.shared.HarnessSessionId>}
+      - {name: brief, type: agentic.shared.Content}
+      - {name: ordered_by, type: agentic.shared.PrincipalId}
+      - {name: requested_by, type: agentic.shared.PrincipalId}
 
   - name: agentic.harness.SubAgentSpawned
     fields:
@@ -585,6 +613,7 @@ events:
   - name: agentic.harness.SessionEnded
     fields:
       - {name: harness_session_id, type: agentic.shared.HarnessSessionId}
+      - {name: requested_by, type: agentic.shared.PrincipalId}
       - {name: at, type: Timestamp}
 
   - name: agentic.harness.ToolCallRequested
@@ -1027,12 +1056,22 @@ commands:
             at: input.at
         summary: The next turn starts from the smaller context and writes the model's cache again.
 
+  # UNMAPPED: a `requested_by` that is neither the session's own principal nor the delegate of an
+  # active ControlSession delegation of it is not refused (EndSession and RecordRestart). ESS limit
+  # (0.99.22): the guard reads a delegation row through the caller's principal, and a related-row
+  # guard reads no caller value (ESS-COMMAND-003) and one kind of related row per command
+  # (ESS-COMMAND-009). Taken: the runtime checks the delegation before it ends or restarts a session
+  # for another principal, and records the act with agentic.delegation.ActUnderDelegation.
   - name: agentic.harness.EndSession
     naming:
       wire: end-session
       display: End a session
+      summary: >-
+        The session ends. The principal that asks is recorded: the session's own, or a delegate
+        that controls its sessions.
     input:
       - {name: harness_session_id, type: agentic.shared.HarnessSessionId}
+      - {name: requested_by, type: agentic.shared.PrincipalId}
       - {name: at, type: Timestamp}
     outcomes:
       - name: no-such-session
@@ -1047,6 +1086,7 @@ commands:
         payload:
           agentic.harness.SessionEnded:
             harness_session_id: input.harness_session_id
+            requested_by: input.requested_by
             at: input.at
         # UNMAPPED: ending a session must end its sub-agents at every depth. ESS limit (0.99.17): an
         # `affects:` row set selects by the subject's own fields and has no transitive closure, so
@@ -1288,13 +1328,20 @@ commands:
   # `when_related` predicate reads the related row and the input, not the subject's stored fields
   # (ESS-COMMAND-003), and a principal input checked on both sides answered a missing replaced
   # session as a principal mismatch. Taken: the runtime restarts a session for its own principal.
+  # UNMAPPED: who may ask is not checked; see the note above EndSession.
   - name: agentic.harness.RecordRestart
     naming:
       wire: record-restart
       display: Record that a session restarts an ended one
+      summary: >-
+        The session restarts an ended one from a written brief. The restart records who ordered it
+        and which principal asked: the session's own, or a delegate that controls its sessions.
     input:
       - {name: harness_session_id, type: agentic.shared.HarnessSessionId}
       - {name: replaces, type: agentic.shared.HarnessSessionId}
+      - {name: brief, type: agentic.shared.Content}
+      - {name: ordered_by, type: agentic.shared.PrincipalId}
+      - {name: requested_by, type: agentic.shared.PrincipalId}
     outcomes:
       - name: unknown
         unknown_instance: true
@@ -1330,12 +1377,18 @@ commands:
         sets:
           replaces: input.replaces
           lineage: {related: {via: input.replaces, field: lineage}}
+          brief: input.brief
+          ordered_by: input.ordered_by
+          requested_by: input.requested_by
         emits: [agentic.harness.SessionRestarted]
         payload:
           agentic.harness.SessionRestarted:
             harness_session_id: input.harness_session_id
             replaces: input.replaces
             lineage: {related: {via: input.replaces, field: lineage}}
+            brief: input.brief
+            ordered_by: input.ordered_by
+            requested_by: input.requested_by
         summary: The session restarts one that was itself a restart, and keeps its lineage.
       - name: restarted
         updates: agentic.harness.HarnessSession
@@ -1343,12 +1396,18 @@ commands:
         sets:
           replaces: input.replaces
           lineage: input.replaces
+          brief: input.brief
+          ordered_by: input.ordered_by
+          requested_by: input.requested_by
         emits: [agentic.harness.SessionRestarted]
         payload:
           agentic.harness.SessionRestarted:
             harness_session_id: input.harness_session_id
             replaces: input.replaces
             lineage: input.replaces
+            brief: input.brief
+            ordered_by: input.ordered_by
+            requested_by: input.requested_by
         summary: The session restarts the first session of a lineage, which names the lineage.
 
 
@@ -1400,6 +1459,9 @@ views:
       - {name: requested_route, type: Optional<agentic.shared.RouteId>}
       - {name: replaces, type: Optional<agentic.shared.HarnessSessionId>}
       - {name: lineage, type: Optional<agentic.shared.HarnessSessionId>}
+      - {name: brief, type: Optional<agentic.shared.Content>}
+      - {name: ordered_by, type: Optional<agentic.shared.PrincipalId>}
+      - {name: requested_by, type: Optional<agentic.shared.PrincipalId>}
       - {name: state, type: agentic.harness.HarnessSession.State}
     naming:
       wire: harness-sessions

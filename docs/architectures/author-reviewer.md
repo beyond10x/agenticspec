@@ -28,7 +28,7 @@ A marked place carries `vary`: the value as built and the values a search may tr
 
 ## KPIs that moved
 
-34 of 94 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
+34 of 95 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
 
 | KPI | weight | as built | best variant | change |
 |---|---|---|---|---|
@@ -137,7 +137,7 @@ Ingresses: who reaches the architecture from outside, what each audience may use
 | ingress | audience | authenticated | exports | commands | views | feeds | metrics |
 |---|---|---|---|---|---|---|---|
 | **metrics** | `control.monitor` | no | `metrics_scrape` | 0 | 0 | 0 | 12 |
-| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 5 | 33 | 81 | 0 |
+| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 5 | 34 | 82 | 0 |
 
 - **metrics**: `cache_bust_count`, `cache_hit_share`, `context_size_p90_tokens`, `cost_usd`, `human_prompt_share`, `owner_wait_share`, `priced_message_share`, `secrets_in_prompts`, `secrets_in_tool_output`, `secrets_left_session`, `sub_agents_started`, `subagent_cost_share`
 - **operator**: `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`, `agentic.question.Answer`, `agentic.sandbox.RetireSandbox`
@@ -208,6 +208,7 @@ Every KPI of the architecture as built and of its best variant:
 | `coordination_messages` | quality | 0 | 0 |
 | `cost_per_task_usd` | quality | 11.151 | 14.552 |
 | `cost_usd` | quality | 1879.3 | 2484.5 |
+| `decision_kind_unknown` | correctness | 0 | 0 |
 | `duplicate_runs` | quality | 0 | 0 |
 | `egress_targets` | quality | 1 | 1 |
 | `egress_without_part` | correctness | 0 | 0 |

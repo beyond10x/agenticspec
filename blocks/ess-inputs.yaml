@@ -56,6 +56,8 @@ scenarios:
   - scenarios/channel/close-channel-refusals.yaml
   - scenarios/delegation/onward-refusal-order.yaml
   - scenarios/delegation/grant-to-itself.yaml
+  - scenarios/delegation/control-session-under-delegation.yaml
+  - scenarios/delegation/delegated-actions-listed.yaml
   - scenarios/experiment/best-variant-order.yaml
   - scenarios/deployment/install-drain-roll-back.yaml
   - scenarios/deployment/install-refusals.yaml
@@ -72,6 +74,11 @@ scenarios:
   - scenarios/question/withdraw-after-deadline.yaml
   - scenarios/question/question-without-default-never-defaults.yaml
   - scenarios/question/half-given-default-refused.yaml
+  - scenarios/question/reserved-never-defaults.yaml
+  - scenarios/question/reserved-kind-refuses-a-default.yaml
+  - scenarios/question/kind-registered-by-policy-only.yaml
+  - scenarios/question/late-answer-until-default.yaml
+  - scenarios/question/question-paths-without-a-kind.yaml
   - scenarios/agent/use-leaves-revision-unchanged.yaml
   - scenarios/harness/restart-lineage.yaml
   - scenarios/resource/claim-withdrawn-from-queue.yaml
@@ -102,6 +109,8 @@ scenarios:
   - scenarios/authority/deny-by-delegate-without-delegation.yaml
   - scenarios/authority/record-spend-refusals.yaml
   - scenarios/authority/record-spend-stores-total.yaml
+  - scenarios/authority/open-ended-grant.yaml
+  - scenarios/authority/grant-act-and-excludes.yaml
   - scenarios/agent/max-cost-refuses-further-spend.yaml
   - scenarios/work/run-capped-by-budget.yaml
   - scenarios/harness/tool-call-for-retired-revision.yaml
@@ -113,6 +122,9 @@ scenarios:
   - scenarios/work/one-open-run.yaml
   - scenarios/work/artifact-deliverable.yaml
   - scenarios/authority/approve-under-delegation.yaml
+  - scenarios/authority/requester-cannot-approve.yaml
+  - scenarios/authority/named-approver.yaml
+  - scenarios/authority/author-cannot-approve.yaml
   - scenarios/question/answer-under-delegation.yaml
   - scenarios/channel/operator-channel-owner.yaml
   - scenarios/channel/event-published-not-sent.yaml

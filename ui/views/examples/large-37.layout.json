@@ -141,6 +141,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "question_decision_kinds",
+                  "part": "approvals",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "question_questions",
                   "part": "approvals",
                   "row_actions": [],
@@ -1010,6 +1020,16 @@
             {
               "collapsed": true,
               "sections": [
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "question_decision_kinds",
+                  "part": "builders",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
                 {
                   "args": {
                     "addressee": "00000000-0000-4000-8000-761908b00000",
@@ -2072,6 +2092,16 @@
               "sections": [
                 {
                   "args": {
+                    "channel": "level"
+                  },
+                  "name": "question_decision_kinds",
+                  "part": "maintainer",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
+                {
+                  "args": {
                     "addressee": "00000000-0000-4000-8000-761908b00000",
                     "channel": "level"
                   },
@@ -2358,6 +2388,16 @@
             {
               "collapsed": true,
               "sections": [
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "question_decision_kinds",
+                  "part": "night",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
                 {
                   "args": {
                     "addressee": "00000000-0000-4000-8000-761908b00000",
@@ -2667,6 +2707,16 @@
               "sections": [
                 {
                   "args": {
+                    "channel": "level"
+                  },
+                  "name": "question_decision_kinds",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
+                {
+                  "args": {
                     "addressee": "00000000-0000-4000-8000-761908b00000",
                     "channel": "level"
                   },
@@ -2753,6 +2803,16 @@
             {
               "collapsed": true,
               "sections": [
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "question_decision_kinds",
+                  "part": "owner",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
                 {
                   "args": {
                     "addressee": "00000000-0000-4000-8000-761908b00000",
@@ -3233,6 +3293,16 @@
               "sections": [
                 {
                   "args": {
+                    "channel": "level"
+                  },
+                  "name": "question_decision_kinds",
+                  "part": "release",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
+                {
+                  "args": {
                     "addressee": "00000000-0000-4000-8000-761908b00000",
                     "channel": "level"
                   },
@@ -3518,6 +3588,16 @@
             {
               "collapsed": true,
               "sections": [
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "question_decision_kinds",
+                  "part": "reviewers",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
                 {
                   "args": {
                     "addressee": "00000000-0000-4000-8000-761908b00000",
@@ -4545,6 +4625,16 @@
             {
               "collapsed": true,
               "sections": [
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "question_decision_kinds",
+                  "part": "triage",
+                  "row_actions": [],
+                  "title": "Decision kinds",
+                  "widget": "agentic.question.DecisionKinds"
+                },
                 {
                   "args": {
                     "addressee": "00000000-0000-4000-8000-761908b00000",

@@ -250,6 +250,7 @@ channels:
       events:
         - agentic.question.AnswerNotRead
         - agentic.question.AnswerRevised
+        - agentic.question.DecisionKindRegistered
         - agentic.question.DefaultTaken
         - agentic.question.QuestionAnswered
         - agentic.question.QuestionAsked
@@ -1170,6 +1171,9 @@ widgets:
           - requested_route
           - replaces
           - lineage
+          - {field: brief, as: json}
+          - ordered_by
+          - requested_by
           - {field: state, as: badge}
   agentic.harness.Harnesses:
     summary: "Rows of the view agentic.harness.Harnesses over Harness, keyed by harness_id."
@@ -1511,6 +1515,7 @@ widgets:
           - {field: requester_kind, as: badge}
           - requester_id
           - {field: action_class, as: badge}
+          - {field: act, as: badge}
           - scope
           - {field: verdict, as: badge}
           - {field: decider, as: badge}
@@ -1519,9 +1524,13 @@ widgets:
           - {field: decided_at, as: timestamp}
           - {field: approved_by, as: badge}
           - approval_delegation
+          - approved_by_principal
           - {field: resolved_at, as: timestamp}
           - grant_id
           - record_id
+          - author_id
+          - {field: approver_rule, as: badge}
+          - named_approver
           - {field: state, as: badge}
   agentic.authority.Grants:
     summary: "Rows of the view agentic.authority.Grants over Grant, keyed by grant_id."
@@ -1548,13 +1557,17 @@ widgets:
           - {field: grantee_kind, as: badge}
           - grantee_id
           - {field: action_class, as: badge}
+          - {field: act, as: badge}
           - scope
           - {field: expires_at, as: timestamp}
           - granted_by
           - {field: granted_at, as: timestamp}
           - {field: effect, as: badge}
-          - condition
+          - {field: condition, as: json}
           - {field: excludes, as: list}
+          - {field: approver_rule, as: badge}
+          - named_approver
+          - {field: attribution, as: badge}
           - supersedes
           - {field: state, as: badge}
   agentic.authority.OpenApprovals:
@@ -1938,6 +1951,33 @@ widgets:
           - {field: artifact_kind, as: badge}
           - decided_option
           - {field: state, as: badge}
+  agentic.question.DecisionKinds:
+    summary: "Rows of the view agentic.question.DecisionKinds over DecisionKind, keyed by decision_kind_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.question.DecisionKinds, key: decision_kind_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.question.DecisionKindRegistered
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - decision_kind_id
+          - name
+          - no_default
+          - answer_until_default
+          - recommended_separate
+          - {field: proof, as: badge}
+          - {field: state, as: badge}
   agentic.question.OpenQuestions:
     summary: "Rows of the view agentic.question.OpenQuestions over Question, keyed by question_id."
     params:
@@ -2008,6 +2048,7 @@ widgets:
           - topic
           - run_id
           - read_failure
+          - decision_kind
           - {field: state, as: badge}
   agentic.trigger.DryRuns:
     summary: "Rows of the view agentic.trigger.DryRuns over DryRun, keyed by dry_run_id."
@@ -3470,6 +3511,10 @@ pages:
     title: Question
     nav: {label: Question}
     sections:
+      - name: decision_kinds
+        title: Decision kinds
+        component: agentic.question.DecisionKinds
+        args: {channel: question}
       - name: open_questions
         title: Open questions of an addressee
         component: agentic.question.OpenQuestions

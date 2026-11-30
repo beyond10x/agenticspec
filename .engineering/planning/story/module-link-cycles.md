@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:module-link-cycles
 kind: story
-status: active
+status: implemented
 title: sim check refuses a cycle of links through the borders of nested modules
 relations:
 - decomposes: epic:simulator-and-search
@@ -16,10 +16,11 @@ scope:
   path: crates/agenticspec-sim/src/nest.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 7
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:22:42Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T23:22:42Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-30T06:21:51Z", actor: "human:operator", revision: 8, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

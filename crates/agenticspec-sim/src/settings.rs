@@ -49,12 +49,12 @@ pub enum Kind {
     /// A window of the run, `{from, until}` (durations from its start, either left out), or a
     /// non-empty list of them.
     Windows,
-    /// A trigger's condition (`agentic.trigger.Condition`): `all` and `any`, each a list of
-    /// comparisons `{field, op, value}` ([`condition`]).
+    /// A condition, a trigger's or a grant's (`agentic.shared.Condition`): `all` and `any`, each
+    /// a list of comparisons `{field, op, value}` ([`condition`]).
     Condition,
 }
 
-/// How one comparison of a condition tests a field (`agentic.trigger.ComparisonOp`).
+/// How one comparison of a condition tests a field (`agentic.shared.ComparisonOp`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Op {
     Equal,
@@ -100,7 +100,7 @@ impl Op {
     }
 }
 
-/// One comparison of a field of the event with a literal (`agentic.trigger.Comparison`).
+/// One comparison of a field with a literal (`agentic.shared.Comparison`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Comparison {
     pub field: String,
@@ -109,8 +109,8 @@ pub struct Comparison {
     pub value: Option<String>,
 }
 
-/// A trigger's condition (`agentic.trigger.Condition`): it holds when every comparison of `all`
-/// holds and, when `any` names comparisons, one of them holds.
+/// A condition, a trigger's or a grant's (`agentic.shared.Condition`): it holds when every
+/// comparison of `all` holds and, when `any` names comparisons, one of them holds.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Condition {
     pub all: Vec<Comparison>,
@@ -125,7 +125,7 @@ impl Condition {
 
 /// The condition `v` writes, or why it is none: a map of `all` and `any`, each a list of
 /// comparisons `{field, op, value}` with a non-empty field, an operator of
-/// `agentic.trigger.ComparisonOp` and a value (a text, number or boolean) exactly when the
+/// `agentic.shared.ComparisonOp` and a value (a text, number or boolean) exactly when the
 /// operator takes one.
 pub fn condition(v: &Value) -> Result<Condition, String> {
     let o = v

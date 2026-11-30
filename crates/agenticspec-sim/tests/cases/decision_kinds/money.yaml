@@ -1,0 +1,18 @@
+format: agenticspec-architecture/1
+architecture: decision-kinds
+summary: An agent asks its owner a money decision, which by policy never takes a default.
+parts:
+  owner:    { block: principal, kind: human }
+  agent:    { block: agent, harness: coding, acts_for: owner }
+  model:    { block: model, route: frontier }
+  decision: { block: question, decision_kind: money }
+links:
+  - { from: owner, to: agent,    carries: prompt }
+  - { from: agent, to: model,    carries: model_call }
+  - { from: agent, to: decision, carries: record }
+  - { from: owner, to: decision, carries: read }
+  - { from: agent, to: owner,    carries: question }
+border: [agent]
+decision_kinds:
+  money:   { no_default: true }
+  routine: { no_default: false, answer_until_default: true }
