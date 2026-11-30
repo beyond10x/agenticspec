@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:durable-state-readers
 kind: story
-status: proposed
+status: active
 title: A runtime's durable state names its outside readers
 relations:
 - decomposes: epic:architecture-deployment
@@ -32,9 +32,10 @@ scope:
   path: docs/deployment.md
 - confidence: inferred
   path: website/static/catalog
-revision: 9
+revision: 10
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:44Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T10:52:46Z", actor: "human:operator", revision: 10}
 ---
 ## Problem
 
