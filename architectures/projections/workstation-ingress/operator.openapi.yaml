@@ -2720,7 +2720,7 @@ info:
     authenticated: true
     ingress: operator
   x-ess-provenance:
-    contract_digest: slice-sha256/2:d9e75acc44d41b97e5fd5fc5468da420c95d852cdf190826ed97988457af8e48
+    contract_digest: slice-sha256/2:49d670f0c7a178f234c420e9cd08b30cee907260f5c40102e6f58c8d7f28cd28
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -3531,7 +3531,7 @@ tags:
   name: principal
 - description: A message that needs an answer. A question offers lettered options, names the option it takes by default and a deadline; past the deadline the default is taken. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject.
   name: question
-- description: 'What agents share and wait for: a pool of a fixed capacity (build slots, a rate limit, a cache, seats, a work queue) and the claims on it. A claim waits in the queue until the pool grants it, holds for at most its time limit, and ends released, expired or killed; its holder may withdraw it while it is queued. A claim over capacity waits; it is never refused for that. The queue publishes when each claim joined it (queued_at), the order the pool grants in: a grant while an earlier claim of the pool still waits is refused.'
+- description: 'What agents share and wait for: a pool of a fixed capacity (build slots, a rate limit, a cache, seats, a work queue) and the claims on it. A claim waits in the queue until the pool grants it, holds for at most its time limit, and ends released, expired or killed; its holder may withdraw it while it is queued. A claim over capacity waits; it is never refused for that. The queue publishes when each claim joined it (queued_at). A pool grants in its order: Fifo (the default) in queue order, so a grant while an earlier claim of the pool still waits is refused, and a claim on it names no priority; Priority by the claim''s priority, highest first, equal priorities in queue order and a claim without a priority behind every claim with one, so a grant while a claim that comes before it still waits is refused.'
   name: resource
 - description: 'What a workload can reach: an isolation level, the paths it may write, the hosts and ports it may connect to, and the secrets it may read, by name only. Default deny: a reach no rule names is refused. A secret''s value is never part of the contract.'
   name: sandbox

@@ -1,7 +1,8 @@
 //! The settings table says what the blocks do: a workspace's `kind` is the block's
-//! `WorkspaceKind`, a pool has the capacity and the claim time limit its block requires and no
-//! order of its own (a claim waits in the order it joined the queue), a question has the default
-//! and the deadline its block requires. `agentic.kpi.Block` names every block a KPI can belong to.
+//! `WorkspaceKind`, a pool has the capacity its block requires and the claim time limit unless it
+//! is a work queue, and grants in the block's `PoolOrder` (queue order or priority), a question has
+//! the default and the deadline its block requires. `agentic.kpi.Block` names every block a KPI
+//! can belong to.
 
 use super::common::{ARCH, repo_root, yaml};
 use agenticspec_sim::check::check;
@@ -65,14 +66,52 @@ fn a_pool_without_its_capacity_or_claim_time_limit_is_refused() {
 }
 
 #[test]
-fn a_pool_has_no_grant_order_of_its_own() {
+fn a_queue_pool_needs_no_claim_time_limit() {
+    for kind in ["queue", "Queue"] {
+        let a = with_part(
+            "builds",
+            json!({"block": "pool", "kind": kind, "capacity": 4}),
+        );
+        assert_eq!(check(&a), vec![], "kind {kind} without job_limit");
+    }
+    let a = with_part(
+        "builds",
+        json!({"block": "pool", "kind": {"value": "queue", "vary": ["queue"]}, "capacity": 4}),
+    );
+    assert_eq!(check(&a), vec![], "a marked kind is judged by its value");
+    for part in [
+        json!({"block": "pool", "kind": "build_slots", "capacity": 4}),
+        json!({"block": "pool", "capacity": 4}),
+    ] {
+        assert_eq!(
+            invalid(&with_part("builds", part.clone())),
+            vec![("builds".to_string(), "job_limit".to_string())],
+            "{part}"
+        );
+    }
+}
+
+#[test]
+fn a_pool_grants_in_the_order_it_names() {
+    assert_eq!(
+        agenticspec_sim::settings::enum_variants("agentic.resource.PoolOrder"),
+        Some(vec!["fifo".to_string(), "priority".to_string()])
+    );
+    let s = agenticspec_sim::settings::table()
+        .setting("pool", "order")
+        .expect("a pool part declares its order");
+    assert_eq!(s.default, Some(json!("fifo")));
+    for order in ["fifo", "priority", "Priority"] {
+        let mut a = yaml(ARCH);
+        a["parts"]["builds"]["order"] = json!(order);
+        assert_eq!(check(&a), vec![], "order {order}");
+    }
     let mut a = yaml(ARCH);
     a["parts"]["builds"]["order"] = json!("lifo");
-    let refused: Vec<(&str, String)> = check(&a)
-        .iter()
-        .map(|r| (r.rule(), r.part().to_string()))
-        .collect();
-    assert_eq!(refused, vec![("setting_unknown", "builds".to_string())]);
+    assert_eq!(
+        invalid(&a),
+        vec![("builds".to_string(), "order".to_string())]
+    );
 }
 
 #[test]

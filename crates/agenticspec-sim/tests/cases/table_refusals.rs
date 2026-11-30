@@ -127,6 +127,61 @@ fn a_required_setting_is_a_boolean_and_has_no_default() {
     }
 }
 
+fn table_with_two(first: &str, second: &str) -> String {
+    format!(
+        "format: agenticspec-settings/1\nevery_part: []\nblocks:\n  - kind: k\n    domain: agentic.k\n    settings:\n      - {first}\n      - {second}\n"
+    )
+}
+
+/// `unless` lifts a requirement for parts whose enum setting has one of the named values: it
+/// stands beside `required: true`, names an enum setting of the same block, and takes its values.
+#[test]
+fn a_requirement_is_lifted_only_by_values_of_an_enum_setting_of_its_block() {
+    let kind = "{name: kind, type: enum, values: [a, b]}";
+    let table = settings::parse(&table_with_two(
+        kind,
+        "{name: x, type: integer, required: true, unless: {kind: [b]}}",
+    ))
+    .expect("a requirement lifted for kind b parses");
+    let x = table.setting("k", "x").unwrap();
+    assert_eq!(x.unless, Some(("kind".to_string(), vec!["b".to_string()])));
+    for (second, key) in [
+        ("{name: x, type: integer, unless: {kind: [b]}}", "required"),
+        (
+            "{name: x, type: integer, required: true, unless: {size: [b]}}",
+            "size",
+        ),
+        (
+            "{name: x, type: integer, required: true, unless: {kind: [c]}}",
+            "c",
+        ),
+        (
+            "{name: x, type: integer, required: true, unless: {kind: []}}",
+            "unless",
+        ),
+        (
+            "{name: x, type: integer, required: true, unless: {kind: [b], y: [a]}}",
+            "unless",
+        ),
+        (
+            "{name: x, type: integer, required: true, unless: kind}",
+            "unless",
+        ),
+    ] {
+        match settings::parse(&table_with_two(kind, second)) {
+            Err(e) => assert!(e.contains(key), "{second}: {e}"),
+            Ok(_) => panic!("{second} is accepted"),
+        }
+    }
+    match settings::parse(&table_with_two(
+        "{name: kind, type: integer}",
+        "{name: x, type: integer, required: true, unless: {kind: [a]}}",
+    )) {
+        Err(e) => assert!(e.contains("enum"), "{e}"),
+        Ok(_) => panic!("`unless` on a setting that is no enum is accepted"),
+    }
+}
+
 /// The committed table holds every rule above.
 #[test]
 fn the_committed_table_parses() {

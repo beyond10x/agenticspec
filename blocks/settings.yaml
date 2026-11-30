@@ -11,7 +11,9 @@ summary: >-
   of another part; `list: true` takes a list of names) and shares (a map from the name of a part
   to a number of at least 0). `default` is the value a part takes without the setting; `required:
   true` marks a setting its block cannot do without, which a part must name (the check refuses a
-  part without it, `setting_invalid`) and which has no default; `narrows`
+  part without it, `setting_invalid`) and which has no default; `unless: {<setting>: [words]}`
+  beside it names an enum setting of the same block and the words for which a part need not name
+  it; `narrows`
   names the contract ports it narrows, `all` every port the part uses. `notes` (type notes) is a
   map with free keys and values: what a document records about a part that no setting types
   (a file, a path, an audience, the use of a model). The check takes any map, and the simulator,
@@ -113,8 +115,9 @@ blocks:
     domain: agentic.resource
     settings:
       - {name: kind, type: enum, enum: agentic.resource.PoolKind, narrows: [resource.claim], summary: "What the pool hands out."}
-      - {name: capacity, type: integer, unit: slots, min: 1, required: true, narrows: [resource.claim], summary: "How many claims the pool holds at once; a claim over it waits in the queue, in the order it joined."}
-      - {name: job_limit, type: duration, min: 1s, required: true, narrows: [resource.claim], summary: "How long one claim may hold a slot, the time limit of every claim on the pool; a claim held longer ends expired."}
+      - {name: capacity, type: integer, unit: slots, min: 1, required: true, narrows: [resource.claim], summary: "How many claims the pool holds at once; a claim over it waits in the queue until the pool grants it, in the pool's order."}
+      - {name: job_limit, type: duration, min: 1s, required: true, unless: {kind: [queue]}, narrows: [resource.claim], summary: "How long one claim may hold a slot, the time limit of every claim on the pool; a claim held longer ends expired. A work queue (kind queue) may leave it out: the pool then sets no hold limit of its own."}
+      - {name: order, type: enum, enum: agentic.resource.PoolOrder, default: fifo, narrows: [resource.claim], summary: "The order the pool grants waiting claims in: the order they joined the queue (fifo; a claim names no priority), or the claim's priority, highest first, then the order they joined (priority)."}
 
   - kind: trigger
     domain: agentic.trigger

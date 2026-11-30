@@ -72,6 +72,9 @@ scenarios:
   - scenarios/harness/restart-lineage.yaml
   - scenarios/resource/claim-withdrawn-from-queue.yaml
   - scenarios/resource/grant-in-queue-order.yaml
+  - scenarios/resource/priority-first.yaml
+  - scenarios/resource/priority-ties-in-queue-order.yaml
+  - scenarios/resource/fifo-takes-no-priority.yaml
   - scenarios/trigger/schedule-queue-and-skip.yaml
   - scenarios/trigger/fire-after-schedule-disabled.yaml
   - scenarios/trigger/subject-one-run.yaml

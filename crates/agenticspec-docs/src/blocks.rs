@@ -567,7 +567,18 @@ fn setting_rows<'a>(s: &mut String, settings: impl Iterator<Item = &'a Setting>)
             _ => format!("{}{}", x.ty.name(), x.ty.range()),
         };
         let default = if x.required {
-            "required".to_string()
+            match &x.unless {
+                None => "required".to_string(),
+                Some((key, words)) => format!(
+                    "required unless {} is {}",
+                    code(key),
+                    words
+                        .iter()
+                        .map(|w| code(w))
+                        .collect::<Vec<_>>()
+                        .join(" or ")
+                ),
+            }
         } else {
             x.default.as_ref().map_or_else(String::new, |d| match d {
                 Value::String(t) => code(t),

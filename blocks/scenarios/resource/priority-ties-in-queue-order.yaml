@@ -1,0 +1,155 @@
+# On a pool of order Priority, claims of the same priority are granted in the order they joined
+# the queue, and a claim without a priority waits behind every claim with one. Four claims wait:
+# none (first to join), 1, 5, and 5 again (last). The pool grants 5, 5, 1, then the claim without
+# a priority; each grant out of that order is refused as NotFirstByPriority. Synthesis reaches no
+# grant of a claim (ESS-SYNTH-003), so this scenario walks the path by hand.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: priority-ties-in-queue-order
+summary: On a pool of order Priority, equal priorities are granted in queue order and a claim without a priority comes last.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+  - instance: none
+    entity: agentic.resource.Claim
+  - instance: one
+    entity: agentic.resource.Claim
+  - instance: five
+    entity: agentic.resource.Claim
+  - instance: five-later
+    entity: agentic.resource.Claim
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: builds, kind: BuildSlots, capacity: 4, order: Priority}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600}
+    outcome: queued
+    capture: {instance: none, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a2}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600, priority: 1}
+    outcome: queued
+    capture: {instance: one, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a3}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600, priority: 5}
+    outcome: queued
+    capture: {instance: five, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a4}
+    input: {pool_id: {$instance: pool}, time_limit_seconds: 600, priority: 5}
+    outcome: queued
+    capture: {instance: five-later, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: five-later}
+      held_until: 2026-11-27T09:10:05Z
+    outcome: out-of-priority
+    error:
+      name: agentic.resource.NotFirstByPriority
+    no_events: [agentic.resource.ClaimGranted]
+
+  - at: 2026-11-27T09:00:06Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: none}
+      held_until: 2026-11-27T09:10:06Z
+    outcome: out-of-priority
+    error:
+      name: agentic.resource.NotFirstByPriority
+    no_events: [agentic.resource.ClaimGranted]
+
+  - at: 2026-11-27T09:00:07Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: five}
+      held_until: 2026-11-27T09:10:07Z
+    outcome: granted
+
+  - at: 2026-11-27T09:00:08Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: one}
+      held_until: 2026-11-27T09:10:08Z
+    outcome: out-of-priority
+    error:
+      name: agentic.resource.NotFirstByPriority
+    no_events: [agentic.resource.ClaimGranted]
+
+  - at: 2026-11-27T09:00:09Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: five-later}
+      held_until: 2026-11-27T09:10:09Z
+    outcome: granted
+
+  - at: 2026-11-27T09:00:10Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: none}
+      held_until: 2026-11-27T09:10:10Z
+    outcome: out-of-priority
+    error:
+      name: agentic.resource.NotFirstByPriority
+    no_events: [agentic.resource.ClaimGranted]
+
+  - at: 2026-11-27T09:00:11Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: one}
+      held_until: 2026-11-27T09:10:11Z
+    outcome: granted
+
+  - at: 2026-11-27T09:00:12Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: none}
+      held_until: 2026-11-27T09:10:12Z
+    outcome: granted
+
+assert:
+  - view: agentic.resource.Pools
+    contains:
+      pool_id: {$instance: pool}
+      held: 4
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: none}
+      state: Held

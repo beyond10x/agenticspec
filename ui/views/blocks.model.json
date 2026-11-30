@@ -2366,6 +2366,9 @@
         },
         {
           "name": "capacity"
+        },
+        {
+          "name": "order"
         }
       ],
       "naming": {
@@ -2437,6 +2440,9 @@
         },
         {
           "name": "time_limit_seconds"
+        },
+        {
+          "name": "priority"
         }
       ],
       "naming": {
@@ -4755,6 +4761,14 @@
           "Cache",
           "Seats",
           "Queue"
+        ]
+      }
+    },
+    "agentic.resource.PoolOrder": {
+      "body": {
+        "variants": [
+          "Fifo",
+          "Priority"
         ]
       }
     },
