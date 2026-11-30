@@ -95,6 +95,8 @@ scenarios:
   - scenarios/trigger/reaction-target-missing.yaml
   - scenarios/trigger/dry-run-two-subjects.yaml
   - scenarios/trigger/dry-run-no-subject.yaml
+  - scenarios/trigger/grammar-refused.yaml
+  - scenarios/trigger/subject-firing-open.yaml
   - scenarios/work/run-records-steps.yaml
   - scenarios/workspace/exclusive-and-shared-leases.yaml
   - scenarios/workspace/propose-by-another-party.yaml
@@ -115,6 +117,9 @@ scenarios:
   - scenarios/work/run-capped-by-budget.yaml
   - scenarios/harness/tool-call-for-retired-revision.yaml
   - scenarios/harness/tool-call-must-be-listed.yaml
+  - scenarios/harness/model-policy-ceiling.yaml
+  - scenarios/harness/session-name-in-use.yaml
+  - scenarios/harness/classifier-mode-decides.yaml
   - scenarios/agent/publish-invalid-number-without-model.yaml
   - scenarios/work/complete-offered-assignment.yaml
   - scenarios/work/offer-to-retired-revision.yaml

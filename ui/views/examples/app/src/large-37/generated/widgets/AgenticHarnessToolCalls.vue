@@ -16,6 +16,7 @@ const fields_rows: FieldDef[] = [
   { field: 'input', label: 'Input', as: 'json' },
   { field: 'verdict', label: 'Verdict', as: 'badge' },
   { field: 'decider', label: 'Decider', as: 'badge' },
+  { field: 'mode_decider', label: 'Mode decider', as: 'badge' },
   { field: 'attribution', label: 'Attribution', as: 'badge' },
   { field: 'output', label: 'Output', as: 'json' },
   { field: 'read_failure', label: 'Read failure', as: 'text' },

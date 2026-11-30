@@ -425,6 +425,25 @@ fn no_predicate_is_printed_as_raw_json() {
 }
 
 #[test]
+fn a_test_of_a_text_is_printed_in_words_with_its_literal_quoted() {
+    let g = generated_with_fixture();
+    let page = g
+        .files
+        .iter()
+        .find(|(p, _)| p.ends_with("blocks/7-collaboration/trigger.md"))
+        .map(|(_, t)| t)
+        .expect("the trigger page");
+    for words in [
+        r#"c.field starts with ".""#,
+        r#"c.field ends with ".""#,
+        r#"c.field contains "..""#,
+        r#"f.input contains " ""#,
+    ] {
+        assert!(page.contains(words), "the trigger page lacks `{words}`");
+    }
+}
+
+#[test]
 fn no_generated_file_carries_a_machine_path() {
     let g = generated_with_fixture();
     let root = std::fs::canonicalize(root()).unwrap();

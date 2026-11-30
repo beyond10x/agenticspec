@@ -26,6 +26,7 @@ views:
   agentic.agent.RevisionUsages: agentic.agent.RevisionUsages.json
   agentic.harness.HarnessSessions: agentic.harness.HarnessSessions.json
   agentic.harness.Harnesses: agentic.harness.Harnesses.json
+  agentic.harness.ModelPolicies: agentic.harness.ModelPolicies.json
   agentic.harness.PermissionModes: agentic.harness.PermissionModes.json
   agentic.harness.ToolCalls: agentic.harness.ToolCalls.json
   agentic.harness.Turns: agentic.harness.Turns.json

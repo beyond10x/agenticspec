@@ -46,9 +46,16 @@ types:
   # no second run starts. ESS 0.99.17 states what a command accepts, and a binding reacts to an
   # event; a refusal emits none, so no construct obliges the dispatcher's next command. Another
   # comes first: synthesis builds its inputs with the first variant.
+  # Refuse answers the subject at firing instead (M28): FireTrigger refuses a firing for a subject
+  # that has a firing not yet ended (Fired or Started), and records nothing (SubjectFiringOpen).
   - name: agentic.trigger.SubjectPolicy
     kind: enum
-    variants: [Another, Skip, Queue, Replace]
+    variants: [Another, Skip, Queue, Replace, Refuse]
+    naming:
+      summary: >-
+        What a firing for a subject that already has a firing does. Another runs beside it; Skip,
+        Queue and Replace record it and start no second run of the subject at a time; Refuse
+        refuses the firing while the subject's earlier firing has not ended.
 
   - name: agentic.trigger.StartMode
     kind: enum
@@ -70,11 +77,26 @@ types:
 
   # The condition of a trigger is an agentic.shared.Condition over the event's fields only, no
   # other state: each comparison names a field of the event.
+  #
+  # The grammar of a trigger's condition and intake (M28), checked by CreateTrigger:
+  #   name      = 1*( any character but "." and " " )
+  #   path      = name *( "." name )            ; a field of the event, a struct member as field.member
+  #   intake    = *entry, each entry {input: name, field: path}, no input named twice
+  #   condition = {all: [comparison...], any: [comparison...]}, at least one comparison in the two
+  #   comparison = {field: path, op: ComparisonOp, value?}, a value exactly when op is neither
+  #                Defined nor NotDefined
+  # That a path names a field the event declares is not checked here: the event is text
+  # (event_name), and the scheduler evaluates the condition on the event.
 
   # One input of a Command reaction's command, taken from one field of the event: `input` names the
   # command's input, `field` the event's field (a member of a struct field as `field.member`).
   - name: agentic.trigger.IntakeField
     kind: struct
+    naming:
+      summary: >-
+        One input of a Command trigger's command taken from one field of the event. `input` is a
+        name: one or more characters, none of them `.` or a space. `field` is a path: names joined
+        by `.`, a member of a struct field as `field.member`. A trigger names each input once.
     fields:
       - {name: input, type: String}
       - {name: field, type: String}
@@ -166,7 +188,10 @@ entities:
         type: Optional<agentic.shared.Condition>
         summary: >-
           A predicate over the fields of the event an OnEvent trigger waits for; the trigger fires
-          for an event only when it holds. The scheduler evaluates it on the event alone.
+          for an event only when it holds. The scheduler evaluates it on the event alone. It names
+          at least one comparison; each comparison's field is a path (names joined by `.`, each
+          name one or more characters, none of them `.` or a space), and it has a value exactly
+          when its operator is neither Defined nor NotDefined.
       - name: process_id
         type: Optional<agentic.shared.ProcessId>
         summary: The process the task it starts follows.
@@ -174,15 +199,16 @@ entities:
         type: Optional<List<agentic.trigger.IntakeField>>
         summary: >-
           The input of a Command trigger's command, each named input taken from one field of the
-          event.
+          event. Each input is a name and each field a path, as in the condition, and no input is
+          named twice.
       - name: start_mode
         type: Optional<agentic.trigger.StartMode>
         summary: Absent means Auto.
       - name: subject_policy
         type: Optional<agentic.trigger.SubjectPolicy>
         summary: >-
-          What a firing for a subject that already has a started firing does. Absent means
-          Another; any other policy needs a subject key on every firing.
+          What a firing for a subject that already has a firing does. Absent means Another; any
+          other policy needs a subject key on every firing.
     invariants:
       - max_parallel >= 1
       - running >= 0
@@ -238,6 +264,11 @@ entities:
       - name: command
         type: Optional<String>
         summary: Its trigger's command.
+      - name: subject_policy
+        type: Optional<agentic.trigger.SubjectPolicy>
+        summary: >-
+          Its trigger's subject policy. FireTrigger reads it from the open firings of a subject key
+          to refuse a second one under Refuse.
     relations:
       - {name: post, kind: references, target: agentic.channel.Post, cardinality: one, via: post_id}
       - {name: run, kind: references, target: agentic.work.Run, cardinality: one, via: run_id}
@@ -392,6 +423,12 @@ errors:
     summary: The trigger answers a firing by its subject (a subject policy other than Another), and the firing names no subject key; nothing was recorded.
   - name: agentic.trigger.SubjectRunning
     summary: Another firing of the trigger for the same subject has started and not ended, and the trigger answers a subject with one run at a time (a subject policy other than Another); nothing started.
+  - name: agentic.trigger.SubjectFiringOpen
+    summary: The trigger refuses a subject's firing while an earlier firing of that subject has not ended (subject policy Refuse); nothing was recorded.
+  - name: agentic.trigger.InvalidCondition
+    summary: The condition names no comparison, a comparison's field is not a path of names joined by `.`, or a comparison has a value where its operator takes none or lacks one where it takes one; nothing was created.
+  - name: agentic.trigger.InvalidIntake
+    summary: An intake input is not a name, an intake field is not a path of names joined by `.`, or one input is named twice; nothing was created.
 
 commands:
   - name: agentic.trigger.CreateSchedule
@@ -579,6 +616,63 @@ commands:
             - all: [reaction == Wake, not defined(agent_revision_id)]
             - all: [reaction == Command, not defined(command)]
         error: agentic.trigger.ReactionTargetMissing
+      # The grammar of the condition and the intake (see IntakeField): a path is names joined by
+      # `.`, so it is not empty, neither starts nor ends with `.`, holds no empty name (`..`) and
+      # no space; a comparison has a value exactly when its operator takes one. Checked here, by
+      # ESS, not by `agenticspec sim check`. With these guards synthesis (ESS 0.99.22) reaches
+      # neither `created` nor FireTrigger's `cause-missing`; authored scenarios walk both
+      # (grammar-refused, schedule-queue-and-skip).
+      - name: condition-invalid
+        when:
+          all:
+            - defined(condition)
+            - any:
+                - all: [condition.all.count == 0, condition.any.count == 0]
+                - exists:
+                    in: condition.all
+                    as: c
+                    that:
+                      any:
+                        - c.field.count == 0
+                        - c.field: {starts_with: "."}
+                        - c.field: {ends_with: "."}
+                        - c.field: {contains: ".."}
+                        - c.field: {contains: " "}
+                        - all: [any: [c.op == Defined, c.op == NotDefined], defined(c.value)]
+                        - all: [c.op != Defined, c.op != NotDefined, not defined(c.value)]
+                - exists:
+                    in: condition.any
+                    as: c
+                    that:
+                      any:
+                        - c.field.count == 0
+                        - c.field: {starts_with: "."}
+                        - c.field: {ends_with: "."}
+                        - c.field: {contains: ".."}
+                        - c.field: {contains: " "}
+                        - all: [any: [c.op == Defined, c.op == NotDefined], defined(c.value)]
+                        - all: [c.op != Defined, c.op != NotDefined, not defined(c.value)]
+        error: agentic.trigger.InvalidCondition
+      - name: intake-invalid
+        when:
+          all:
+            - defined(intake)
+            - any:
+                - exists:
+                    in: intake
+                    as: f
+                    that:
+                      any:
+                        - f.input.count == 0
+                        - f.input: {contains: "."}
+                        - f.input: {contains: " "}
+                        - f.field.count == 0
+                        - f.field: {starts_with: "."}
+                        - f.field: {ends_with: "."}
+                        - f.field: {contains: ".."}
+                        - f.field: {contains: " "}
+                - not: {distinct: {in: intake, as: f, by: f.input}}
+        error: agentic.trigger.InvalidIntake
       - name: unknown-subscription
         when_related: {via: input.subscription_id, exists: false}
         error: agentic.trigger.UnknownSubscription
@@ -681,11 +775,15 @@ commands:
   # beyond a Parallel trigger's limit, and so is a firing without a subject key for a trigger whose
   # subject policy is not Another (M35). While its started runs fill its limit, the concurrency
   # policy answers: Skip records the firing Skipped, Queue records it Fired to start when a run
-  # ends. The subject policy answers when the firing starts (RecordStart): FireTrigger reads no
-  # other firing, because a guard over the trigger's firings here left synthesis with a wrong
-  # witness for cause-missing. The firing names the trigger's command, so the dispatcher of a
-  # Command reaction reads what to issue from the firing. The scheduler fires an OnEvent trigger
-  # with a condition only for an event the condition holds for.
+  # ends. The subject policies Skip, Queue and Replace answer when the firing starts (RecordStart).
+  # Refuse answers here (M28): a firing for a subject key whose earlier firing of the trigger has
+  # not ended is refused. The guard reads the firings alone, each with the subject policy its
+  # trigger had when it fired: a guard that also read the trigger row from each firing left
+  # synthesis (ESS 0.99.22) without a witness for every outcome of FireTrigger, and an earlier
+  # guard over the firings left it a wrong witness for cause-missing. The firing names the
+  # trigger's command, so the dispatcher of a Command reaction reads what to issue from the
+  # firing. The scheduler fires an OnEvent trigger with a condition only for an event the
+  # condition holds for.
   - name: agentic.trigger.FireTrigger
     naming:
       display: Fire a trigger
@@ -723,6 +821,22 @@ commands:
           predicate:
             all: [defined(subject_policy), subject_policy != Another, not defined(input.subject_key)]
         error: agentic.trigger.SubjectKeyMissing
+      # Under the subject policy Refuse (M28): a firing of this trigger for the same subject key
+      # that has not ended (Fired or Started) refuses this one. A trigger's subject policy does not
+      # change after it is created, so the firing's copy is the trigger's.
+      - name: subject-firing-open
+        when_related:
+          entity: agentic.trigger.Firing
+          where:
+            all:
+              - trigger_id == input.trigger_id
+              - defined(subject_key)
+              - subject_key == input.subject_key
+              - any: [state == Fired, state == Started]
+              - defined(subject_policy)
+              - subject_policy == Refuse
+          exists: true
+        error: agentic.trigger.SubjectFiringOpen
       - name: limit-reached
         when_related:
           via: input.trigger_id
@@ -742,6 +856,7 @@ commands:
           tick: input.tick
           subject_key: input.subject_key
           command: {related: {via: input.trigger_id, field: command}}
+          subject_policy: {related: {via: input.trigger_id, field: subject_policy}}
         emits: [agentic.trigger.TriggerFired, agentic.trigger.FiringSkipped]
         payload:
           agentic.trigger.TriggerFired:
@@ -766,6 +881,7 @@ commands:
           tick: input.tick
           subject_key: input.subject_key
           command: {related: {via: input.trigger_id, field: command}}
+          subject_policy: {related: {via: input.trigger_id, field: subject_policy}}
         emits: [agentic.trigger.TriggerFired, agentic.trigger.FiringQueued]
         payload:
           agentic.trigger.TriggerFired:
@@ -787,6 +903,7 @@ commands:
           tick: input.tick
           subject_key: input.subject_key
           command: {related: {via: input.trigger_id, field: command}}
+          subject_policy: {related: {via: input.trigger_id, field: subject_policy}}
         emits: [agentic.trigger.TriggerFired]
         payload:
           agentic.trigger.TriggerFired:
@@ -1180,6 +1297,7 @@ views:
       - {name: failure, type: Optional<String>}
       - {name: subject_key, type: Optional<String>}
       - {name: command, type: Optional<String>}
+      - {name: subject_policy, type: Optional<agentic.trigger.SubjectPolicy>}
       - {name: state, type: agentic.trigger.Firing.State}
 
   # The firings of one trigger with the time each fired; a reader orders them by fired_at.

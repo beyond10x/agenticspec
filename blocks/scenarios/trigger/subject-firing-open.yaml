@@ -1,0 +1,114 @@
+# Under the subject policy Refuse, a trigger takes one firing per subject at a time (M28): a
+# second FireTrigger for subject key task-1 while a firing of task-1 has not ended (Fired or
+# Started) is refused and records nothing, while a firing for task-2 is recorded beside it. Once
+# the firing of task-1 ended, a new firing for task-1 is recorded. Other triggers keep their own
+# subject policy: same-subject-each-policy records both firings.
+type: ess-scenario/7
+domain: agentic.trigger
+scenario: subject-firing-open
+summary: A trigger with subject policy Refuse refuses a second firing for a subject whose firing has not ended, and records one after it ended.
+
+arrange:
+  - instance: trig
+    entity: agentic.trigger.Trigger
+
+timeline:
+  # the agent revision the trigger wakes
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000030a1, kind: Agent, name: reviewer, at: 2026-11-30T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000030a2, principal_id: 00000000-0000-4000-8000-0000000030a1, name: reviewer, at: 2026-11-30T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-30T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000030a3
+      agent_id: 00000000-0000-4000-8000-0000000030a2
+      number: 1
+      role: reviewer
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000030a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-30T09:00:02Z
+    outcome: published
+
+  - at: 2026-11-30T09:00:03Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.TaskSubmitted
+      reaction: Wake
+      agent_revision_id: 00000000-0000-4000-8000-0000000030a3
+      policy: Parallel
+      max_parallel: 3
+      subject_policy: Refuse
+    outcome: created
+    capture: {instance: trig, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-30T09:00:04Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: trig}}
+    outcome: enabled
+
+  # the first firing for task-1 waits (Fired): a second for task-1 is refused
+  - at: 2026-11-30T10:00:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000030c1, trigger_id: {$instance: trig}, subject_key: task-1}
+    outcome: fired
+  - at: 2026-11-30T10:00:01Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000030c2, trigger_id: {$instance: trig}, subject_key: task-1}
+    outcome: subject-firing-open
+    error:
+      name: agentic.trigger.SubjectFiringOpen
+    no_events: [agentic.trigger.TriggerFired]
+  # another subject fires beside it
+  - at: 2026-11-30T10:00:02Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000030c3, trigger_id: {$instance: trig}, subject_key: task-2}
+    outcome: fired
+
+  # the firing of task-1 starts: still not ended, a firing for task-1 is refused
+  - at: 2026-11-30T10:00:03Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: trig}, firing_id: 00000000-0000-4000-8000-0000000030c1, run_id: 00000000-0000-4000-8000-0000000030d1}
+    outcome: started
+  - at: 2026-11-30T10:00:04Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000030c4, trigger_id: {$instance: trig}, subject_key: task-1}
+    outcome: subject-firing-open
+    error:
+      name: agentic.trigger.SubjectFiringOpen
+    no_events: [agentic.trigger.TriggerFired]
+
+  # it ends: a new firing for task-1 is recorded
+  - at: 2026-11-30T10:00:05Z
+    command: agentic.trigger.RecordEnd
+    input: {trigger_id: {$instance: trig}, firing_id: 00000000-0000-4000-8000-0000000030c1}
+    outcome: ended
+  - at: 2026-11-30T10:00:06Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000030c5, trigger_id: {$instance: trig}, subject_key: task-1}
+    outcome: fired
+
+assert:
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-0000000030c1
+      subject_key: task-1
+      state: Ended
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-0000000030c3
+      subject_key: task-2
+      state: Fired
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-0000000030c5
+      subject_key: task-1
+      subject_policy: Refuse
+      state: Fired

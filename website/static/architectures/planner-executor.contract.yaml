@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: planner-executor
-ports_digest: 79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a
+ports_digest: ad1c64e3e8cbb6e7c3978d2a7241a622ae9cfe970fd163a9a4fbfeb33e6af54e
 ports:
   - port: resource.claim
     part: builds
@@ -9,7 +9,7 @@ ports:
     settings: {capacity: 16, job_limit: 10m, kind: build_slots}
   - port: harness.session
     part: executor
-    protocol: "(OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession"
+    protocol: "(OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession"
     instances: 8
     settings: {harness: coding, role: executor}
   - port: model.inference
@@ -54,7 +54,7 @@ ports:
     settings: {}
   - port: harness.session
     part: planner
-    protocol: "(OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession"
+    protocol: "(OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession"
     instances: 1
     settings: {harness: coding, role: planner}
   - port: model.inference
@@ -151,6 +151,7 @@ ingress:
       - {kind: view, name: agentic.gateway.Upstreams}
       - {kind: view, name: agentic.harness.HarnessSessions}
       - {kind: view, name: agentic.harness.Harnesses}
+      - {kind: view, name: agentic.harness.ModelPolicies}
       - {kind: view, name: agentic.harness.PermissionModes}
       - {kind: view, name: agentic.harness.ToolCalls}
       - {kind: view, name: agentic.harness.Turns}
@@ -208,9 +209,12 @@ ingress:
       - {kind: feed, name: agentic.harness.ContextCompacted}
       - {kind: feed, name: agentic.harness.HarnessRegistered}
       - {kind: feed, name: agentic.harness.HarnessRetired}
+      - {kind: feed, name: agentic.harness.ModelPolicyRegistered}
       - {kind: feed, name: agentic.harness.PermissionModeRegistered}
       - {kind: feed, name: agentic.harness.PermissionModeRetired}
+      - {kind: feed, name: agentic.harness.RouteRequested}
       - {kind: feed, name: agentic.harness.SessionEnded}
+      - {kind: feed, name: agentic.harness.SessionNamed}
       - {kind: feed, name: agentic.harness.SessionOpened}
       - {kind: feed, name: agentic.harness.SessionRestarted}
       - {kind: feed, name: agentic.harness.SubAgentSpawned}

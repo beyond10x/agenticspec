@@ -1,0 +1,152 @@
+# Other sessions and the owner address an open session by its name, so two open sessions never
+# share one (M27). A session takes its name once it is open (NameSession). Session 1 takes
+# `reviewer`; session 2 asking for the same name while session 1 is open is refused and keeps no
+# name; session 3 takes another name. Once session 1 has ended, its name is free, and session 4
+# takes it.
+type: ess-scenario/7
+domain: agentic.harness
+scenario: session-name-in-use
+summary: Naming a session with the name of an open session is refused; the name is free again once that session ended.
+
+timeline:
+  # a principal, an agent revision, a harness and a permission mode
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000028a1, kind: Agent, name: reviewer, at: 2026-11-30T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000028a2, principal_id: 00000000-0000-4000-8000-0000000028a1, name: reviewer, at: 2026-11-30T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-30T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000028a3
+      agent_id: 00000000-0000-4000-8000-0000000028a2
+      number: 1
+      role: reviewer
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000028a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-30T09:00:02Z
+    outcome: published
+  - at: 2026-11-30T09:00:03Z
+    command: agentic.harness.RegisterHarness
+    input: {harness_id: 00000000-0000-4000-8000-0000000028b1, kind: Vendor, name: loop, context_window: 200000, max_depth: 2, at: 2026-11-30T09:00:03Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:04Z
+    command: agentic.harness.RegisterPermissionMode
+    input: {permission_mode_id: 00000000-0000-4000-8000-0000000028c1, name: ask, summary: Asks before every action., at: 2026-11-30T09:00:04Z}
+    outcome: registered
+
+  # sessions 1 to 4 open
+  - at: 2026-11-30T10:00:00Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-0000000028d1
+      harness_id: 00000000-0000-4000-8000-0000000028b1
+      agent_revision_id: 00000000-0000-4000-8000-0000000028a3
+      principal_id: 00000000-0000-4000-8000-0000000028a1
+      permission_mode: 00000000-0000-4000-8000-0000000028c1
+      context_window: 100000
+      max_depth: 1
+      at: 2026-11-30T10:00:00Z
+    outcome: opened
+  - at: 2026-11-30T10:00:01Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-0000000028d2
+      harness_id: 00000000-0000-4000-8000-0000000028b1
+      agent_revision_id: 00000000-0000-4000-8000-0000000028a3
+      principal_id: 00000000-0000-4000-8000-0000000028a1
+      permission_mode: 00000000-0000-4000-8000-0000000028c1
+      context_window: 100000
+      max_depth: 1
+      at: 2026-11-30T10:00:01Z
+    outcome: opened
+  - at: 2026-11-30T10:00:02Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-0000000028d3
+      harness_id: 00000000-0000-4000-8000-0000000028b1
+      agent_revision_id: 00000000-0000-4000-8000-0000000028a3
+      principal_id: 00000000-0000-4000-8000-0000000028a1
+      permission_mode: 00000000-0000-4000-8000-0000000028c1
+      context_window: 100000
+      max_depth: 1
+      at: 2026-11-30T10:00:02Z
+    outcome: opened
+  - at: 2026-11-30T10:00:03Z
+    command: agentic.harness.OpenSession
+    input:
+      harness_session_id: 00000000-0000-4000-8000-0000000028d4
+      harness_id: 00000000-0000-4000-8000-0000000028b1
+      agent_revision_id: 00000000-0000-4000-8000-0000000028a3
+      principal_id: 00000000-0000-4000-8000-0000000028a1
+      permission_mode: 00000000-0000-4000-8000-0000000028c1
+      context_window: 100000
+      max_depth: 1
+      at: 2026-11-30T10:00:03Z
+    outcome: opened
+
+  # session 1 takes `reviewer`
+  - at: 2026-11-30T10:01:00Z
+    command: agentic.harness.NameSession
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000028d1, name: reviewer}
+    outcome: named
+    events:
+      - event: agentic.harness.SessionNamed
+        payload: {harness_session_id: 00000000-0000-4000-8000-0000000028d1, name: reviewer}
+
+  # session 2 asks for `reviewer` while session 1 is open: refused
+  - at: 2026-11-30T10:01:01Z
+    command: agentic.harness.NameSession
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000028d2, name: reviewer}
+    outcome: name-in-use
+    error:
+      name: agentic.harness.SessionNameInUse
+    no_events: [agentic.harness.SessionNamed]
+
+  # session 3 takes another name beside it
+  - at: 2026-11-30T10:01:02Z
+    command: agentic.harness.NameSession
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000028d3, name: tester}
+    outcome: named
+
+  # a session never opened takes no name
+  - at: 2026-11-30T10:01:03Z
+    command: agentic.harness.NameSession
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000028d9, name: writer}
+    outcome: no-such-session
+    error:
+      name: agentic.harness.UnknownSession
+    no_events: [agentic.harness.SessionNamed]
+
+  # session 1 ends; its name is free, and session 4 takes it
+  - at: 2026-11-30T11:00:00Z
+    command: agentic.harness.EndSession
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000028d1, requested_by: 00000000-0000-4000-8000-0000000028a1, at: 2026-11-30T11:00:00Z}
+    outcome: ended
+  - at: 2026-11-30T11:00:01Z
+    command: agentic.harness.NameSession
+    input: {harness_session_id: 00000000-0000-4000-8000-0000000028d4, name: reviewer}
+    outcome: named
+
+assert:
+  - view: agentic.harness.HarnessSessions
+    contains:
+      harness_session_id: 00000000-0000-4000-8000-0000000028d1
+      name: reviewer
+      state: Ended
+  - view: agentic.harness.HarnessSessions
+    contains:
+      harness_session_id: 00000000-0000-4000-8000-0000000028d3
+      name: tester
+      state: Open
+  - view: agentic.harness.HarnessSessions
+    contains:
+      harness_session_id: 00000000-0000-4000-8000-0000000028d4
+      name: reviewer
+      state: Open

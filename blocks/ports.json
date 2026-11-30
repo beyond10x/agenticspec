@@ -616,12 +616,15 @@
         "agentic.harness.CompleteToolCall": "report",
         "agentic.harness.DecideToolCall": "internal",
         "agentic.harness.EndSession": "report",
+        "agentic.harness.NameSession": "report",
         "agentic.harness.OpenSession": "intent",
         "agentic.harness.RecordRestart": "report",
         "agentic.harness.RecordTurn": "report",
         "agentic.harness.RecordUnreadableResult": "report",
         "agentic.harness.RegisterHarness": "configuration",
+        "agentic.harness.RegisterModelPolicy": "configuration",
         "agentic.harness.RegisterPermissionMode": "intent",
+        "agentic.harness.RequestRoute": "report",
         "agentic.harness.RequestToolCall": "intent",
         "agentic.harness.RetireHarness": "administration",
         "agentic.harness.RetirePermissionMode": "report",
@@ -631,9 +634,12 @@
         "agentic.harness.ContextCompacted",
         "agentic.harness.HarnessRegistered",
         "agentic.harness.HarnessRetired",
+        "agentic.harness.ModelPolicyRegistered",
         "agentic.harness.PermissionModeRegistered",
         "agentic.harness.PermissionModeRetired",
+        "agentic.harness.RouteRequested",
         "agentic.harness.SessionEnded",
+        "agentic.harness.SessionNamed",
         "agentic.harness.SessionOpened",
         "agentic.harness.SessionRestarted",
         "agentic.harness.SubAgentSpawned",
@@ -646,6 +652,7 @@
       "views": [
         "agentic.harness.HarnessSessions",
         "agentic.harness.Harnesses",
+        "agentic.harness.ModelPolicies",
         "agentic.harness.PermissionModes",
         "agentic.harness.ToolCalls",
         "agentic.harness.Turns"
@@ -1307,12 +1314,14 @@
       "intent_event": "agentic.harness.SessionOpened",
       "kind": "Outbound",
       "name": "harness.session",
-      "protocol": "(OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession",
+      "protocol": "(OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession",
       "reports": [
         "agentic.harness.CompactContext",
         "agentic.harness.EndSession",
+        "agentic.harness.NameSession",
         "agentic.harness.RecordRestart",
-        "agentic.harness.RecordTurn"
+        "agentic.harness.RecordTurn",
+        "agentic.harness.RequestRoute"
       ],
       "waiting_state": "agentic.harness.HarnessSession.Open"
     },
@@ -1572,5 +1581,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a"
+  "sources_sha256": "ad1c64e3e8cbb6e7c3978d2a7241a622ae9cfe970fd163a9a4fbfeb33e6af54e"
 }

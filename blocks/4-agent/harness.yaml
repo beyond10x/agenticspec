@@ -11,8 +11,11 @@ summary: >-
   decided), and then completed, failed, or recorded as could not read when its result could not be
   read; a call of a withdrawn tool, of a tool the agent revision does not list, or for a retired
   agent revision, is refused, and a call that was not allowed cannot complete. A session opens
-  in a permission mode a field of work or a binding registered; the core names no mode. A session
-  that restarts an ended one names it, and the chain of restarts is its lineage.
+  in a permission mode a field of work or a binding registered; the core names no mode. A mode may
+  name the decider of every call, such as a classifier. A session may open under a named model
+  policy, which ranks routes and names a ceiling: a route above it is refused. No two open sessions
+  share a name. A session that restarts an ended one names it, and the chain of restarts is its
+  lineage.
 
 naming:
   wire: harness
@@ -33,6 +36,28 @@ naming:
 # UNMAPPED: no outcome ends a session on a context-size or budget limit; the harness only refuses a
 # turn above the window (`context-window-exceeded`). A budget limit lives on agentic.agent.BudgetLimits
 # and is not enforced here. Open question for the owner.
+# Taken, the nearest form ESS accepts (M27): "a route above the ceiling" compares two ranks. ESS
+# (0.99.22) compares a field of one related row with the input, not with a field of another
+# related row, so the route's rank is not a field of agentic.model.Route: the policy ranks the
+# routes it knows, and RequestRoute reads both ranks from the policy's row. A route the policy does
+# not rank is refused (RouteNotInPolicy).
+# Taken (M27): a session asks for its route (RequestRoute) and takes its name (NameSession) once it
+# is open, not in OpenSession. Guarded in OpenSession, the ceiling and the open sessions' names left
+# synthesis (ESS 0.99.22) without a witness for every outcome of OpenSession or SpawnSubAgent and
+# every command that needs an open session (ESS-SYNTH-003).
+# UNMAPPED: a sub-agent's requested route is not held to its policy's ceiling at SpawnSubAgent. The
+# sub-agent takes its parent's policy, and the guard would read the policy through the parent's
+# `model_policy_id`: a `when_related via` names the input or the subject, not a field of another
+# related row. RequestRoute holds it afterwards. Taken: the harness asks for a sub-agent's route
+# within the policy.
+# UNMAPPED: that a call's `mode_decider` is its session's is a claim of the calling harness.
+# RequestToolCall reads no session row: a guard over it needs a refusal for a session never opened
+# (ESS-COMMAND-005), which left RequestToolCall without synthesized witnesses (ESS-SYNTH-003).
+# UNMAPPED: DecideToolCall holds a call to its mode's decider only when that is Classifier. A
+# generic guard compares the stored `mode_decider` with the input's `decider`, and ToolCall stores
+# a field named `input`, so a `when_subject` guard reads `input.decider` as that field (ESS
+# 0.99.22). Taken: a mode that names another decider records it on its sessions and calls, and the
+# runtime holds it.
 types:
   - name: agentic.harness.HarnessKind
     kind: enum
@@ -48,6 +73,14 @@ types:
     naming:
       summary: Main is a session opened for a principal; SubAgent is one a session spawned.
 
+  # One route a model policy knows, with its rank among the policy's routes: a higher rank is a
+  # more capable or more costly route. Two routes may share a rank.
+  - name: agentic.harness.RankedRoute
+    kind: struct
+    fields:
+      - {name: route_id, type: agentic.shared.RouteId}
+      - {name: rank, type: Integer}
+
 entities:
   - name: agentic.harness.PermissionMode
     naming:
@@ -55,7 +88,8 @@ entities:
         One registered way a session treats an action that needs a decision (ask every time, plan
         without acting, take the actions of some kinds without asking). The core names no mode:
         a field of work or the binding of a harness registers the modes it has as rows here. A
-        retired mode opens no new session; sessions already in it keep it.
+        mode may name the one decider that decides every tool call of a session in it, such as a
+        classifier. A retired mode opens no new session; sessions already in it keep it.
     identity:
       name: permission_mode_id
       type: agentic.shared.PermissionModeId
@@ -65,6 +99,11 @@ entities:
       - name: summary
         type: String
         summary: What the mode takes without asking and what it asks for, in a few words.
+      - name: decider
+        type: Optional<agentic.shared.Decider>
+        summary: >-
+          The decider of every tool call of a session in this mode (Classifier for a mode in which
+          a classifier decides); a decision by another is refused. Absent, any decider decides.
       - name: registered_at
         type: Timestamp
     lifecycle:
@@ -75,6 +114,39 @@ entities:
         - name: retire
           from: [Registered]
           to: Retired
+
+  - name: agentic.harness.ModelPolicy
+    naming:
+      summary: >-
+        A named limit on the routes a session may ask for, such as `standard`: the routes it knows,
+        each with a rank, and its ceiling, the highest route a session under it may ask for. A
+        session under the policy that asks for a route ranked above the ceiling's rank, or for a
+        route the policy does not rank, is not opened. Which route a turn then uses is applied by
+        the evaluator of the harness, not here.
+    identity:
+      name: model_policy_id
+      type: agentic.shared.ModelPolicyId
+    fields:
+      - name: name
+        type: agentic.shared.Name
+      - name: routes
+        type: List<agentic.harness.RankedRoute>
+        summary: The routes the policy knows, each with its rank; a higher rank is above a lower one.
+      - name: ceiling_route
+        type: agentic.shared.RouteId
+        summary: The highest route a session under the policy may ask for; one of its ranked routes.
+      - name: registered_at
+        type: Timestamp
+    relations:
+      - name: ceiling
+        kind: references
+        target: agentic.model.Route
+        cardinality: one
+        via: ceiling_route
+    lifecycle:
+      initial: Registered
+      states: [Registered]
+      terminal: [Registered]
 
   - name: agentic.harness.Harness
     naming:
@@ -142,14 +214,27 @@ entities:
       - name: name
         type: Optional<agentic.shared.Name>
         summary: >-
-          The name other sessions and the owner address this session by. What the session is for is
+          The name other sessions and the owner address this session by; no two open sessions
+          share one, and the name is free again once its session ended. What the session is for is
           the role of its agent revision; the files it works in are the workspace it holds a lease
           on (agentic.workspace names the session as the holder).
       - name: requested_route
         type: Optional<agentic.shared.RouteId>
         summary: >-
-          The route the spawning session asked for a sub-agent; absent, the agent revision's Primary
-          model binding applies. Which model its turns used is read from their inferences.
+          The route the session asked for last (RequestRoute), or the one the spawning session asked
+          for a sub-agent; absent, the agent revision's Primary model binding applies. Which model its
+          turns used is read from their inferences.
+      - name: model_policy_id
+        type: Optional<agentic.shared.ModelPolicyId>
+        summary: >-
+          The model policy the session opened under (a sub-agent takes its parent's); a route it asks
+          for with RequestRoute is at or below the policy's ceiling. Absent, no policy limits the
+          route.
+      - name: decider
+        type: Optional<agentic.shared.Decider>
+        summary: >-
+          The decider of every tool call of the session, taken from its permission mode when it
+          opened (a sub-agent takes its parent's); absent, any decider decides.
       - name: replaces
         type: Optional<agentic.shared.HarnessSessionId>
         summary: >-
@@ -227,6 +312,11 @@ entities:
         target: agentic.harness.PermissionMode
         cardinality: one
         via: permission_mode
+      - name: policy
+        kind: references
+        target: agentic.harness.ModelPolicy
+        cardinality: one
+        via: model_policy_id
     lifecycle:
       initial: Open
       states: [Open, Ended]
@@ -325,6 +415,11 @@ entities:
         summary: The recorded decision, Allow or Deny; absent while the call is Requested.
       - name: decider
         type: Optional<agentic.shared.Decider>
+      - name: mode_decider
+        type: Optional<agentic.shared.Decider>
+        summary: >-
+          The decider the session's permission mode names, kept with the call; when it is
+          Classifier, a decision by another is refused. Absent, any decider decides.
       - name: attribution
         type: Optional<agentic.shared.Attribution>
         summary: Whether the decider was recorded, inferred or is not recorded.
@@ -395,6 +490,43 @@ errors:
     fields:
       - name: state
         type: agentic.harness.PermissionMode.State
+
+  - name: agentic.harness.UnknownModelPolicy
+    summary: No model policy of this identity is registered.
+    fields:
+      - name: model_policy_id
+        type: agentic.shared.ModelPolicyId
+
+  - name: agentic.harness.CeilingNotRanked
+    summary: The ceiling of a model policy is a route the policy does not rank; nothing was registered.
+    fields:
+      - name: ceiling_route
+        type: agentic.shared.RouteId
+
+  - name: agentic.harness.RouteNotInPolicy
+    summary: The session asks for a route its model policy does not rank; its route is unchanged.
+    fields:
+      - name: harness_session_id
+        type: agentic.shared.HarnessSessionId
+
+  - name: agentic.harness.RouteAboveCeiling
+    summary: The session asks for a route ranked above its model policy's ceiling; its route is unchanged.
+    fields:
+      - name: harness_session_id
+        type: agentic.shared.HarnessSessionId
+
+  - name: agentic.harness.SessionNameInUse
+    summary: An open session has this name; a second open session does not take it.
+    fields:
+      - name: name
+        type: agentic.shared.Name
+
+  - name: agentic.harness.DeciderNotOfMode
+    summary: >-
+      The session's permission mode names the classifier as decider; a decision of its call by
+      another is refused, and the call stays Requested.
+    fields:
+      - {name: decider, type: agentic.shared.Decider}
 
   - name: agentic.harness.InvalidLimits
     summary: The context window is not at least 1 or the depth limit is negative.
@@ -544,6 +676,14 @@ events:
     fields:
       - {name: permission_mode_id, type: agentic.shared.PermissionModeId}
       - {name: name, type: agentic.shared.Name}
+      - {name: decider, type: Optional<agentic.shared.Decider>}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.harness.ModelPolicyRegistered
+    fields:
+      - {name: model_policy_id, type: agentic.shared.ModelPolicyId}
+      - {name: name, type: agentic.shared.Name}
+      - {name: ceiling_route, type: agentic.shared.RouteId}
       - {name: at, type: Timestamp}
 
   - name: agentic.harness.PermissionModeRetired
@@ -571,8 +711,18 @@ events:
       - {name: agent_revision_id, type: agentic.shared.AgentRevisionId}
       - {name: principal_id, type: agentic.shared.PrincipalId}
       - {name: permission_mode, type: agentic.shared.PermissionModeId}
-      - {name: name, type: Optional<agentic.shared.Name>}
+      - {name: model_policy_id, type: Optional<agentic.shared.ModelPolicyId>}
       - {name: at, type: Timestamp}
+
+  - name: agentic.harness.RouteRequested
+    fields:
+      - {name: harness_session_id, type: agentic.shared.HarnessSessionId}
+      - {name: route_id, type: agentic.shared.RouteId}
+
+  - name: agentic.harness.SessionNamed
+    fields:
+      - {name: harness_session_id, type: agentic.shared.HarnessSessionId}
+      - {name: name, type: agentic.shared.Name}
 
   - name: agentic.harness.SessionRestarted
     fields:
@@ -589,7 +739,6 @@ events:
       - {name: parent_session_id, type: agentic.shared.HarnessSessionId}
       - {name: agent_revision_id, type: agentic.shared.AgentRevisionId}
       - {name: depth, type: Integer}
-      - {name: name, type: Optional<agentic.shared.Name>}
       - {name: requested_route, type: Optional<agentic.shared.RouteId>}
       - {name: at, type: Timestamp}
 
@@ -650,6 +799,9 @@ commands:
       - {name: permission_mode_id, type: agentic.shared.PermissionModeId}
       - {name: name, type: agentic.shared.Name}
       - {name: summary, type: String}
+      - name: decider
+        type: Optional<agentic.shared.Decider>
+        summary: The one decider of every tool call of a session in the mode; absent, any decides.
       - {name: at, type: Timestamp}
     outcomes:
       # UNMAPPED: a second registered mode of the same name is not refused; the registrar (a field
@@ -661,14 +813,50 @@ commands:
         sets:
           name: input.name
           summary: input.summary
+          decider: input.decider
           registered_at: input.at
         emits: [agentic.harness.PermissionModeRegistered]
         payload:
           agentic.harness.PermissionModeRegistered:
             permission_mode_id: input.permission_mode_id
             name: input.name
+            decider: input.decider
             at: input.at
         summary: Sessions may open in the mode.
+
+  # A model policy names the routes it knows with their ranks and its ceiling, which it ranks too.
+  - name: agentic.harness.RegisterModelPolicy
+    naming:
+      wire: register-model-policy
+      display: Register a model policy
+    input:
+      - {name: model_policy_id, type: agentic.shared.ModelPolicyId}
+      - {name: name, type: agentic.shared.Name}
+      - {name: routes, type: List<agentic.harness.RankedRoute>}
+      - {name: ceiling_route, type: agentic.shared.RouteId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: ceiling-not-ranked
+        when: {forall: {in: routes, as: r, that: r.route_id != input.ceiling_route}}
+        error: agentic.harness.CeilingNotRanked
+        payload:
+          agentic.harness.CeilingNotRanked: {ceiling_route: input.ceiling_route}
+      - name: registered
+        creates: agentic.harness.ModelPolicy
+        instance: model_policy_id
+        sets:
+          name: input.name
+          routes: input.routes
+          ceiling_route: input.ceiling_route
+          registered_at: input.at
+        emits: [agentic.harness.ModelPolicyRegistered]
+        payload:
+          agentic.harness.ModelPolicyRegistered:
+            model_policy_id: input.model_policy_id
+            name: input.name
+            ceiling_route: input.ceiling_route
+            at: input.at
+        summary: Sessions may open under the policy.
 
   - name: agentic.harness.RetirePermissionMode
     naming:
@@ -782,7 +970,9 @@ commands:
       - {name: permission_mode, type: agentic.shared.PermissionModeId}
       - {name: context_window, type: Integer}
       - {name: max_depth, type: Integer}
-      - {name: name, type: Optional<agentic.shared.Name>}
+      - name: model_policy_id
+        type: Optional<agentic.shared.ModelPolicyId>
+        summary: The model policy the session opens under; absent, no policy limits its route.
       - {name: at, type: Timestamp}
     outcomes:
       - name: already-opened
@@ -810,6 +1000,11 @@ commands:
         error: agentic.harness.UnknownPermissionMode
         payload:
           agentic.harness.UnknownPermissionMode: {permission_mode_id: input.permission_mode}
+      - name: no-such-policy
+        when_related: {via: input.model_policy_id, exists: false}
+        error: agentic.harness.UnknownModelPolicy
+        payload:
+          agentic.harness.UnknownModelPolicy: {model_policy_id: input.model_policy_id}
       - name: mode-retired
         when_related: {via: input.permission_mode, predicate: state == Retired}
         error: agentic.harness.PermissionModeStateConflict
@@ -859,7 +1054,8 @@ commands:
           context_window: input.context_window
           permission_mode: input.permission_mode
           opened_at: input.at
-          name: input.name
+          decider: {related: {via: input.permission_mode, field: decider}}
+          model_policy_id: input.model_policy_id
         emits: [agentic.harness.SessionOpened]
         payload:
           agentic.harness.SessionOpened:
@@ -868,9 +1064,134 @@ commands:
             agent_revision_id: input.agent_revision_id
             principal_id: input.principal_id
             permission_mode: input.permission_mode
-            name: input.name
+            model_policy_id: input.model_policy_id
             at: input.at
         summary: The session is Open at depth 0 with no turn yet.
+
+  # An open session asks for a route (M27). Under a model policy the route is one the policy ranks
+  # at or below its ceiling: the rank the policy gives the route asked for and the rank it gives its
+  # ceiling are both on the policy's row, so one related row, read through the session's
+  # `model_policy_id`, decides it. Kept apart from OpenSession: these guards there left synthesis
+  # arranging a parent session it could not open, and SpawnSubAgent lost its witnesses.
+  - name: agentic.harness.RequestRoute
+    naming:
+      wire: request-route
+      display: Request a route
+      summary: >-
+        An open session asks for the route its turns use. Under a model policy, a route ranked
+        above the policy's ceiling or not ranked by it is refused.
+    input:
+      - {name: harness_session_id, type: agentic.shared.HarnessSessionId}
+      - {name: route_id, type: agentic.shared.RouteId}
+    outcomes:
+      - name: no-such-session
+        unknown_instance: true
+        error: agentic.harness.UnknownSession
+        payload:
+          agentic.harness.UnknownSession: {harness_session_id: input.harness_session_id}
+      - name: not-open
+        when_subject:
+          predicate: state != Open
+        error: agentic.harness.SessionStateConflict
+        payload:
+          agentic.harness.SessionStateConflict: {state: {subject: state}}
+      # A session under no model policy takes any route.
+      - name: requested-without-policy
+        when_subject:
+          predicate: {not: defined(model_policy_id)}
+        updates: agentic.harness.HarnessSession
+        instance: harness_session_id
+        sets:
+          requested_route: input.route_id
+        emits: [agentic.harness.RouteRequested]
+        payload:
+          agentic.harness.RouteRequested:
+            harness_session_id: input.harness_session_id
+            route_id: input.route_id
+        summary: The session is under no model policy; its turns use the route.
+      # A session's policy is checked when it opens and copied from the parent when it is spawned,
+      # so its row exists; ESS asks for this outcome all the same.
+      - name: policy-missing
+        when_related: {via: model_policy_id, exists: false}
+        error: agentic.harness.RouteNotInPolicy
+        payload:
+          agentic.harness.RouteNotInPolicy: {harness_session_id: input.harness_session_id}
+      - name: route-not-ranked
+        when_related:
+          via: model_policy_id
+          predicate:
+            forall: {in: routes, as: r, that: r.route_id != input.route_id}
+        error: agentic.harness.RouteNotInPolicy
+        payload:
+          agentic.harness.RouteNotInPolicy: {harness_session_id: input.harness_session_id}
+      - name: route-above-ceiling
+        when_related:
+          via: model_policy_id
+          predicate:
+            exists:
+              in: routes
+              as: asked
+              that:
+                all:
+                  - asked.route_id == input.route_id
+                  - exists:
+                      in: routes
+                      as: top
+                      that: {all: [top.route_id == ceiling_route, asked.rank > top.rank]}
+        error: agentic.harness.RouteAboveCeiling
+        payload:
+          agentic.harness.RouteAboveCeiling: {harness_session_id: input.harness_session_id}
+      - name: requested
+        updates: agentic.harness.HarnessSession
+        instance: harness_session_id
+        sets:
+          requested_route: input.route_id
+        emits: [agentic.harness.RouteRequested]
+        payload:
+          agentic.harness.RouteRequested:
+            harness_session_id: input.harness_session_id
+            route_id: input.route_id
+        summary: The session's turns use the route.
+
+  # A session takes the name others address it by once it is open, and no two open sessions share
+  # one (M27). Kept apart from OpenSession: a guard over the open sessions' names there left
+  # synthesis without a witness for every outcome of OpenSession (ESS-SYNTH-003), and with it every
+  # command that needs an open session.
+  - name: agentic.harness.NameSession
+    naming:
+      wire: name-session
+      display: Name a session
+      summary: >-
+        An open session takes a name. A name another open session has is refused; the name of an
+        ended session is free.
+    input:
+      - {name: harness_session_id, type: agentic.shared.HarnessSessionId}
+      - {name: name, type: agentic.shared.Name}
+    outcomes:
+      - name: no-such-session
+        unknown_instance: true
+        error: agentic.harness.UnknownSession
+        payload:
+          agentic.harness.UnknownSession: {harness_session_id: input.harness_session_id}
+      - name: name-in-use
+        when_related:
+          entity: agentic.harness.HarnessSession
+          where: {all: [defined(name), name == input.name, state == Open, harness_session_id != input.harness_session_id]}
+          exists: true
+        error: agentic.harness.SessionNameInUse
+        payload:
+          agentic.harness.SessionNameInUse: {name: input.name}
+      - name: named
+        updates: agentic.harness.HarnessSession
+        instance: harness_session_id
+        sets:
+          name: input.name
+        emits: [agentic.harness.SessionNamed]
+        payload:
+          agentic.harness.SessionNamed:
+            harness_session_id: input.harness_session_id
+            name: input.name
+        summary: The session has the name; other sessions and the owner address it by it.
 
   - name: agentic.harness.SpawnSubAgent
     naming:
@@ -885,7 +1206,6 @@ commands:
       - {name: parent_session_id, type: agentic.shared.HarnessSessionId}
       - {name: agent_revision_id, type: agentic.shared.AgentRevisionId}
       - {name: depth, type: Integer}
-      - {name: name, type: Optional<agentic.shared.Name>}
       - {name: requested_route, type: Optional<agentic.shared.RouteId>}
       - {name: at, type: Timestamp}
     outcomes:
@@ -942,8 +1262,9 @@ commands:
           max_depth: {related: {via: input.parent_session_id, field: max_depth}}
           context_window: {related: {via: input.parent_session_id, field: context_window}}
           permission_mode: {related: {via: input.parent_session_id, field: permission_mode}}
+          decider: {related: {via: input.parent_session_id, field: decider}}
+          model_policy_id: {related: {via: input.parent_session_id, field: model_policy_id}}
           opened_at: input.at
-          name: input.name
           requested_route: input.requested_route
         emits: [agentic.harness.SubAgentSpawned]
         payload:
@@ -952,7 +1273,6 @@ commands:
             parent_session_id: input.parent_session_id
             agent_revision_id: input.agent_revision_id
             depth: input.depth
-            name: input.name
             requested_route: input.requested_route
             at: input.at
         summary: The sub-agent session is Open, one level below its parent.
@@ -1123,6 +1443,9 @@ commands:
       - {name: harness_session_id, type: agentic.shared.HarnessSessionId}
       - {name: agent_revision_id, type: agentic.shared.AgentRevisionId}
       - {name: input, type: agentic.shared.Content}
+      - name: mode_decider
+        type: Optional<agentic.shared.Decider>
+        summary: The decider the session's permission mode names, as the calling harness runs it; absent when it names none.
     outcomes:
       - name: unknown-tool
         when_related: {via: input.tool_id, exists: false}
@@ -1167,6 +1490,7 @@ commands:
           tool_id: input.tool_id
           harness_session_id: input.harness_session_id
           input: input.input
+          mode_decider: input.mode_decider
         emits: [agentic.harness.ToolCallRequested]
         payload:
           agentic.harness.ToolCallRequested:
@@ -1201,6 +1525,16 @@ commands:
         payload:
           agentic.harness.UnknownToolCall: {tool_call_id: input.tool_call_id}
         summary: No call has this identity; nothing changed.
+      # A session whose permission mode names a decider takes a decision of its calls from that
+      # decider only; the call keeps its session's mode decider from its request.
+      - name: wrong-decider
+        when: decider != Classifier
+        when_subject:
+          predicate: {all: [defined(mode_decider), mode_decider == Classifier]}
+        error: agentic.harness.DeciderNotOfMode
+        payload:
+          agentic.harness.DeciderNotOfMode: {decider: input.decider}
+        summary: The session's mode names the classifier as decider; the call stays Requested.
       - name: allowed
         when: verdict == Allow
         moves: agentic.harness.ToolCall.allow
@@ -1218,7 +1552,6 @@ commands:
             attribution: input.attribution
         summary: The call is Allowed and the tool runs.
       - name: denied
-        when: verdict == Deny
         moves: agentic.harness.ToolCall.deny
         instance: tool_call_id
         sets:
@@ -1419,11 +1752,26 @@ views:
       - {name: permission_mode_id, type: agentic.shared.PermissionModeId}
       - {name: name, type: agentic.shared.Name}
       - {name: summary, type: String}
+      - {name: decider, type: Optional<agentic.shared.Decider>}
       - {name: registered_at, type: Timestamp}
       - {name: state, type: agentic.harness.PermissionMode.State}
     naming:
       wire: permission-modes
       display: Permission modes
+
+  - name: agentic.harness.ModelPolicies
+    source: agentic.harness.ModelPolicy
+    consistency: read_your_writes
+    fields:
+      - {name: model_policy_id, type: agentic.shared.ModelPolicyId}
+      - {name: name, type: agentic.shared.Name}
+      - {name: routes, type: List<agentic.harness.RankedRoute>}
+      - {name: ceiling_route, type: agentic.shared.RouteId}
+      - {name: registered_at, type: Timestamp}
+      - {name: state, type: agentic.harness.ModelPolicy.State}
+    naming:
+      wire: model-policies
+      display: Model policies
 
   - name: agentic.harness.Harnesses
     source: agentic.harness.Harness
@@ -1457,6 +1805,8 @@ views:
       - {name: opened_at, type: Timestamp}
       - {name: name, type: Optional<agentic.shared.Name>}
       - {name: requested_route, type: Optional<agentic.shared.RouteId>}
+      - {name: model_policy_id, type: Optional<agentic.shared.ModelPolicyId>}
+      - {name: decider, type: Optional<agentic.shared.Decider>}
       - {name: replaces, type: Optional<agentic.shared.HarnessSessionId>}
       - {name: lineage, type: Optional<agentic.shared.HarnessSessionId>}
       - {name: brief, type: Optional<agentic.shared.Content>}
@@ -1491,6 +1841,7 @@ views:
       - {name: input, type: agentic.shared.Content}
       - {name: verdict, type: Optional<agentic.shared.Verdict>}
       - {name: decider, type: Optional<agentic.shared.Decider>}
+      - {name: mode_decider, type: Optional<agentic.shared.Decider>}
       - {name: attribution, type: Optional<agentic.shared.Attribution>}
       - {name: output, type: Optional<agentic.shared.Content>}
       - {name: read_failure, type: Optional<String>}

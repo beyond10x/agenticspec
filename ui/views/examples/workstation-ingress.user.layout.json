@@ -301,6 +301,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "harness_model_policies",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "harness_permission_modes",
                   "part": "operator",
                   "row_actions": [],
@@ -719,6 +729,16 @@
                   "row_actions": [],
                   "title": "Harnesses",
                   "widget": "agentic.harness.Harnesses"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "harness_model_policies",
+                  "part": "worker",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
                 },
                 {
                   "args": {

@@ -6,7 +6,7 @@ format: agenticspec-tools/1
 specification:
   system: agentic
   version: v1
-  source_digest: sha256:0754322013c97688842f4c405b19298e8b5b4ebf926d77437383744111028f26
+  source_digest: sha256:5e11ade5da6127f8a47b0be8f6adc1f43db8e97695a0729b6a75b79b11c62b5c
 ingress:
   architecture: workstation-ingress
   audience: admin
@@ -268,6 +268,15 @@ tools:
   - name: harnesses
     description: Harnesses
     operation: agentic.harness.Harnesses
+    annotations:
+      readOnlyHint: true
+    inputSchema:
+      additionalProperties: false
+      properties: {}
+      type: object
+  - name: model-policies
+    description: Model policies
+    operation: agentic.harness.ModelPolicies
     annotations:
       readOnlyHint: true
     inputSchema:

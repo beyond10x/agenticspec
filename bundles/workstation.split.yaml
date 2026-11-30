@@ -120,7 +120,7 @@ architecture:
   sha256: sha256:9f48c790a19597559396e9cb96d13e753d6d7b427c48eaf6bd9a91cd49fdfe99
 nested: {}
 contract:
-  digest: sha256:f8cd965bb7bbd4fee2ce27619b23572f7f667a67eeb0c91f074e698b85777f2b
+  digest: sha256:c363c8c171f45fc758ed4d084b766bb067f399a5aad8a53a80f2e0dc743331fa
   document:
     architecture: workstation
     border:
@@ -208,6 +208,8 @@ contract:
         name: agentic.harness.HarnessSessions
       - kind: view
         name: agentic.harness.Harnesses
+      - kind: view
+        name: agentic.harness.ModelPolicies
       - kind: view
         name: agentic.harness.PermissionModes
       - kind: view
@@ -313,11 +315,17 @@ contract:
       - kind: feed
         name: agentic.harness.HarnessRetired
       - kind: feed
+        name: agentic.harness.ModelPolicyRegistered
+      - kind: feed
         name: agentic.harness.PermissionModeRegistered
       - kind: feed
         name: agentic.harness.PermissionModeRetired
       - kind: feed
+        name: agentic.harness.RouteRequested
+      - kind: feed
         name: agentic.harness.SessionEnded
+      - kind: feed
+        name: agentic.harness.SessionNamed
       - kind: feed
         name: agentic.harness.SessionOpened
       - kind: feed
@@ -475,7 +483,7 @@ contract:
     - instances: 1
       part: operator
       port: harness.session
-      protocol: (OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession
+      protocol: (OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession
       settings:
         acts_for: owner
         harness: coding
@@ -516,7 +524,7 @@ contract:
     - instances: 12
       part: worker
       port: harness.session
-      protocol: (OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession
+      protocol: (OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession
       settings:
         harness: coding
     - instances: 12
@@ -534,7 +542,7 @@ contract:
       port: resource.claim
       protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: 79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a
+    ports_digest: ad1c64e3e8cbb6e7c3978d2a7241a622ae9cfe970fd163a9a4fbfeb33e6af54e
 binding:
   digest: sha256:60262f82a7224f467a6b7c470ce13662691942fc39e2e15bd26687777a76da51
   document:
@@ -1089,4 +1097,4 @@ runtimes:
   sha256:0000000000000000000000000000000000000000000000000000000000000001:
     image: registry.example/agenticspec-core@sha256:0000000000000000000000000000000000000000000000000000000000000001
     name: core
-digest: sha256:1414b2051a85b52b5661197860d37156a08492172c2d57ef90c31eb6e965ec96
+digest: sha256:1b4f442c56833ce5d5d0e756e619459fe1286d86c922eab7407c608a25d7354f

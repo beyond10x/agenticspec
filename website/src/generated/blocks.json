@@ -265,9 +265,9 @@
       "y": 858.0
     },
     {
-      "commands": 14,
-      "entities": 6,
-      "events": 14,
+      "commands": 17,
+      "entities": 7,
+      "events": 17,
       "family": "agent",
       "h": 92.0,
       "kpis": 7,
@@ -288,7 +288,7 @@
         "principal",
         "shared"
       ],
-      "views": 5,
+      "views": 6,
       "w": 181.5,
       "x": 557.0,
       "y": 858.0
@@ -926,7 +926,7 @@
       "to": "tool"
     },
     {
-      "count": 10,
+      "count": 19,
       "d": "M647.8 950 C647.8 967.5 552 957.5 552 975 L552 1117 C552 1134.5 457.3 1124.5 457.3 1142",
       "from": "harness",
       "to": "model"

@@ -13,6 +13,7 @@ const fields_rows: FieldDef[] = [
   { field: 'permission_mode_id', label: 'Permission mode id', as: 'text' },
   { field: 'name', label: 'Name', as: 'text' },
   { field: 'summary', label: 'Summary', as: 'text' },
+  { field: 'decider', label: 'Decider', as: 'badge' },
   { field: 'registered_at', label: 'Registered at', as: 'timestamp' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
