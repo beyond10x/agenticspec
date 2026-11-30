@@ -73,6 +73,7 @@ pub const LOG: &[Entry] = &[
     e("task_reworked", "agentic.work.RunStarted", "run_id", Fresh),
     e("review_started", "agentic.work.RunStarted", "run_id", Fresh),
     e("task_failed", "agentic.work.StepRecorded", "step_id", Fresh),
+    e("run_capped", "agentic.work.RunEnded", "run_id", Fresh),
     e("task_claimed", "agentic.work.DeliverableSubmitted", "deliverable_id", Subject),
     e("task_rejected", "agentic.work.DeliverableRejected", "deliverable_id", Subject),
     e("task_handed", "agentic.work.AssignmentOffered", "assignment_id", Fresh),

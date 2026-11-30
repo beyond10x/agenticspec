@@ -226,6 +226,9 @@ struct WorkerKind {
     /// A runtime or process part that executes runs: its steps are its turns, and it is no agent
     /// alive.
     runtime: bool,
+    /// The spend cap of one of its runs, in USD: the smallest of an agent's `max_cost`, a
+    /// runtime's `per_run_usd` and the `per_run_usd` of each budget whose grant reaches it.
+    cap: Option<f64>,
 }
 
 /// Where a nested architecture's tasks go while it is off.
@@ -451,9 +454,10 @@ pub const PART_READS: &[(&str, &[&str])] = &[
             "strictness",
             "false_accept",
             "false_reject",
+            "max_cost",
         ],
     ),
-    ("runtime", &["count", "role", "model_share"]),
+    ("runtime", &["count", "role", "model_share", "per_run_usd"]),
     ("process", &["count", "role", "model_share", "steps"]),
     ("principal", &["kind"]),
     ("gateway", &["rate_limit_per_minute"]),
@@ -475,6 +479,7 @@ pub const PART_READS: &[(&str, &[&str])] = &[
         ],
     ),
     ("schedule", &["every", "next_fire_at"]),
+    ("authority", &["kind", "per_run_usd"]),
 ];
 
 /// The values of a model part's `billing`; only a `metered` model is priced per token.
@@ -796,6 +801,43 @@ impl Model {
                     && matches!(l["carries"].as_str(), Some("run" | "order" | "trigger"))
             })
         };
+        // The spend caps per run: each budget's `per_run_usd` holds for the runs of the parts its
+        // grant links end at and of the parts whose model calls pass them; an agent's `max_cost`
+        // and a runtime's `per_run_usd` hold for its own runs. The smallest cap holds.
+        let budgets: Vec<(&str, f64)> = arch["parts"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .filter(|(_, p)| {
+                p["block"] == "authority" && crate::check::value(setting(p, "kind")) == "budget"
+            })
+            .filter_map(|(n, p)| {
+                num(crate::check::value(setting(p, "per_run_usd"))).map(|c| (n.as_str(), c))
+            })
+            .collect();
+        let cap_of = |name: &str, p: &Value| -> Option<f64> {
+            let own = match p["block"].as_str() {
+                Some("agent") => num(crate::check::value(setting(p, "max_cost"))),
+                Some("runtime") => num(crate::check::value(setting(p, "per_run_usd"))),
+                _ => None,
+            };
+            let path = reach(arch, name, "model_call");
+            let granted = |b: &str| {
+                links.iter().any(|l| {
+                    l["from"] == b
+                        && l["carries"] == "grant"
+                        && l["to"]
+                            .as_str()
+                            .is_some_and(|to| to == name || path.iter().any(|r| r == to))
+                })
+            };
+            budgets
+                .iter()
+                .filter(|(b, _)| granted(b))
+                .map(|(_, c)| *c)
+                .chain(own)
+                .reduce(f64::min)
+        };
         let mut delegates: Vec<Delegate> = Vec::new();
         let mut workers = Vec::new();
         for (name, p) in arch["parts"].as_object().into_iter().flatten() {
@@ -878,6 +920,7 @@ impl Model {
                 orchestrates: false,
                 triggers: Vec::new(),
                 runtime,
+                cap: cap_of(name, p),
             });
         }
         let distribution = channels
@@ -1161,6 +1204,8 @@ struct Inst {
     /// The sequence number of its event waiting in the heap (the end of a step, a build, a board
     /// read or an empty run), 0 for none: what a hand-back cancels.
     event: u64,
+    /// What its current run has spent on model calls, in USD.
+    spent: f64,
 }
 
 /// The next number of each simulated entity that has no index of its own.
@@ -1238,6 +1283,8 @@ struct KindAcc {
     coordination_calls: f64,
     coordination_messages: f64,
     merge_conflicts: f64,
+    /// Runs its spend cap ended.
+    capped: f64,
 }
 
 #[derive(Default, Clone)]
@@ -1827,6 +1874,7 @@ impl<'a> Sim<'a> {
         let w = &m.workers[kind];
         let r = &w.exec.role;
         self.insts[i].task = Some(id);
+        self.insts[i].spent = 0.0;
         self.coordinate_start(i, kind, id, now);
         if self.tasks[id].script.is_none()
             && self.tasks[id].fixture.is_none()
@@ -1945,6 +1993,7 @@ impl<'a> Sim<'a> {
         let w = &m.workers[kind];
         let r = &w.exec.role;
         self.insts[i].task = Some(id);
+        self.insts[i].spent = 0.0;
         let task = &mut self.tasks[id];
         task.work_started = now;
         let n = whole(&r.rework_turns, &mut task.rng, 1.0);
@@ -1982,6 +2031,13 @@ impl<'a> Sim<'a> {
         };
         match step {
             Step::Turn | Step::Rework | Step::Review => {
+                if let Who::Worker(k) = who
+                    && m.workers[k]
+                        .cap
+                        .is_some_and(|cap| self.insts[i].spent >= cap)
+                {
+                    return self.cap_run(i, k, now);
+                }
                 let e = self.exec(who);
                 let route = e.route(self.rng(i));
                 let gateway = route.and_then(|r| r.gateway);
@@ -2027,6 +2083,7 @@ impl<'a> Sim<'a> {
                         if ran {
                             acc.turns += 1.0;
                             acc.cost += cost;
+                            self.insts[i].spent += cost;
                             if route.is_some() {
                                 acc.model_calls += 1.0;
                             }
@@ -2152,6 +2209,31 @@ impl<'a> Sim<'a> {
             }
             None => self.release(id, now),
         }
+        self.assign(now);
+    }
+
+    /// Instance `i` of worker kind `kind` is about to call a model and its run has spent its cap:
+    /// the call is refused and the run ends without its task, which ships nothing (in the blocks,
+    /// the run's budget is exhausted and the run ends `BudgetExhausted`).
+    fn cap_run(&mut self, i: usize, kind: usize, now: f64) {
+        let m = self.m;
+        let id = self.insts[i]
+            .task
+            .take()
+            .expect("a worker at work holds a task");
+        self.insts[i].steps.clear();
+        self.insts[i].at = 0;
+        self.kinds[kind].capped += 1.0;
+        self.tasks[id].correct = false;
+        self.rec_task(
+            now,
+            &m.workers[kind].exec.part,
+            "run_capped",
+            Some(id),
+            None,
+            Some(self.insts[i].copy),
+        );
+        self.end_run(i, Some(id), now);
         self.assign(now);
     }
 
@@ -2542,6 +2624,7 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
                 claim: 0,
                 firing: 0,
                 event: 0,
+                spent: 0.0,
             });
         }
     }
@@ -2809,6 +2892,10 @@ fn finish(s: Sim<'_>) -> RunOut {
             put(part, "model_calls", k.model_calls);
             put(part, "person_steps", k.asked);
         }
+        if w.cap.is_some() {
+            put(part, "runs_capped", k.capped);
+        }
+        sum.capped += k.capped;
         if w.coordination != Coordination::None || w.partition || w.orchestrates {
             put(part, "claim_conflicts", k.claim_conflicts);
             put(part, "coordination_calls", k.coordination_calls);
@@ -3030,6 +3117,11 @@ fn finish(s: Sim<'_>) -> RunOut {
                 .or_default() += n;
         }
     }
+    // Only a run with a spend cap reports the runs its cap ended, so a result without one keeps
+    // its bytes.
+    if m.workers.iter().any(|w| w.cap.is_some()) {
+        set("runs_capped", sum.capped);
+    }
     let mut timeline = s.timeline;
     timeline.sort_by(|a, b| a.t.total_cmp(&b.t));
     let tasks = if s.record && m.script.is_some() {
@@ -3109,6 +3201,7 @@ pub const RUN_KPIS: &[&str] = &[
     "duplicate_runs",
     "handed_back",
     "tasks_open",
+    "runs_capped",
 ];
 
 /// Slot-seconds a pool offers over the horizon, its drops included.
