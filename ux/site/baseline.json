@@ -276,9 +276,9 @@
         "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
       },
       "reading_load.median": {
-        "value": 209,
-        "tolerance": 10.45,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+        "value": 227,
+        "tolerance": 11.35,
+        "decision": "adopter gap R138 (question-default-optional): the question page grows by the refusals IncompleteDefault and NoDefault and the optional default and deadline; measured 227 and 208 in the batch l gate; decision D-l1, 2026-11-30: taken on default (the adopter's request needs the text)"
       },
       "layout_shift.score": {
         "value": 0,
@@ -316,9 +316,9 @@
         "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
       },
       "reading_load.median": {
-        "value": 191,
-        "tolerance": 9.55,
-        "decision": "story architecture-catalog: the navbar entry Catalog and the sidebar entries Catalog and The agentic ladder add their words to every look of this task (measured 175 and 178 on two runs); decision D3, 2026-11-27: taken, the owner asked for the catalog and the ladder in the navigation"
+        "value": 208,
+        "tolerance": 10.4,
+        "decision": "adopter gap R138 (question-default-optional): the question page grows by the refusals IncompleteDefault and NoDefault and the optional default and deadline; measured 227 and 208 in the batch l gate; decision D-l1, 2026-11-30: taken on default (the adopter's request needs the text)"
       },
       "layout_shift.score": {
         "value": 0,
