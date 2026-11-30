@@ -1,0 +1,33 @@
+# A rank below 0 is refused from the input alone, and a revision of an item never published is
+# refused before any rule of the item is read (R149).
+type: ess-scenario/7
+domain: agentic.knowledge
+scenario: knowledge-refusals
+summary: A negative rank and a revision of an unknown item are refused.
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.knowledge.PublishKnowledge
+    input:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a3
+      kind: Skill
+      name: deploy
+      scope: Organization
+      content: {digest: sha256-deploy-1, length: 500, class: skill}
+      rank: -1
+    outcome: negative-rank
+    error:
+      name: agentic.knowledge.NegativeRank
+    no_events: [agentic.knowledge.KnowledgePublished]
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.knowledge.ReviseKnowledge
+    input:
+      knowledge_id: 00000000-0000-4000-8000-0000000149ff
+      content: {digest: sha256-rules-2, length: 940, class: instruction}
+      editor: 00000000-0000-4000-8000-0000000149e1
+      by_sub_agent: false
+    outcome: no-such-item
+    error:
+      name: agentic.knowledge.KnowledgeNotFound
+    no_events: [agentic.knowledge.KnowledgeRevised]

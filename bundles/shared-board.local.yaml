@@ -77,7 +77,7 @@ architecture:
   sha256: sha256:b70807a8341d44d3cec3f862bdc46e7d57c610d6aa29f37f3199c2a0b167491b
 nested: {}
 contract:
-  digest: sha256:17f01f5ad2c6a3b2ae739e9f2f4aa1f0e63de3123b65312fc00adfd035f3e1c0
+  digest: sha256:109f4d471be66562fb1d769966dce59fe718d2a25aea8cfdcfacc79da68b0e90
   document:
     architecture: shared-board
     border: []
@@ -522,7 +522,7 @@ contract:
       protocol: Propose (MergeProposal | RejectProposal | SupersedeProposal)
       settings:
         sharing: exclusive
-    ports_digest: 7d06f5263d43a3f660a6b95c88e47243ffa691717dc48c475aa5f77c09aab85f
+    ports_digest: 3951164aa1d05ae2aed5b5d95cfdf65d8f18b41473d351822a991c1caaa8469a
 binding:
   digest: sha256:b709a7de99fbb1d9d3343afdc2e9b8aee0a84caae8524bcbcdd5ff5d785d47dc
   document:
@@ -759,4 +759,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:9320ac29273e356a6d427d09bd138ef378ffc9f2bfbce0815a4ffa57940f3379
+digest: sha256:1993585a0b5c914e15bf1c289c59a1d196dd28cefb587f6ec1a20a14ea61f4eb

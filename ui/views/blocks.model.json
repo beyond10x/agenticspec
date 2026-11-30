@@ -2204,6 +2204,18 @@
         },
         {
           "name": "content"
+        },
+        {
+          "name": "rank"
+        },
+        {
+          "name": "editor"
+        },
+        {
+          "name": "main_thread_only"
+        },
+        {
+          "name": "needs_approval"
         }
       ],
       "naming": {
@@ -2217,6 +2229,15 @@
         },
         {
           "name": "content"
+        },
+        {
+          "name": "editor"
+        },
+        {
+          "name": "by_sub_agent"
+        },
+        {
+          "name": "approved_digest"
         }
       ],
       "naming": {
@@ -5071,6 +5092,7 @@
     "agentic.knowledge.KnowledgeScope": {
       "body": {
         "variants": [
+          "UserGlobal",
           "Organization",
           "Repository"
         ]

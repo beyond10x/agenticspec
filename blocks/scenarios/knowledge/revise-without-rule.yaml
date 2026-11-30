@@ -1,0 +1,37 @@
+# An item published without a rank, an editor or a revision rule (R149) has rank 0, no editor and
+# both flags false, and any author revises it, from a sub-agent session too, without an approval.
+type: ess-scenario/7
+domain: agentic.knowledge
+scenario: revise-without-rule
+summary: An item without a revision rule takes a revision from anyone, a sub-agent included.
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.knowledge.PublishKnowledge
+    input:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a2
+      kind: Instruction
+      name: team-notes
+      scope: Organization
+      content: {digest: sha256-notes-1, length: 300, class: instruction}
+    outcome: published
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.knowledge.ReviseKnowledge
+    input:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a2
+      content: {digest: sha256-notes-2, length: 320, class: instruction}
+      editor: 00000000-0000-4000-8000-0000000149e2
+      by_sub_agent: true
+    outcome: revised
+
+assert:
+  - view: agentic.knowledge.Knowledge
+    contains:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a2
+      rank: 0
+      main_thread_only: false
+      needs_approval: false
+      revision: 2
+  - view: agentic.knowledge.Knowledge
+    satisfies: not defined(editor)

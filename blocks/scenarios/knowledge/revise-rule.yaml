@@ -1,0 +1,103 @@
+# Who may revise an instruction, and with whose approval (R149). The item names its editor, takes
+# no revision from a sub-agent session, and needs the owner's approval of the exact content: the
+# caller states the digest the approval named, and the block compares it with the new content.
+# Another principal, a sub-agent of the editor, no approval and an approval of the earlier content
+# are refused; the editor's main thread with an approval of the new content revises it.
+type: ess-scenario/7
+domain: agentic.knowledge
+scenario: revise-rule
+summary: Only the named editor's main thread revises the item, and only with an approval of that exact content.
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.knowledge.PublishKnowledge
+    input:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a1
+      kind: Instruction
+      name: operator-rules
+      scope: UserGlobal
+      content: {digest: sha256-rules-1, length: 900, class: instruction}
+      rank: 2
+      editor: 00000000-0000-4000-8000-0000000149e1
+      main_thread_only: true
+      needs_approval: true
+    outcome: published
+
+  # another principal
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.knowledge.ReviseKnowledge
+    input:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a1
+      content: {digest: sha256-rules-2, length: 940, class: instruction}
+      editor: 00000000-0000-4000-8000-0000000149e2
+      by_sub_agent: false
+      approved_digest: sha256-rules-2
+    outcome: not-the-editor
+    error:
+      name: agentic.knowledge.NotTheEditor
+    no_events: [agentic.knowledge.KnowledgeRevised]
+
+  # the editor, from a sub-agent session
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.knowledge.ReviseKnowledge
+    input:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a1
+      content: {digest: sha256-rules-2, length: 940, class: instruction}
+      editor: 00000000-0000-4000-8000-0000000149e1
+      by_sub_agent: true
+      approved_digest: sha256-rules-2
+    outcome: sub-agent-not-main-thread
+    error:
+      name: agentic.knowledge.SubAgentMayNotRevise
+    no_events: [agentic.knowledge.KnowledgeRevised]
+
+  # the editor's main thread, without an approval
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.knowledge.ReviseKnowledge
+    input:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a1
+      content: {digest: sha256-rules-2, length: 940, class: instruction}
+      editor: 00000000-0000-4000-8000-0000000149e1
+      by_sub_agent: false
+    outcome: approval-not-of-this-change
+    error:
+      name: agentic.knowledge.ApprovalNotOfThisChange
+    no_events: [agentic.knowledge.KnowledgeRevised]
+
+  # the editor's main thread, with an approval of the earlier content
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.knowledge.ReviseKnowledge
+    input:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a1
+      content: {digest: sha256-rules-2, length: 940, class: instruction}
+      editor: 00000000-0000-4000-8000-0000000149e1
+      by_sub_agent: false
+      approved_digest: sha256-rules-1
+    outcome: approval-not-of-this-change
+    error:
+      name: agentic.knowledge.ApprovalNotOfThisChange
+    no_events: [agentic.knowledge.KnowledgeRevised]
+
+  # the editor's main thread, with an approval of the new content
+  - at: 2026-12-01T09:00:05Z
+    command: agentic.knowledge.ReviseKnowledge
+    input:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a1
+      content: {digest: sha256-rules-2, length: 940, class: instruction}
+      editor: 00000000-0000-4000-8000-0000000149e1
+      by_sub_agent: false
+      approved_digest: sha256-rules-2
+    outcome: revised
+    events:
+      - event: agentic.knowledge.KnowledgeRevised
+        payload:
+          knowledge_id: 00000000-0000-4000-8000-0000000149a1
+          content: {digest: sha256-rules-2, length: 940, class: instruction}
+
+assert:
+  - view: agentic.knowledge.Knowledge
+    contains:
+      knowledge_id: 00000000-0000-4000-8000-0000000149a1
+      content: {digest: sha256-rules-2, length: 940, class: instruction}
+      revision: 2
+      state: Published
