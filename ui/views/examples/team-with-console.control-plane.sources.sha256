@@ -4,4 +4,4 @@
 6e6267d8950f22c5f471003491da1d2a43a3e69a8b52abf12b60b354b27ebae0  ui/views/blocks.sources.sha256
 5b20b7266756bf639363408842dc8c23f51c1868be84743f21daf03d19daa01f  ui/views/examples/ports.json
 e48bbf073c6af6aa8dec02e254d1e23cba6aa0c98f8ca2cae0480a4942976150  ui/views/examples/team-with-console.contract.yaml
-211ac8d9f7c8acc5fc60af2eb2969fb28b93d4a4701058edd8ceb736870227e2  agenticspec ui derive 0.6.0
+2a690f493846fdd7fae361361e5a891c66300f7b097c5197fa0bb384f344807c  agenticspec ui derive 0.7.0
