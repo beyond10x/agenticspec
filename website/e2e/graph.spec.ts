@@ -34,11 +34,13 @@ async function graph(page: Page | Frame): Promise<{drawn: number; natural: numbe
   });
 }
 
-/** The architecture frame of a docs page, loaded. */
+/** The architecture frame of a docs page, loaded in the light theme the tests open. The served
+ * page's frame names ?theme=dark until hydration points it at ?theme=light, so the frame loads
+ * twice; on a loaded machine the first document can be whole before the second replaces it. */
 async function architecture(page: Page): Promise<Frame> {
   const frame = await (await page.locator('main iframe').first().elementHandle())?.contentFrame();
   expect(frame, 'the architecture frame').toBeTruthy();
-  await frame!.waitForLoadState('load');
+  await frame!.waitForURL(/[?&]theme=light(&|$)/);
   await frame!.locator('svg.graph').waitFor();
   return frame!;
 }
