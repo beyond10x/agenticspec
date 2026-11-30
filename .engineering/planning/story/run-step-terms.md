@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:run-step-terms
 kind: story
-status: proposed
+status: active
 title: A run's end cause and a step's effect, result name, exit code, time-out, start time and person switch
 relations:
 - decomposes: epic:building-blocks
@@ -22,9 +22,10 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 8
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:38Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T07:04:08Z", actor: "human:operator", revision: 9}
 ---
 ## Problem
 

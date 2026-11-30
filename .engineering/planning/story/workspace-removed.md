@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:workspace-removed
 kind: story
-status: draft
+status: active
 title: A removed workspace, with the archive it can be recovered from
 relations:
 - decomposes: epic:building-blocks
@@ -22,7 +22,10 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 4
+revision: 7
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-30T07:04:08Z", actor: "human:operator", revision: 6}
+- {from: "proposed", to: "active", at: "2026-11-30T07:04:09Z", actor: "human:operator", revision: 7}
 ---
 ## Problem
 
@@ -110,8 +113,9 @@ outcome, error or event; a view item holds at the end of its scenario. Workers a
 10. At the end of `remove-workspace`: the `Leases` row of L2 has `state: Requested`.
 11. Scenario `remove-shared-workspace` (1 `CreateWorkspace` by b1, kind `Checkout`, sharing
     `SharedReadWrite`, base_revision `rev-1`; 2 `RequestLease` by b1; 3 `GrantLease`, outcome
-    `granted-shared`, the workspace still `Ready`; 4 `RemoveWorkspace`), step 4: refused
-    `LeasesLive`.
-12. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`),
+    `granted-shared`; 4 `RemoveWorkspace`), step 4: refused `LeasesLive`.
+12. At the end of `remove-shared-workspace`: the `Workspaces` row has `state: Ready`; the shared
+    workspace was never `Held`, so only `leases-live` refused its removal.
+13. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`),
     with the existing workspace scenarios unchanged.
-13. The test step: no test over 60 s, the step within 120 s.
+14. The test step: no test over 60 s, the step within 120 s.

@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:run-prestart-and-serial-key
 kind: story
-status: proposed
+status: active
 title: 'A run before it starts: requester, process, workspace, firing, and one live run per serial key'
 relations:
 - decomposes: epic:building-blocks
@@ -22,9 +22,10 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 8
+revision: 10
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:39Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T07:04:08Z", actor: "human:operator", revision: 10}
 ---
 ## Problem
 
@@ -78,7 +79,8 @@ once the first has ended.
   the interpreter marks the scenario unsupported, so the `key-held` branch is also guarded by
   `defined(serial_key)` of the subject, which is false, never Unknown, for a run without a key.
   Taken: `defined(subject.serial_key)` as the first term of the `where`; if ESS 0.99.22 refuses
-  that term, a `when_subject` predicate `defined(serial_key)` on the same outcome. The implementor
+  that term, `when_subject: {predicate: defined(serial_key)}` on the same outcome (a bare
+  `when_subject: defined(serial_key)` string is refused). The implementor
   measures which form ESS accepts before writing the scenarios.
 - What a queued run waits on is told by `KeyHeld` and the run's `Queued` state, not by a
   `WaitReason`: `WaitReason` is unchanged.
@@ -121,7 +123,7 @@ on 2026-12-01 from 09:00:00Z: `CreateArchitecture` `review-desk`; `AddPart` `own
 `CommitRevision` twice (revisions 1 and 2); `RegisterRuntime` `desk-runtime` (runtime T);
 `InstallRevision` revision 1 on T with binding `sha256-binding-1`: `installed` (installation I1).
 K is the serial key `merge:change-c:head-h`, L the serial key `merge:change-d:head-h`. Every run
-in these scenarios carries a key.
+in these scenarios carries a key, except D in `keyless-run-starts`.
 
 1. Scenario `serial-key-waits` (steps from 10:00:00Z: 7 `QueueRun`
    `00000000-0000-4000-8000-0000000008a1` (A) on I1, serial_key K, subject_key `click-1`; 8
@@ -159,6 +161,11 @@ in these scenarios carries a key.
 16. Scenario `install-drain-roll-back` (unchanged; its runs carry no serial key), step at
     2026-11-27T10:00:02Z (`StartRun` `00000000-0000-4000-8000-0000000006c1`): outcome `started`,
     and the scenario is run, not marked unsupported.
-17. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`),
+17. Scenario `keyless-run-starts` (steps from 10:00:00Z: 7 `QueueRun`
+    `00000000-0000-4000-8000-0000000008a4` (A2) on I1, serial_key K; 8 `StartRun` A2; 9 `QueueRun`
+    `00000000-0000-4000-8000-0000000008a5` (D) on I1 without serial_key; 10 `StartRun` D), step 10,
+    A2 Running with key K, D without a key: outcome `started`; the `defined(subject.serial_key)`
+    guard keeps `key-held` from answering, and the scenario is run, not marked unsupported.
+18. `task check:blocks` passes (it runs `ess specify validate --path blocks --strict-requires`),
     with the existing deployment scenarios unchanged.
-18. The test step: no test over 60 s, the step within 120 s.
+19. The test step: no test over 60 s, the step within 120 s.

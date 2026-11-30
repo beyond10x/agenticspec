@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:runs-open-refusals
 kind: story
-status: proposed
+status: active
 title: No install while runs on the runtime are open; runs ended by a forced stop are orphaned
 relations:
 - decomposes: epic:building-blocks
@@ -22,9 +22,10 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: ui/views
-revision: 7
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:39Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T07:04:08Z", actor: "human:operator", revision: 9}
 ---
 ## Problem
 
@@ -107,7 +108,7 @@ on 2026-12-01 from 09:00:00Z: `CreateArchitecture` `review-desk`; `AddPart` `own
    `Answer`; 13 the same `InstallRevision`; 14 `ResumeRun` R; 15 the same `InstallRevision`; 16
    `FinishRun` R; 17 the same `InstallRevision`), step 8, I1 Active: refused
    `RuntimeHasActiveInstallation`.
-2. Same scenario, step 10, R Queued: refused `RunsOpen` with `runtime_id` T.
+2. Same scenario, step 10, R Queued: refused `RunsOpen`.
 3. Same scenario, step 10: no `RevisionInstalled` event.
 4. Same scenario, step 13, R Waiting: refused `RunsOpen`.
 5. Same scenario, step 15, R Running: refused `RunsOpen`.

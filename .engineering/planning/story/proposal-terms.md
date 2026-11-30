@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:proposal-terms
 kind: story
-status: proposed
+status: active
 title: A change request's review reference, draft, review request, dependencies and armed merge, in the source-control pack
 relations:
 - decomposes: epic:building-blocks
@@ -21,9 +21,10 @@ scope:
   path: packs/source-control/pack.yaml
 - confidence: cited
   path: packs/source-control/scenarios
-revision: 9
+revision: 11
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:39Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-30T07:04:08Z", actor: "human:operator", revision: 11}
 ---
 ## Problem
 
@@ -171,11 +172,12 @@ opened by `...0c02` with source_reference `agent/fix-42`, target_reference `main
     `ArmMerge` armed_by `...0c02`; 8 `PushHead` head `rev-2`), step 8: outcome `pushed`.
 26. At the end of `push-keeps-armed`: the `ChangeRequests` row has `armed: true`.
 27. At the end of `push-keeps-armed`: the `ChangeRequests` row has `head: rev-2`.
-28. Scenario `commands-on-closed` (6 `OpenChangeRequest` `00000000-0000-4000-8000-000000000c90`; 7
-    `CloseChangeRequest`; 8 `SetDraft` draft true; 9 `RequestReview`; 10 `ArmMerge` armed_by
-    `...0c02`; 11 `DisarmMerge`), step 8: refused `ChangeRequestNotOpen`.
+28. Scenario `commands-on-closed` (6 `OpenChangeRequest` `00000000-0000-4000-8000-000000000c90`
+    with draft true; 7 `CloseChangeRequest`; 8 `SetDraft` draft false; 9 `RequestReview`; 10
+    `ArmMerge` armed_by `...0c02`; 11 `DisarmMerge`), step 8: refused `ChangeRequestNotOpen`.
 29. Same scenario, step 9: refused `ChangeRequestNotOpen`.
-30. Same scenario, step 10: refused `ChangeRequestNotOpen`; `not-open` is declared before `draft`.
+30. Same scenario, step 10, on a closed draft: refused `ChangeRequestNotOpen`, not
+    `ChangeRequestIsDraft`; `not-open` is declared before `draft`.
 31. Same scenario, step 11: refused `ChangeRequestNotOpen`.
 32. The root `ess-inputs.yaml` lists the five new scenarios (`change-request-terms`,
     `armed-merge-is-due`, `disarmed-merge-not-due`, `push-keeps-armed`, `commands-on-closed`) beside
