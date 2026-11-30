@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-30T14:04:14Z",
+  "actor": "human:operator",
+  "artifact": "story:binding-target-ingress",
+  "kind": "story",
+  "revision": 10,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "task test, check:rust, check:docs, check:bundles, slow:bundles",
+    "reference": "67c77a9a9941d9e83b8ea758c5c87462824432c4"
+  }
+}
