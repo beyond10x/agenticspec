@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:decision-kinds
 kind: story
-status: active
+status: implemented
 title: 'Decision kinds set by policy: a reserved decision never defaults'
 relations:
 - decomposes: epic:building-blocks
@@ -19,10 +19,11 @@ scope:
   path: crates/agenticspec-sim/src/settings.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 6
+revision: 7
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:36Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T05:15:59Z", actor: "human:operator", revision: 6}
+- {from: "active", to: "implemented", at: "2026-11-30T06:37:19Z", actor: "human:operator", revision: 7, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

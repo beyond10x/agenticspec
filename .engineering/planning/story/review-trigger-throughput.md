@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:review-trigger-throughput
 kind: story
-status: active
+status: implemented
 title: A reviewer woken by on_message finishes as many tasks as one fed from the backlog
 relations:
 - decomposes: epic:simulator-and-search
@@ -19,10 +19,11 @@ scope:
   path: crates/agenticspec-sim/src/sim/swarm.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 10
+revision: 11
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:22:43Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T01:23:52Z", actor: "human:operator", revision: 9}
+- {from: "active", to: "implemented", at: "2026-11-30T06:37:19Z", actor: "human:operator", revision: 11, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

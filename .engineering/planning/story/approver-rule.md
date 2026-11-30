@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:approver-rule
 kind: story
-status: active
+status: implemented
 title: 'An approver rule names who approves: a named person, a human other than the requester, not the author'
 relations:
 - decomposes: epic:building-blocks
@@ -12,10 +12,11 @@ scope:
   path: blocks/6-governance/authority.yaml
 - confidence: cited
   path: blocks/scenarios/authority
-revision: 7
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:37Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T05:15:29Z", actor: "human:operator", revision: 7}
+- {from: "active", to: "implemented", at: "2026-11-30T06:37:20Z", actor: "human:operator", revision: 8, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 
