@@ -1996,6 +1996,7 @@ components:
       - Killed
       - Queued
       - Released
+      - WaitExpired
       - Withdrawn
       title: State
       type: string
@@ -2036,11 +2037,17 @@ components:
           $ref: '#/components/schemas/agentic.shared.StepId'
         time_limit_seconds:
           type: integer
+        units:
+          type: integer
+        wait_until:
+          format: date-time
+          type: string
       required:
       - claim_id
       - pool_id
       - holder
       - time_limit_seconds
+      - units
       - queued_at
       - state
       title: Claims row
@@ -2083,6 +2090,8 @@ components:
       properties:
         capacity:
           type: integer
+        free:
+          type: integer
         held:
           type: integer
         kind:
@@ -2099,6 +2108,7 @@ components:
       - kind
       - capacity
       - held
+      - free
       - state
       title: Pools row
       type: object
@@ -2789,7 +2799,7 @@ info:
     authenticated: true
     ingress: operator
   x-ess-provenance:
-    contract_digest: slice-sha256/2:5c5b512113601db1e3b265b50b3930717c8f2c9d528ec5a4a0ee5f6fef60a7c7
+    contract_digest: slice-sha256/2:b27e979d7d7bf6c2ea57d779a26a08fa291c0f70edaf4722f0c9e18ae4f5059b
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -3614,7 +3624,7 @@ tags:
   name: principal
 - description: 'A message that needs an answer. A question offers lettered options and names either the option it takes by default and a deadline, past which the default is taken, or neither: a question without a default never takes one and waits until it is answered. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject. A decision taken is changed by revising the answer to another offered option. Which decisions never take a default is set by policy, not by the asker: the policy registers decision kinds, a question names its kind, and a kind that never defaults refuses a default when asked and when the clock comes; a kind may take an answer after the deadline while no default was taken.'
   name: question
-- description: 'What agents share and wait for: a pool of a fixed capacity (build slots, a rate limit, a cache, seats, a work queue) and the claims on it. A claim waits in the queue until the pool grants it, holds for at most its time limit, and ends released, expired or killed; its holder may withdraw it while it is queued. A claim over capacity waits; it is never refused for that. The queue publishes when each claim joined it (queued_at). A pool grants in its order: Fifo (the default) in queue order, so a grant while an earlier claim of the pool still waits is refused, and a claim on it names no priority; Priority by the claim''s priority, highest first, equal priorities in queue order and a claim without a priority behind every claim with one, so a grant while a claim that comes before it still waits is refused.'
+- description: 'What agents share and wait for: a pool of a fixed capacity (build slots, a rate limit, a cache, seats, a work queue) and the claims on it. A claim is for one or more units of the pool. It waits in the queue until the pool grants it, or until its wait limit, if it names one, has passed; holds for at most its time limit, and ends released, expired or killed; its holder may withdraw it while it is queued. A claim over capacity, or of more units than are free, waits; it is never refused for that. The queue publishes when each claim joined it (queued_at). A pool grants in its order: Fifo (the default) in queue order, so a grant while an earlier claim of the pool still waits is refused, and a claim on it names no priority; Priority by the claim''s priority, highest first, equal priorities in queue order and a claim without a priority behind every claim with one, so a grant while a claim that comes before it still waits is refused.'
   name: resource
 - description: 'What a workload can reach: an isolation level, the paths it may write, the hosts and ports it may connect to, and the secrets it may read, by name only. Default deny: a reach no rule names is refused. A secret''s value is never part of the contract.'
   name: sandbox

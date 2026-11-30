@@ -77,7 +77,7 @@ architecture:
   sha256: sha256:b70807a8341d44d3cec3f862bdc46e7d57c610d6aa29f37f3199c2a0b167491b
 nested: {}
 contract:
-  digest: sha256:2ac1280816f96482b4c87b4493a54f222c76d90b5f840c18f0bda57c00cbf761
+  digest: sha256:faf89d5e2adfeef1d75ea7fb0aba5eb8e2e59259e0e96f2475ac2c61ac09a843
   document:
     architecture: shared-board
     border: []
@@ -347,6 +347,8 @@ contract:
       - kind: feed
         name: agentic.resource.ClaimReleased
       - kind: feed
+        name: agentic.resource.ClaimWaitExpired
+      - kind: feed
         name: agentic.resource.ClaimWithdrawn
       - kind: feed
         name: agentic.resource.PoolCreated
@@ -440,7 +442,7 @@ contract:
     - instances: 1
       part: builds
       port: resource.claim
-      protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
+      protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings:
         capacity: 16
         job_limit: 10m
@@ -496,7 +498,7 @@ contract:
     - instances: 8
       part: team
       port: resource.claim
-      protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
+      protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
     - instances: 8
       part: tree
@@ -510,7 +512,7 @@ contract:
       protocol: Propose (MergeProposal | RejectProposal | SupersedeProposal)
       settings:
         sharing: exclusive
-    ports_digest: c9d1ed3c168bf185c00333b27eb1422d31451274fd2e86ec0cf677e671e02901
+    ports_digest: 5c862bcca31a3daa0bb8cc8cd8e10c4fc8f0bf56631565043e971d9897895fda
 binding:
   digest: sha256:b709a7de99fbb1d9d3343afdc2e9b8aee0a84caae8524bcbcdd5ff5d785d47dc
   document:
@@ -747,4 +749,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:8fffb1cca88c6791c1d1e0916a94aedb2dcedfbdbb9dd7f3570c38dc4ee39436
+digest: sha256:6aeb7ca2cb742424658c713dd625815f7376a08755700909b4bb6ccef735c906

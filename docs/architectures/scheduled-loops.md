@@ -102,7 +102,7 @@ The ports a runtime implements to run this architecture: each port's protocol, t
 
 | port | kind | block | protocol | part | settings | instances |
 |---|---|---|---|---|---|---|
-| `resource.claim` | `Outbound` | `resource` | `RequestClaim (GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `builds` | `capacity: 8`, `job_limit: 10m`, `kind: build_slots` | 1 |
+| `resource.claim` | `Outbound` | `resource` | `RequestClaim (ExpireWait \| GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `builds` | `capacity: 8`, `job_limit: 10m`, `kind: build_slots` | 1 |
 | `trigger.schedule` | `Outbound` | `trigger` | `EnableSchedule AdvanceSchedule*` | `clock` | `every: 1h` | 1 |
 | `gateway.call` | `Outbound` | `gateway` | `AdmitCall CompleteCall` | `gateway` | `rate_limit_per_minute: 120` | 1 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `model` | `route: frontier` | 1 |
@@ -112,12 +112,12 @@ The ports a runtime implements to run this architecture: each port's protocol, t
 | `harness.session` | `Outbound` | `harness` | `(OpenSession \| SpawnSubAgent) (CompactContext \| RecordRestart \| RecordTurn)* EndSession` | `sweeper` | `harness: coding` | 1 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `sweeper` | none | 1 |
 | `question.question` | `Principal` | `question` | `Ask (Answer \| RecordUnreadableAnswer \| TakeDefault ReviseAnswer? \| Withdraw)` | `sweeper` | none | 1 |
-| `resource.claim` | `Outbound` | `resource` | `RequestClaim (GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `sweeper` | none | 1 |
+| `resource.claim` | `Outbound` | `resource` | `RequestClaim (ExpireWait \| GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `sweeper` | none | 1 |
 | `trigger.firing` | `Outbound` | `trigger` | `FireTrigger (RecordFailure \| RecordStart (RecordEnd \| RecordReplaced) \| SkipFiring)` | `triage` | `kind: on_schedule`, `max_parallel: 1`, `policy: skip`, `schedule: clock` | 1 |
 | `harness.session` | `Outbound` | `harness` | `(OpenSession \| SpawnSubAgent) (CompactContext \| RecordRestart \| RecordTurn)* EndSession` | `triager` | `harness: coding` | 2 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `triager` | none | 2 |
 | `question.question` | `Principal` | `question` | `Ask (Answer \| RecordUnreadableAnswer \| TakeDefault ReviseAnswer? \| Withdraw)` | `triager` | none | 2 |
-| `resource.claim` | `Outbound` | `resource` | `RequestClaim (GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `triager` | none | 2 |
+| `resource.claim` | `Outbound` | `resource` | `RequestClaim (ExpireWait \| GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `triager` | none | 2 |
 
 Routing invariants, one per link whose value travels in a port:
 
@@ -138,7 +138,7 @@ Ingresses: who reaches the architecture from outside, what each audience may use
 | ingress | audience | authenticated | exports | commands | views | feeds | metrics |
 |---|---|---|---|---|---|---|---|
 | **metrics** | `control.monitor` | no | `metrics_scrape` | 0 | 0 | 0 | 9 |
-| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 8 | 28 | 69 | 0 |
+| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 8 | 28 | 70 | 0 |
 
 - **metrics**: `cache_bust_count`, `cache_hit_share`, `context_size_p90_tokens`, `cost_usd`, `human_prompt_share`, `owner_wait_share`, `priced_message_share`, `sub_agents_started`, `subagent_cost_share`
 - **operator**: `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`, `agentic.question.Answer`, `agentic.trigger.DisableSchedule`, `agentic.trigger.DisableTrigger`, `agentic.trigger.EnableTrigger`, `agentic.trigger.PassScheduleChecks`

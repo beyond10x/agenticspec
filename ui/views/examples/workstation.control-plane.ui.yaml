@@ -123,6 +123,7 @@ channels:
         - agentic.resource.ClaimKilled
         - agentic.resource.ClaimQueued
         - agentic.resource.ClaimReleased
+        - agentic.resource.ClaimWaitExpired
         - agentic.resource.ClaimWithdrawn
         - agentic.resource.PoolCreated
         - agentic.sandbox.SandboxDefined
@@ -985,6 +986,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.resource.ClaimQueued
+            - agentic.resource.ClaimWaitExpired
             - agentic.resource.ClaimWithdrawn
           effect: refetch
           coalesce: 1s
@@ -993,7 +995,9 @@ widgets:
           - pool_id
           - holder
           - {field: time_limit_seconds, as: number}
+          - {field: units, as: number}
           - {field: held_until, as: timestamp}
+          - {field: wait_until, as: timestamp}
           - {field: queued_at, as: timestamp}
           - run_id
           - step_id
@@ -1027,6 +1031,7 @@ widgets:
           - {field: kind, as: badge}
           - {field: capacity, as: number}
           - {field: held, as: number}
+          - {field: free, as: number}
           - {field: state, as: badge}
   agentic.resource.Queue:
     summary: "Rows of the view agentic.resource.Queue over Claim, keyed by claim_id."
@@ -1046,6 +1051,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.resource.ClaimQueued
+            - agentic.resource.ClaimWaitExpired
             - agentic.resource.ClaimWithdrawn
           effect: refetch
           coalesce: 1s

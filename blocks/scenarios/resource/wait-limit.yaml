@@ -1,0 +1,64 @@
+# A queued claim gives up after its wait limit (R143). The claimant sets the deadline, the request
+# time plus its wait limit. Once the deadline has passed, the scheduler's expiry of the wait moves
+# the claim to WaitExpired and out of the queue; a further expiry is refused as the claim is no
+# longer queued. The interpreter decides `now` at one fixed instant, not at a step's `at:`, so the
+# deadline is an instant before it; wait-not-over holds a deadline still ahead.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: wait-limit
+summary: A queued claim gives up once its wait deadline has passed, and leaves the queue.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+  - instance: claim
+    entity: agentic.resource.Claim
+
+timeline:
+  - at: 2026-01-15T08:00:00Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: build-slots, kind: BuildSlots, capacity: 1}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-01-15T08:00:01Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input:
+      pool_id: {$instance: pool}
+      time_limit_seconds: 600
+      wait_until: 2026-01-15T08:10:01Z
+    outcome: queued
+    capture: {instance: claim, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-01-15T08:10:02Z
+    command: agentic.resource.ExpireWait
+    actor: agentic.resource.Scheduler
+    input: {claim_id: {$instance: claim}}
+    outcome: wait-expired
+    events:
+      - event: agentic.resource.ClaimWaitExpired
+        payload: {claim_id: {$instance: claim}, pool_id: {$instance: pool}}
+
+  - at: 2026-01-15T08:10:03Z
+    command: agentic.resource.ExpireWait
+    actor: agentic.resource.Scheduler
+    input: {claim_id: {$instance: claim}}
+    outcome: wrong-state
+    error:
+      name: agentic.resource.ClaimStateConflict
+    no_events: [agentic.resource.ClaimWaitExpired]
+
+assert:
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: claim}
+      state: WaitExpired
+      wait_until: 2026-01-15T08:10:01Z
+  - view: agentic.resource.Queue
+    params:
+      pool_id: {$instance: pool}
+    counts:
+      at_most: 0

@@ -89,6 +89,16 @@ scenarios:
   - scenarios/resource/claim-names-its-run.yaml
   - scenarios/resource/claim-without-run.yaml
   - scenarios/resource/claim-names-its-step.yaml
+  - scenarios/resource/claim-default-unit.yaml
+  - scenarios/resource/claim-units-held.yaml
+  - scenarios/resource/claim-units-refused.yaml
+  - scenarios/resource/claim-units-after-release.yaml
+  - scenarios/resource/claim-units-expired.yaml
+  - scenarios/resource/claim-units-killed.yaml
+  - scenarios/resource/claim-of-four-for-a-run.yaml
+  - scenarios/resource/wait-limit.yaml
+  - scenarios/resource/wait-no-limit.yaml
+  - scenarios/resource/wait-not-over.yaml
   - scenarios/trigger/schedule-queue-and-skip.yaml
   - scenarios/trigger/fire-after-schedule-disabled.yaml
   - scenarios/trigger/subject-one-run.yaml

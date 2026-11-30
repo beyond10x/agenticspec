@@ -47,6 +47,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: low}
       held_until: 2026-11-27T09:10:03Z
+      units: 1
     outcome: out-of-priority
     error:
       name: agentic.resource.NotFirstByPriority
@@ -59,6 +60,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: high}
       held_until: 2026-11-27T09:10:04Z
+      units: 1
     outcome: granted
 
   - at: 2026-11-27T09:00:05Z
@@ -68,6 +70,7 @@ timeline:
       pool_id: {$instance: pool}
       claim_id: {$instance: low}
       held_until: 2026-11-27T09:10:05Z
+      units: 1
     outcome: granted
 
 assert:

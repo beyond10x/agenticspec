@@ -84,7 +84,7 @@ architecture:
   sha256: sha256:434ee4ca406f0bde030ae8ad1f892115a912b87f1579e1a23884021017afb36f
 nested: {}
 contract:
-  digest: sha256:3055e42c58f00e34d330e27e896b3a286cbfe1cefc78cc95138da2a6b535807b
+  digest: sha256:e18334c266c9d20e3c0895372725176cafc0ef8c497f2171c2b395fbad51c58e
   document:
     architecture: orchestrator-workers
     border: []
@@ -284,6 +284,8 @@ contract:
       - kind: feed
         name: agentic.resource.ClaimReleased
       - kind: feed
+        name: agentic.resource.ClaimWaitExpired
+      - kind: feed
         name: agentic.resource.ClaimWithdrawn
       - kind: feed
         name: agentic.resource.PoolCreated
@@ -329,7 +331,7 @@ contract:
     - instances: 1
       part: builds
       port: resource.claim
-      protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
+      protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings:
         capacity: 16
         job_limit: 10m
@@ -395,9 +397,9 @@ contract:
     - instances: 8
       part: workers
       port: resource.claim
-      protocol: RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
+      protocol: RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)
       settings: {}
-    ports_digest: c9d1ed3c168bf185c00333b27eb1422d31451274fd2e86ec0cf677e671e02901
+    ports_digest: 5c862bcca31a3daa0bb8cc8cd8e10c4fc8f0bf56631565043e971d9897895fda
 binding:
   digest: sha256:887d55908dff77fdd9648945eadcb3b1237b965309997ce0c21b84fda9b5e72f
   document:
@@ -621,4 +623,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:4224a8ea222a878843a0119ae6cf5cac474adb99e8916242a25de9199a0e0b2d
+digest: sha256:3b41b743735f91a1f83d453ad79d839ab75b38a122e259623c8a87a9eac2c574

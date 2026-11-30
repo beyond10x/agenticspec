@@ -66,7 +66,7 @@ The ports a runtime implements to run this architecture: each port's protocol, t
 | port | kind | block | protocol | part | settings | instances |
 |---|---|---|---|---|---|---|
 | `sandbox.sandbox` | `Outbound` | `sandbox` | `DefineSandbox (CheckEgress \| CheckSecretRead \| CheckWrite)*` | `box` | `egress: [gateway]`, `isolation: process` | 12 |
-| `resource.claim` | `Outbound` | `resource` | `RequestClaim (GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `builds` | `capacity: 16`, `job_limit: 10m`, `kind: build_slots` | 1 |
+| `resource.claim` | `Outbound` | `resource` | `RequestClaim (ExpireWait \| GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `builds` | `capacity: 16`, `job_limit: 10m`, `kind: build_slots` | 1 |
 | `channel.message` | `Outbound` | `channel` | `SendMessage (MarkDelivered MarkRead? \| MarkLost)` | `chat` | `kind: operator` | 1 |
 | `gateway.call` | `Outbound` | `gateway` | `AdmitCall CompleteCall` | `gateway` | `rate_limit_per_minute: 120` | 1 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `model` | `route: frontier` | 1 |
@@ -81,7 +81,7 @@ The ports a runtime implements to run this architecture: each port's protocol, t
 | `harness.session` | `Outbound` | `harness` | `(OpenSession \| SpawnSubAgent) (CompactContext \| RecordRestart \| RecordTurn)* EndSession` | `worker` | `harness: coding` | 12 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `worker` | none | 12 |
 | `question.question` | `Principal` | `question` | `Ask (Answer \| RecordUnreadableAnswer \| TakeDefault ReviseAnswer? \| Withdraw)` | `worker` | none | 12 |
-| `resource.claim` | `Outbound` | `resource` | `RequestClaim (GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `worker` | none | 12 |
+| `resource.claim` | `Outbound` | `resource` | `RequestClaim (ExpireWait \| GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `worker` | none | 12 |
 
 Routing invariants, one per link whose value travels in a port:
 
@@ -100,7 +100,7 @@ Ingresses: who reaches the architecture from outside, what each audience may use
 | ingress | audience | authenticated | exports | commands | views | feeds | metrics |
 |---|---|---|---|---|---|---|---|
 | **metrics** | `control.monitor` | no | `metrics_scrape` | 0 | 0 | 0 | 12 |
-| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 5 | 34 | 82 | 0 |
+| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 5 | 34 | 83 | 0 |
 
 - **metrics**: `cache_bust_count`, `cache_hit_share`, `context_size_p90_tokens`, `cost_usd`, `human_prompt_share`, `owner_wait_share`, `priced_message_share`, `secrets_in_prompts`, `secrets_in_tool_output`, `secrets_left_session`, `sub_agents_started`, `subagent_cost_share`
 - **operator**: `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`, `agentic.question.Answer`, `agentic.sandbox.RetireSandbox`

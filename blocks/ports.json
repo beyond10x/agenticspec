@@ -183,6 +183,7 @@
     "agentic.resource.Scheduler": [
       "agentic.resource.CreatePool",
       "agentic.resource.ExpireClaim",
+      "agentic.resource.ExpireWait",
       "agentic.resource.GrantClaim",
       "agentic.resource.KillClaim"
     ],
@@ -773,6 +774,7 @@
       "commands": {
         "agentic.resource.CreatePool": "configuration",
         "agentic.resource.ExpireClaim": "report",
+        "agentic.resource.ExpireWait": "report",
         "agentic.resource.GrantClaim": "report",
         "agentic.resource.KillClaim": "report",
         "agentic.resource.ReleaseClaim": "report",
@@ -785,6 +787,7 @@
         "agentic.resource.ClaimKilled",
         "agentic.resource.ClaimQueued",
         "agentic.resource.ClaimReleased",
+        "agentic.resource.ClaimWaitExpired",
         "agentic.resource.ClaimWithdrawn",
         "agentic.resource.PoolCreated"
       ],
@@ -1371,9 +1374,10 @@
       "intent_event": "agentic.resource.ClaimQueued",
       "kind": "Outbound",
       "name": "resource.claim",
-      "protocol": "RequestClaim (GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)",
+      "protocol": "RequestClaim (ExpireWait | GrantClaim (ExpireClaim | KillClaim | ReleaseClaim) | WithdrawClaim)",
       "reports": [
         "agentic.resource.ExpireClaim",
+        "agentic.resource.ExpireWait",
         "agentic.resource.GrantClaim",
         "agentic.resource.KillClaim",
         "agentic.resource.ReleaseClaim",
@@ -1572,5 +1576,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "c9d1ed3c168bf185c00333b27eb1422d31451274fd2e86ec0cf677e671e02901"
+  "sources_sha256": "5c862bcca31a3daa0bb8cc8cd8e10c4fc8f0bf56631565043e971d9897895fda"
 }

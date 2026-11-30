@@ -423,6 +423,11 @@
     {
       "architecture": "workstation",
       "channel": "level",
+      "event": "agentic.resource.ClaimWaitExpired"
+    },
+    {
+      "architecture": "workstation",
+      "channel": "level",
       "event": "agentic.resource.ClaimWithdrawn"
     },
     {

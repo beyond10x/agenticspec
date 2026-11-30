@@ -2534,10 +2534,23 @@
         },
         {
           "name": "claim_id"
+        },
+        {
+          "name": "units"
         }
       ],
       "naming": {
         "display": "Expire a claim"
+      }
+    },
+    "agentic.resource.ExpireWait": {
+      "input": [
+        {
+          "name": "claim_id"
+        }
+      ],
+      "naming": {
+        "display": "End a claim's wait"
       }
     },
     "agentic.resource.GrantClaim": {
@@ -2550,6 +2563,9 @@
         },
         {
           "name": "held_until"
+        },
+        {
+          "name": "units"
         }
       ],
       "naming": {
@@ -2563,6 +2579,9 @@
         },
         {
           "name": "claim_id"
+        },
+        {
+          "name": "units"
         }
       ],
       "naming": {
@@ -2579,6 +2598,9 @@
         },
         {
           "name": "holder"
+        },
+        {
+          "name": "units"
         }
       ],
       "naming": {
@@ -2592,6 +2614,12 @@
         },
         {
           "name": "time_limit_seconds"
+        },
+        {
+          "name": "units"
+        },
+        {
+          "name": "wait_until"
         },
         {
           "name": "priority"
@@ -5048,6 +5076,7 @@
           "Killed",
           "Queued",
           "Released",
+          "WaitExpired",
           "Withdrawn"
         ]
       }

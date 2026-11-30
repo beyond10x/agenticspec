@@ -87,6 +87,7 @@
       "agentic.resource.ClaimKilled",
       "agentic.resource.ClaimQueued",
       "agentic.resource.ClaimReleased",
+      "agentic.resource.ClaimWaitExpired",
       "agentic.resource.ClaimWithdrawn",
       "agentic.resource.PoolCreated",
       "agentic.sandbox.SandboxDefined",
@@ -727,9 +728,19 @@
                     "label": "Time limit seconds"
                   },
                   {
+                    "as": "number",
+                    "field": "units",
+                    "label": "Units"
+                  },
+                  {
                     "as": "timestamp",
                     "field": "held_until",
                     "label": "Held until"
+                  },
+                  {
+                    "as": "timestamp",
+                    "field": "wait_until",
+                    "label": "Wait until"
                   },
                   {
                     "as": "timestamp",

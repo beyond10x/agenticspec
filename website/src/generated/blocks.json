@@ -478,9 +478,9 @@
       "y": 432.0
     },
     {
-      "commands": 7,
+      "commands": 8,
       "entities": 2,
-      "events": 7,
+      "events": 8,
       "family": "resource",
       "h": 92.0,
       "kpis": 5,
