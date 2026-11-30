@@ -122,7 +122,8 @@ fact is marked `possible`, and `unknown` lists the facts it rests on. Every othe
 
 [`queries/blocks.sq`](https://github.com/beyond10x/agenticspec/blob/main/queries/blocks.sq) lifts
 a session into rows of the [building blocks](/docs/blocks): the tasks it was given, the runs that
-worked them, their steps, the questions asked and the messages sent and received.
+worked them, their steps, the questions asked, the messages sent and received, and the harness
+sessions, turns and tool calls of its agents.
 
 ```console
 agenticspec query queries/blocks.sq --transcript <session>.jsonl
@@ -141,10 +142,16 @@ the blocks, in the form of a scenario's `given` (see [Scenarios](scenarios.md)).
 | `block_question` | `agentic.question.Question` | an `AskUserQuestion` call, or an input classed `Question` |
 | `block_message` | `agentic.channel.Message` | a `SendMessage` call, or an input by a delegate or another session |
 | `block_received` | `Message.received_in_turn` | the first model turn of the turn an input started |
+| `block_session` | `agentic.harness.HarnessSession` | each agent of role `Main` or `SubAgent`, from its first node; a sub-agent names its parent's session |
+| `block_turn` | `agentic.harness.Turn` | each model turn of such an agent, with its usage and context size |
+| `block_call` | `agentic.harness.ToolCall` | each tool call of such an agent: `Denied` when refused, `Completed` or `Failed` by its result, `Requested` when neither a decision nor a result is recorded |
 
-Every row names the node it was lifted from in `evidence`. A field the session does not record,
-such as a question's options or the channel of a message, is listed in `not_recorded`, never
-guessed. No relation records a claim on a pool, so `agentic.resource.Claim` is reported in
+Every row names the node it was lifted from in `evidence`. The session, turn and call rows carry
+the identifiers the other rows name: a run's and a step's `harness_session_id`, a sent message's
+`sent_by_call` and a read message's `received_in_turn` each name a written row. A side call has no
+session, so no session, turn or call row is written for it. A field the session does not record,
+such as a question's options, the channel of a message, a session's harness, principal and limits,
+a turn's inference or a call's tool, is listed in `not_recorded`, never guessed. No relation records a claim on a pool, so `agentic.resource.Claim` is reported in
 `not_observable` and no row of it is written. Identifiers are UUIDs derived from the session's
 nodes and agents, so two lifts of one session give the same rows.
 

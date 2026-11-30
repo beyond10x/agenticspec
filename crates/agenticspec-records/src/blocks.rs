@@ -29,6 +29,9 @@ pub const ENTITIES: &[&str] = &[
     "agentic.question.Question",
     "agentic.channel.Message",
     "agentic.work.Step",
+    "agentic.harness.HarnessSession",
+    "agentic.harness.Turn",
+    "agentic.harness.ToolCall",
 ];
 
 /// One row of a block entity, lifted from one node of the session.
@@ -344,6 +347,120 @@ pub fn lift(p: &Program, fb: &FactBase) -> Lift {
         rows.push(BlockRow {
             entity: "agentic.channel.Message",
             id: uid("message", &node),
+            state: Some(state),
+            fields,
+            not_recorded,
+            evidence: node,
+            agent,
+        });
+    }
+
+    // Harness sessions: one per agent that runs in one, with the identifiers the rows above name.
+    for v in answers(p, &a, "block_session") {
+        let (node, agent, role, parent) = (text(&v[0]), text(&v[1]), text(&v[2]), text(&v[4]));
+        let mut fields = Map::new();
+        fields.insert("role".into(), json!(role));
+        fields.insert("depth".into(), json!(int(&v[3])));
+        fields.insert("opened_at".into(), json!(rfc3339(int(&v[5]))));
+        if !parent.is_empty() {
+            fields.insert("parent_session_id".into(), json!(session_party(&parent)));
+        }
+        let state = if matches!(v[6], Val::Int(_)) {
+            "Ended"
+        } else {
+            "Open"
+        };
+        rows.push(BlockRow {
+            entity: "agentic.harness.HarnessSession",
+            id: session_party(&agent),
+            state: Some(state),
+            fields,
+            not_recorded: vec![
+                "harness_id",
+                "agent_revision_id",
+                "principal_id",
+                "max_depth",
+                "context_window",
+                "permission_mode",
+            ],
+            evidence: node,
+            agent,
+        });
+    }
+
+    for v in answers(p, &a, "block_turn") {
+        let (node, agent) = (text(&v[0]), text(&v[1]));
+        let mut fields = Map::new();
+        fields.insert("harness_session_id".into(), json!(session_party(&agent)));
+        fields.insert(
+            "usage".into(),
+            json!({
+                "input_tokens": int(&v[3]),
+                "cache_read_tokens": int(&v[4]),
+                "cache_write_tokens": int(&v[5]) + int(&v[6]),
+                "output_tokens": int(&v[7]),
+            }),
+        );
+        fields.insert("context_tokens".into(), json!(int(&v[2])));
+        fields.insert("at".into(), json!(rfc3339(int(&v[8]))));
+        rows.push(BlockRow {
+            entity: "agentic.harness.Turn",
+            id: uid("turn", &node),
+            state: Some("Recorded"),
+            fields,
+            not_recorded: vec!["inference_id"],
+            evidence: node,
+            agent,
+        });
+    }
+
+    // Tool calls. A decider of the session IR that the blocks do not name (SafetyCheck) is
+    // recorded but has no block value, so the row names `decider` not recorded.
+    let outputs: BTreeMap<String, (Val, Val)> = answers(p, &a, "block_output")
+        .into_iter()
+        .map(|v| (text(&v[0]), (v[1].clone(), v[2].clone())))
+        .collect();
+    let mut calls = BTreeSet::new();
+    for v in answers(p, &a, "block_call") {
+        let (node, agent, call, state, verdict, decider) = (
+            text(&v[0]),
+            text(&v[1]),
+            text(&v[2]),
+            text(&v[3]),
+            text(&v[4]),
+            text(&v[5]),
+        );
+        let id = uid("call", &format!("{s}/{call}"));
+        if !calls.insert(id.clone()) {
+            continue;
+        }
+        let mut fields = Map::new();
+        fields.insert("harness_session_id".into(), json!(session_party(&agent)));
+        fields.insert("input".into(), content(&v[6], &v[7], "tool_input"));
+        let mut not_recorded = vec!["tool_id"];
+        if !verdict.is_empty() {
+            fields.insert("verdict".into(), json!(verdict));
+            match decider.as_str() {
+                "PermissionMode" | "Classifier" | "Hook" | "Rule" | "Human" | "NotRecorded" => {
+                    fields.insert("decider".into(), json!(decider));
+                }
+                _ => not_recorded.push("decider"),
+            }
+        }
+        if state != "Denied"
+            && let Some((bytes, digest)) = outputs.get(&call)
+        {
+            fields.insert("output".into(), content(bytes, digest, "tool_output"));
+        }
+        let state = match state.as_str() {
+            "Denied" => "Denied",
+            "Completed" => "Completed",
+            "Failed" => "Failed",
+            _ => "Requested",
+        };
+        rows.push(BlockRow {
+            entity: "agentic.harness.ToolCall",
+            id,
             state: Some(state),
             fields,
             not_recorded,
