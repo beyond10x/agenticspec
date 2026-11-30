@@ -1,5 +1,5 @@
 format: agenticspec-deployment/1
-generator: agenticspec 0.5.0
+generator: agenticspec 0.6.0
 architecture:
   document:
     architecture: scheduled-loops
@@ -827,4 +827,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:4c2172363d14601f298c6d2a2906dc746166dcc1eecc20df0cd0825c09f4cfa7
+digest: sha256:9aa0d5bbd05585c14c86455f1f4c2bef43bd3089aacfe70015b17a364baa7d75

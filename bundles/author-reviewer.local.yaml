@@ -1,5 +1,5 @@
 format: agenticspec-deployment/1
-generator: agenticspec 0.5.0
+generator: agenticspec 0.6.0
 architecture:
   document:
     architecture: author-reviewer
@@ -789,4 +789,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:3a8c9c407d93e0cc5bfa12db1d52eb7830ad16577ea13e744d11606cbf711db2
+digest: sha256:014235a8646969f328c67401d51182e293831aa0338c559fc83fbb5f09763a4a
