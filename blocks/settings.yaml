@@ -166,8 +166,8 @@ blocks:
   - kind: question
     domain: agentic.question
     settings:
-      - {name: default, type: string, required: true, summary: "The letter of the option a question of this part takes when no answer comes by its deadline; the question offers it."}
-      - {name: default_after, type: duration, min: 0, required: true, summary: "How long a question waits for an answer, from the time it is asked, before its default is taken: its deadline."}
+      - {name: default, type: string, summary: "The letter of the option a question of this part takes when no answer comes by its deadline; the question offers it. Named with default_after or not at all: without both, a question of this part never takes a default and waits until it is answered."}
+      - {name: default_after, type: duration, min: 0, summary: "How long a question waits for an answer, from the time it is asked, before its default is taken: its deadline. Named with default or not at all: without both, it waits until answered."}
 
   - kind: process
     domain: agentic.process

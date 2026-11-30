@@ -1833,8 +1833,6 @@ components:
       - question_id
       - asked_by
       - kind
-      - default_option
-      - deadline
       title: Open questions of an addressee row
       type: object
       x-ess-kind: view-row
@@ -1931,8 +1929,6 @@ components:
       - addressee
       - text
       - options
-      - default_option
-      - deadline
       - state
       title: Questions row
       type: object
@@ -2720,7 +2716,7 @@ info:
     authenticated: true
     ingress: operator
   x-ess-provenance:
-    contract_digest: slice-sha256/2:d9e75acc44d41b97e5fd5fc5468da420c95d852cdf190826ed97988457af8e48
+    contract_digest: slice-sha256/2:4c7261bb5f89d2139a7f57c4d5c0e544ac07d7ce140cb06c656b9420910eb07c
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -3529,7 +3525,7 @@ tags:
   name: model
 - description: 'Who can want something and answer for it. A principal is a human, an organization, a service or an agent. Everything that is asked, approved, delegated or paid for traces back to one. A principal has a name and a kind. How it is reached is the channel block''s concern: a channel names its parties, a principal names no channel, so the dependency points down.'
   name: principal
-- description: A message that needs an answer. A question offers lettered options, names the option it takes by default and a deadline; past the deadline the default is taken. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject.
+- description: 'A message that needs an answer. A question offers lettered options and names either the option it takes by default and a deadline, past which the default is taken, or neither: a question without a default never takes one and waits until it is answered. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject.'
   name: question
 - description: 'What agents share and wait for: a pool of a fixed capacity (build slots, a rate limit, a cache, seats, a work queue) and the claims on it. A claim waits in the queue until the pool grants it, holds for at most its time limit, and ends released, expired or killed; its holder may withdraw it while it is queued. A claim over capacity waits; it is never refused for that. The queue publishes when each claim joined it (queued_at), the order the pool grants in: a grant while an earlier claim of the pool still waits is refused.'
   name: resource

@@ -1,7 +1,8 @@
 //! The settings table says what the blocks do: a workspace's `kind` is the block's
 //! `WorkspaceKind`, a pool has the capacity and the claim time limit its block requires and no
-//! order of its own (a claim waits in the order it joined the queue), a question has the default
-//! and the deadline its block requires. `agentic.kpi.Block` names every block a KPI can belong to.
+//! order of its own (a claim waits in the order it joined the queue), a question names its default
+//! and its deadline together or neither, as its block asks. `agentic.kpi.Block` names every block a
+//! KPI can belong to.
 
 use super::common::{ARCH, repo_root, yaml};
 use agenticspec_sim::check::check;
@@ -76,7 +77,7 @@ fn a_pool_has_no_grant_order_of_its_own() {
 }
 
 #[test]
-fn a_question_part_has_the_default_and_the_deadline_its_block_requires() {
+fn a_question_part_names_its_default_and_deadline_together_or_neither() {
     let part = |extra: Value| {
         let mut p = json!({"block": "question"});
         for (k, v) in extra.as_object().unwrap() {
@@ -87,17 +88,17 @@ fn a_question_part_has_the_default_and_the_deadline_its_block_requires() {
     let both = json!({"default": "A", "default_after": "15m"});
     assert_eq!(invalid(&with_part("ask", part(both))), vec![]);
     assert_eq!(
+        invalid(&with_part("ask", part(json!({})))),
+        vec![],
+        "a question part without a default never defaults"
+    );
+    assert_eq!(
         invalid(&with_part("ask", part(json!({"default_after": "15m"})))),
         vec![("ask".to_string(), "default".to_string())]
     );
     assert_eq!(
         invalid(&with_part("ask", part(json!({"default": "A"})))),
         vec![("ask".to_string(), "default_after".to_string())]
-    );
-    assert_eq!(
-        invalid(&with_part("ask", part(json!({})))).len(),
-        2,
-        "a question without either is refused twice"
     );
 }
 

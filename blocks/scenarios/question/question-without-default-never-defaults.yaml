@@ -1,0 +1,61 @@
+# A decision that must never take a default on silence is asked with neither a default option nor
+# a deadline. The clock's TakeDefault is refused (NoDefault) however late it comes, the question
+# stays Open, and the addressee's answer is still taken afterwards.
+type: ess-scenario/7
+domain: agentic.question
+scenario: question-without-default-never-defaults
+summary: A question asked without a default never takes one; it stays Open until it is answered.
+
+arrange:
+  - instance: reserved
+    entity: agentic.question.Question
+
+timeline:
+  - at: 2026-01-15T10:00:00Z
+    command: agentic.question.Ask
+    actor: agentic.question.Asker
+    caller: {party: 00000000-0000-4000-8000-0000000005a1}
+    input:
+      addressee: 00000000-0000-4000-8000-0000000005b1
+      kind: Approval
+      text: {digest: sha256-reserved, length: 40, class: prompt}
+      options:
+        - {letter: A, label: approve, meaning: Approve}
+        - {letter: B, label: reject, meaning: Reject}
+    outcome: asked
+    capture: {instance: reserved, event: agentic.question.QuestionAsked, field: question_id}
+
+  - at: 2026-01-15T10:00:01Z
+    command: agentic.question.TakeDefault
+    actor: agentic.question.Clock
+    input: {question_id: {$instance: reserved}}
+    outcome: no-default
+    error:
+      name: agentic.question.NoDefault
+    no_events: [agentic.question.DefaultTaken]
+
+  - at: 2026-01-16T10:00:00Z
+    command: agentic.question.TakeDefault
+    actor: agentic.question.Clock
+    input: {question_id: {$instance: reserved}}
+    outcome: no-default
+    error:
+      name: agentic.question.NoDefault
+    no_events: [agentic.question.DefaultTaken]
+
+  - at: 2026-01-16T10:00:01Z
+    command: agentic.question.Answer
+    actor: agentic.question.Answerer
+    caller: {party: 00000000-0000-4000-8000-0000000005b1}
+    input: {question_id: {$instance: reserved}, option: B}
+    outcome: answered
+    events:
+      - event: agentic.question.QuestionAnswered
+        payload: {question_id: {$instance: reserved}, option: B}
+
+assert:
+  - view: agentic.question.Questions
+    contains:
+      question_id: {$instance: reserved}
+      chosen: B
+      state: Answered
