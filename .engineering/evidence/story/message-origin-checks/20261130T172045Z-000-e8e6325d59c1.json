@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-30T17:20:45Z",
+  "actor": "human:operator",
+  "artifact": "story:message-origin-checks",
+  "kind": "story",
+  "revision": 12,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "task check (integration/2026-11-30-s): check:blocks 1286 passed, test 1083 passed, every step green",
+    "reference": "e68a1c2881621942fd94b06d4ea12ab4767a8d3c"
+  }
+}

@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:posting-rules
 kind: story
-status: active
+status: implemented
 title: 'Posting rules per channel: a pick of the exact text, audience and in whose name'
 relations:
 - decomposes: epic:building-blocks
@@ -85,10 +85,11 @@ scope:
   path: website/static/catalog
 - confidence: inferred
   path: website/static/fields
-revision: 16
+revision: 17
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:37Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T15:11:56Z", actor: "human:operator", revision: 16}
+- {from: "active", to: "implemented", at: "2026-11-30T17:20:45Z", actor: "human:operator", revision: 17, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

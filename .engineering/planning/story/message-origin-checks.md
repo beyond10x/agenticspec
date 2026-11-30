@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:message-origin-checks
 kind: story
-status: active
+status: implemented
 title: A message's delegation, proof and read turn are checked
 relations:
 - decomposes: epic:building-blocks
@@ -58,10 +58,11 @@ scope:
   path: website/static/catalog
 - confidence: inferred
   path: website/static/fields/coding/auto-merger.contract.yaml
-revision: 12
+revision: 13
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:37Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T15:11:56Z", actor: "human:operator", revision: 12}
+- {from: "active", to: "implemented", at: "2026-11-30T17:20:45Z", actor: "human:operator", revision: 13, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 
