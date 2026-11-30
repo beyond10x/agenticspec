@@ -659,12 +659,14 @@
     "network": {
       "document": {
         "requests": {
-          "value": 94,
-          "tolerance": 0
+          "value": 95,
+          "tolerance": 0,
+          "decision": "batch m (R130, R131, R162): the new derivation block page is one more document and script, and the catalog results carry the new KPIs; decision D-m2, 2026-11-30: taken on default A"
         },
         "bytes": {
-          "value": 26309026,
-          "tolerance": 131545
+          "value": 26464732,
+          "tolerance": 132324,
+          "decision": "batch m (R130, R131, R162): the new derivation block page is one more document and script, and the catalog results carry the new KPIs; decision D-m2, 2026-11-30: taken on default A"
         }
       },
       "font": {
@@ -683,19 +685,21 @@
           "tolerance": 0
         },
         "bytes": {
-          "value": 185509,
+          "value": 190452,
           "tolerance": 1024,
-          "decision": "adopter gap R161 (module-link-cycles): every catalog result.json carries the KPI module_link_cycles, 1300 lines over 6 files; decision D-l2, 2026-11-30: taken on default"
+          "decision": "batch m (R130, R131, R162): the new derivation block page is one more document and script, and the catalog results carry the new KPIs; decision D-m2, 2026-11-30: taken on default A"
         }
       },
       "script": {
         "requests": {
-          "value": 64,
-          "tolerance": 0
+          "value": 65,
+          "tolerance": 0,
+          "decision": "batch m (R130, R131, R162): the new derivation block page is one more document and script, and the catalog results carry the new KPIs; decision D-m2, 2026-11-30: taken on default A"
         },
         "bytes": {
-          "value": 4058082,
-          "tolerance": 20290
+          "value": 4140464,
+          "tolerance": 20702,
+          "decision": "batch m (R130, R131, R162): the new derivation block page is one more document and script, and the catalog results carry the new KPIs; decision D-m2, 2026-11-30: taken on default A"
         }
       },
       "stylesheet": {
