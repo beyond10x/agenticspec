@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:budget-reservations
 kind: story
-status: active
+status: implemented
 title: Budgets per process, nested budgets, reservations and recorded overruns
 relations:
 - decomposes: epic:building-blocks
@@ -23,10 +23,11 @@ scope:
   path: docs/blocks/6-governance/authority.md
 - confidence: inferred
   path: ui/views
-revision: 9
+revision: 10
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:38Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T06:20:49Z", actor: "human:operator", revision: 9}
+- {from: "active", to: "implemented", at: "2026-11-30T10:05:42Z", actor: "human:operator", revision: 10, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 
