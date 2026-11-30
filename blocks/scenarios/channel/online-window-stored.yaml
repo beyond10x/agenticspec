@@ -1,9 +1,7 @@
 # A subscription states how long its party counts as online after its last heartbeat. The party
 # subscribes to a topic with a window of 120 s and beats once; the subscription keeps the window
 # and the instant of the beat, and a reader compares the two with its own clock.
-# The beat is asserted by its event, not by `defined(last_beat_at)` on the view: Beat sets
-# last_beat_at `{generated: true}` on an `updates` outcome, which the ESS 0.99.22 interpreter
-# leaves absent (a created row's generated instant is set), and a `sets:` entry takes no `now`.
+# Beat stamps last_beat_at (`{generated: true, present: true}`), so the view holds the instant.
 type: ess-scenario/7
 domain: agentic.channel
 scenario: online-window-stored
@@ -54,3 +52,5 @@ assert:
       subscription_id: {$instance: s}
       online_for_seconds: 120
       state: Active
+  - view: agentic.channel.Subscriptions
+    satisfies: defined(last_beat_at)

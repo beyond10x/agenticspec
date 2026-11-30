@@ -1341,7 +1341,7 @@ commands:
         updates: agentic.channel.Subscription
         instance: subscription_id
         sets:
-          last_beat_at: {generated: true}
+          last_beat_at: {generated: true, present: true}
         emits: [agentic.channel.HeartbeatRecorded]
         payload:
           agentic.channel.HeartbeatRecorded:

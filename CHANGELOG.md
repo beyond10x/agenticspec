@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `agentic.channel.Beat` stamps the subscription's `last_beat_at` (`{generated: true, present: true}`); before, an implementation could leave it absent. The authored scenario `blocks/scenarios/channel/online-window-stored.yaml` asserts it on `Subscriptions`.
 - **Breaking:** `agentic.work.RecordStep` refuses a step of a run that follows a process unless the step names that process in its new input `process_id` (`wrong-process`, `StepProcessMismatch`); a worker that records steps of such a run sends the run's `process_id` with each (R150).
 - **Breaking:** `agentic.authority.DecideRequest` takes the required input `cases`, a list of names; a caller with nothing narrower than the scope sends `cases: []`. The condition types `Condition`, `Comparison` and `ComparisonOp` moved from `agentic.trigger` to `agentic.shared`, so a grant (layer 6) can use them; a trigger's `condition` reads them there.
 - **Breaking:** `agentic.authority.ApproveDecision` takes the required input `approver_principal`, the person or delegate who approves (R139).
