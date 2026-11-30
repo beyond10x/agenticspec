@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
 ### Added
 
 - A binding names a nested architecture as one part of its packing (R164). Under `packing.units`, a nested architecture's part named in a unit's `parts` or in `external:` (`external: [work]`, `{name: work, kind: agent, parts: [work]}`) stands for its flattened parts (`work.inbox`, `work.gateway`, ... and those of architectures nested in it), in the order of the flattened document; a `reach` given to it is the reach of each of them. The bundle's `packing` member holds the flattened parts, so its digest is that of the binding that lists them, and its `binding` member keeps the module's name as written. A module swapped for one with the same border needs no change of the binding. Before, `deploy bundle` refused the name (`` packing: external: `work` is not a part of the document ``). Docs: "Packing" in `docs/deployment.md`.

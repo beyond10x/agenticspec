@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:sim-trigger-conditions
 kind: story
-status: active
+status: implemented
 title: The simulator evaluates an on_event trigger's condition, or a declared share of it
 relations:
 - decomposes: epic:simulator-and-search
@@ -24,10 +24,11 @@ scope:
   path: crates/agenticspec-sim/src/sim/swarm.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 9
+revision: 10
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:42Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T03:00:21Z", actor: "human:operator", revision: 9}
+- {from: "active", to: "implemented", at: "2026-11-30T06:10:53Z", actor: "human:operator", revision: 10, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 
