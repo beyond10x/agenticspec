@@ -9,7 +9,7 @@ relations:
 - decomposes: epic:simulator-and-search
 - depends_on: story:sim-replay-page
 - depends_on: story:sim-event-log
-revision: 2
+revision: 3
 ---
 ## Outcome
 
@@ -28,6 +28,12 @@ Where: the feed of `ui serve` (the R2 operator feed in `crates/agenticspec-ui/sr
 (`Fixtures::replay`, a fixed `Vec<ReplayEvent>`) becomes appendable, so the simulator appends as it
 goes. No second server.
 
+What the page moves on: the feed carries, beside each event line, the `replay.json` records
+(`agenticspec-sim-replay/1`: counter changes and link crossings) that the moment produced, built
+by `replay_file.rs` of `story:sim-replay-page` one moment at a time from the recording hook it adds
+in `sim.rs`. The live page reads the same records as the replay page, only as they arrive. This
+story depends on `story:sim-replay-page` for that hook and that format.
+
 ## Scope
 
 - `crates/agenticspec-ui/src/serve.rs`: an appendable replay source; an end marker.
@@ -35,6 +41,8 @@ goes. No second server.
   with the same `seq` and subject keys as the post-hoc log.
 - `crates/agenticspec-sim/src/cli.rs` (`run`), `crates/agenticspec/src/main.rs`: `--live`,
   `--pace`; print the address.
+- `crates/agenticspec-sim/src/replay_file.rs`, `src/sim.rs`: emit the replay records of each
+  moment as it is recorded, through the hook `story:sim-replay-page` adds.
 - `crates/agenticspec-render/src/page.rs`: the page of `story:sim-replay-page` reads the feed.
 - `spec/cli.yaml`, `spec/domains/cli.yaml`, `crates/agenticspec-cli-contract/`, tests,
   `CHANGELOG.md`, the docs page of `sim run`.
@@ -54,12 +62,18 @@ goes. No second server.
    `events.jsonl` that `--events` writes for the same experiment.
 5. Given a client that connects after the run ended, it receives both streams from `seq` 1 and
    each stream's end marker.
-6. Given both streams sent, the feed sends the end marker of each and the process exits 0 after
-   the last client disconnects or after `--linger <seconds>` (default 0).
-7. Given `--live`, every `result.json` is the same bytes as a run without it.
-8. Given the page opened on the live address, it plays events as they arrive.
-9. Given the page on the live address, the scrubber reaches only times already received.
-10. Given the browser spec of the live page, its work counts are held by `ux/work/sim-page.json`
+6. Given both streams sent, the feed sends the end marker of each stream after its last event.
+7. Given both end markers sent, the process exits 0 after the last client disconnects, or after
+   `--linger <seconds>` (default 0) when no client is connected.
+8. Given `--live`, every `result.json` is the same bytes as a run without it.
+9. Given a finished live run, the replay records received for the shown stream equal that run's
+   records in the `replay.json` that `--events` writes.
+10. Given the page on the live address and the simulator held after its first N events (the hook
+    of 2), each part's `data-` queue length, busy count and spend equal the received records'
+    values at the time of event N, and no link carries `data-carrying` past that time.
+11. Given the page on the live address, the scrubber's maximum is the time of the last received
+    event.
+12. Given the browser spec of the live page, its work counts are held by `ux/work/sim-page.json`
     beside the replay page's, with a hang guard.
-11. Given the test step, it makes no network request outside 127.0.0.1.
-12. Given the test step, no test runs over 60 s and the step ends within 120 s.
+13. Given the test step, it makes no network request outside 127.0.0.1.
+14. Given the test step, no test runs over 60 s and the step ends within 120 s.
