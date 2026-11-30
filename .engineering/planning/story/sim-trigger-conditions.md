@@ -23,7 +23,7 @@ scope:
   path: crates/agenticspec-sim/src/sim/swarm.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 3
+revision: 4
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:42Z", actor: "human:operator", revision: 2}
 ---
@@ -41,17 +41,41 @@ state S where field F = v start protocol P"; a misspelt `event_name` is refused 
 `story:sim-bus-events` delivers events over a bus to `on_event` triggers; this story makes a
 firing depend on the trigger's condition over the event's fields and checks the event's name.
 
+## Adopter request, 2026-11-30
+
+An adopter: the simulator ignores an `on_event` trigger's condition, so a rule fires on every
+new task and the run-spend figure is only an upper bound (218 vs 190 USD/day over 4 seeds).
+Simulated tasks carry few of the fields a real condition reads, so the trigger can also declare
+the share of matched events its condition holds for (setting `condition_share`, 0 to 1), drawn
+from the run's seeded stream.
+
 ## Outcome
 
 - A part declares the events it emits (setting `emits: [Name]`).
 - `sim check` refuses an `event_name` no reachable part emits (`event_unknown`).
 - The simulator fires a trigger only when its `condition` holds over the event's fields; one test
   per condition form (all, any).
+- Where the condition reads a field the simulated event does not carry, the trigger fires on the
+  declared `condition_share` of matched events; `sim check` refuses such a trigger without a share
+  (`condition_unmodelled`) and a share outside 0 to 1 (`share_invalid`).
 
 ## Acceptance
 
-- `sim check` of a trigger on `agentic.x.NotEmitted`: `event_unknown`.
-- Test `condition-false-no-firing`: an event with F = w and condition F = v: no firing; with F = v:
-  one firing.
-- Every committed `result.json` is unchanged. Each test under 5 s; builds and tests through `slot`,
-  no test over 60 s, the test step within 120 s, a pool job over 10 minutes is killed.
+1. Given a trigger on `agentic.x.NotEmitted`, when `sim check` runs, it refuses with
+   `event_unknown`.
+2. Test `condition-false-no-firing`: an event with F = w and a condition F = v gives no firing; an
+   event with F = v gives one firing.
+3. Test `condition-any`: a condition `any: [F = v, G = u]` fires on an event with G = u only.
+4. Given a condition over a field the simulated event does not carry and no `condition_share`,
+   `sim check` refuses with `condition_unmodelled`.
+5. Given `condition_share: 1.5`, `sim check` refuses with `share_invalid`.
+6. Test `condition-share`: 1,000 matched events and `condition_share: 0.25` give between 220 and
+   280 firings; the same seed gives the same count twice.
+7. Test `condition-share-spend`: a run with `condition_share: 0.5` books less `cost_usd` on the
+   trigger's target part than the same run with no condition.
+8. Given every committed experiment whose triggers declare no condition, its `result.json` is the
+   same bytes as before.
+9. Given the test step, each new test runs under 5 s, no test runs over 60 s and the step ends
+   within 120 s.
+
+Builds and tests through `slot`; a pool job over 10 minutes is killed.
