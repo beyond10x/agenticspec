@@ -277,10 +277,10 @@ export type AgenticWorkAssignmentsRow = { agent_revision_id?: Value; assigned_at
 export type AgenticWorkDeliverablesRow = { artifact_id?: Value; assignment_id?: Value; deliverable_id?: Value; evidence?: Value; kind?: Value; state?: Value; task_id?: Value };
 
 /** The rows of `agentic.work.Runs`, by the fields the document reads. */
-export type AgenticWorkRunsRow = { assignment_id?: Value; ended_at?: Value; harness_session_id?: Value; outcome?: Value; outcome_name?: Value; process_id?: Value; route_id?: Value; run_id?: Value; started_at?: Value; state?: Value };
+export type AgenticWorkRunsRow = { assignment_id?: Value; end_cause?: Value; ended_at?: Value; failed_step?: Value; harness_session_id?: Value; outcome?: Value; outcome_name?: Value; process_id?: Value; route_id?: Value; run_id?: Value; started_at?: Value; state?: Value };
 
 /** The rows of `agentic.work.Steps`, by the fields the document reads. */
-export type AgenticWorkStepsRow = { action?: Value; decided_by?: Value; harness_session_id?: Value; kind?: Value; person_required?: Value; recorded_at?: Value; result?: Value; run_id?: Value; state?: Value; step_id?: Value };
+export type AgenticWorkStepsRow = { action?: Value; decided_by?: Value; effect?: Value; exit_code?: Value; harness_session_id?: Value; kind?: Value; person_required?: Value; person_switch?: Value; person_switched_off?: Value; recorded_at?: Value; result?: Value; result_name?: Value; run_id?: Value; started_at?: Value; state?: Value; step_id?: Value; timed_out?: Value };
 
 /** The rows of `agentic.work.Tasks`, by the fields the document reads. */
 export type AgenticWorkTasksRow = { closed_as?: Value; goal?: Value; parent_task_id?: Value; process_id?: Value; requested_by?: Value; state?: Value; task_id?: Value };

@@ -27,6 +27,17 @@ types:
         BudgetExhausted means a budget ran out. The process's own name for the outcome, one its
         process declares, is the run's `outcome_name` beside it.
 
+  - name: agentic.work.RunEndCause
+    kind: enum
+    variants: [WallTime, CallLimit, SpendCap, ExitCode, Signal, TimedOut, Orphaned, Other]
+    naming:
+      summary: >-
+        What ended a run, beside its outcome. WallTime is the run's own time limit, CallLimit its
+        limit of calls, SpendCap its spend cap. ExitCode is a step's program that exited with an
+        error, Signal one that was killed by a signal, TimedOut a step's time-out. Orphaned is a
+        forced stop of the runtime that left the run without its owner. No cause is tied to an
+        outcome.
+
   - name: agentic.work.SuspendReason
     kind: enum
     variants: [AwaitingApproval, AwaitingAnswer, AwaitingResource, Requested]
@@ -67,6 +78,20 @@ types:
   - name: agentic.work.StepResult
     kind: enum
     variants: [Passed, Failed, Skipped]
+
+  - name: agentic.work.StepEffect
+    kind: enum
+    variants: [Read, Write]
+    naming:
+      summary: Whether a step only reads or also changes something outside the run.
+
+  - name: agentic.work.PersonSwitch
+    kind: enum
+    variants: [Switchable, Never]
+    naming:
+      summary: >-
+        Whether the process lets the submitter switch a step's person approval to none for a run.
+        Switchable lets it; Never does not, and a step switched off anyway is refused.
 
 entities:
   - name: agentic.work.Task
@@ -205,6 +230,13 @@ entities:
         summary: >-
           The process's own name for how the run ended, such as `merged`, beside `outcome`; one of
           the outcomes the process declares (`agentic.process.Process.outcome_names`).
+      # Reported, not judged: that `failed_step` names a step of this run is not checked.
+      - name: end_cause
+        type: Optional<agentic.work.RunEndCause>
+        summary: What ended the run, beside its outcome.
+      - name: failed_step
+        type: Optional<agentic.shared.StepId>
+        summary: The step the run failed at.
     relations:
       - name: assignment
         kind: references
@@ -226,6 +258,11 @@ entities:
         target: agentic.model.Route
         cardinality: one
         via: route_id
+      - name: failed_at
+        kind: references
+        target: agentic.work.Step
+        cardinality: one
+        via: failed_step
       - name: steps
         kind: owns
         target: agentic.work.Step
@@ -251,8 +288,14 @@ entities:
   # requiring a person (`person_required`) is recorded only with the person whose record ended it
   # (`decided_by`). A claim a step held names the step (agentic.resource Claim.step_id): the
   # resource block is a higher layer, so the step does not name the claim.
-  # UNMAPPED: whether a person step may be switched off (never switchable) is not held here
-  # (consumer gap G5).
+  # Whether the submitter may switch a step's person approval to none is the step's
+  # `person_switch`; a step switched off (`person_switched_off`) whose switch is Never is refused.
+  # The step's terms (effect, result name, exit code, time-out, start time) are recorded with its
+  # end; that `started_at` is not after `recorded_at` is not checked.
+  # UNMAPPED: a ceiling of the runtime that forbids switching a person step off is not held here
+  # (it is a setting of a higher layer, which this block may not read); a runtime under such a
+  # ceiling records the step with `person_switch: Never`. Nothing ties the switch to
+  # `person_required`: a step switched off is recorded with `person_required` unset (R144).
   - name: agentic.work.Step
     naming:
       summary: >-
@@ -284,6 +327,27 @@ entities:
       - name: decided_by
         type: Optional<agentic.shared.PrincipalId>
         summary: The person whose answer or approval ended the step.
+      - name: effect
+        type: Optional<agentic.work.StepEffect>
+        summary: Whether the step only read or also wrote.
+      - name: result_name
+        type: Optional<agentic.shared.Name>
+        summary: The process's own name for the step's result, beside `result`.
+      - name: exit_code
+        type: Optional<Integer>
+        summary: The exit code of the step's program.
+      - name: timed_out
+        type: Optional<Boolean>
+        summary: The step ended at its time-out.
+      - name: started_at
+        type: Optional<Timestamp>
+        summary: When the step started; it is recorded with the step's end.
+      - name: person_switch
+        type: Optional<agentic.work.PersonSwitch>
+        summary: Whether the process lets the submitter switch the step's person approval to none.
+      - name: person_switched_off
+        type: Optional<Boolean>
+        summary: The submitter switched the step's person approval to none for this run.
     relations:
       - name: session
         kind: references
@@ -499,6 +563,14 @@ errors:
 
   - name: agentic.work.PersonRecordMissing
     summary: The step requires a person and names no person whose record ended it.
+    fields:
+      - name: step_id
+        type: agentic.shared.StepId
+      - name: action
+        type: agentic.shared.Name
+
+  - name: agentic.work.PersonNotSwitchable
+    summary: The step's person approval was switched off, and its process never lets it be.
     fields:
       - name: step_id
         type: agentic.shared.StepId
@@ -1003,6 +1075,12 @@ commands:
       - name: outcome_name
         type: Optional<agentic.shared.Name>
         summary: The process's own name for the outcome; one its process declares.
+      - name: end_cause
+        type: Optional<agentic.work.RunEndCause>
+        summary: What ended the run.
+      - name: failed_step
+        type: Optional<agentic.shared.StepId>
+        summary: The step the run failed at.
       - name: at
         type: Timestamp
     outcomes:
@@ -1037,6 +1115,8 @@ commands:
         sets:
           outcome: input.outcome
           outcome_name: input.outcome_name
+          end_cause: input.end_cause
+          failed_step: input.failed_step
           ended_at: input.at
         emits:
           - agentic.work.RunEnded
@@ -1045,6 +1125,8 @@ commands:
             run_id: input.run_id
             outcome: input.outcome
             outcome_name: input.outcome_name
+            end_cause: input.end_cause
+            failed_step: input.failed_step
             at: input.at
         summary: The run ended once and never runs again; a new run is a new period.
       - name: wrong-state
@@ -1078,10 +1160,42 @@ commands:
       - name: decided_by
         type: Optional<agentic.shared.PrincipalId>
         summary: The person whose answer or approval ended the step.
+      - name: effect
+        type: Optional<agentic.work.StepEffect>
+      - name: result_name
+        type: Optional<agentic.shared.Name>
+        summary: The process's own name for the step's result.
+      - name: exit_code
+        type: Optional<Integer>
+      - name: timed_out
+        type: Optional<Boolean>
+      - name: started_at
+        type: Optional<Timestamp>
+        summary: When the step started.
+      - name: person_switch
+        type: Optional<agentic.work.PersonSwitch>
+        summary: Whether the process lets the submitter switch the step's person approval to none.
+      - name: person_switched_off
+        type: Optional<Boolean>
+        summary: The submitter switched the step's person approval to none for this run.
       - name: at
         type: Timestamp
     outcomes:
-      # Reads the input alone, so it answers ahead of every read of the run (ESS-COMMAND-004).
+      # These two read the input alone, so they answer ahead of every read of the run
+      # (ESS-COMMAND-004).
+      - name: person-not-switchable
+        when:
+          all:
+            - defined(person_switch)
+            - defined(person_switched_off)
+            - person_switch == Never
+            - person_switched_off == true
+        error: agentic.work.PersonNotSwitchable
+        payload:
+          agentic.work.PersonNotSwitchable:
+            step_id: input.step_id
+            action: input.action
+        summary: A step whose process never lets its person approval be switched off is refused when it was.
       - name: person-missing
         when:
           all:
@@ -1119,6 +1233,13 @@ commands:
           recorded_at: input.at
           person_required: input.person_required
           decided_by: input.decided_by
+          effect: input.effect
+          result_name: input.result_name
+          exit_code: input.exit_code
+          timed_out: input.timed_out
+          started_at: input.started_at
+          person_switch: input.person_switch
+          person_switched_off: input.person_switched_off
         emits:
           - agentic.work.StepRecorded
         payload:
@@ -1351,6 +1472,8 @@ events:
       - {name: run_id, type: agentic.shared.RunId}
       - {name: outcome, type: agentic.work.RunOutcome}
       - {name: outcome_name, type: Optional<agentic.shared.Name>}
+      - {name: end_cause, type: Optional<agentic.work.RunEndCause>}
+      - {name: failed_step, type: Optional<agentic.shared.StepId>}
       - {name: at, type: Timestamp}
 
   - name: agentic.work.StepRecorded
@@ -1427,6 +1550,8 @@ views:
       - {name: route_id, type: Optional<agentic.shared.RouteId>}
       - {name: process_id, type: Optional<agentic.shared.ProcessId>}
       - {name: outcome_name, type: Optional<agentic.shared.Name>}
+      - {name: end_cause, type: Optional<agentic.work.RunEndCause>}
+      - {name: failed_step, type: Optional<agentic.shared.StepId>}
       - {name: state, type: agentic.work.Run.State}
     naming:
       wire: runs
@@ -1445,6 +1570,13 @@ views:
       - {name: recorded_at, type: Timestamp}
       - {name: person_required, type: Optional<Boolean>}
       - {name: decided_by, type: Optional<agentic.shared.PrincipalId>}
+      - {name: effect, type: Optional<agentic.work.StepEffect>}
+      - {name: result_name, type: Optional<agentic.shared.Name>}
+      - {name: exit_code, type: Optional<Integer>}
+      - {name: timed_out, type: Optional<Boolean>}
+      - {name: started_at, type: Optional<Timestamp>}
+      - {name: person_switch, type: Optional<agentic.work.PersonSwitch>}
+      - {name: person_switched_off, type: Optional<Boolean>}
       - {name: state, type: agentic.work.Step.State}
     naming:
       wire: steps

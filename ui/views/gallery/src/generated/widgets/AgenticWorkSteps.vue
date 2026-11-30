@@ -19,6 +19,13 @@ const fields_rows: FieldDef[] = [
   { field: 'recorded_at', label: 'Recorded at', as: 'timestamp' },
   { field: 'person_required', label: 'Person required', as: 'text' },
   { field: 'decided_by', label: 'Decided by', as: 'text' },
+  { field: 'effect', label: 'Effect', as: 'badge' },
+  { field: 'result_name', label: 'Result name', as: 'text' },
+  { field: 'exit_code', label: 'Exit code', as: 'number' },
+  { field: 'timed_out', label: 'Timed out', as: 'text' },
+  { field: 'started_at', label: 'Started at', as: 'timestamp' },
+  { field: 'person_switch', label: 'Person switch', as: 'badge' },
+  { field: 'person_switched_off', label: 'Person switched off', as: 'text' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

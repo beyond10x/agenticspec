@@ -1,0 +1,127 @@
+# A run stopped by its spend cap ends with the cause SpendCap and names no failed step (R144); its
+# one step timed out. The arrangement is that of run-records-steps.
+type: ess-scenario/7
+domain: agentic.work
+scenario: run-stopped-at-spend-cap
+summary: A run stopped at its spend cap ends Stopped with the cause SpendCap and no failed step.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: run
+    entity: agentic.work.Run
+
+timeline:
+  - at: 2026-12-01T08:59:57Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e0a1, kind: Agent, name: coder, at: 2026-12-01T08:59:57Z}
+    outcome: registered
+  - at: 2026-12-01T08:59:58Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e0a2, principal_id: 00000000-0000-4000-8000-00000000e0a1, name: coder, at: 2026-12-01T08:59:58Z}
+    outcome: defined
+  - at: 2026-12-01T08:59:59Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      agent_id: 00000000-0000-4000-8000-00000000e0a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e0a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-12-01T08:59:59Z
+    outcome: published
+
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c001
+      name: release-notes
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-12-01T09:00:00Z
+    outcome: published
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000000a1
+      process_id: 00000000-0000-4000-8000-00000000c001
+      at: 2026-12-01T09:00:01Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      on_behalf_of: 00000000-0000-4000-8000-0000000000a1
+      at: 2026-12-01T09:00:02Z
+    outcome: offered
+
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      at: 2026-12-01T09:00:03Z
+    outcome: activated
+
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      harness_session_id: 00000000-0000-4000-8000-00000000f001
+      route_id: 00000000-0000-4000-8000-00000000b001
+      at: 2026-12-01T09:00:04Z
+    outcome: started
+    capture: {instance: run, event: agentic.work.RunStarted, field: run_id}
+
+
+  - at: 2026-12-01T09:10:05Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-00000000a611
+      run_id: {$instance: run}
+      action: test
+      kind: Program
+      effect: Read
+      result: Failed
+      timed_out: true
+      started_at: 2026-12-01T09:00:05Z
+      at: 2026-12-01T09:10:05Z
+    outcome: recorded
+
+  - at: 2026-12-01T09:10:06Z
+    command: agentic.work.EndRun
+    actor: agentic.work.Worker
+    input:
+      run_id: {$instance: run}
+      outcome: Stopped
+      end_cause: SpendCap
+      at: 2026-12-01T09:10:06Z
+    outcome: ended
+
+assert:
+  - view: agentic.work.Runs
+    contains:
+      run_id: {$instance: run}
+      outcome: Stopped
+      end_cause: SpendCap
+      state: Ended
+  - view: agentic.work.Runs
+    satisfies: not defined(failed_step)
+  - view: agentic.work.Steps
+    contains:
+      step_id: 00000000-0000-4000-8000-00000000a611
+      timed_out: true

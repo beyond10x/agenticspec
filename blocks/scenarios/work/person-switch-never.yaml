@@ -1,0 +1,158 @@
+# A person step's approval may be switched to none by the submitter only where the process lets it
+# (R144): a step whose switch is Never and that was switched off is refused, ahead of every read of
+# the run; a Switchable step switched off is recorded, and so is a Never step left on. The
+# person-required flag stays unset on each step. The arrangement is that of run-records-steps.
+type: ess-scenario/7
+domain: agentic.work
+scenario: person-switch-never
+summary: A step whose person approval may never be switched off is refused when it was; a switchable one is recorded.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: run
+    entity: agentic.work.Run
+
+timeline:
+  - at: 2026-12-01T08:59:57Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e0a1, kind: Agent, name: coder, at: 2026-12-01T08:59:57Z}
+    outcome: registered
+  - at: 2026-12-01T08:59:58Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e0a2, principal_id: 00000000-0000-4000-8000-00000000e0a1, name: coder, at: 2026-12-01T08:59:58Z}
+    outcome: defined
+  - at: 2026-12-01T08:59:59Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      agent_id: 00000000-0000-4000-8000-00000000e0a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e0a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-12-01T08:59:59Z
+    outcome: published
+
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c001
+      name: release-notes
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-12-01T09:00:00Z
+    outcome: published
+
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000000a1
+      process_id: 00000000-0000-4000-8000-00000000c001
+      at: 2026-12-01T09:00:01Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      on_behalf_of: 00000000-0000-4000-8000-0000000000a1
+      at: 2026-12-01T09:00:02Z
+    outcome: offered
+
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      at: 2026-12-01T09:00:03Z
+    outcome: activated
+
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      harness_session_id: 00000000-0000-4000-8000-00000000f001
+      route_id: 00000000-0000-4000-8000-00000000b001
+      at: 2026-12-01T09:00:04Z
+    outcome: started
+    capture: {instance: run, event: agentic.work.RunStarted, field: run_id}
+
+
+  - at: 2026-12-01T09:00:05Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-00000000a621
+      run_id: {$instance: run}
+      action: deploy
+      kind: Agent
+      harness_session_id: 00000000-0000-4000-8000-00000000f001
+      effect: Write
+      result: Passed
+      person_switch: Never
+      person_switched_off: true
+      at: 2026-12-01T09:00:05Z
+    outcome: person-not-switchable
+    error:
+      name: agentic.work.PersonNotSwitchable
+    no_events: [agentic.work.StepRecorded]
+
+  - at: 2026-12-01T09:00:06Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-00000000a622
+      run_id: {$instance: run}
+      action: publish
+      kind: Agent
+      harness_session_id: 00000000-0000-4000-8000-00000000f001
+      effect: Write
+      result: Passed
+      person_switch: Switchable
+      person_switched_off: true
+      at: 2026-12-01T09:00:06Z
+    outcome: recorded
+
+  - at: 2026-12-01T09:00:07Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-00000000a623
+      run_id: {$instance: run}
+      action: deploy
+      kind: Agent
+      harness_session_id: 00000000-0000-4000-8000-00000000f001
+      effect: Write
+      result: Passed
+      person_switch: Never
+      at: 2026-12-01T09:00:07Z
+    outcome: recorded
+
+assert:
+  - view: agentic.work.Steps
+    contains:
+      step_id: 00000000-0000-4000-8000-00000000a622
+      person_switch: Switchable
+      person_switched_off: true
+  - view: agentic.work.Steps
+    contains:
+      step_id: 00000000-0000-4000-8000-00000000a623
+      person_switch: Never
+  - view: agentic.work.Steps
+    excludes:
+      step_id: 00000000-0000-4000-8000-00000000a621
+  - view: agentic.work.Steps
+    counts:
+      at_least: 2
+      at_most: 2
