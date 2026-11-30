@@ -1108,6 +1108,87 @@ fn link_rules(architecture: &Value, links: &[Value]) -> Vec<Refusal> {
     out
 }
 
+/// The rule of a display group of the `view:` key that names a part its document does not have.
+/// It is no gate KPI: the key is presentation only, so it changes no simulation result.
+pub const VIEW_GROUP_UNKNOWN_PART: &str = "view_group_unknown_part";
+
+/// A display group of the `view:` key naming a part its document does not have. A group names
+/// the parts of its own document, as the derived UI places them: a nested architecture part by
+/// its name, not the flattened parts inside it; the key of a nested document names that
+/// document's parts.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ViewGroupRefusal {
+    /// The path of the nested architecture part whose document holds the key; empty for the
+    /// document checked.
+    pub document: String,
+    pub group: String,
+    /// The index of the name in the group's `parts`.
+    pub index: usize,
+    pub part: String,
+}
+
+impl fmt::Display for ViewGroupRefusal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (of, at) = if self.document.is_empty() {
+            ("the document".to_string(), String::new())
+        } else {
+            (
+                format!("the nested architecture `{}`", self.document),
+                format!("{}/", self.document),
+            )
+        };
+        write!(
+            f,
+            "{VIEW_GROUP_UNKNOWN_PART}: group `{}`: names `{}`, which is no part of {of} ({at}view/groups/{}/parts/{})",
+            self.group, self.part, self.group, self.index
+        )
+    }
+}
+
+/// Every name in a display group of the `view:` key of `doc` (as [`crate::nest::load`] resolves
+/// it, nested documents under their parts) and of its nested documents that names no part of its
+/// own document. A key of another shape is left to `agenticspec ui derive`.
+pub fn view_groups(doc: &Value) -> Vec<ViewGroupRefusal> {
+    let mut out = Vec::new();
+    view_groups_at(doc, "", &mut out);
+    out
+}
+
+fn view_groups_at(doc: &Value, document: &str, out: &mut Vec<ViewGroupRefusal>) {
+    let empty = serde_json::Map::new();
+    let parts = doc["parts"].as_object().unwrap_or(&empty);
+    for (i, g) in doc["view"]["groups"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
+        let group = s(&g["name"]).map_or_else(|| i.to_string(), str::to_string);
+        for (index, n) in g["parts"].as_array().into_iter().flatten().enumerate() {
+            if let Some(n) = s(n)
+                && !parts.contains_key(n)
+            {
+                out.push(ViewGroupRefusal {
+                    document: document.to_string(),
+                    group: group.clone(),
+                    index,
+                    part: n.to_string(),
+                });
+            }
+        }
+    }
+    for (name, p) in parts {
+        if p["block"] == crate::nest::BLOCK && p[crate::nest::INNER].is_object() {
+            let path = if document.is_empty() {
+                name.clone()
+            } else {
+                format!("{document}.{name}")
+            };
+            view_groups_at(&p[crate::nest::INNER], &path, out);
+        }
+    }
+}
+
 /// The gate KPIs of an architecture: the count of refusals per rule, every rule present.
 pub fn gate_counts(architecture: &Value) -> Vec<(&'static str, f64)> {
     let refusals = check(architecture);
