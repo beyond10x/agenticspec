@@ -3,3 +3,6 @@ rustflags = ["-C", "target-feature=+crt-static", "-C", "llvm-args=-align-loops=1
 
 [target.x86_64-apple-darwin]
 rustflags = ["-C", "llvm-args=-align-loops=1"]
+
+[profile.dev]
+debug = false
