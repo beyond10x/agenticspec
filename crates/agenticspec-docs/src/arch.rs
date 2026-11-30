@@ -812,6 +812,8 @@ It may wake an agent or a runtime.\n",
     s.push('\n');
     s.push_str(STORES);
     s.push('\n');
+    s.push_str(TIME_SOURCES);
+    s.push('\n');
     s.push_str(REQUIREMENTS);
     s.push_str(VIEW_KEY_DOC);
     s
@@ -895,6 +897,27 @@ A link `carries: record` to a store is a write, `carries: read` a read. A part o
 | `external_store_not_in_egress` | an external store that a part links to, when the `egress` of that part's sandbox (the sandbox part `per` it) does not name the store; it names the sandbox and the store |
 
 The simulator delivers an event a part emits onto a bus to every `on_event` trigger whose `source` is the bus, after the bus's `delivery_delay` (a duration, 0 by default). It does not model store parts yet, nor the loss of an event or a queue's single taker: a write and a read cost no time and no money in a run.
+"#;
+
+/// The section of the index on time sources.
+const TIME_SOURCES: &str = r#"## Time sources
+
+A part of block `time_source` is a clock a runtime reads for the current time of its run. It is read, never a source of runs: the runtime is woken by a trigger of its own and reads the time over a link carrying `read`:
+
+```yaml
+parts:
+  clock:    { block: time_source, resolution: 1s }
+  on_done:  { block: trigger, kind: on_event, event_name: agentic.work.TaskCompleted, source: bus, policy: parallel, max_parallel: 4 }
+  notifier: { block: runtime, role: notify }
+links:
+  - { from: on_done,  to: notifier, carries: trigger }
+  - { from: notifier, to: clock,    carries: read }
+```
+
+- `kind`: `wall` (the default), the time of the host's clock, or `simulated`, the time of a simulated run from its start.
+- `resolution`: the smallest step of the time it gives, a duration (`1s` by default).
+
+`agenticspec sim check` refuses a link carrying `trigger` from a time source (`trigger_source_not_trigger`): a clock of one second as a trigger source would start 86,400 runs a day. A start at a time is a `schedule` part and an `on_schedule` trigger. The simulator starts no run from a time source; in the event log of `sim run --events`, each `agentic.work.RunStarted` of a part that reads one carries `time_read` in its payload, the simulated time it read, in seconds as the line's `t_seconds`.
 "#;
 
 /// The section of the index on nested architectures.

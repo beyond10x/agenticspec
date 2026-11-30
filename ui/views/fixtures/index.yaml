@@ -17,6 +17,8 @@ views:
   agentic.store.Reads: agentic.store.Reads.json
   agentic.store.Records: agentic.store.Records.json
   agentic.store.Stores: agentic.store.Stores.json
+  agentic.time_source.TimeReadings: agentic.time_source.TimeReadings.json
+  agentic.time_source.TimeSources: agentic.time_source.TimeSources.json
   agentic.tool.ToolProviders: agentic.tool.ToolProviders.json
   agentic.tool.Tools: agentic.tool.Tools.json
   agentic.agent.AgentRevisions: agentic.agent.AgentRevisions.json
@@ -96,6 +98,7 @@ scripts:
   model: scripts/model.json
   knowledge: scripts/knowledge.json
   store: scripts/store.json
+  time_source: scripts/time_source.json
   tool: scripts/tool.json
   agent: scripts/agent.json
   harness: scripts/harness.json

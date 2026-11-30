@@ -1,0 +1,17 @@
+format: agenticspec-architecture/1
+architecture: time-source-read
+summary: Every task a worker ships is an event on a bus that wakes a notifier runtime; the notifier reads the current time from a clock of one second and is never woken by it.
+parts:
+  owner:    { block: principal, kind: human }
+  worker:   { block: agent, count: 2 }
+  bus:      { block: channel, kind: event, distribution: topic }
+  on_done:  { block: trigger, kind: on_event, event_name: agentic.work.TaskCompleted, source: bus, policy: parallel, max_parallel: 4, task_template: notice }
+  notifier: { block: runtime, role: notify, count: 4 }
+  clock:    { block: time_source, resolution: 1s }
+  model:    { block: model, route: frontier }
+links:
+  - { from: owner,    to: worker,   carries: prompt }
+  - { from: worker,   to: bus,      carries: event }
+  - { from: on_done,  to: notifier, carries: trigger }
+  - { from: notifier, to: clock,    carries: read }
+  - { from: worker,   to: model,    carries: model_call }

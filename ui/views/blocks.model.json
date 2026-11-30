@@ -2963,6 +2963,51 @@
         "display": "Revise a record"
       }
     },
+    "agentic.time_source.ReadTime": {
+      "input": [
+        {
+          "name": "time_source_id"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Read the time"
+      }
+    },
+    "agentic.time_source.RegisterTimeSource": {
+      "input": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "kind"
+        },
+        {
+          "name": "resolution"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Register a time source"
+      }
+    },
+    "agentic.time_source.RetireTimeSource": {
+      "input": [
+        {
+          "name": "time_source_id"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Retire a time source"
+      }
+    },
     "agentic.tool.PublishTool": {
       "input": [
         {
@@ -3452,6 +3497,9 @@
         },
         {
           "name": "at"
+        },
+        {
+          "name": "time_read"
         }
       ],
       "naming": {
@@ -3742,6 +3790,11 @@
         "display": "Store"
       }
     },
+    "agentic.time_source": {
+      "naming": {
+        "display": "Time source"
+      }
+    },
     "agentic.tool": {
       "naming": {
         "display": "Tool"
@@ -3826,6 +3879,8 @@
     "agentic.store.Read": {},
     "agentic.store.Record": {},
     "agentic.store.Store": {},
+    "agentic.time_source.TimeReading": {},
+    "agentic.time_source.TimeSource": {},
     "agentic.tool.Tool": {},
     "agentic.tool.ToolProvider": {},
     "agentic.trigger.DryRun": {},
@@ -4026,7 +4081,8 @@
           "Process",
           "Delegation",
           "Architecture",
-          "Store"
+          "Store",
+          "TimeSource"
         ]
       }
     },
@@ -4640,6 +4696,7 @@
           "Tool",
           "Knowledge",
           "Store",
+          "TimeSource",
           "Agent",
           "Harness",
           "Work",
@@ -5084,6 +5141,29 @@
           "Part",
           "Architecture",
           "External"
+        ]
+      }
+    },
+    "agentic.time_source.TimeKind": {
+      "body": {
+        "variants": [
+          "Wall",
+          "Simulated"
+        ]
+      }
+    },
+    "agentic.time_source.TimeReading.State": {
+      "body": {
+        "variants": [
+          "Recorded"
+        ]
+      }
+    },
+    "agentic.time_source.TimeSource.State": {
+      "body": {
+        "variants": [
+          "Available",
+          "Retired"
         ]
       }
     },
@@ -5583,6 +5663,12 @@
     },
     "agentic.store.Stores": {
       "source": "agentic.store.Store"
+    },
+    "agentic.time_source.TimeReadings": {
+      "source": "agentic.time_source.TimeReading"
+    },
+    "agentic.time_source.TimeSources": {
+      "source": "agentic.time_source.TimeSource"
     },
     "agentic.tool.ToolProviders": {
       "source": "agentic.tool.ToolProvider"

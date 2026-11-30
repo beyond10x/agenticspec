@@ -141,7 +141,7 @@ fn the_committed_ports_carry_the_runtime_ui_interface_as_five_interface_ports() 
         ["NotFound", "Rows", "Unauthenticated", "ViewNotServed"]
     );
     assert_interface(&file.ports);
-    assert_eq!(file.ports.len(), 42);
+    assert_eq!(file.ports.len(), 43);
 }
 
 /// An event the runtime publishes on an event channel waits until one subscription of a queue

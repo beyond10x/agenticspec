@@ -18,7 +18,7 @@ navigation:
   sections:
     - {name: layer_1, label: "Layer 1: principals", pages: [delegation, principal]}
     - {name: layer_2, label: "Layer 2: intelligence", pages: [gateway, model]}
-    - {name: layer_3, label: "Layer 3: capability", pages: [knowledge, store, tool]}
+    - {name: layer_3, label: "Layer 3: capability", pages: [knowledge, store, time_source, tool]}
     - {name: layer_4, label: "Layer 4: agent", pages: [agent, harness]}
     - {name: layer_5, label: "Layer 5: work", pages: [process, work]}
     - {name: layer_6, label: "Layer 6: governance", pages: [authority]}
@@ -112,6 +112,16 @@ channels:
         - agentic.store.RevisionRequested
         - agentic.store.StoreCreated
         - agentic.store.StoreRetired
+    direction: server_to_client
+    delivery: every_event
+    resume: from_last_seen
+    lifecycle: [connecting, live, reconnecting, stale, closed]
+  time_source:
+    carries:
+      events:
+        - agentic.time_source.TimeRead
+        - agentic.time_source.TimeSourceRegistered
+        - agentic.time_source.TimeSourceRetired
     direction: server_to_client
     delivery: every_event
     resume: from_last_seen
@@ -936,6 +946,56 @@ widgets:
           - {field: retention, as: badge}
           - {field: retention_seconds, as: number}
           - record_type
+          - {field: state, as: badge}
+  agentic.time_source.TimeReadings:
+    summary: "Rows of the view agentic.time_source.TimeReadings over TimeReading, keyed by time_reading_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.time_source.TimeReadings, key: time_reading_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.time_source.TimeRead
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - time_reading_id
+          - time_source_id
+          - {field: read_at, as: timestamp}
+          - {field: state, as: badge}
+  agentic.time_source.TimeSources:
+    summary: "Rows of the view agentic.time_source.TimeSources over TimeSource, keyed by time_source_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.time_source.TimeSources, key: time_source_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.time_source.TimeSourceRegistered
+            - agentic.time_source.TimeSourceRetired
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - time_source_id
+          - name
+          - {field: kind, as: badge}
+          - resolution
           - {field: state, as: badge}
   agentic.tool.ToolProviders:
     summary: "Rows of the view agentic.tool.ToolProviders over ToolProvider, keyed by tool_provider_id."
@@ -3228,6 +3288,19 @@ pages:
         title: Stores
         component: agentic.store.Stores
         args: {channel: store}
+  time_source:
+    kind: gallery
+    title: Time source
+    nav: {label: Time source}
+    sections:
+      - name: time_readings
+        title: Time readings
+        component: agentic.time_source.TimeReadings
+        args: {channel: time_source}
+      - name: time_sources
+        title: Time sources
+        component: agentic.time_source.TimeSources
+        args: {channel: time_source}
   tool:
     kind: gallery
     title: Tool

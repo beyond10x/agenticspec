@@ -138,6 +138,31 @@ fn check_takes_store_parts_and_refuses_a_store_reached_wrongly_by_name() {
 }
 
 #[test]
+fn check_json_accepts_a_read_of_a_time_source_and_refuses_a_trigger_from_one() {
+    let dir = repo().join("crates/agenticspec-sim/tests/cases/time_source");
+    let accepted = sim(&[
+        "check".as_ref(),
+        "--json".as_ref(),
+        dir.join("accepted.yaml").as_os_str(),
+    ]);
+    assert_eq!(result(&accepted)["valid"], true);
+    let out = sim(&[
+        "check".as_ref(),
+        "--json".as_ref(),
+        dir.join("trigger-from-clock.yaml").as_os_str(),
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let doc: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let v = &doc["violations"][0];
+    assert_eq!(v["rule"], "trigger_source_not_trigger");
+    let message = v["message"].as_str().unwrap();
+    assert!(
+        message.contains("a time source is read over a read link, not a trigger source; use an `on_schedule` trigger for timed starts"),
+        "{message}"
+    );
+}
+
+#[test]
 fn run_writes_the_result_with_the_threads_given() {
     let dir = scratch("run");
     let exp = dir.join("exp.yaml");

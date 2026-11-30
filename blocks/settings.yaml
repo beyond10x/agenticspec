@@ -83,6 +83,12 @@ blocks:
       - {name: retention, type: string, default: forever, summary: "How long a record is kept: a duration from its put (`30d`), `run` until the instance of the architecture ends, or `forever` until it is deleted."}
       - {name: vectors, type: enum, values: [supplied, made], default: supplied, summary: "On a semantic store: whether the writer supplies each item's vector or the store makes it with a model call, over its own model_call link to a gateway or a model."}
 
+  - kind: time_source
+    domain: agentic.time_source
+    settings:
+      - {name: kind, type: enum, enum: agentic.time_source.TimeKind, default: wall, summary: "What time the source gives: the wall time of the host (wall), or the time of a simulated run from its start (simulated)."}
+      - {name: resolution, type: duration, min: 0, default: 1s, summary: "The smallest step of the time it gives. A runtime reads it over a read link when a run starts; the source starts no run, however small its step."}
+
   - kind: channel
     domain: agentic.channel
     settings:

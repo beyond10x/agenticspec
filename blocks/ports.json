@@ -226,6 +226,13 @@
       "agentic.store.PutRecord",
       "agentic.store.ReviseRecord"
     ],
+    "agentic.time_source.Keeper": [
+      "agentic.time_source.RegisterTimeSource",
+      "agentic.time_source.RetireTimeSource"
+    ],
+    "agentic.time_source.Reader": [
+      "agentic.time_source.ReadTime"
+    ],
     "agentic.tool.ToolCatalogue": [
       "agentic.tool.PublishTool",
       "agentic.tool.RegisterToolProvider",
@@ -865,6 +872,22 @@
         "agentic.store.Stores"
       ]
     },
+    "agentic.time_source": {
+      "commands": {
+        "agentic.time_source.ReadTime": "report",
+        "agentic.time_source.RegisterTimeSource": "intent",
+        "agentic.time_source.RetireTimeSource": "report"
+      },
+      "events": [
+        "agentic.time_source.TimeRead",
+        "agentic.time_source.TimeSourceRegistered",
+        "agentic.time_source.TimeSourceRetired"
+      ],
+      "views": [
+        "agentic.time_source.TimeReadings",
+        "agentic.time_source.TimeSources"
+      ]
+    },
     "agentic.tool": {
       "commands": {
         "agentic.tool.PublishTool": "configuration",
@@ -1428,6 +1451,18 @@
       "waiting_state": "agentic.store.Store.Open"
     },
     {
+      "block": "time_source",
+      "intent_event": "agentic.time_source.TimeSourceRegistered",
+      "kind": "Outbound",
+      "name": "time_source.time-source",
+      "protocol": "RegisterTimeSource ReadTime* RetireTimeSource",
+      "reports": [
+        "agentic.time_source.ReadTime",
+        "agentic.time_source.RetireTimeSource"
+      ],
+      "waiting_state": "agentic.time_source.TimeSource.Available"
+    },
+    {
       "block": "trigger",
       "intent_event": "agentic.trigger.TriggerFired",
       "kind": "Outbound",
@@ -1531,5 +1566,5 @@
       "waiting_state": "agentic.workspace.Proposal.Proposed"
     }
   ],
-  "sources_sha256": "a5e051e43b823d1eb15030e5895cbf2fca9c8b18ff17fa19d0a0a7271301cb35"
+  "sources_sha256": "cf4801de27e1bb2b3c3314e0d1ffc2e2a055f3f612d6e93ea68de0feace09930"
 }

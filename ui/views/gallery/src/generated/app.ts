@@ -33,7 +33,7 @@ export function createGeneratedApp(options: GeneratedAppOptions) {
     nav: [
       { label: 'Layer 1: principals', pages: [{ name: 'delegation', label: 'Delegation' }, { name: 'principal', label: 'Principal' }] },
       { label: 'Layer 2: intelligence', pages: [{ name: 'gateway', label: 'Gateway' }, { name: 'model', label: 'Model' }] },
-      { label: 'Layer 3: capability', pages: [{ name: 'knowledge', label: 'Knowledge' }, { name: 'store', label: 'Store' }, { name: 'tool', label: 'Tool' }] },
+      { label: 'Layer 3: capability', pages: [{ name: 'knowledge', label: 'Knowledge' }, { name: 'store', label: 'Store' }, { name: 'time_source', label: 'Time source' }, { name: 'tool', label: 'Tool' }] },
       { label: 'Layer 4: agent', pages: [{ name: 'agent', label: 'Agent' }, { name: 'harness', label: 'Harness' }] },
       { label: 'Layer 5: work', pages: [{ name: 'process', label: 'Process' }, { name: 'work', label: 'Work' }] },
       { label: 'Layer 6: governance', pages: [{ name: 'authority', label: 'Authority' }] },

@@ -367,12 +367,13 @@ Called by: Worker.
 
 Called by: Worker.
 
-| field | type |
-|---|---|
-| `assignment_id` | [`AssignmentId`](../0-foundation/shared.md#type-assignmentid) |
-| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |
-| `route_id` | `optional` [`RouteId`](../0-foundation/shared.md#type-routeid) |
-| `at` | `timestamp` |
+| field | type | meaning |
+|---|---|---|
+| `assignment_id` | [`AssignmentId`](../0-foundation/shared.md#type-assignmentid) |  |
+| `harness_session_id` | [`HarnessSessionId`](../0-foundation/shared.md#type-harnesssessionid) |  |
+| `route_id` | `optional` [`RouteId`](../0-foundation/shared.md#type-routeid) |  |
+| `at` | `timestamp` |  |
+| `time_read` | `optional timestamp` | The current time the runtime read from its time source (agentic.time_source) as the run started; absent for a runtime that reads none. |
 
 | outcome | when | result |
 |---|---|---|
@@ -435,7 +436,7 @@ Called by: Worker.
 | `DeliverableSubmitted` | `deliverable_id` [DeliverableId](../0-foundation/shared.md#type-deliverableid), `assignment_id` [AssignmentId](../0-foundation/shared.md#type-assignmentid), `kind` [DeliverableKind](#type-deliverablekind), `content` [Content](../0-foundation/shared.md#type-content), `artifact_id` optional [RecordId](../0-foundation/shared.md#type-recordid), `evidence` list of [RecordId](../0-foundation/shared.md#type-recordid), `at` timestamp | `SubmitDeliverable` |
 | `RunEnded` | `run_id` [RunId](../0-foundation/shared.md#type-runid), `outcome` [RunOutcome](#type-runoutcome), `at` timestamp | `EndRun` |
 | `RunResumed` | `run_id` [RunId](../0-foundation/shared.md#type-runid), `at` timestamp | `ResumeRun` |
-| `RunStarted` | `run_id` [RunId](../0-foundation/shared.md#type-runid), `assignment_id` [AssignmentId](../0-foundation/shared.md#type-assignmentid), `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `route_id` optional [RouteId](../0-foundation/shared.md#type-routeid), `at` timestamp | `StartRun` |
+| `RunStarted` | `run_id` [RunId](../0-foundation/shared.md#type-runid), `assignment_id` [AssignmentId](../0-foundation/shared.md#type-assignmentid), `harness_session_id` [HarnessSessionId](../0-foundation/shared.md#type-harnesssessionid), `route_id` optional [RouteId](../0-foundation/shared.md#type-routeid), `at` timestamp, `time_read` optional timestamp | `StartRun` |
 | `RunSuspended` | `run_id` [RunId](../0-foundation/shared.md#type-runid), `reason` [SuspendReason](#type-suspendreason), `at` timestamp | `SuspendRun` |
 | `StepRecorded` | `step_id` [StepId](../0-foundation/shared.md#type-stepid), `run_id` [RunId](../0-foundation/shared.md#type-runid), `action` [Name](../0-foundation/shared.md#type-name), `kind` [StepKind](#type-stepkind), `result` [StepResult](#type-stepresult), `at` timestamp | `RecordStep` |
 | `TaskCancelled` | `task_id` [TaskId](../0-foundation/shared.md#type-taskid), `at` timestamp | `CancelTask` |

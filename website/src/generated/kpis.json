@@ -3142,6 +3142,48 @@
       "unit": "count"
     },
     {
+      "block": "time_source",
+      "direction": "lower",
+      "family": "capability",
+      "gate": true,
+      "how": "RunStarted events whose firing came over a trigger link from a time source. A time source is read, never a trigger source; a clock of one second would start 86,400 runs a day. Must be 0.",
+      "id": "runs_started_by_time_source",
+      "kind": "correctness",
+      "layer": 3,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.trigger.FiringStarted",
+        "agentic.work.RunStarted"
+      ],
+      "route": "/docs/blocks/3-capability/time-source#kpis",
+      "source": "design",
+      "status": "planned",
+      "summary": "Runs a time source started.",
+      "unit": "count"
+    },
+    {
+      "block": "time_source",
+      "direction": "lower",
+      "family": "capability",
+      "gate": false,
+      "how": "TimeRead events divided by RunStarted events of the runtimes with a read link to the time source, per time source. A run reads the time once as it starts; more reads cost calls and give it nothing new.",
+      "id": "time_reads_per_run",
+      "kind": "quality",
+      "layer": 3,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.time_source.TimeRead",
+        "agentic.work.RunStarted"
+      ],
+      "route": "/docs/blocks/3-capability/time-source#kpis",
+      "source": "design",
+      "status": "planned",
+      "summary": "Reads of a time source per run of the runtimes that read it.",
+      "unit": "ratio"
+    },
+    {
       "block": "work",
       "direction": "lower",
       "family": "work",

@@ -10,6 +10,7 @@ specification:
   - 3-capability/tool.yaml
   - 3-capability/knowledge.yaml
   - 3-capability/store.yaml
+  - 3-capability/time-source.yaml
   - 4-agent/agent.yaml
   - 4-agent/harness.yaml
   - 5-work/work.yaml
@@ -129,3 +130,4 @@ scenarios:
   - scenarios/derivation/revised-decision-marks-two-steps.yaml
   - scenarios/derivation/record-derivation-refusals.yaml
   - scenarios/question/revise-answer-refusals.yaml
+  - scenarios/time-source/read-until-retired.yaml
