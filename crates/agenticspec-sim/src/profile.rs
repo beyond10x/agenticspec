@@ -83,6 +83,13 @@ impl Dist {
 /// Token classes, in the order of every `[f64; 4]` in this crate.
 pub const TOKEN_CLASSES: [&str; 4] = ["input", "cache_read", "cache_write", "output"];
 
+/// The USD per token of each class of `price` (a map of the classes of [`TOKEN_CLASSES`], a class
+/// left out costing 0), whose numbers are USD per `per` tokens: a route's price in the profile, or
+/// a model part's `price` with `per` 10⁶.
+pub fn token_prices(price: &Value, per: f64) -> [f64; 4] {
+    TOKEN_CLASSES.map(|class| price[class].as_f64().unwrap_or(0.0) / per)
+}
+
 /// The behaviour of one role, named by a part's `role`. A part that works tasks needs
 /// `task_turns` and `turn_seconds`, a reviewer `turn_seconds`, an agent that answers questions
 /// `answer_seconds`; the simulation refuses a part whose role lacks what it uses.
@@ -364,11 +371,7 @@ impl Profile {
                     ));
                 }
             };
-            let mut row = [0.0; 4];
-            for (i, class) in TOKEN_CLASSES.iter().enumerate() {
-                row[i] = pr[*class].as_f64().unwrap_or(0.0) / per;
-            }
-            prices.insert(route.clone(), row);
+            prices.insert(route.clone(), token_prices(pr, per));
         }
         let load = match (
             doc["load"]["tasks_per_hour"].as_f64(),

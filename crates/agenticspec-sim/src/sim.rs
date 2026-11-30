@@ -10,6 +10,7 @@ use crate::corpus::Class;
 use crate::doc::num;
 use crate::profile::{
     Coordination as CoordProfile, Dist, Load, Profile, Role, Strictness, TOKEN_CLASSES,
+    token_prices,
 };
 use crate::rng::Rng;
 use serde_json::Value;
@@ -488,7 +489,7 @@ pub const PART_READS: &[(&str, &[&str])] = &[
     ("principal", &["kind"]),
     ("gateway", &["rate_limit_per_minute"]),
     ("pool", &["capacity", "job_limit"]),
-    ("model", &["route", "billing"]),
+    ("model", &["route", "billing", "price"]),
     ("channel", &["distribution", "kind", "delivery_delay"]),
     (
         "trigger",
@@ -755,14 +756,20 @@ impl Model {
                 let route = setting(part(&models[m]), "route")
                     .as_str()
                     .ok_or_else(|| format!("model part `{}` names no route", models[m]))?;
-                let mut price = profile.prices.get(route).copied().ok_or_else(|| {
-                    let priced: Vec<&str> = profile.prices.keys().map(String::as_str).collect();
-                    format!(
-                        "part `{}`: route `{route}` has no price in the profile (priced: {})",
-                        models[m],
-                        priced.join(", ")
-                    )
-                })?;
+                // The model part's own price, else its route's price in the profile.
+                let own = setting(part(&models[m]), "price");
+                let mut price = if own.is_object() {
+                    token_prices(own, 1e6)
+                } else {
+                    profile.prices.get(route).copied().ok_or_else(|| {
+                        let priced: Vec<&str> = profile.prices.keys().map(String::as_str).collect();
+                        format!(
+                            "part `{}`: route `{route}` has no price in the profile (priced: {})",
+                            models[m],
+                            priced.join(", ")
+                        )
+                    })?
+                };
                 // A model on a subscription or with billing `none` costs nothing per token.
                 if billing[m].unwrap_or(METERED) != METERED {
                     price = [0.0; 4];

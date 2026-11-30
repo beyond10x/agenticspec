@@ -794,8 +794,10 @@ Its behaviour is the profile role its `role` names (`coding` when it names none)
 - **Questions.** The part a `question` link ends at answers: a principal with the delay of its kind, an agent with the \
 `answer_seconds` of its own role, whatever the part is called. An agent that acts for a principal passes questions that need the owner on to it.\n\
 - **Models.** Each model call goes to one of the model parts the agent, runtime or process part reaches over `model_call` links, drawn by the part's \
-`model_share` (a share per model part; equal shares when it gives none), and is priced by that model's `route` in the profile. \
-A route the profile does not price is refused, by name. Only a model whose `billing` is `metered`, the default, is priced per \
+`model_share` (a share per model part; equal shares when it gives none), and is priced by that model part's `price` (USD per \
+million tokens of each class), else by its `route` in the profile, so two models on one route can cost what each states. \
+A model part without `price` on a route the profile does not price is refused, by name. The search keeps a `price` fixed \
+under `optimize: all`; only a place marked in it is varied. Only a model whose `billing` is `metered`, the default, is priced per \
 token; a call to a model on a `subscription` or with `none` costs nothing per token and its tokens are still counted. When a \
 model part sets `billing`, the result names the billing of every model part beside its cost.\n\
 - **Runtimes.** A runtime part that is given runs (a `run` or `order` link, or a trigger) executes them with the profile role \
