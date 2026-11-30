@@ -3554,6 +3554,9 @@
         },
         {
           "name": "subject_key"
+        },
+        {
+          "name": "plan"
         }
       ],
       "naming": {
@@ -3632,6 +3635,9 @@
       "input": [
         {
           "name": "firing_id"
+        },
+        {
+          "name": "reason"
         }
       ],
       "naming": {

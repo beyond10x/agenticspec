@@ -120,6 +120,8 @@ scenarios:
   - scenarios/trigger/dry-run-no-subject.yaml
   - scenarios/trigger/grammar-refused.yaml
   - scenarios/trigger/subject-firing-open.yaml
+  - scenarios/trigger/sweep-plans-per-subject.yaml
+  - scenarios/trigger/plan-on-queued-and-skipped.yaml
   - scenarios/work/run-records-steps.yaml
   - scenarios/work/person-step-needs-a-person.yaml
   - scenarios/work/run-ends-with-declared-outcome.yaml

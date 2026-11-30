@@ -1,0 +1,137 @@
+# The plan the scheduler states for a firing is kept whatever the trigger's limit makes of it. A
+# checked and enabled schedule wakes one agent revision through two triggers, each allowing one
+# run at a time. While a run goes, the Queue trigger records its next firing as waiting and the
+# Skip trigger records its next firing as skipped; each keeps the plan it was fired with. A firing
+# skipped at the limit names no reason: the limit is the reason.
+type: ess-scenario/7
+domain: agentic.trigger
+scenario: plan-on-queued-and-skipped
+summary: A firing the limit queues or skips keeps the plan it was fired with.
+
+arrange:
+  - instance: sched
+    entity: agentic.trigger.Schedule
+  - instance: queue
+    entity: agentic.trigger.Trigger
+  - instance: skip
+    entity: agentic.trigger.Trigger
+
+timeline:
+  # the agent revision a trigger wakes
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000003a1, kind: Agent, name: nightly-worker, at: 2026-11-27T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000003a2, principal_id: 00000000-0000-4000-8000-0000000003a1, name: nightly-worker, at: 2026-11-27T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000003a3
+      agent_id: 00000000-0000-4000-8000-0000000003a2
+      number: 1
+      role: worker
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000003a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-27T09:00:02Z
+    outcome: published
+
+  # the schedule: created, checked, enabled
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.trigger.CreateSchedule
+    input: {expression: "0 2 * * *", timezone: Europe/Berlin, next_fire_at: 2026-11-28T01:00:00Z}
+    outcome: created
+    capture: {instance: sched, event: agentic.trigger.ScheduleCreated, field: schedule_id}
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.trigger.PassScheduleChecks
+    input: {schedule_id: {$instance: sched}}
+    outcome: passed
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.trigger.EnableSchedule
+    input: {schedule_id: {$instance: sched}}
+    outcome: enabled
+
+  # two triggers on it, one run at a time each
+  - at: 2026-11-27T09:00:06Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnSchedule
+      schedule_id: {$instance: sched}
+      reaction: Wake
+      agent_revision_id: 00000000-0000-4000-8000-0000000003a3
+      policy: Queue
+      max_parallel: 1
+    outcome: created
+    capture: {instance: queue, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-27T09:00:07Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: queue}}
+    outcome: enabled
+  - at: 2026-11-27T09:00:08Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnSchedule
+      schedule_id: {$instance: sched}
+      reaction: Wake
+      agent_revision_id: 00000000-0000-4000-8000-0000000003a3
+      policy: Skip
+      max_parallel: 1
+    outcome: created
+    capture: {instance: skip, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-27T09:00:09Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: skip}}
+    outcome: enabled
+
+  # Queue: fire and start, then fire again while the run goes (queued, with its plan)
+  - at: 2026-11-28T01:00:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000008e1, trigger_id: {$instance: queue}, tick: 2026-11-28T01:00:00Z, plan: merge}
+    outcome: fired
+  - at: 2026-11-28T01:00:01Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: queue}, firing_id: 00000000-0000-4000-8000-0000000008e1, run_id: 00000000-0000-4000-8000-0000000008b3}
+    outcome: started
+  - at: 2026-11-29T01:00:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000008e2, trigger_id: {$instance: queue}, tick: 2026-11-29T01:00:00Z, plan: fix}
+    outcome: queued
+    events:
+      - event: agentic.trigger.TriggerFired
+        payload: {firing_id: 00000000-0000-4000-8000-0000000008e2, plan: fix}
+      - event: agentic.trigger.FiringQueued
+
+  # Skip: fire and start, then fire again while the run goes (skipped at the limit, with its plan)
+  - at: 2026-11-29T02:00:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000008e3, trigger_id: {$instance: skip}, tick: 2026-11-29T02:00:00Z, plan: merge}
+    outcome: fired
+  - at: 2026-11-29T02:00:01Z
+    command: agentic.trigger.RecordStart
+    input: {trigger_id: {$instance: skip}, firing_id: 00000000-0000-4000-8000-0000000008e3, harness_session_id: 00000000-0000-4000-8000-0000000008c1}
+    outcome: started
+  - at: 2026-11-30T02:00:00Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000008e4, trigger_id: {$instance: skip}, tick: 2026-11-30T02:00:00Z, plan: nightly}
+    outcome: skipped
+    events:
+      - event: agentic.trigger.TriggerFired
+        payload: {firing_id: 00000000-0000-4000-8000-0000000008e4, plan: nightly}
+      - event: agentic.trigger.FiringSkipped
+
+assert:
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-0000000008e2
+      plan: fix
+      state: Fired
+  - view: agentic.trigger.Firings
+    contains:
+      firing_id: 00000000-0000-4000-8000-0000000008e4
+      plan: nightly
+      state: Skipped

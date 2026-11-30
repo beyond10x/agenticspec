@@ -187,7 +187,7 @@ export type AgenticToolToolsRow = { category?: Value; input_contract?: Value; le
 export type AgenticTriggerDryRunsRow = { agent_revision_id?: Value; command?: Value; dry_run_id?: Value; listed_at?: Value; reaction?: Value; state?: Value; subject_keys?: Value; trigger_id?: Value };
 
 /** The rows of `agentic.trigger.Firings`, by the fields the document reads. */
-export type AgenticTriggerFiringsRow = { command?: Value; ended_at?: Value; failure?: Value; fired_at?: Value; firing_id?: Value; harness_session_id?: Value; post_id?: Value; run_id?: Value; started_at?: Value; state?: Value; subject_key?: Value; subject_policy?: Value; tick?: Value; trigger_id?: Value };
+export type AgenticTriggerFiringsRow = { command?: Value; ended_at?: Value; failure?: Value; fired_at?: Value; firing_id?: Value; harness_session_id?: Value; plan?: Value; post_id?: Value; run_id?: Value; skip_reason?: Value; started_at?: Value; state?: Value; subject_key?: Value; subject_policy?: Value; tick?: Value; trigger_id?: Value };
 
 /** The rows of `agentic.trigger.RecentFirings`, by the fields the document reads. */
 export type AgenticTriggerRecentFiringsRow = { fired_at?: Value; firing_id?: Value; harness_session_id?: Value; post_id?: Value; run_id?: Value; state?: Value; tick?: Value };

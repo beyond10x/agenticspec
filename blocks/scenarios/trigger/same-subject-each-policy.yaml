@@ -157,7 +157,7 @@ timeline:
     no_events: [agentic.trigger.FiringStarted]
   - at: 2026-11-29T10:01:04Z
     command: agentic.trigger.SkipFiring
-    input: {firing_id: 00000000-0000-4000-8000-000000000772}
+    input: {firing_id: 00000000-0000-4000-8000-000000000772, reason: subject already running}
     outcome: skipped
     events:
       - event: agentic.trigger.FiringSkipped

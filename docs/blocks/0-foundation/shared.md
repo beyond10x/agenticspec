@@ -37,7 +37,7 @@ Nothing: this block is the foundation.
 - [authority](../6-governance/authority.md) · layer 6 · 21 references
 - [channel](../7-collaboration/channel.md) · layer 7 · 13 references
 - [question](../7-collaboration/question.md) · layer 7 · 9 references
-- [trigger](../7-collaboration/trigger.md) · layer 7 · 3 references
+- [trigger](../7-collaboration/trigger.md) · layer 7 · 7 references
 - [resource](../8-place/resource.md) · layer 8 · 3 references
 - [runtime](../8-place/runtime.md) · layer 8 · 7 references
 - [sandbox](../8-place/sandbox.md) · layer 8 · 4 references
