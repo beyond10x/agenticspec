@@ -1162,13 +1162,16 @@ commands:
         summary: The person whose answer or approval ended the step.
       - name: effect
         type: Optional<agentic.work.StepEffect>
+        summary: Whether the step only read or also wrote.
       - name: result_name
         type: Optional<agentic.shared.Name>
         summary: The process's own name for the step's result.
       - name: exit_code
         type: Optional<Integer>
+        summary: The exit code of the step's program.
       - name: timed_out
         type: Optional<Boolean>
+        summary: The step ended at its time-out.
       - name: started_at
         type: Optional<Timestamp>
         summary: When the step started.
