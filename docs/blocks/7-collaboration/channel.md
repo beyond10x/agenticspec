@@ -26,7 +26,7 @@ How parties exchange messages. A direct channel joins exactly two parties, each 
 ## Used by
 
 - [derivation](derivation.md) · layer 7 · 4 references
-- [question](question.md) · layer 7 · 11 references
+- [question](question.md) · layer 7 · 15 references
 - [trigger](trigger.md) · layer 7 · 10 references
 - [resource](../8-place/resource.md) · layer 8 · 7 references
 - [workspace](../8-place/workspace.md) · layer 8 · 8 references

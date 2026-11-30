@@ -288,6 +288,11 @@
     {
       "architecture": "team-with-console",
       "channel": "level",
+      "event": "agentic.question.DecisionKindRegistered"
+    },
+    {
+      "architecture": "team-with-console",
+      "channel": "level",
       "event": "agentic.question.DefaultTaken"
     },
     {

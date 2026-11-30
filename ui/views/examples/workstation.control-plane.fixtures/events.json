@@ -373,6 +373,11 @@
     {
       "architecture": "workstation",
       "channel": "level",
+      "event": "agentic.question.DecisionKindRegistered"
+    },
+    {
+      "architecture": "workstation",
+      "channel": "level",
       "event": "agentic.question.DefaultTaken"
     },
     {

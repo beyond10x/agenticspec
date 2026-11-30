@@ -74,6 +74,11 @@ scenarios:
   - scenarios/question/withdraw-after-deadline.yaml
   - scenarios/question/question-without-default-never-defaults.yaml
   - scenarios/question/half-given-default-refused.yaml
+  - scenarios/question/reserved-never-defaults.yaml
+  - scenarios/question/reserved-kind-refuses-a-default.yaml
+  - scenarios/question/kind-registered-by-policy-only.yaml
+  - scenarios/question/late-answer-until-default.yaml
+  - scenarios/question/question-paths-without-a-kind.yaml
   - scenarios/agent/use-leaves-revision-unchanged.yaml
   - scenarios/harness/restart-lineage.yaml
   - scenarios/resource/claim-withdrawn-from-queue.yaml

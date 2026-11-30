@@ -3,6 +3,7 @@
 <script setup lang="ts">
 import { KitPanel, KitShell, KitStack } from '@kit';
 import { useShell } from '../runtime';
+import AgenticQuestionDecisionKinds from '../widgets/AgenticQuestionDecisionKinds.vue';
 import AgenticQuestionOpenQuestions from '../widgets/AgenticQuestionOpenQuestions.vue';
 import AgenticQuestionQuestions from '../widgets/AgenticQuestionQuestions.vue';
 
@@ -12,6 +13,9 @@ const shell = useShell();
 <template>
   <KitShell :title="shell.title" page-title="Question" :theme="shell.theme" :themes="shell.themes" :nav="shell.nav" :toasts="shell.toasts" @update:theme="shell.setTheme" @dismiss="shell.dismiss">
     <KitStack>
+      <KitPanel name="decision_kinds" title="Decision kinds" collapsible>
+        <AgenticQuestionDecisionKinds :channel="'question'" />
+      </KitPanel>
       <KitPanel name="open_questions" title="Open questions of an addressee" collapsible>
         <AgenticQuestionOpenQuestions :addressee="'00000000-0000-4000-8000-761908b00000'" :channel="'question'" />
       </KitPanel>

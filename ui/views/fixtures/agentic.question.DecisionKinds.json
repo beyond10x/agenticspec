@@ -1,0 +1,8 @@
+{
+  "view": "agentic.question.DecisionKinds",
+  "rows": [
+    {"decision_kind_id": "00000000-0000-4000-8000-e15df13b0000", "name": "name 1", "no_default": true, "answer_until_default": true, "recommended_separate": true, "proof": "None", "state": "Registered"},
+    {"decision_kind_id": "00000000-0000-4000-8000-e15df13b0001", "name": "name 2", "no_default": false, "answer_until_default": false, "recommended_separate": false, "state": "Registered"},
+    {"decision_kind_id": "00000000-0000-4000-8000-e15df13b0002", "name": "name 3", "no_default": true, "answer_until_default": true, "recommended_separate": true, "proof": "ProcessIdentity", "state": "Registered"}
+  ]
+}

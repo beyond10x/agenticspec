@@ -570,6 +570,18 @@
     },
     {
       "at": "57s",
+      "event": "agentic.question.DecisionKindRegistered",
+      "payload": {
+        "answer_until_default": true,
+        "decision_kind_id": "00000000-0000-4000-8000-e15df13b0000",
+        "name": "name 1",
+        "no_default": true,
+        "proof": "None",
+        "recommended_separate": true
+      }
+    },
+    {
+      "at": "58s",
       "event": "agentic.question.DefaultTaken",
       "payload": {
         "option": "option 1",
@@ -577,7 +589,7 @@
       }
     },
     {
-      "at": "58s",
+      "at": "59s",
       "event": "agentic.question.QuestionAnswered",
       "payload": {
         "answered_by": "00000000-0000-4000-8000-761908b00000",
@@ -587,12 +599,13 @@
       }
     },
     {
-      "at": "59s",
+      "at": "60s",
       "event": "agentic.question.QuestionAsked",
       "payload": {
         "addressee": "00000000-0000-4000-8000-761908b00000",
         "asked_by": "00000000-0000-4000-8000-761908b00000",
         "deadline": "2026-11-20T09:05:00Z",
+        "decision_kind": "00000000-0000-4000-8000-e15df13b0000",
         "default_option": "default option 1",
         "kind": "Choice",
         "question_id": "00000000-0000-4000-8000-d74009500000",
@@ -601,14 +614,14 @@
       }
     },
     {
-      "at": "60s",
+      "at": "61s",
       "event": "agentic.question.QuestionWithdrawn",
       "payload": {
         "question_id": "00000000-0000-4000-8000-d74009500000"
       }
     },
     {
-      "at": "61s",
+      "at": "62s",
       "event": "agentic.resource.ClaimExpired",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000",
@@ -616,7 +629,7 @@
       }
     },
     {
-      "at": "62s",
+      "at": "63s",
       "event": "agentic.resource.ClaimGranted",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000",
@@ -625,7 +638,7 @@
       }
     },
     {
-      "at": "63s",
+      "at": "64s",
       "event": "agentic.resource.ClaimKilled",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000",
@@ -633,7 +646,7 @@
       }
     },
     {
-      "at": "64s",
+      "at": "65s",
       "event": "agentic.resource.ClaimQueued",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000",
@@ -643,7 +656,7 @@
       }
     },
     {
-      "at": "65s",
+      "at": "66s",
       "event": "agentic.resource.ClaimReleased",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000",
@@ -651,14 +664,14 @@
       }
     },
     {
-      "at": "66s",
+      "at": "67s",
       "event": "agentic.resource.ClaimWithdrawn",
       "payload": {
         "claim_id": "00000000-0000-4000-8000-3daec4520000"
       }
     },
     {
-      "at": "67s",
+      "at": "68s",
       "event": "agentic.resource.PoolCreated",
       "payload": {
         "capacity": 1,
@@ -667,7 +680,7 @@
       }
     },
     {
-      "at": "68s",
+      "at": "69s",
       "event": "agentic.sandbox.SandboxDefined",
       "payload": {
         "isolation": "None",
@@ -675,14 +688,14 @@
       }
     },
     {
-      "at": "69s",
+      "at": "70s",
       "event": "agentic.sandbox.SandboxRetired",
       "payload": {
         "sandbox_id": "00000000-0000-4000-8000-df1af3610000"
       }
     },
     {
-      "at": "70s",
+      "at": "71s",
       "event": "agentic.workspace.ChangeProposed",
       "payload": {
         "base_revision": "base revision 1",
@@ -694,14 +707,14 @@
       }
     },
     {
-      "at": "71s",
+      "at": "72s",
       "event": "agentic.workspace.LeaseExpired",
       "payload": {
         "lease_id": "00000000-0000-4000-8000-33e91c530000"
       }
     },
     {
-      "at": "72s",
+      "at": "73s",
       "event": "agentic.workspace.LeaseGranted",
       "payload": {
         "lease_id": "00000000-0000-4000-8000-33e91c530000",
@@ -709,14 +722,14 @@
       }
     },
     {
-      "at": "73s",
+      "at": "74s",
       "event": "agentic.workspace.LeaseReleased",
       "payload": {
         "lease_id": "00000000-0000-4000-8000-33e91c530000"
       }
     },
     {
-      "at": "74s",
+      "at": "75s",
       "event": "agentic.workspace.LeaseRequested",
       "payload": {
         "expires_at": "2026-11-20T09:03:00Z",
@@ -726,7 +739,7 @@
       }
     },
     {
-      "at": "75s",
+      "at": "76s",
       "event": "agentic.workspace.PathWritten",
       "payload": {
         "lease_id": "00000000-0000-4000-8000-33e91c530000",
@@ -735,7 +748,7 @@
       }
     },
     {
-      "at": "76s",
+      "at": "77s",
       "event": "agentic.workspace.ProposalMerged",
       "payload": {
         "merged_revision": "merged revision 1",
@@ -744,14 +757,14 @@
       }
     },
     {
-      "at": "77s",
+      "at": "78s",
       "event": "agentic.workspace.ProposalRejected",
       "payload": {
         "proposal_id": "00000000-0000-4000-8000-87b5c6d60000"
       }
     },
     {
-      "at": "78s",
+      "at": "79s",
       "event": "agentic.workspace.ProposalSuperseded",
       "payload": {
         "proposal_id": "00000000-0000-4000-8000-87b5c6d60000",
@@ -759,7 +772,7 @@
       }
     },
     {
-      "at": "79s",
+      "at": "80s",
       "event": "agentic.workspace.WorkspaceCreated",
       "payload": {
         "base_revision": "base revision 1",

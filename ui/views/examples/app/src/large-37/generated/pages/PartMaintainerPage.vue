@@ -4,6 +4,7 @@
 import { KitPanel, KitShell, KitStack } from '@kit';
 import { useShell } from '../runtime';
 import AgenticPrincipalPrincipals from '../widgets/AgenticPrincipalPrincipals.vue';
+import AgenticQuestionDecisionKinds from '../widgets/AgenticQuestionDecisionKinds.vue';
 import AgenticQuestionOpenQuestions from '../widgets/AgenticQuestionOpenQuestions.vue';
 import AgenticQuestionQuestions from '../widgets/AgenticQuestionQuestions.vue';
 
@@ -18,6 +19,9 @@ const shell = useShell();
       </KitPanel>
       <KitPanel name="area_question" title="Question" collapsible :collapsed="true">
         <KitStack :padded="false">
+          <KitPanel name="question_decision_kinds" title="Decision kinds" collapsible>
+            <AgenticQuestionDecisionKinds :architecture="'large-37'" :channel="'level'" :part="'maintainer'" />
+          </KitPanel>
           <KitPanel name="question_open_questions" title="Open questions of an addressee" collapsible>
             <AgenticQuestionOpenQuestions :addressee="'00000000-0000-4000-8000-761908b00000'" :architecture="'large-37'" :channel="'level'" :part="'maintainer'" />
           </KitPanel>

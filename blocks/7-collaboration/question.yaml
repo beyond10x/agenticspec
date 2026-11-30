@@ -6,7 +6,10 @@ summary: >-
   a default never takes one and waits until it is answered. Only the addressee, or a delegate
   acting for it, answers. A reply that could not be read is recorded as could not read, and the
   default is not taken in its place. An approval is a question whose two options are approve and
-  reject. A decision taken is changed by revising the answer to another offered option.
+  reject. A decision taken is changed by revising the answer to another offered option. Which
+  decisions never take a default is set by policy, not by the asker: the policy registers decision
+  kinds, a question names its kind, and a kind that never defaults refuses a default when asked and
+  when the clock comes; a kind may take an answer after the deadline while no default was taken.
 
 conversions:
   - from: Optional<agentic.question.OptionLetter>
@@ -52,6 +55,37 @@ types:
     variants: [Choice, Approval]
 
 entities:
+  - name: agentic.question.DecisionKind
+    naming:
+      summary: >-
+        A kind of decision whose rules the policy sets, not the asker: whether a question of it
+        ever takes a default on silence, whether an answer after the deadline is still taken while
+        no default was taken, and whether the option the asker recommends is shown apart from the
+        options.
+    identity:
+      name: decision_kind_id
+      type: agentic.shared.DecisionKindId
+    fields:
+      - name: name
+        type: agentic.shared.Name
+        summary: What the decisions of this kind are about (money, secrets, architecture, routine).
+      - name: no_default
+        type: Boolean
+        summary: A question of this kind never takes a default; it is asked with none.
+      - name: answer_until_default
+        type: Boolean
+        summary: An answer after the deadline is still taken while no default was taken.
+      - name: recommended_separate
+        type: Boolean
+        summary: The option the asker recommends is shown apart from the options offered.
+      - name: proof
+        type: Optional<agentic.channel.Proof>
+        summary: How an answer to a question of this kind is shown to come from the addressee.
+    lifecycle:
+      initial: Registered
+      states: [Registered]
+      terminal: [Registered]
+
   - name: agentic.question.Question
     naming:
       summary: One question from one party to another.
@@ -88,6 +122,19 @@ entities:
         summary: >-
           What the decision is about (money, architecture, text for outside readers), by which
           rules choose its addressee. The default option is the option the asker recommends.
+      - name: decision_kind
+        type: Optional<agentic.shared.DecisionKindId>
+        summary: >-
+          The decision kind whose rules the question follows: whether it may take a default, and
+          whether an answer after its deadline is still taken.
+      - name: no_default
+        type: Optional<Boolean>
+        summary: The rule of its decision kind, copied when it is asked; true, it never takes a default.
+      - name: answer_until_default
+        type: Optional<Boolean>
+        summary: >-
+          The rule of its decision kind, copied when it is asked; true, an answer after the deadline
+          is still taken while no default was taken.
       - name: run_id
         type: Optional<agentic.shared.RunId>
         summary: The run that waits on the question, suspended AwaitingAnswer, when a step of a run asks it.
@@ -113,6 +160,11 @@ entities:
         target: agentic.delegation.Delegation
         cardinality: one
         via: answered_via
+      - name: kind_rules
+        kind: references
+        target: agentic.question.DecisionKind
+        cardinality: one
+        via: decision_kind
     lifecycle:
       initial: Open
       states: [Open, Answered, DefaultTaken, Withdrawn, CouldNotRead]
@@ -163,7 +215,32 @@ actors:
     may:
       - agentic.question.TakeDefault
 
+  - name: agentic.question.Policy
+    naming:
+      display: Policy
+      summary: >-
+        What sets the rules of the decision kinds, such as an owner's standing rules. The asker is
+        not granted it, so it cannot set which of its questions take a default.
+    may:
+      - agentic.question.RegisterDecisionKind
+
 errors:
+  - name: agentic.question.UnknownDecisionKind
+    summary: No decision kind of this identity was registered; nothing was recorded.
+    fields:
+      - name: decision_kind_id
+        type: Optional<agentic.shared.DecisionKindId>
+
+  - name: agentic.question.DefaultForbiddenForKind
+    summary: >-
+      The question's decision kind never takes a default, so the question names no default option
+      and no deadline; nothing was recorded.
+
+  - name: agentic.question.NoDefaultForKind
+    summary: >-
+      The question's decision kind never takes a default; the question stays Open until it is
+      answered, withdrawn or recorded as could not read.
+
   - name: agentic.question.NoOptions
     summary: The question offers no option.
 
@@ -242,6 +319,39 @@ errors:
         type: Optional<agentic.shared.DelegationId>
 
 commands:
+  - name: agentic.question.RegisterDecisionKind
+    naming:
+      wire: register-decision-kind
+      display: Register a decision kind
+      summary: The policy sets the rules of a kind of decision, which the questions of that kind follow.
+    input:
+      - {name: decision_kind_id, type: agentic.shared.DecisionKindId}
+      - {name: name, type: agentic.shared.Name}
+      - {name: no_default, type: Boolean}
+      - {name: answer_until_default, type: Boolean}
+      - {name: recommended_separate, type: Boolean}
+      - {name: proof, type: Optional<agentic.channel.Proof>}
+    outcomes:
+      - name: registered
+        creates: agentic.question.DecisionKind
+        instance: decision_kind_id
+        sets:
+          name: input.name
+          no_default: input.no_default
+          answer_until_default: input.answer_until_default
+          recommended_separate: input.recommended_separate
+          proof: input.proof
+        emits: [agentic.question.DecisionKindRegistered]
+        payload:
+          agentic.question.DecisionKindRegistered:
+            decision_kind_id: input.decision_kind_id
+            name: input.name
+            no_default: input.no_default
+            answer_until_default: input.answer_until_default
+            recommended_separate: input.recommended_separate
+            proof: input.proof
+        summary: Questions of the kind follow its rules from now on.
+
   - name: agentic.question.Ask
     naming:
       wire: ask
@@ -270,6 +380,9 @@ commands:
         type: Optional<agentic.shared.Name>
       - name: run_id
         type: Optional<agentic.shared.RunId>
+      # The kind's rules are the policy's: the asker names the kind and cannot set its rules.
+      - name: decision_kind
+        type: Optional<agentic.shared.DecisionKindId>
     outcomes:
       - name: no-options
         when: options.count == 0
@@ -307,6 +420,18 @@ commands:
             - kind == Approval
             - {forall: {in: options, as: o, that: o.meaning != Reject}}
         error: agentic.question.NotAnApproval
+      - name: unknown-decision-kind
+        when_related: {via: input.decision_kind, exists: false}
+        error: agentic.question.UnknownDecisionKind
+        payload:
+          agentic.question.UnknownDecisionKind:
+            decision_kind_id: input.decision_kind
+      - name: default-forbidden-for-kind
+        when: {any: [defined(default_option), defined(deadline)]}
+        when_related:
+          via: input.decision_kind
+          predicate: no_default == true
+        error: agentic.question.DefaultForbiddenForKind
       # A deadline already past is accepted: the question is asked and its default may be taken at
       # once. A refusal of it would leave TakeDefault without a scenario, since synthesis does not
       # advance the clock past a stored deadline (ESS-SYNTH-003).
@@ -323,6 +448,9 @@ commands:
           deadline: input.deadline
           topic: input.topic
           run_id: input.run_id
+          decision_kind: input.decision_kind
+          no_default: {related: {via: input.decision_kind, field: no_default}}
+          answer_until_default: {related: {via: input.decision_kind, field: answer_until_default}}
         emits: [agentic.question.QuestionAsked]
         payload:
           agentic.question.QuestionAsked:
@@ -334,6 +462,7 @@ commands:
             deadline: input.deadline
             topic: input.topic
             run_id: input.run_id
+            decision_kind: input.decision_kind
         summary: The question is Open until it is answered, withdrawn or its deadline passes.
 
   - name: agentic.question.Answer
@@ -375,10 +504,15 @@ commands:
             option: input.option
       # Past its deadline a question takes its default (design/building-blocks.md): from the
       # deadline on, the instant TakeDefault first accepts, an answer is refused and the question
-      # stays Open for the clock.
+      # stays Open for the clock. A question of a decision kind with `answer_until_default` still
+      # takes the answer while it is Open, that is while no default was taken.
       - name: deadline-passed
         when_subject:
-          predicate: {all: [defined(deadline), deadline <= now]}
+          predicate:
+            all:
+              - defined(deadline)
+              - deadline <= now
+              - {not: {all: [defined(answer_until_default), answer_until_default == true]}}
         error: agentic.question.DeadlinePassed
       - name: unknown-delegation
         when_related: {via: input.delegation_id, exists: false}
@@ -578,6 +712,11 @@ commands:
         payload:
           agentic.question.UnknownQuestion:
             question_id: input.question_id
+      # A question of a decision kind that never defaults takes none, however late the clock comes.
+      - name: no-default-for-kind
+        when_subject:
+          predicate: {all: [defined(no_default), no_default == true]}
+        error: agentic.question.NoDefaultForKind
       # A question asked without a default never takes one, however late the clock comes.
       - name: no-default
         when_subject:
@@ -653,6 +792,16 @@ events:
       - {name: deadline, type: Optional<Timestamp>}
       - {name: topic, type: Optional<agentic.shared.Name>}
       - {name: run_id, type: Optional<agentic.shared.RunId>}
+      - {name: decision_kind, type: Optional<agentic.shared.DecisionKindId>}
+
+  - name: agentic.question.DecisionKindRegistered
+    fields:
+      - {name: decision_kind_id, type: agentic.shared.DecisionKindId}
+      - {name: name, type: agentic.shared.Name}
+      - {name: no_default, type: Boolean}
+      - {name: answer_until_default, type: Boolean}
+      - {name: recommended_separate, type: Boolean}
+      - {name: proof, type: Optional<agentic.channel.Proof>}
 
   - name: agentic.question.QuestionAnswered
     fields:
@@ -706,10 +855,26 @@ views:
       - {name: topic, type: Optional<agentic.shared.Name>}
       - {name: run_id, type: Optional<agentic.shared.RunId>}
       - {name: read_failure, type: Optional<String>}
+      - {name: decision_kind, type: Optional<agentic.shared.DecisionKindId>}
       - {name: state, type: agentic.question.Question.State}
     naming:
       wire: questions
       display: Questions
+
+  - name: agentic.question.DecisionKinds
+    source: agentic.question.DecisionKind
+    consistency: read_your_writes
+    fields:
+      - {name: decision_kind_id, type: agentic.shared.DecisionKindId}
+      - {name: name, type: agentic.shared.Name}
+      - {name: no_default, type: Boolean}
+      - {name: answer_until_default, type: Boolean}
+      - {name: recommended_separate, type: Boolean}
+      - {name: proof, type: Optional<agentic.channel.Proof>}
+      - {name: state, type: agentic.question.DecisionKind.State}
+    naming:
+      wire: decision-kinds
+      display: Decision kinds
 
   - name: agentic.question.OpenQuestions
     source: agentic.question.Question

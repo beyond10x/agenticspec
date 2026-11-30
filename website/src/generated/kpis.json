@@ -3290,6 +3290,26 @@
       "direction": "lower",
       "family": "composition",
       "gate": true,
+      "how": "Count of question parts whose decision_kind names no key of the architecture's decision_kinds. Must be 0.",
+      "id": "decision_kind_unknown",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.PartAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Question parts whose decision kind the architecture does not declare.",
+      "unit": "count"
+    },
+    {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
       "how": "Count of links that carry a review to a part that is not an agent of role reviewer. Must be 0.",
       "id": "review_without_reviewer",
       "kind": "correctness",

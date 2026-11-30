@@ -427,9 +427,9 @@
       "y": 432.0
     },
     {
-      "commands": 6,
-      "entities": 1,
-      "events": 6,
+      "commands": 7,
+      "entities": 2,
+      "events": 7,
       "family": "collab",
       "h": 92.0,
       "kpis": 7,
@@ -446,7 +446,7 @@
         "delegation",
         "shared"
       ],
-      "views": 2,
+      "views": 3,
       "w": 181.5,
       "x": 768.5,
       "y": 432.0
@@ -573,7 +573,7 @@
       "events": 19,
       "family": "composition",
       "h": 92.0,
-      "kpis": 46,
+      "kpis": 47,
       "layer": 9,
       "name": "architecture",
       "route": "/docs/blocks/9-composition/architecture",
@@ -812,7 +812,7 @@
       "to": "store"
     },
     {
-      "count": 11,
+      "count": 15,
       "d": "M768.5 478 L527 478",
       "from": "question",
       "to": "channel"

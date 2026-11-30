@@ -15,6 +15,7 @@ import AgenticModelEndpoints from '../widgets/AgenticModelEndpoints.vue';
 import AgenticModelInferences from '../widgets/AgenticModelInferences.vue';
 import AgenticModelModels from '../widgets/AgenticModelModels.vue';
 import AgenticModelRoutes from '../widgets/AgenticModelRoutes.vue';
+import AgenticQuestionDecisionKinds from '../widgets/AgenticQuestionDecisionKinds.vue';
 import AgenticQuestionOpenQuestions from '../widgets/AgenticQuestionOpenQuestions.vue';
 import AgenticQuestionQuestions from '../widgets/AgenticQuestionQuestions.vue';
 import AgenticResourceClaims from '../widgets/AgenticResourceClaims.vue';
@@ -89,6 +90,9 @@ const shell = useShell();
       </KitPanel>
       <KitPanel name="area_question" title="Question" collapsible :collapsed="true">
         <KitStack :padded="false">
+          <KitPanel name="question_decision_kinds" title="Decision kinds" collapsible>
+            <AgenticQuestionDecisionKinds :architecture="'workstation'" :channel="'level'" :part="'worker'" />
+          </KitPanel>
           <KitPanel name="question_open_questions" title="Open questions of an addressee" collapsible>
             <AgenticQuestionOpenQuestions :addressee="'00000000-0000-4000-8000-761908b00000'" :architecture="'workstation'" :channel="'level'" :part="'worker'" />
           </KitPanel>

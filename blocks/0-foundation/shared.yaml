@@ -59,6 +59,7 @@ types:
   - {name: agentic.shared.ChannelId, kind: newtype, of: Uuid}
   - {name: agentic.shared.MessageId, kind: newtype, of: Uuid}
   - {name: agentic.shared.QuestionId, kind: newtype, of: Uuid}
+  - {name: agentic.shared.DecisionKindId, kind: newtype, of: Uuid}
   - {name: agentic.shared.SubscriptionId, kind: newtype, of: Uuid}
   - {name: agentic.shared.PostId, kind: newtype, of: Uuid}
   - {name: agentic.shared.EventPostId, kind: newtype, of: Uuid}

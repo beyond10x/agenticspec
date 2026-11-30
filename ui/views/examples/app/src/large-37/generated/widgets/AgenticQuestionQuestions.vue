@@ -24,6 +24,7 @@ const fields_rows: FieldDef[] = [
   { field: 'topic', label: 'Topic', as: 'text' },
   { field: 'run_id', label: 'Run id', as: 'text' },
   { field: 'read_failure', label: 'Read failure', as: 'text' },
+  { field: 'decision_kind', label: 'Decision kind', as: 'text' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

@@ -1868,6 +1868,18 @@ kpis:
     status: simulated
     source: design
 
+  - id: decision_kind_unknown
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Question parts whose decision kind the architecture does not declare.
+    how: Count of question parts whose decision_kind names no key of the architecture's decision_kinds. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
   - id: review_without_reviewer
     block: architecture
     kind: correctness
