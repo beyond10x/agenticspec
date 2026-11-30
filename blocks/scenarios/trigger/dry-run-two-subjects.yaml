@@ -1,0 +1,70 @@
+# A dry run lists the firings a trigger would make and starts none. An OnEvent trigger with a
+# Command reaction and a condition is created, disabled as every new trigger is. The scheduler finds
+# its condition holding for two deliverables and records a dry run naming both: the dry run lists
+# two firings, each with the trigger's reaction and its command. No firing is recorded, the trigger
+# counts no run, and no run exists.
+type: ess-scenario/7
+domain: agentic.trigger
+scenario: dry-run-two-subjects
+summary: A dry run of a trigger whose condition holds for two subjects lists two firings with the trigger's reaction and target, and records no firing and starts no run.
+
+arrange:
+  - instance: trig
+    entity: agentic.trigger.Trigger
+  - instance: dry
+    entity: agentic.trigger.DryRun
+
+timeline:
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Command
+      command: agentic.store.PutRecord
+      intake:
+        - {input: key, field: deliverable_id}
+      condition:
+        all:
+          - {field: deliverable_id, op: Defined}
+        any: []
+      policy: Parallel
+      max_parallel: 4
+    outcome: created
+    capture: {instance: trig, event: agentic.trigger.TriggerCreated, field: trigger_id}
+
+  # the scheduler evaluated the condition over the current state: it holds for two deliverables
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.trigger.DryRunTrigger
+    input:
+      trigger_id: {$instance: trig}
+      subject_keys: [deliverable-1, deliverable-2]
+    outcome: listed
+    events:
+      - event: agentic.trigger.TriggerDryRun
+        payload:
+          trigger_id: {$instance: trig}
+          reaction: Command
+          command: agentic.store.PutRecord
+          subject_keys: [deliverable-1, deliverable-2]
+    capture: {instance: dry, event: agentic.trigger.TriggerDryRun, field: dry_run_id}
+
+assert:
+  - view: agentic.trigger.DryRuns
+    contains:
+      dry_run_id: {$instance: dry}
+      trigger_id: {$instance: trig}
+      reaction: Command
+      command: agentic.store.PutRecord
+      subject_keys: [deliverable-1, deliverable-2]
+  - view: agentic.trigger.Firings
+    excludes:
+      trigger_id: {$instance: trig}
+  - view: agentic.trigger.Triggers
+    contains:
+      trigger_id: {$instance: trig}
+      running: 0
+      state: Disabled
+  - view: agentic.work.Runs
+    excludes:
+      state: Running

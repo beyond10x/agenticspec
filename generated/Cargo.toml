@@ -1,5 +1,5 @@
 # generated from agenticspec v1
-# contract digest ccb8808b577e000f62b25eea26b56257870a4af7bcbda0f276d5b2bb26a8a862
+# contract digest 522e4b3329517295b9a0dead56bb361cdb442b65d25c77f20a0effce2e9db96b
 # do not edit: regenerate with `ess synthesize`
 
 [workspace]

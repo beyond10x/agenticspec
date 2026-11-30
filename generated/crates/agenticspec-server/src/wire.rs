@@ -1,5 +1,5 @@
 // generated from agenticspec v1
-// contract digest ccb8808b577e000f62b25eea26b56257870a4af7bcbda0f276d5b2bb26a8a862
+// contract digest 522e4b3329517295b9a0dead56bb361cdb442b65d25c77f20a0effce2e9db96b
 // do not edit: regenerate with `ess synthesize`
 //! Every generated declaration, as JSON, in the renderings the published wire contracts fix.
 //!
@@ -3868,6 +3868,72 @@ pub fn decode_agenticspec_cli_sim_digest_result(value: &json::Value, at: &str) -
     })
 }
 
+/// Writes `agenticspec.cli.SimDryFiring` as JSON.
+pub fn encode_agenticspec_cli_sim_dry_firing(value: &agenticspec_types::cli::SimDryFiring, out: &mut String) {
+    out.push('{');
+    json::member(out, "trigger");
+    json::push_text(out, &value.trigger);
+    json::member(out, "at_seconds");
+    json::push_integer(out, value.at_seconds);
+    json::member(out, "subject");
+    json::push_text(out, &value.subject);
+    json::member(out, "reaction");
+    json::push_text(out, &value.reaction);
+    json::member(out, "targets");
+    out.push('[');
+    for (index0, item0) in value.targets.iter().enumerate() {
+        if index0 > 0 {
+            out.push(',');
+        }
+        json::push_text(out, &*item0);
+    }
+    out.push(']');
+    out.push('}');
+}
+
+/// Reads `agenticspec.cli.SimDryFiring` from JSON.
+///
+/// # Errors
+///
+/// [`json::DecodeError`] naming the path and what the declaration says belongs there.
+pub fn decode_agenticspec_cli_sim_dry_firing(value: &json::Value, at: &str) -> Result<agenticspec_types::cli::SimDryFiring, json::DecodeError> {
+    json::closed_at(value, at, &["trigger", "at_seconds", "subject", "reaction", "targets"])?;
+    Ok(agenticspec_types::cli::SimDryFiring {
+        trigger: {
+            let at0 = json::nested(at, "trigger");
+            let member0 = json::member_at(value, at, "trigger")?;
+            json::text_at(member0, &at0, "a string")?.to_owned()
+        },
+        at_seconds: {
+            let at1 = json::nested(at, "at_seconds");
+            let member1 = json::member_at(value, at, "at_seconds")?;
+            json::integer_at(member1, &at1, "an integer")?
+        },
+        subject: {
+            let at2 = json::nested(at, "subject");
+            let member2 = json::member_at(value, at, "subject")?;
+            json::text_at(member2, &at2, "a string")?.to_owned()
+        },
+        reaction: {
+            let at3 = json::nested(at, "reaction");
+            let member3 = json::member_at(value, at, "reaction")?;
+            json::text_at(member3, &at3, "a string")?.to_owned()
+        },
+        targets: {
+            let at4 = json::nested(at, "targets");
+            let member4 = json::member_at(value, at, "targets")?;
+            {
+                let mut items4 = Vec::new();
+                for (index4, element4) in json::items_at(member4, &at4, "an array")?.iter().enumerate() {
+                    let nested4 = json::nested(&at4, &index4.to_string());
+                    items4.push(json::text_at(element4, &nested4, "a string")?.to_owned());
+                }
+                items4
+            }
+        },
+    })
+}
+
 /// Writes `agenticspec.cli.SimInvariantCheck` as JSON.
 pub fn encode_agenticspec_cli_sim_invariant_check(value: &agenticspec_types::cli::SimInvariantCheck, out: &mut String) {
     out.push('{');
@@ -4804,6 +4870,226 @@ pub fn decode_agenticspec_cli_sim_trace_result(value: &json::Value, at: &str) ->
                 let at5 = json::nested(at, "trace");
                 Some(json::text_at(member5, &at5, "a string")?.to_owned())
             }
+        },
+    })
+}
+
+/// Writes `agenticspec.cli.SimTriggerDryRun` as JSON.
+pub fn encode_agenticspec_cli_sim_trigger_dry_run(value: &agenticspec_types::cli::SimTriggerDryRun, out: &mut String) {
+    out.push('{');
+    json::member(out, "trigger");
+    json::push_text(out, &value.trigger);
+    json::member(out, "source");
+    json::push_text(out, &value.source);
+    json::member(out, "reaction");
+    json::push_text(out, &value.reaction);
+    json::member(out, "targets");
+    out.push('[');
+    for (index0, item0) in value.targets.iter().enumerate() {
+        if index0 > 0 {
+            out.push(',');
+        }
+        json::push_text(out, &*item0);
+    }
+    out.push(']');
+    json::member(out, "firings");
+    json::push_integer(out, value.firings);
+    json::member(out, "started");
+    json::push_integer(out, value.started);
+    out.push('}');
+}
+
+/// Reads `agenticspec.cli.SimTriggerDryRun` from JSON.
+///
+/// # Errors
+///
+/// [`json::DecodeError`] naming the path and what the declaration says belongs there.
+pub fn decode_agenticspec_cli_sim_trigger_dry_run(value: &json::Value, at: &str) -> Result<agenticspec_types::cli::SimTriggerDryRun, json::DecodeError> {
+    json::closed_at(value, at, &["trigger", "source", "reaction", "targets", "firings", "started"])?;
+    Ok(agenticspec_types::cli::SimTriggerDryRun {
+        trigger: {
+            let at0 = json::nested(at, "trigger");
+            let member0 = json::member_at(value, at, "trigger")?;
+            json::text_at(member0, &at0, "a string")?.to_owned()
+        },
+        source: {
+            let at1 = json::nested(at, "source");
+            let member1 = json::member_at(value, at, "source")?;
+            json::text_at(member1, &at1, "a string")?.to_owned()
+        },
+        reaction: {
+            let at2 = json::nested(at, "reaction");
+            let member2 = json::member_at(value, at, "reaction")?;
+            json::text_at(member2, &at2, "a string")?.to_owned()
+        },
+        targets: {
+            let at3 = json::nested(at, "targets");
+            let member3 = json::member_at(value, at, "targets")?;
+            {
+                let mut items3 = Vec::new();
+                for (index3, element3) in json::items_at(member3, &at3, "an array")?.iter().enumerate() {
+                    let nested3 = json::nested(&at3, &index3.to_string());
+                    items3.push(json::text_at(element3, &nested3, "a string")?.to_owned());
+                }
+                items3
+            }
+        },
+        firings: {
+            let at4 = json::nested(at, "firings");
+            let member4 = json::member_at(value, at, "firings")?;
+            json::integer_at(member4, &at4, "an integer")?
+        },
+        started: {
+            let at5 = json::nested(at, "started");
+            let member5 = json::member_at(value, at, "started")?;
+            json::integer_at(member5, &at5, "an integer")?
+        },
+    })
+}
+
+/// Writes `agenticspec.cli.SimTriggersInput` as JSON.
+pub fn encode_agenticspec_cli_sim_triggers_input(value: &agenticspec_types::cli::SimTriggersInput, out: &mut String) {
+    out.push('{');
+    json::member(out, "architecture");
+    json::push_text(out, &value.architecture);
+    json::member(out, "profile");
+    json::push_text(out, &value.profile);
+    if let Some(held0) = &value.seed {
+        json::member(out, "seed");
+        json::push_integer(out, *held0);
+    }
+    if let Some(held0) = &value.horizon {
+        json::member(out, "horizon");
+        json::push_text(out, &*held0);
+    }
+    json::member(out, "dry_run");
+    json::push_bool(out, value.dry_run);
+    out.push('}');
+}
+
+/// Reads `agenticspec.cli.SimTriggersInput` from JSON.
+///
+/// # Errors
+///
+/// [`json::DecodeError`] naming the path and what the declaration says belongs there.
+pub fn decode_agenticspec_cli_sim_triggers_input(value: &json::Value, at: &str) -> Result<agenticspec_types::cli::SimTriggersInput, json::DecodeError> {
+    json::closed_at(value, at, &["architecture", "profile", "seed", "horizon", "dry_run"])?;
+    Ok(agenticspec_types::cli::SimTriggersInput {
+        architecture: {
+            let at0 = json::nested(at, "architecture");
+            let member0 = json::member_at(value, at, "architecture")?;
+            json::text_at(member0, &at0, "a string")?.to_owned()
+        },
+        profile: {
+            let at1 = json::nested(at, "profile");
+            let member1 = json::member_at(value, at, "profile")?;
+            json::text_at(member1, &at1, "a string")?.to_owned()
+        },
+        seed: match value.member("seed") {
+            None | Some(json::Value::Null) => None,
+            Some(member2) => {
+                let at2 = json::nested(at, "seed");
+                Some(json::integer_at(member2, &at2, "an integer")?)
+            }
+        },
+        horizon: match value.member("horizon") {
+            None | Some(json::Value::Null) => None,
+            Some(member3) => {
+                let at3 = json::nested(at, "horizon");
+                Some(json::text_at(member3, &at3, "a string")?.to_owned())
+            }
+        },
+        dry_run: {
+            let at4 = json::nested(at, "dry_run");
+            let member4 = json::member_at(value, at, "dry_run")?;
+            json::bool_at(member4, &at4, "a boolean")?
+        },
+    })
+}
+
+/// Writes `agenticspec.cli.SimTriggersResult` as JSON.
+pub fn encode_agenticspec_cli_sim_triggers_result(value: &agenticspec_types::cli::SimTriggersResult, out: &mut String) {
+    out.push('{');
+    json::member(out, "architecture");
+    json::push_text(out, &value.architecture);
+    json::member(out, "seed");
+    json::push_integer(out, value.seed);
+    json::member(out, "horizon_seconds");
+    json::push_integer(out, value.horizon_seconds);
+    json::member(out, "triggers");
+    out.push('[');
+    for (index0, item0) in value.triggers.iter().enumerate() {
+        if index0 > 0 {
+            out.push(',');
+        }
+        encode_agenticspec_cli_sim_trigger_dry_run(&*item0, out);
+    }
+    out.push(']');
+    json::member(out, "firings");
+    out.push('[');
+    for (index0, item0) in value.firings.iter().enumerate() {
+        if index0 > 0 {
+            out.push(',');
+        }
+        encode_agenticspec_cli_sim_dry_firing(&*item0, out);
+    }
+    out.push(']');
+    json::member(out, "started");
+    json::push_integer(out, value.started);
+    out.push('}');
+}
+
+/// Reads `agenticspec.cli.SimTriggersResult` from JSON.
+///
+/// # Errors
+///
+/// [`json::DecodeError`] naming the path and what the declaration says belongs there.
+pub fn decode_agenticspec_cli_sim_triggers_result(value: &json::Value, at: &str) -> Result<agenticspec_types::cli::SimTriggersResult, json::DecodeError> {
+    json::closed_at(value, at, &["architecture", "seed", "horizon_seconds", "triggers", "firings", "started"])?;
+    Ok(agenticspec_types::cli::SimTriggersResult {
+        architecture: {
+            let at0 = json::nested(at, "architecture");
+            let member0 = json::member_at(value, at, "architecture")?;
+            json::text_at(member0, &at0, "a string")?.to_owned()
+        },
+        seed: {
+            let at1 = json::nested(at, "seed");
+            let member1 = json::member_at(value, at, "seed")?;
+            json::integer_at(member1, &at1, "an integer")?
+        },
+        horizon_seconds: {
+            let at2 = json::nested(at, "horizon_seconds");
+            let member2 = json::member_at(value, at, "horizon_seconds")?;
+            json::integer_at(member2, &at2, "an integer")?
+        },
+        triggers: {
+            let at3 = json::nested(at, "triggers");
+            let member3 = json::member_at(value, at, "triggers")?;
+            {
+                let mut items3 = Vec::new();
+                for (index3, element3) in json::items_at(member3, &at3, "an array")?.iter().enumerate() {
+                    let nested3 = json::nested(&at3, &index3.to_string());
+                    items3.push(decode_agenticspec_cli_sim_trigger_dry_run(element3, &nested3)?);
+                }
+                items3
+            }
+        },
+        firings: {
+            let at4 = json::nested(at, "firings");
+            let member4 = json::member_at(value, at, "firings")?;
+            {
+                let mut items4 = Vec::new();
+                for (index4, element4) in json::items_at(member4, &at4, "an array")?.iter().enumerate() {
+                    let nested4 = json::nested(&at4, &index4.to_string());
+                    items4.push(decode_agenticspec_cli_sim_dry_firing(element4, &nested4)?);
+                }
+                items4
+            }
+        },
+        started: {
+            let at5 = json::nested(at, "started");
+            let member5 = json::member_at(value, at, "started")?;
+            json::integer_at(member5, &at5, "an integer")?
         },
     })
 }

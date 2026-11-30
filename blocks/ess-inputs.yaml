@@ -84,6 +84,8 @@ scenarios:
   - scenarios/trigger/redelivered-event.yaml
   - scenarios/trigger/command-reaction.yaml
   - scenarios/trigger/reaction-target-missing.yaml
+  - scenarios/trigger/dry-run-two-subjects.yaml
+  - scenarios/trigger/dry-run-no-subject.yaml
   - scenarios/work/run-records-steps.yaml
   - scenarios/workspace/exclusive-and-shared-leases.yaml
   - scenarios/workspace/propose-by-another-party.yaml

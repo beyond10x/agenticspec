@@ -1,13 +1,13 @@
 <!--
   generated from agenticspec v1
-  contract digest ccb8808b577e000f62b25eea26b56257870a4af7bcbda0f276d5b2bb26a8a862
+  contract digest 522e4b3329517295b9a0dead56bb361cdb442b65d25c77f20a0effce2e9db96b
   do not edit: regenerate with `ess synthesize`
 -->
 # Synthesis plan — agenticspec v1
 
 Scope: `component-skeletons`, planned by `ess-synth`. Regenerate with `ess synthesize`.
 
-237 capabilities: **234 generated**, **3 obligations**, **0 refused**. An obligation is yours to implement against its contract; a refusal is a fact about this synthesis scope, not about the specification.
+241 capabilities: **238 generated**, **3 obligations**, **0 refused**. An obligation is yours to implement against its contract; a refusal is a fact about this synthesis scope, not about the specification.
 
 ## Generated
 
@@ -79,6 +79,7 @@ Scope: `component-skeletons`, planned by `ess-synth`. Regenerate with `ess synth
 | domain type | `agenticspec.cli.SimCorpusRow` |
 | domain type | `agenticspec.cli.SimDigestInput` |
 | domain type | `agenticspec.cli.SimDigestResult` |
+| domain type | `agenticspec.cli.SimDryFiring` |
 | domain type | `agenticspec.cli.SimInvariantCheck` |
 | domain type | `agenticspec.cli.SimLadderInput` |
 | domain type | `agenticspec.cli.SimLadderResult` |
@@ -95,6 +96,9 @@ Scope: `component-skeletons`, planned by `ess-synth`. Regenerate with `ess synth
 | domain type | `agenticspec.cli.SimScoreResult` |
 | domain type | `agenticspec.cli.SimTraceInput` |
 | domain type | `agenticspec.cli.SimTraceResult` |
+| domain type | `agenticspec.cli.SimTriggerDryRun` |
+| domain type | `agenticspec.cli.SimTriggersInput` |
+| domain type | `agenticspec.cli.SimTriggersResult` |
 | domain type | `agenticspec.cli.StepKind` |
 | domain type | `agenticspec.cli.SyncInput` |
 | domain type | `agenticspec.cli.SyncResult` |

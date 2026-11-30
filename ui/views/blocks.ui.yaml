@@ -255,6 +255,7 @@ channels:
         - agentic.trigger.ScheduleEnabled
         - agentic.trigger.TriggerCreated
         - agentic.trigger.TriggerDisabled
+        - agentic.trigger.TriggerDryRun
         - agentic.trigger.TriggerEnabled
         - agentic.trigger.TriggerFired
     direction: server_to_client
@@ -1855,6 +1856,34 @@ widgets:
           - run_id
           - read_failure
           - {field: state, as: badge}
+  agentic.trigger.DryRuns:
+    summary: "Rows of the view agentic.trigger.DryRuns over DryRun, keyed by dry_run_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.trigger.DryRuns, key: dry_run_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.trigger.TriggerDryRun
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - dry_run_id
+          - trigger_id
+          - {field: reaction, as: badge}
+          - agent_revision_id
+          - command
+          - {field: subject_keys, as: list}
+          - {field: listed_at, as: timestamp}
+          - {field: state, as: badge}
   agentic.trigger.Firings:
     summary: "Rows of the view agentic.trigger.Firings over Firing, keyed by firing_id."
     params:
@@ -3271,6 +3300,10 @@ pages:
     title: Trigger
     nav: {label: Trigger}
     sections:
+      - name: dry_runs
+        title: Dry runs
+        component: agentic.trigger.DryRuns
+        args: {channel: trigger}
       - name: firings
         title: Firings
         component: agentic.trigger.Firings

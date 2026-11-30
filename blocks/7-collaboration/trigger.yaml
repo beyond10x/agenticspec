@@ -215,6 +215,7 @@ entities:
       - {name: agent_revision, kind: references, target: agentic.agent.AgentRevision, cardinality: one, via: agent_revision_id}
       - {name: process, kind: references, target: agentic.process.Process, cardinality: one, via: process_id}
       - {name: firings, kind: owns, target: agentic.trigger.Firing, cardinality: many, via: trigger_id}
+      - {name: dry_runs, kind: owns, target: agentic.trigger.DryRun, cardinality: many, via: trigger_id}
     lifecycle:
       initial: Disabled
       states: [Disabled, Enabled]
@@ -275,6 +276,46 @@ entities:
         - {name: skip, from: [Fired], to: Skipped}
         - {name: fail, from: [Fired], to: Failed}
 
+  # One dry run of a trigger: the firings it would make for the current state, and none made. Each
+  # listed firing is one subject the trigger's condition holds for, with the trigger's reaction and
+  # target (the agent revision it wakes or the command it issues). A dry run records no firing and
+  # starts no run, so an operator sees what a new or changed trigger would do before enabling it.
+  # A dry run is a command, not a view: the condition is a value of the trigger (a Condition over
+  # an event's fields), and a view filters by a predicate the specification declares, never by
+  # one a row holds. The scheduler evaluates the condition, as it does before FireTrigger, and
+  # names the subjects it holds for.
+  - name: agentic.trigger.DryRun
+    naming:
+      summary: The firings a trigger would make for the current state, listed without making any.
+    identity:
+      name: dry_run_id
+      type: agentic.shared.DryRunId
+    fields:
+      - name: trigger_id
+        type: agentic.shared.TriggerId
+      - name: reaction
+        type: agentic.trigger.ReactionKind
+        summary: What each listed firing would do, the trigger's reaction.
+      - name: agent_revision_id
+        type: Optional<agentic.shared.AgentRevisionId>
+        summary: The agent revision each listed firing of a Wake trigger would wake.
+      - name: command
+        type: Optional<String>
+        summary: The command each listed firing of a Command trigger would issue.
+      - name: subject_keys
+        type: List<String>
+        summary: >-
+          One subject per listed firing, those the trigger's condition holds for; empty when it
+          holds for none. How many firings the trigger would make is the length of the list.
+      - name: listed_at
+        type: Timestamp
+    relations:
+      - {name: agent_revision, kind: references, target: agentic.agent.AgentRevision, cardinality: one, via: agent_revision_id}
+    lifecycle:
+      initial: Listed
+      states: [Listed]
+      terminal: [Listed]
+
 actors:
   - name: agentic.trigger.TriggerOwner
     naming:
@@ -298,10 +339,13 @@ actors:
   - name: agentic.trigger.Scheduler
     naming:
       display: Scheduler
-      summary: Fires triggers when what they wait for happens, and moves schedules on.
+      summary: >-
+        Fires triggers when what they wait for happens, moves schedules on, and lists the firings a
+        trigger would make without making them (a dry run).
     may:
       - agentic.trigger.FireTrigger
       - agentic.trigger.AdvanceSchedule
+      - agentic.trigger.DryRunTrigger
 
   - name: agentic.trigger.Dispatcher
     naming:
@@ -981,6 +1025,42 @@ commands:
           agentic.trigger.FiringStateConflict:
             state: {subject: state}
 
+  # A dry run: the scheduler evaluated the trigger's condition over the current state and names the
+  # subjects it holds for. The dry run lists one firing per subject with the trigger's reaction and
+  # target, records no firing, leaves the trigger's running count alone and starts no run. A
+  # disabled trigger has a dry run too: that is how a new trigger is tried before it is enabled.
+  - name: agentic.trigger.DryRunTrigger
+    naming:
+      display: List the firings a trigger would make
+    input:
+      - {name: trigger_id, type: agentic.shared.TriggerId}
+      - name: subject_keys
+        type: List<String>
+        summary: The subjects the trigger's condition holds for now, one per firing it would make; empty when it holds for none.
+    outcomes:
+      - name: unknown-trigger
+        when_related: {via: input.trigger_id, exists: false}
+        error: agentic.trigger.UnknownTrigger
+      - name: listed
+        creates: agentic.trigger.DryRun
+        instance: dry_run_id
+        sets:
+          trigger_id: input.trigger_id
+          reaction: {related: {via: input.trigger_id, field: reaction}}
+          agent_revision_id: {related: {via: input.trigger_id, field: agent_revision_id}}
+          command: {related: {via: input.trigger_id, field: command}}
+          subject_keys: input.subject_keys
+          listed_at: {generated: true}
+        emits: [agentic.trigger.TriggerDryRun]
+        payload:
+          agentic.trigger.TriggerDryRun:
+            dry_run_id: {generated: true}
+            trigger_id: input.trigger_id
+            reaction: {related: {via: input.trigger_id, field: reaction}}
+            agent_revision_id: {related: {via: input.trigger_id, field: agent_revision_id}}
+            command: {related: {via: input.trigger_id, field: command}}
+            subject_keys: input.subject_keys
+
 events:
   - name: agentic.trigger.ScheduleCreated
     fields:
@@ -1049,6 +1129,14 @@ events:
     fields:
       - {name: firing_id, type: agentic.shared.FiringId}
       - {name: failure, type: String}
+  - name: agentic.trigger.TriggerDryRun
+    fields:
+      - {name: dry_run_id, type: agentic.shared.DryRunId}
+      - {name: trigger_id, type: agentic.shared.TriggerId}
+      - {name: reaction, type: agentic.trigger.ReactionKind}
+      - {name: agent_revision_id, type: Optional<agentic.shared.AgentRevisionId>}
+      - {name: command, type: Optional<String>}
+      - {name: subject_keys, type: List<String>}
 
 views:
   - name: agentic.trigger.Triggers
@@ -1132,3 +1220,19 @@ views:
       - {name: run_id, type: Optional<agentic.shared.RunId>}
       - {name: harness_session_id, type: Optional<agentic.shared.HarnessSessionId>}
       - {name: state, type: agentic.trigger.Firing.State}
+
+  # The dry runs of the triggers: at each, the firings a trigger would make, none of them made.
+  - name: agentic.trigger.DryRuns
+    source: agentic.trigger.DryRun
+    consistency: read_your_writes
+    naming:
+      display: Dry runs
+    fields:
+      - {name: dry_run_id, type: agentic.shared.DryRunId}
+      - {name: trigger_id, type: agentic.shared.TriggerId}
+      - {name: reaction, type: agentic.trigger.ReactionKind}
+      - {name: agent_revision_id, type: Optional<agentic.shared.AgentRevisionId>}
+      - {name: command, type: Optional<String>}
+      - {name: subject_keys, type: List<String>}
+      - {name: listed_at, type: Timestamp}
+      - {name: state, type: agentic.trigger.DryRun.State}

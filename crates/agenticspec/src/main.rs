@@ -613,6 +613,21 @@ impl Handler for Commands {
                     out: out.as_deref(),
                 }))
             }
+            "sim_triggers" => sim_reply(sim::triggers(&sim::TriggersOptions {
+                architecture: &path_of(&inv.input, "architecture"),
+                profile: &path_of(&inv.input, "profile"),
+                seed: inv
+                    .input
+                    .get("seed")
+                    .and_then(Value::as_i64)
+                    .and_then(|s| u64::try_from(s).ok()),
+                horizon: inv.input.get("horizon").and_then(Value::as_str),
+                dry_run: inv
+                    .input
+                    .get("dry_run")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false),
+            })),
             "sim_score" => {
                 let (reply, stdout, exit) = sim_score(&inv.input);
                 self.stdout = stdout;

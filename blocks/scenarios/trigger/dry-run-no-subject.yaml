@@ -1,0 +1,92 @@
+# A dry run of a trigger whose condition holds for no subject lists no firing. An OnEvent trigger
+# that wakes an agent revision is created and enabled; the scheduler finds its condition holding
+# for none and records a dry run with no subject. The dry run names the trigger's reaction and the
+# revision it would wake, and lists no firing; no firing is recorded and the trigger counts no run.
+type: ess-scenario/7
+domain: agentic.trigger
+scenario: dry-run-no-subject
+summary: A dry run of a trigger whose condition holds for no subject lists no firing, and records no firing.
+
+arrange:
+  - instance: trig
+    entity: agentic.trigger.Trigger
+  - instance: dry
+    entity: agentic.trigger.DryRun
+
+timeline:
+  # the agent revision the trigger wakes
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000da1, kind: Agent, name: reviewer, at: 2026-11-30T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-000000000da2, principal_id: 00000000-0000-4000-8000-000000000da1, name: reviewer, at: 2026-11-30T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-30T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-000000000da3
+      agent_id: 00000000-0000-4000-8000-000000000da2
+      number: 1
+      role: reviewer
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-000000000da4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-30T09:00:02Z
+    outcome: published
+
+  - at: 2026-11-30T09:00:03Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.TaskSubmitted
+      reaction: Wake
+      agent_revision_id: 00000000-0000-4000-8000-000000000da3
+      condition:
+        all:
+          - {field: kind, op: Equal, value: Review}
+        any: []
+      policy: Skip
+      max_parallel: 1
+    outcome: created
+    capture: {instance: trig, event: agentic.trigger.TriggerCreated, field: trigger_id}
+  - at: 2026-11-30T09:00:04Z
+    command: agentic.trigger.EnableTrigger
+    input: {trigger_id: {$instance: trig}}
+    outcome: enabled
+
+  # the condition holds for no subject of the current state
+  - at: 2026-11-30T09:00:05Z
+    command: agentic.trigger.DryRunTrigger
+    input:
+      trigger_id: {$instance: trig}
+      subject_keys: []
+    outcome: listed
+    events:
+      - event: agentic.trigger.TriggerDryRun
+        payload:
+          trigger_id: {$instance: trig}
+          reaction: Wake
+          agent_revision_id: 00000000-0000-4000-8000-000000000da3
+          subject_keys: []
+    capture: {instance: dry, event: agentic.trigger.TriggerDryRun, field: dry_run_id}
+
+assert:
+  - view: agentic.trigger.DryRuns
+    contains:
+      dry_run_id: {$instance: dry}
+      trigger_id: {$instance: trig}
+      reaction: Wake
+      agent_revision_id: 00000000-0000-4000-8000-000000000da3
+      subject_keys: []
+  - view: agentic.trigger.Firings
+    excludes:
+      trigger_id: {$instance: trig}
+  - view: agentic.trigger.Triggers
+    contains:
+      trigger_id: {$instance: trig}
+      running: 0
+      state: Enabled

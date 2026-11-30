@@ -1120,6 +1120,68 @@ types:
         type: Optional<String>
         summary: The trace as written, when no `--out` was given.
 
+  - name: agenticspec.cli.SimTriggersInput
+    kind: struct
+    fields:
+      - name: architecture
+        type: String
+        summary: The architecture document whose triggers to try, at the values it is built with.
+      - name: profile
+        type: String
+        summary: The behaviour profile (`agenticspec-profile/1`) whose load makes the inputs.
+      - name: seed
+        type: Optional<Integer>
+        summary: The seed of the run; 1 by default.
+      - name: horizon
+        type: Optional<String>
+        summary: The window to list the firings of, as a duration (`4h`) from the start of the run; one day by default.
+      - name: dry_run
+        type: Boolean
+        summary: List the firings and start none. Required.
+
+  - name: agenticspec.cli.SimTriggerDryRun
+    kind: struct
+    naming:
+      summary: One trigger of the architecture and the firings it would make in the window.
+    fields:
+      - {name: trigger, type: String, summary: "The trigger part."}
+      - name: source
+        type: String
+        summary: What it fires on, the schedule or channel part or the event's name; empty when it names none the simulator reads.
+      - {name: reaction, type: String, summary: "What a firing does; `wake` in the simulator."}
+      - {name: targets, type: List<String>, summary: "The agent parts a firing wakes."}
+      - {name: firings, type: Integer, summary: "The firings it would make in the window."}
+      - {name: started, type: Integer, summary: "The runs those firings started; 0 in a dry run."}
+
+  - name: agenticspec.cli.SimDryFiring
+    kind: struct
+    naming:
+      summary: One firing a trigger would make, which the dry run did not start.
+    fields:
+      - {name: trigger, type: String, summary: "The trigger part that would fire."}
+      - {name: at_seconds, type: Integer, summary: "When it would fire, in whole seconds from the start of the run."}
+      - name: subject
+        type: String
+        summary: What it would fire for, such as `tick 2 of hourly`, `post 0 on inbox` or `task_arrived 3`.
+      - {name: reaction, type: String, summary: "What it would do; `wake` in the simulator."}
+      - {name: targets, type: List<String>, summary: "The agent parts it would wake."}
+
+  - name: agenticspec.cli.SimTriggersResult
+    kind: struct
+    naming:
+      summary: >-
+        The firings each trigger of an architecture would make over the generated inputs of the
+        window, in the order they would happen, none of them started.
+    fields:
+      - {name: architecture, type: String}
+      - {name: seed, type: Integer}
+      - {name: horizon_seconds, type: Integer}
+      - {name: triggers, type: List<agenticspec.cli.SimTriggerDryRun>}
+      - {name: firings, type: List<agenticspec.cli.SimDryFiring>}
+      - name: started
+        type: Integer
+        summary: The runs all firings started; 0, since a dry run starts none.
+
   - name: agenticspec.cli.SimScoreInput
     kind: struct
     fields:

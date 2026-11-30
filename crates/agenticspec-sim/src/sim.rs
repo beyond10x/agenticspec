@@ -405,6 +405,31 @@ pub struct Model {
     worker_offs: Vec<Vec<usize>>,
     reviewer_offs: Vec<Vec<usize>>,
     channel_offs: Vec<Vec<usize>>,
+    /// A dry run of the triggers: a firing is listed and starts no run ([`Model::dry_run`]).
+    dry_run: bool,
+}
+
+/// A firing a trigger would make, listed by a dry run ([`Model::dry_run`]) and not started.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DryFiring {
+    /// The trigger part.
+    pub trigger: String,
+    /// When it would fire, in seconds from the start of the run.
+    pub at: f64,
+    /// What it would fire for: `tick 2 of hourly`, `post 0 on inbox`, `task_arrived 3`.
+    pub subject: String,
+    /// The agent parts it would wake.
+    pub targets: Vec<String>,
+}
+
+/// A trigger of a model as the simulator reads it: its part, what it fires on (the schedule or
+/// channel part, or the block event; empty for a source it never fires on) and the agent parts it
+/// wakes.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TriggerOf {
+    pub part: String,
+    pub source: String,
+    pub targets: Vec<String>,
 }
 
 /// A [`Script`] with its parts resolved to worker kinds and principals.
@@ -1019,6 +1044,7 @@ impl Model {
             worker_offs,
             reviewer_offs,
             channel_offs,
+            dry_run: false,
         })
     }
 
@@ -1032,6 +1058,35 @@ impl Model {
             .iter()
             .zip(&self.billing)
             .map(|(m, b)| (m.clone(), b.unwrap_or(METERED)))
+            .collect()
+    }
+
+    /// The model in a dry run of its triggers: each firing is listed in
+    /// [`RunOut::dry_firings`] and starts no run, so the agents it would wake do no work and the
+    /// events of that work fire no trigger. Work no trigger starts goes on as in a run.
+    #[must_use]
+    pub fn dry_run(mut self) -> Model {
+        self.dry_run = true;
+        self
+    }
+
+    /// The triggers the simulator reads, in the order it fires them.
+    pub fn triggers(&self) -> Vec<TriggerOf> {
+        self.triggers
+            .iter()
+            .map(|t| TriggerOf {
+                part: t.part.clone(),
+                source: swarm::source_name(self, t),
+                targets: self.targets(t),
+            })
+            .collect()
+    }
+
+    /// The agent parts trigger `t` wakes.
+    fn targets(&self, t: &Trigger) -> Vec<String> {
+        t.wakes
+            .iter()
+            .map(|k| self.workers[*k].exec.part.clone())
             .collect()
     }
 
@@ -1090,6 +1145,9 @@ pub struct RunOut {
     pub tasks: Vec<TaskRecord>,
     /// The port uses of a recorded run, in the order they were made; empty otherwise.
     pub uses: Vec<PortUse>,
+    /// The firings of a dry run ([`Model::dry_run`]) in the order they would happen; empty
+    /// otherwise.
+    pub dry_firings: Vec<DryFiring>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1108,8 +1166,8 @@ enum Ev {
     Begin(usize),
     /// An empty run ends.
     EmptyDone(usize),
-    /// An event a trigger waits for occurred.
-    Fire(usize),
+    /// An event a trigger waits for occurred, with the event's subject.
+    Fire(usize, Option<usize>),
     /// A task of the script arrives.
     Scripted(usize),
     /// A nested architecture goes off (an entry of `Model::offs`) and hands its tasks back.
@@ -1400,6 +1458,8 @@ struct Sim<'a> {
     /// The tasks held anywhere at the horizon whose origin did not ship, counted only when a
     /// nested architecture is off at some time.
     open: f64,
+    /// The firings a dry run listed.
+    dry: Vec<DryFiring>,
 }
 
 /// The part of `[a, b)` inside the horizon `[0, h)`.
@@ -1657,7 +1717,7 @@ impl<'a> Sim<'a> {
         let m = self.m;
         for &tr in &m.on_event {
             if let Some(delay) = m.triggers[tr].fires_on(kind, part) {
-                self.at(t + delay, Ev::Fire(tr));
+                self.at(t + delay, Ev::Fire(tr, subject));
             }
         }
     }
@@ -2675,6 +2735,7 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
         handed_back: vec![0.0; m.offs.len()],
         cancelled: BTreeSet::new(),
         open: 0.0,
+        dry: Vec::new(),
     };
     if let Some(sc) = &m.script {
         for (f, (kind, _)) in sc.runs.iter().enumerate() {
@@ -2768,7 +2829,7 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
                 s.end_run(i, None, t);
                 s.assign(t);
             }
-            Ev::Fire(tr) => s.fire_on_event(tr, t),
+            Ev::Fire(tr, subject) => s.fire_on_event(tr, t, subject),
             Ev::StepDone(i) => s.step_done(i, t),
             Ev::BuildDone(i) => {
                 let Who::Worker(kind) = s.insts[i].who else {
@@ -3142,6 +3203,7 @@ fn finish(s: Sim<'_>) -> RunOut {
         timeline,
         tasks,
         uses: s.uses,
+        dry_firings: s.dry,
     }
 }
 

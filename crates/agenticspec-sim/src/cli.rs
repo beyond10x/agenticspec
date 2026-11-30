@@ -915,6 +915,97 @@ pub fn built_model(
     Ok((document, built, model))
 }
 
+/// The simulated time `horizon` names, in seconds; one day when absent. Refused as
+/// `simulation_refused` when it is no positive duration.
+fn horizon_or_day(horizon: Option<&str>) -> Result<f64, Refusal> {
+    match horizon {
+        None => Ok(86400.0),
+        Some(h) => crate::doc::parse_duration(h)
+            .filter(|s| *s > 0.0)
+            .ok_or_else(|| {
+                refused(
+                    "simulation_refused",
+                    format!("horizon `{h}` is no positive duration"),
+                )
+            }),
+    }
+}
+
+/// The options of `sim triggers`.
+#[derive(Debug, Clone)]
+pub struct TriggersOptions<'a> {
+    pub architecture: &'a Path,
+    pub profile: &'a Path,
+    /// The seed of the run; 1 when absent.
+    pub seed: Option<u64>,
+    /// The window, as a duration from the start of the run; one day when absent.
+    pub horizon: Option<&'a str>,
+    /// List the firings and start none; the command is refused without it.
+    pub dry_run: bool,
+}
+
+/// `sim triggers <architecture> --profile <profile> --dry-run [--seed <n>] [--horizon
+/// <duration>]`: simulate the architecture once at the values it is built with, as a dry run of
+/// its triggers ([`crate::sim::Model::dry_run`]), and answer the firings each trigger would make in
+/// the window, in the order they would happen, with their subject, reaction and target. A firing
+/// starts no run. Refused as `dry_run_required` without `--dry-run`.
+pub fn triggers(o: &TriggersOptions) -> Result<Value, Refusal> {
+    use crate::sim::simulate;
+    if !o.dry_run {
+        return Err(refused(
+            "dry_run_required",
+            "sim triggers lists the firings each trigger would make and starts none: pass --dry-run",
+        ));
+    }
+    let horizon = horizon_or_day(o.horizon)?;
+    let seed = o.seed.unwrap_or(1);
+    let (_, built, model) = built_model(o.architecture, o.profile, horizon)?;
+    let list = model.triggers();
+    let run = simulate(&model.dry_run(), seed, false);
+    let started_of = |part: &str| {
+        run.per_part
+            .get(part)
+            .and_then(|k| k.get("firings_started"))
+            .copied()
+            .unwrap_or(0.0) as i64
+    };
+    let triggers: Vec<Value> = list
+        .iter()
+        .map(|t| {
+            json!({
+                "trigger": t.part,
+                "source": t.source,
+                "reaction": "wake",
+                "targets": t.targets,
+                "firings": run.dry_firings.iter().filter(|f| f.trigger == t.part).count(),
+                "started": started_of(&t.part),
+            })
+        })
+        .collect();
+    let firings: Vec<Value> = run
+        .dry_firings
+        .iter()
+        .map(|f| {
+            json!({
+                "trigger": f.trigger,
+                "at_seconds": f.at.floor() as i64,
+                "subject": f.subject,
+                "reaction": "wake",
+                "targets": f.targets,
+            })
+        })
+        .collect();
+    let started: i64 = list.iter().map(|t| started_of(&t.part)).sum();
+    Ok(json!({
+        "architecture": built["architecture"].as_str().unwrap_or("architecture"),
+        "seed": seed,
+        "horizon_seconds": horizon.floor() as i64,
+        "triggers": triggers,
+        "firings": firings,
+        "started": started,
+    }))
+}
+
 /// The options of `sim trace`.
 #[derive(Debug, Clone)]
 pub struct TraceOptions<'a> {
@@ -933,17 +1024,7 @@ pub struct TraceOptions<'a> {
 pub fn trace(o: &TraceOptions) -> Result<Value, Refusal> {
     use crate::contract::trace::Trace;
     use crate::sim::{RECORDED, simulate};
-    let horizon = match o.horizon {
-        None => 86400.0,
-        Some(h) => crate::doc::parse_duration(h)
-            .filter(|s| *s > 0.0)
-            .ok_or_else(|| {
-                refused(
-                    "simulation_refused",
-                    format!("horizon `{h}` is no positive duration"),
-                )
-            })?,
-    };
+    let horizon = horizon_or_day(o.horizon)?;
     let seed = o.seed.unwrap_or(1);
     let (_, built, model) = built_model(o.architecture, o.profile, horizon)?;
     let profile_doc = load_yaml(o.profile).map_err(|e| refused("document_unreadable", e))?;

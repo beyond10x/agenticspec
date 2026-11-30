@@ -67,6 +67,7 @@ Nothing: this block is the foundation.
 | <Anchor id="type-deliverableid" />`DeliverableId` | an identifier or value | `uuid` |
 | <Anchor id="type-deploymentid" />`DeploymentId` | an identifier or value | `uuid` |
 | <Anchor id="type-deploymentunitid" />`DeploymentUnitId` | an identifier or value | `uuid` |
+| <Anchor id="type-dryrunid" />`DryRunId` | an identifier or value | `uuid` |
 | <Anchor id="type-endpointid" />`EndpointId` | an identifier or value | `uuid` |
 | <Anchor id="type-eventpostid" />`EventPostId` | an identifier or value | `uuid` |
 | <Anchor id="type-experimentid" />`ExperimentId` | an identifier or value | `uuid` |
