@@ -9,7 +9,9 @@ summary: >-
   `15m`, `24h`, `1d`, or a number of seconds; `min` and `max` in seconds), string (`list: true`
   takes a non-empty list of texts), part (the name
   of another part; `list: true` takes a list of names), shares (a map from the name of a part
-  to a number of at least 0) and windows (a window of the run, `{from, until}`, durations from
+  to a number of at least 0), price (a map with exactly the token classes input, cache_read,
+  cache_write and output, each a number of at least 0, in USD per million tokens) and windows (a
+  window of the run, `{from, until}`, durations from
   its start, either left out, or a non-empty list of them). `default` is the value a part takes without the setting; `required:
   true` marks a setting its block cannot do without, which a part must name (the check refuses a
   part without it, `setting_invalid`) and which has no default; `unless: {<setting>: [words]}`
@@ -55,9 +57,10 @@ blocks:
   - kind: model
     domain: agentic.model
     settings:
-      - {name: route, type: string, narrows: [model.inference], summary: "The route of the model, priced by the behaviour profile."}
+      - {name: route, type: string, narrows: [model.inference], summary: "The route of the model, priced by the behaviour profile; a part that sets price is priced by it instead."}
       - {name: hosting, type: enum, enum: agentic.model.Hosting, default: vendor, summary: "Who runs what serves the model: a provider's API (vendor), a server the owner runs on rented compute (managed) or on its own machine (local). With billing, where the model's price comes from."}
-      - {name: billing, type: enum, values: [subscription, metered, none], default: metered, summary: "How the model is paid for: a fixed subscription, metered per token at the route's price, or none (nothing per call, as a local model)."}
+      - {name: billing, type: enum, values: [subscription, metered, none], default: metered, summary: "How the model is paid for: a fixed subscription, metered per token at the part's price or else the route's, or none (nothing per call, as a local model)."}
+      - {name: price, type: price, summary: "The price of the model's tokens, USD per million tokens of each class (input, cache_read, cache_write, output), the classes of agentic.model.TokenPrice: a metered call to the part is priced by it, not by its route's price in the profile. The search keeps it fixed under optimize: all."}
 
   - kind: gateway
     domain: agentic.gateway

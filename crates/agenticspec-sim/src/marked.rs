@@ -1,5 +1,5 @@
 //! Marked places of an architecture: every `{ value, vary }` node, and under `optimize: all` every
-//! other numeric value with a default range.
+//! other numeric value with a default range but a requirement's target and a model part's price.
 
 use crate::doc::{format_duration, is_duration, num, number};
 use serde_json::{Map, Value};
@@ -151,6 +151,9 @@ fn walk(v: &Value, path: &str, all: bool, out: &mut Vec<Marked>) -> Result<(), S
                 if is_notes(o, k) {
                     continue;
                 }
+                // A model part's price is a fact of the offer, not a choice of the design: only
+                // a place its author marks is searched (D-r4).
+                let all = all && !is_price(o, k);
                 walk(x, &join(path, k), all, out)?;
             }
         }
@@ -202,6 +205,12 @@ fn replace_markers(v: &mut Value) {
 /// neither varies nor resolves.
 fn is_notes(o: &Map<String, Value>, k: &str) -> bool {
     k == crate::settings::NOTES && o.contains_key("block")
+}
+
+/// Whether key `k` of object `o` is the `price` of a model part, which `optimize: all` leaves
+/// fixed.
+fn is_price(o: &Map<String, Value>, k: &str) -> bool {
+    k == "price" && o.get("block").and_then(Value::as_str) == Some("model")
 }
 
 /// The architecture with `params` set at their paths and every marker replaced by its value.

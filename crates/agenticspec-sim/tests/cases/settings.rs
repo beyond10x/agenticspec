@@ -197,6 +197,37 @@ fn a_shares_setting_maps_parts_to_shares() {
 }
 
 #[test]
+fn a_price_setting_maps_the_four_token_classes_to_prices() {
+    let s = settings::table().setting("model", "price").unwrap();
+    assert_eq!(s.ty.name(), "price");
+    assert_eq!(s.default, None);
+    let price = json!({"input": 1, "cache_read": 0.1, "cache_write": 1.25, "output": 5});
+    let with = |key: &str, v: Value| {
+        let mut p = price.clone();
+        p[key] = v;
+        p
+    };
+    let expected = "a map of input, cache_read, cache_write and output";
+    invalid("model", "price", json!({"input": 1}), expected);
+    invalid("model", "price", with("output", json!(-1)), expected);
+    invalid("model", "price", with("thinking", json!(1)), expected);
+    invalid(
+        "model",
+        "price",
+        with("per", json!("1M_tokens_usd")),
+        expected,
+    );
+    invalid("model", "price", json!("1"), expected);
+    invalid("model", "price", with("input", json!("1")), expected);
+    fine("model", "price", price.clone());
+    fine(
+        "model",
+        "price",
+        with("input", json!({"value": 1, "vary": [1, 2]})),
+    );
+}
+
+#[test]
 fn a_runtime_part_may_keep_durable_state_off_by_default() {
     let s = settings::table()
         .setting("runtime", "durable_state")

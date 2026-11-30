@@ -32,6 +32,32 @@ fn apply_sets_each_marker_to_its_best_value_and_keeps_vary() {
     );
 }
 
+fn under_a_price(path: &str) -> bool {
+    path.starts_with("parts.cheap.price") || path.starts_with("parts.dear.price")
+}
+
+#[test]
+fn optimize_all_keeps_a_model_part_price_fixed() {
+    let places = collect(&yaml(super::billing::TWO_PRICES), true).unwrap();
+    let paths: Vec<&str> = places.iter().map(|m| m.path.as_str()).collect();
+    assert!(
+        !paths.iter().any(|p| under_a_price(p)),
+        "a price is no place of the search: {paths:?}"
+    );
+    assert!(paths.contains(&"parts.worker.count"), "{paths:?}");
+}
+
+#[test]
+fn a_marked_price_is_still_a_place_of_the_search() {
+    let mut arch = yaml(super::billing::TWO_PRICES);
+    arch["parts"]["cheap"]["price"]["input"] = serde_json::json!({"value": 1, "vary": [1, 2]});
+    let places = collect(&arch, true).unwrap();
+    let priced: Vec<_> = places.iter().filter(|m| under_a_price(&m.path)).collect();
+    assert_eq!(priced.len(), 1, "{priced:?}");
+    assert_eq!(priced[0].path, "parts.cheap.price.input");
+    assert_eq!(priced[0].range, vec![Value::from(1), Value::from(2)]);
+}
+
 #[test]
 fn apply_refuses_a_place_the_architecture_does_not_have() {
     let params = serde_json::json!({"parts.nobody.count": 2});
