@@ -296,7 +296,7 @@ fn offs(
         ) {
             (Some(c), _) => Dest::Post(c),
             (None, Some(k)) => match workers[k].input {
-                Input::Handed => Dest::Handed(k),
+                Input::Handed | Input::WokenAndHanded => Dest::Handed(k),
                 Input::Backlog if partition == Some(k) => Dest::Own(k),
                 Input::Backlog => Dest::Backlog,
                 // A woken kind takes what its first trigger on a shared channel offers.
@@ -1426,7 +1426,7 @@ impl<'a> Sim<'a> {
         };
         match to {
             Dest::Post(c) => return self.post(c, id, now, None),
-            Dest::Handed(k) => self.handed[k].push_back(id),
+            Dest::Handed(k) => self.handed[k].push_back((id, now)),
             Dest::Own(k) => {
                 let n = m.workers[k].exec.count;
                 let scope = match self.tasks[id].scope {
@@ -1484,7 +1484,7 @@ impl<'a> Sim<'a> {
         let mut back = Vec::new();
         for &k in &off.workers {
             back.extend(self.returned[k].drain(..));
-            back.extend(self.handed[k].drain(..));
+            back.extend(self.handed[k].drain(..).map(|(id, _)| id));
             for n in 0..self.copies[k].len() {
                 let i = self.copies[k][n];
                 back.extend(self.recall(i));
@@ -1547,7 +1547,7 @@ impl<'a> Sim<'a> {
             .backlog
             .iter()
             .chain(self.returned.iter().flatten())
-            .chain(self.handed.iter().flatten())
+            .chain(self.handed.iter().flatten().map(|(id, _)| id))
             .chain(self.posts.iter().flatten())
             .chain(
                 self.reviewers
