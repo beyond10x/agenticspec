@@ -29,6 +29,7 @@ mod fidelity;
 mod fractional_rate;
 mod ingress;
 mod ladder;
+mod live;
 mod marked;
 mod module_link_cycles;
 mod module_window;

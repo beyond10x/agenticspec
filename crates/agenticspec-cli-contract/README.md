@@ -326,13 +326,17 @@ Error `out_unwritable`: `agenticspec.cli.Refusal`.
 
 ### `sim run`
 
-Simulate an experiment, search its marked places, and write result.json, index.html and best.yaml, with --events also events.jsonl and replay.json
+Simulate an experiment, search its marked places, and write result.json, index.html and best.yaml, with --events also events.jsonl and replay.json, with --live streaming the run to its page while it runs
 
 Callable: `sim_run`. Input: `agenticspec.cli.SimRunInput`. Result: `agenticspec.cli.SimRunResult`.
 
 Error `experiment_invalid`: `agenticspec.cli.Refusal`.
 
 Error `out_unwritable`: `agenticspec.cli.Refusal`.
+
+Error `pace_invalid`: `agenticspec.cli.Refusal`.
+
+Error `port_unavailable`: `agenticspec.cli.Refusal`.
 
 ### `sim scenario`
 

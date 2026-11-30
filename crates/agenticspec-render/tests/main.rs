@@ -181,6 +181,24 @@ fn a_replay_brings_its_controls_and_its_file_and_no_replay_changes_nothing() {
     );
 }
 
+/// The page `sim run --live` serves has the replay controls and its live file, and does not say
+/// it needs no network.
+#[test]
+fn the_live_page_has_the_replay_and_says_it_reads_live() {
+    use agenticspec_render::architecture::page_live;
+    let live = "{\"format\":\"agenticspec-sim-replay/1\",\"horizon_seconds\":60,\"runs\":[],\"live\":{\"feed\":\"f/\",\"streams\":[\"baseline\"]}}";
+    let html = page_live(&workstation(), live);
+    for want in [
+        "id=\"replay\"",
+        "<input type=\"range\" data-replay-time",
+        "\"live\":{\"feed\":\"f/\"",
+        "read live from a simulator on this machine",
+    ] {
+        assert!(html.contains(want), "{want}");
+    }
+    assert!(!html.contains("no network"));
+}
+
 #[test]
 fn no_two_boxes_of_the_graph_overlap() {
     for html in [

@@ -11,6 +11,7 @@ pub mod doc;
 pub mod event_log;
 pub mod events;
 pub mod ladder;
+pub mod live;
 pub mod marked;
 pub mod nest;
 pub mod profile;

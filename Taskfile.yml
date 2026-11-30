@@ -319,7 +319,7 @@ tasks:
       - sh scripts/check-views.sh
 
   check:sim-page:
-    desc: The page agenticspec sim run --events writes - a build of the CLI, the types of ui/sim-page, then its browser test (the replay controls, each part's counters and the links that carry at a time against replay.json, playing against scrubbing, the page without replay.json, a run of 94,473 events played to its end at the highest speed). Playwright ends a test at 60 s and, on the forge, the run at 120 s; locally scripts/work-count.sh holds the work of the browser test against ux/work/sim-page.json. The lines are in scripts/check-sim-page.sh.
+    desc: The page agenticspec sim run --events writes - a build of the CLI, the types of ui/sim-page, then its browser test (the replay controls, each part's counters and the links that carry at a time against replay.json, playing against scrubbing, the page without replay.json, a run of 94,473 events played to its end at the highest speed, and the page sim run --live serves, held after its first events, against the records received). Playwright ends a test at 60 s and, on the forge, the run at 120 s; locally scripts/work-count.sh holds the work of the browser test against ux/work/sim-page.json. The lines are in scripts/check-sim-page.sh.
     cmds:
       - sh scripts/check-sim-page.sh
 

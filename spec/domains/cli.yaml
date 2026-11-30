@@ -629,6 +629,23 @@ types:
           `replay.json`: the baseline and the shown variant at every seed, each part's waiting and
           busy items and spend over simulated time and each link crossing, which `index.html`
           plays back over the graph.
+      - name: live
+        type: Boolean
+        summary: >-
+          Stream the run to its page while the simulator runs: the page and its feed are served on
+          127.0.0.1 at a port the system picks, the address printed first on standard error. The
+          baseline at the experiment's first seed is streamed before the search, the shown run
+          after it, each event as `events.jsonl` writes it with the replay records of its moment,
+          and an end marker after each stream's last event. The files written are the same bytes.
+      - name: pace
+        type: Optional<Integer>
+        summary: With `--live`, the simulated seconds streamed per second; 60 by default.
+      - name: linger
+        type: Optional<Integer>
+        summary: >-
+          With `--live`, the seconds the server waits for a client after both streams are sent
+          when none is connected; 0 by default. With a client connected it ends when the last one
+          leaves.
 
   - name: agenticspec.cli.SimRunResult
     kind: struct

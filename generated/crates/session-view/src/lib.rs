@@ -1,5 +1,5 @@
 // generated from agenticspec v1
-// contract digest 099490560357ab983d25787b20ada93ec5916d77c2636509f10fecae6be4a1d2
+// contract digest c6ae8ee4ee5b38f2a6640ea7bb6f2a4645ed2964d06d6a1d53b579c048ecbeb5
 // do not edit: regenerate with `ess synthesize`
 
 //! session-view — the `session-view` component of `agenticspec` v1.

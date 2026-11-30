@@ -92,6 +92,23 @@ pub fn page_with_replay(
     result: Option<&Value>,
     replay: Option<&str>,
 ) -> String {
+    page_of(architecture, result, replay, false)
+}
+
+/// The page `sim run --live` serves while the simulator runs: [`page`] of the architecture with
+/// the replay of [`page_with_replay`] over `live`, the text of a replay file with no runs and a
+/// `live` key (`feed`, the address of the channels; `streams`, their names; `events`, the event
+/// names they carry). The page reads each stream from the server as it grows and adds it as a run.
+pub fn page_live(architecture: &Value, live: &str) -> String {
+    page_of(architecture, None, Some(live), true)
+}
+
+fn page_of(
+    architecture: &Value,
+    result: Option<&Value>,
+    replay: Option<&str>,
+    live: bool,
+) -> String {
     let arch = Architecture::read(architecture);
     let outcome = result.map(Outcome::read);
     let o = outcome.as_ref();
@@ -116,13 +133,18 @@ pub fn page_with_replay(
         o.map(|_| "agenticspec-sim-result/1"),
     ];
     let footer = format!(
-        "{} · rendered by agenticspec, self-contained, no network",
+        "{} · rendered by agenticspec, {}",
         formats
             .iter()
             .flatten()
             .map(|f| esc(f))
             .collect::<Vec<_>>()
-            .join(" · ")
+            .join(" · "),
+        if live {
+            "read live from a simulator on this machine"
+        } else {
+            "self-contained, no network"
+        }
     );
     let shell = Shell {
         title: match o {

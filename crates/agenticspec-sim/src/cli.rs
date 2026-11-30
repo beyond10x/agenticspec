@@ -388,14 +388,60 @@ pub fn run(
     events: bool,
     log: &mut dyn Write,
 ) -> Result<Value, Refusal> {
+    run_with(path, out, threads, events, None, log)
+}
+
+/// `sim run <experiment> --live [--pace N] [--linger S]`: [`run`], and the run streamed while
+/// the simulator runs ([`crate::live`]): the page and the feed served on 127.0.0.1, the address
+/// printed to `log` first (`agenticspec sim: live on http://127.0.0.1:<port>/`), the baseline at
+/// the first seed streamed before the search, the shown run after the files are written. Returns
+/// when both streams are sent and no client is connected: at once when the last one leaves, or
+/// after the linger when none came. The files are the same bytes as [`run`] writes.
+pub fn run_live(
+    path: &Path,
+    out: &Path,
+    threads: Option<usize>,
+    events: bool,
+    live: crate::live::Options,
+    log: &mut dyn Write,
+) -> Result<Value, Refusal> {
+    if !(live.pace.is_finite() && live.pace > 0.0) {
+        return Err(refused(
+            "pace_invalid",
+            format!(
+                "--pace {}: a positive number of simulated seconds per second",
+                live.pace
+            ),
+        ));
+    }
+    run_with(path, out, threads, events, Some(live), log)
+}
+
+fn run_with(
+    path: &Path,
+    out: &Path,
+    threads: Option<usize>,
+    events: bool,
+    live: Option<crate::live::Options>,
+    log: &mut dyn Write,
+) -> Result<Value, Refusal> {
     let invalid = |e: String| refused("experiment_invalid", e);
     let threads = threads
         .filter(|&t| t > 0)
         .unwrap_or_else(|| std::thread::available_parallelism().map_or(1, |n| n.get().min(8)));
     let started = Instant::now();
     let e = Experiment::load(path).map_err(invalid)?;
+    let live = match live {
+        Some(o) => {
+            Some(crate::live::Live::start(&e, o, log).map_err(|m| refused("port_unavailable", m))?)
+        }
+        None => None,
+    };
     for r in check_architecture(&nest::flatten(&e.architecture)) {
         let _ = writeln!(log, "agenticspec sim: refused: {r}");
+    }
+    if let Some(l) = &live {
+        l.baseline(&e).map_err(invalid)?;
     }
     let (result, shown) = run_shown(&e, threads).map_err(invalid)?;
     let mut text = serde_json::to_string_pretty(&result).map_err(|e| invalid(e.to_string()))?;
@@ -426,6 +472,10 @@ pub fn run(
     let best = crate::best::yaml_of_result(&result, source.as_deref()).map_err(invalid)?;
     if let Some(best) = &best {
         write(&out.join("best.yaml"), best)?;
+    }
+    if let Some(l) = &live {
+        l.stream(crate::live::STREAMS[1], &shown, e.horizon)
+            .map_err(invalid)?;
     }
     let variants = result["variants"].as_array().map_or(0, |v| v.len());
     let _ = writeln!(
@@ -458,6 +508,9 @@ pub fn run(
     });
     if let Some(n) = written {
         answer["events"] = json!(n);
+    }
+    if let Some(l) = live {
+        l.finish();
     }
     Ok(answer)
 }

@@ -13,12 +13,12 @@
     "network": {
       "document": {
         "requests": {
-          "value": 3,
+          "value": 4,
           "tolerance": 0
         },
         "bytes": {
-          "value": 6032557,
-          "tolerance": 30163
+          "value": 6125582,
+          "tolerance": 30628
         }
       }
     }
