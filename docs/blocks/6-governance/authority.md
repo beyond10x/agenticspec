@@ -373,6 +373,7 @@ A part `authority`:
 | `expires_after` | duration of at least 0s |  |  |  | How long a grant holds after it is issued. |
 | `per_day_usd` | number of at least 0 | USD |  |  | The spend cap a budget holds per calendar day; without it, no cap. |
 | `per_month_usd` | number of at least 0 | USD |  |  | The spend cap a budget holds per calendar month; without it, no cap. |
+| `per_run_usd` | number of at least 0 | USD |  |  | The spend cap a budget holds per run, for every run of a part its grant link ends at, or whose model calls pass the part it ends at (a gateway, a model): a run that has spent it makes no further model call and ends; without it, no cap. |
 | `route` | enum: `stop`, `ask`, `notify` |  | `stop` |  | What happens at a spend cap: further spending stops (stop), a question goes to a principal (ask), or spending goes on and a notification is sent (notify). |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |

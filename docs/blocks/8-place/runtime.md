@@ -272,6 +272,7 @@ A part `runtime`:
 | `model_share` | shares |  |  |  | The share of the runtime's model calls each model part it reaches gets; without it, equal shares. |
 | `per_day_usd` | number of at least 0 | USD |  |  | The spend cap of the runtime's runs per calendar day; without it, no cap. |
 | `per_month_usd` | number of at least 0 | USD |  |  | The spend cap of the runtime's runs per calendar month; without it, no cap. |
+| `per_run_usd` | number of at least 0 | USD |  |  | The spend cap of one run the runtime executes: a run that has spent it makes no further model call and ends; without it, no cap. |
 | `route` | enum: `stop`, `ask`, `notify` |  | `stop` |  | What happens at a spend cap: further spending stops (stop), a question goes to the principal the runtime acts for (ask), or spending goes on and a notification is sent (notify). |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |

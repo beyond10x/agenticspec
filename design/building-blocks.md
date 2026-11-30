@@ -581,6 +581,9 @@ KPIs of a run, averaged over the seeds, each with its kind:
     `kpis/catalogue.yaml` are used where it has them.
   - channels and coordination: `posts`, `claim_conflicts`, `coordination_calls`,
     `coordination_messages`, `merge_conflicts`, `duplicate_runs`.
+  - spend caps: `runs_capped`, the runs a cap ended (an agent's `max_cost`, a runtime's or a
+    budget's `per_run_usd`), only when a worker kind has a cap. A capped run makes no further
+    model call once it has spent its cap, and its task ships nothing.
 - Completeness: `task_completion`, tasks done of tasks arrived. Template tasks count as arrived;
   a topic's copies do not.
 - Correctness: the gate KPIs of the check; `false_completions_shipped` (shipped tasks that are
@@ -598,7 +601,8 @@ KPIs of a run, averaged over the seeds, each with its kind:
     forwarded), channels (messages; `posts` on a shared channel);
   - triggers: the firing KPIs above, and `firings_failed`; schedules: `ticks`;
   - worker kinds that coordinate, are partitioned or orchestrate: `claim_conflicts`,
-    `coordination_calls`, `coordination_messages`, `merge_conflicts`.
+    `coordination_calls`, `coordination_messages`, `merge_conflicts`;
+  - worker kinds with a spend cap per run: `runs_capped`.
 
 Search:
 

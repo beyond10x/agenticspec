@@ -28,3 +28,5 @@ counts:
     summary: Tokens read from the prompt cache. No fixed direction, more is cheaper and larger; cost_usd is the KPI.
   - id: tokens_cache_write
     summary: Tokens written to the prompt cache. No fixed direction, a write is paid once and read later; cost_usd is the KPI.
+  - id: runs_capped
+    summary: Runs a spend cap ended (an agent's max_cost, a runtime's or a budget's per_run_usd), reported only when a cap is set. A count of what the cap stopped; tasks_done and cost_usd are the KPIs.

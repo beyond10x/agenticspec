@@ -151,7 +151,14 @@ parts:
 The typed settings include a channel of kind `screen` (a page of a user interface), a pool of kind
 `queue` with its `order`, a model's `hosting` and `billing` (where its price comes from), a spend
 cap on an authority or a runtime (`per_day_usd`, `per_month_usd`, and `route`, what happens at the
-cap), and a question part's `default` and `default_after`.
+cap), a spend cap per run (`per_run_usd` on a runtime or a budget, `max_cost` on an agent, in USD),
+and a question part's `default` and `default_after`.
+
+A run that has spent its cap makes no further model call and ends without its task. The result
+then reports `runs_capped`, the runs a cap ended, in its KPIs and for each capped part; a result
+of an architecture without such a cap has no `runs_capped`. A budget's `per_run_usd` holds for
+the runs of every part its `grant` link ends at, and of every part whose model calls pass the
+gateway or model it ends at. Where several caps hold for a run, the smallest one applies.
 
 With `--json` it prints one JSON document on standard output, also when it refuses the
 architecture, for a program to read. The exit code stays the same. A file it cannot read prints

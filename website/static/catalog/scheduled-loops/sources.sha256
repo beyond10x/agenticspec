@@ -4,7 +4,7 @@ f8f5d0007605f7d4b4da01c9996165d3a93e7e3e81ca23168412fc508bf83335  fields/coding/
 edf55434f521b6b626ceebfd8b9df44b6ec404b6cbf394da95846f731281796f  crates/agenticspec-sim/src/check.rs
 3e4c17a3a5ef932d9f716109790bd2d84f2bd8897dcb129874e23f3e9bba2ce0  crates/agenticspec-sim/src/corpus.rs
 150f8187ceed7d15b194b4e7b3104890114c6c36b6067a3c9f0e22162d9d9926  crates/agenticspec-sim/src/doc.rs
-aa92a6501866f8867814ac6dea6760f4b46fc42e266f2d1d8dc9f521b6eb8304  crates/agenticspec-sim/src/events.rs
+09f7530b482761d9e25ca16d49652773fbe72c6ddac727476c6acc087e1373d3  crates/agenticspec-sim/src/events.rs
 5396111626e2a69a351d268b4ce1e896008266e316100b4a5b0f16101b5f6207  crates/agenticspec-sim/src/marked.rs
 0e4b48469e60eaba6b71c0ab06b7a835a7a0e9f791fe063f6bf1e12565143d6a  crates/agenticspec-sim/src/nest.rs
 b89cacd5e137ea6d726fc8c3a2e5b9a1959709c7affa3ddf0770c280df521041  crates/agenticspec-sim/src/profile.rs
@@ -16,9 +16,9 @@ b89cacd5e137ea6d726fc8c3a2e5b9a1959709c7affa3ddf0770c280df521041  crates/agentic
 fdfa33b041b6de068a0f0d813b8698ab6e39736199e292c7632e7a63dbd2a489  crates/agenticspec-sim/src/sim/record.rs
 27bf323d8f1e2122674bb2d9ac08a9a0dbb07e237b159e8a4c286ca9616d1f23  crates/agenticspec-sim/src/sim/script.rs
 92e8df762ef34ff497dd65ad7708519573c52bf9e1cc69d43dff61208a32703a  crates/agenticspec-sim/src/sim/swarm.rs
-6f62531458a84904ecc862b55105e93381f7761d0c323d1fd3f38d8c16d2ad79  crates/agenticspec-sim/src/sim.rs
+97a1afa18124b3bd189b5a4125c19e89c4cd4ab014186052981d84da49471da2  crates/agenticspec-sim/src/sim.rs
 7a57ecae2ce7cec45aa4c3a6269cf23fbc21a8152cd35af2220e64b43be6d264  crates/agenticspec-sim/src/whole.rs
 3956b9eabb887c625f95d1d80c084f354457e4493bebbaaf59e0c108fc840afd  blocks/9-composition/architecture.yaml (PartKind, Carries)
-14d8c2eb9cd7b3dde80a38245900c819a3cbd0f9401d546380237ee8dd84b6a2  blocks/settings.yaml (names and types)
+f0655d783113a9bbfb03b0174ff53f7bc5083dbd292a00cef82859dd027c6967  blocks/settings.yaml (names and types)
 8f92b89d4fb02010bfa05053b470b095867e9bf85a02c6a6417a31d4e32e9b07  Cargo.lock (rayon 1.12.0, serde_json 1.0.154, serde_yaml_ng 0.10.0)
 5e7517b95a2b4e810124f84091dd4a6e3f2192523fcac7b6d52abc7fc6aff91d  rust-toolchain.toml

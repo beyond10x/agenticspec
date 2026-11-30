@@ -1,0 +1,166 @@
+# A spend cap per run (a runtime's or a budget's per_run_usd): the meter books the run's spend
+# against a budget of owner kind Run whose limit is the cap. A total at the cap exhausts the
+# budget; a further spend of the run is refused, the run ends BudgetExhausted, and a step after
+# the end is refused. ESS limits (0.99.22): no guard compares the summed cost of a run's calls
+# with its cap (a guard compares a field with a field or a literal, never a sum), so the budget
+# carries the total the meter reports and this scenario walks that path by hand; and a budget's
+# owner_id is a plain Uuid, to which a scenario cannot bind the run's captured RunId
+# (ESS-AUTHOR-022), so the budget names the run by a literal identifier.
+type: ess-scenario/7
+domain: agentic.work
+scenario: run-capped-by-budget
+summary: A run's budget at its limit refuses a further spend, the run ends BudgetExhausted and takes no further step.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: run
+    entity: agentic.work.Run
+  - instance: budget
+    entity: agentic.authority.Budget
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-0000000008a1, kind: Agent, name: coder, at: 2026-11-28T09:00:00Z}
+    outcome: registered
+  - at: 2026-11-28T09:00:01Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-0000000008a2, principal_id: 00000000-0000-4000-8000-0000000008a1, name: coder, at: 2026-11-28T09:00:01Z}
+    outcome: defined
+  - at: 2026-11-28T09:00:02Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-0000000008a3
+      agent_id: 00000000-0000-4000-8000-0000000008a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-0000000008a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-28T09:00:02Z
+    outcome: published
+
+  - at: 2026-11-28T09:00:03Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-0000000008c1
+      name: release-notes
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-11-28T09:00:03Z
+    outcome: published
+
+  - at: 2026-11-28T09:00:04Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000000a1
+      process_id: 00000000-0000-4000-8000-0000000008c1
+      at: 2026-11-28T09:00:04Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+
+  - at: 2026-11-28T09:00:05Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-0000000008d1
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-0000000008a3
+      on_behalf_of: 00000000-0000-4000-8000-0000000000a1
+      at: 2026-11-28T09:00:05Z
+    outcome: offered
+
+  - at: 2026-11-28T09:00:06Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-0000000008d1
+      at: 2026-11-28T09:00:06Z
+    outcome: activated
+
+  - at: 2026-11-28T09:00:07Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-0000000008d1
+      harness_session_id: 00000000-0000-4000-8000-0000000008f1
+      at: 2026-11-28T09:00:07Z
+    outcome: started
+    capture: {instance: run, event: agentic.work.RunStarted, field: run_id}
+
+  - at: 2026-11-28T09:00:08Z
+    command: agentic.authority.OpenBudget
+    actor: agentic.authority.Steward
+    input:
+      owner_kind: Run
+      owner_id: 00000000-0000-4000-8000-0000000008e1
+      resource: Money
+      window: Total
+      limit: 150000000
+      at: 2026-11-28T09:00:08Z
+    outcome: opened
+    capture: {instance: budget, event: agentic.authority.BudgetOpened, field: budget_id}
+
+  - at: 2026-11-28T09:00:09Z
+    command: agentic.authority.RecordSpend
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: budget}
+      spent_total: 150000000
+      at: 2026-11-28T09:00:09Z
+    outcome: exhausted
+
+  - at: 2026-11-28T09:00:10Z
+    command: agentic.authority.RecordSpend
+    actor: agentic.authority.Meter
+    input:
+      budget_id: {$instance: budget}
+      spent_total: 150000000
+      at: 2026-11-28T09:00:10Z
+    outcome: wrong-state
+    error:
+      name: agentic.authority.BudgetStateConflict
+    no_events: [agentic.authority.SpendRecorded]
+
+  - at: 2026-11-28T09:00:11Z
+    command: agentic.work.EndRun
+    actor: agentic.work.Worker
+    input:
+      run_id: {$instance: run}
+      outcome: BudgetExhausted
+      at: 2026-11-28T09:00:11Z
+    outcome: ended
+
+  - at: 2026-11-28T09:00:12Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-0000000008a5
+      run_id: {$instance: run}
+      action: one-more-call
+      kind: Agent
+      harness_session_id: 00000000-0000-4000-8000-0000000008f1
+      result: Passed
+      at: 2026-11-28T09:00:12Z
+    outcome: run-ended
+    error:
+      name: agentic.work.RunStateConflict
+    no_events: [agentic.work.StepRecorded]
+
+assert:
+  - view: agentic.authority.Budgets
+    contains:
+      budget_id: {$instance: budget}
+      owner_kind: Run
+      spent: 150000000
+      state: Exhausted
+  - view: agentic.work.Runs
+    contains:
+      run_id: {$instance: run}
+      outcome: BudgetExhausted
+      state: Ended
