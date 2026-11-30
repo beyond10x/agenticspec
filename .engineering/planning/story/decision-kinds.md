@@ -19,7 +19,7 @@ scope:
   path: crates/agenticspec-sim/src/settings.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 4
+revision: 5
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:36Z", actor: "human:operator", revision: 2}
 ---
@@ -63,8 +63,9 @@ acceptance moves here.
 3. Same scenario, step 3: the `Questions` view read after step 2 shows Q in state `Open`.
 4. Scenario `reserved-kind-refuses-a-default`: `Ask` of kind K with `default_option` set: refused
    `DefaultForbiddenForKind`.
-5. Scenario `kind-registered-by-policy-only`: `RegisterDecisionKind` issued as the `Asker` actor is
-   refused by the actor grant (not permitted).
+5. Scenario `kind-registered-by-policy-only`: `RegisterDecisionKind` K2 issued with actor
+   `agentic.question.Asker` is not accepted (the runner's refusal of a command outside the actor's
+   `may:` list), and the `DecisionKinds` view read after it holds no K2.
 6. Scenario `late-answer-until-default`: kind R with `answer_until_default: true`; `Ask` Q of kind
    R at T0 with default option `a` and deadline T0 + 15 min; `Answer` at T0 + 20 min with option `b`
    and no `TakeDefault` before: `answered`, Q in state `Answered` with option `b`.

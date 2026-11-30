@@ -3,20 +3,16 @@ format: aep.planning-md/3
 id: story:approver-rule
 kind: story
 status: proposed
-title: An approver rule names who approves, and the issuer of a grant is the caller
+title: 'An approver rule names who approves: a named person, a human other than the requester, not the author'
 relations:
 - decomposes: epic:building-blocks
 - depends_on: story:governance-types
 scope:
 - confidence: cited
-  path: blocks/1-principals/delegation.yaml
-- confidence: cited
   path: blocks/6-governance/authority.yaml
 - confidence: cited
   path: blocks/scenarios/authority
-- confidence: cited
-  path: blocks/scenarios/delegation
-revision: 4
+revision: 6
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:37Z", actor: "human:operator", revision: 2}
 ---
