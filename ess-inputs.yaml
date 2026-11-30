@@ -39,6 +39,11 @@ specification:
   - packs/shell/blocks/toolset.yaml
 scenarios:
   - packs/source-control/scenarios/merge-needs-approval-of-head.yaml
+  - packs/source-control/scenarios/change-request-terms.yaml
+  - packs/source-control/scenarios/armed-merge-is-due.yaml
+  - packs/source-control/scenarios/disarmed-merge-not-due.yaml
+  - packs/source-control/scenarios/push-keeps-armed.yaml
+  - packs/source-control/scenarios/commands-on-closed.yaml
   - packs/source-control/scenarios/reference-moves-by-compare-and-set.yaml
   - packs/files/scenarios/file-tools-under-a-lease.yaml
   - packs/shell/scenarios/run-command-under-a-lease.yaml

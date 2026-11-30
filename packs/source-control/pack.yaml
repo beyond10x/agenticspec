@@ -16,3 +16,8 @@ scenarios:
   - scenarios/reference-moves-by-compare-and-set.yaml
   - scenarios/approval-needs-an-approving-review-of-the-head.yaml
   - scenarios/check-run-ends-once.yaml
+  - scenarios/change-request-terms.yaml
+  - scenarios/armed-merge-is-due.yaml
+  - scenarios/disarmed-merge-not-due.yaml
+  - scenarios/push-keeps-armed.yaml
+  - scenarios/commands-on-closed.yaml

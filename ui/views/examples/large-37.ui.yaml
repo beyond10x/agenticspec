@@ -195,6 +195,7 @@ channels:
         - agentic.workspace.ProposalRejected
         - agentic.workspace.ProposalSuperseded
         - agentic.workspace.WorkspaceCreated
+        - agentic.workspace.WorkspaceRemoved
     direction: server_to_client
     delivery: every_event
     resume: from_last_seen
@@ -2094,6 +2095,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.workspace.WorkspaceCreated
+            - agentic.workspace.WorkspaceRemoved
           effect: refetch
           coalesce: 1s
         columns:
@@ -2101,6 +2103,7 @@ widgets:
           - {field: kind, as: badge}
           - {field: sharing, as: badge}
           - base_revision
+          - archive
           - {field: state, as: badge}
   agentic.kpi.Directions:
     summary: "Rows of the view agentic.kpi.Directions over WorkModeDirection, keyed by direction_id."

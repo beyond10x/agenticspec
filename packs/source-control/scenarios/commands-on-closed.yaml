@@ -1,0 +1,78 @@
+# A closed change request takes no draft flag, no review request, no armed merge and no disarm. On
+# a closed draft, ArmMerge answers that it is not open before that it is a draft.
+type: ess-scenario/7
+domain: agentic.scm.change
+scenario: commands-on-closed
+summary: SetDraft, RequestReview, ArmMerge and DisarmMerge are refused on a closed change request.
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c01, kind: Human, name: owner, at: 2026-12-01T09:00:00Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c02, kind: Agent, name: merger, at: 2026-12-01T09:00:01Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c03, kind: Human, name: reviewer, at: 2026-12-01T09:00:02Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.scm.forge.RegisterForge
+    actor: agentic.scm.forge.ForgeAdministrator
+    input: {forge_id: 00000000-0000-4000-8000-000000000c10, name: forge, registered_by: 00000000-0000-4000-8000-000000000c01, at: 2026-12-01T09:00:03Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.scm.repository.CreateRepository
+    actor: agentic.scm.repository.RepositoryManager
+    input: {repository_id: 00000000-0000-4000-8000-000000000c20, forge_id: 00000000-0000-4000-8000-000000000c10, name: service, default_reference: main, created_by: 00000000-0000-4000-8000-000000000c01, at: 2026-12-01T09:00:04Z}
+    outcome: created
+
+  - at: 2026-12-01T09:00:05Z
+    command: agentic.scm.change.OpenChangeRequest
+    actor: agentic.scm.change.Contributor
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c90, repository_id: 00000000-0000-4000-8000-000000000c20, source_reference: agent/fix-42, target_reference: main, head: rev-1, title: {digest: sha256-title-1, length: 13, class: title}, opened_by: 00000000-0000-4000-8000-000000000c02, draft: true, at: 2026-12-01T09:00:05Z}
+    outcome: opened
+  - at: 2026-12-01T09:00:06Z
+    command: agentic.scm.change.CloseChangeRequest
+    actor: agentic.scm.change.Contributor
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c90, at: 2026-12-01T09:00:06Z}
+    outcome: closed
+
+  - at: 2026-12-01T09:00:07Z
+    command: agentic.scm.change.SetDraft
+    actor: agentic.scm.change.Contributor
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c90, draft: false, at: 2026-12-01T09:00:07Z}
+    outcome: not-open
+    error: {name: agentic.scm.change.ChangeRequestNotOpen}
+    no_events: [agentic.scm.change.DraftSet]
+  - at: 2026-12-01T09:00:08Z
+    command: agentic.scm.change.RequestReview
+    actor: agentic.scm.change.Contributor
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c90, at: 2026-12-01T09:00:08Z}
+    outcome: not-open
+    error: {name: agentic.scm.change.ChangeRequestNotOpen}
+    no_events: [agentic.scm.change.ReviewRequested]
+  # a closed draft: not-open answers before draft
+  - at: 2026-12-01T09:00:09Z
+    command: agentic.scm.change.ArmMerge
+    actor: agentic.scm.change.Merger
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c90, armed_by: 00000000-0000-4000-8000-000000000c02, at: 2026-12-01T09:00:09Z}
+    outcome: not-open
+    error: {name: agentic.scm.change.ChangeRequestNotOpen}
+    no_events: [agentic.scm.change.MergeArmed]
+  - at: 2026-12-01T09:00:10Z
+    command: agentic.scm.change.DisarmMerge
+    actor: agentic.scm.change.Merger
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c90, at: 2026-12-01T09:00:10Z}
+    outcome: not-open
+    error: {name: agentic.scm.change.ChangeRequestNotOpen}
+    no_events: [agentic.scm.change.MergeDisarmed]
+
+assert:
+  - view: agentic.scm.change.ChangeRequests
+    contains:
+      change_request_id: 00000000-0000-4000-8000-000000000c90
+      state: Closed
+      draft: true

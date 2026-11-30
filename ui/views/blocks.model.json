@@ -3751,6 +3751,22 @@
         "display": "Release a lease"
       }
     },
+    "agentic.workspace.RemoveWorkspace": {
+      "input": [
+        {
+          "name": "workspace_id"
+        },
+        {
+          "name": "archive"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Remove a workspace"
+      }
+    },
     "agentic.workspace.RequestLease": {
       "input": [
         {
@@ -5555,7 +5571,8 @@
       "body": {
         "variants": [
           "Held",
-          "Ready"
+          "Ready",
+          "Removed"
         ]
       }
     },

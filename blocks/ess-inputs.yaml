@@ -108,6 +108,8 @@ scenarios:
   - scenarios/workspace/proposal-merged-rejected-superseded.yaml
   - scenarios/workspace/supersede-by-ended-proposal.yaml
   - scenarios/workspace/write-read-only-precedence.yaml
+  - scenarios/workspace/remove-workspace.yaml
+  - scenarios/workspace/remove-shared-workspace.yaml
   - scenarios/authority/tool-call-decided-by-authority.yaml
   - scenarios/authority/allow-under-approval-grant.yaml
   - scenarios/authority/allow-under-foreign-grant.yaml
