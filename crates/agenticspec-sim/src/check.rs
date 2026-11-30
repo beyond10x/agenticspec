@@ -730,8 +730,8 @@ fn shares_reach(
 }
 
 /// What setting `key` (value `v`) of a part of block `b` needs beside it, when the part lacks
-/// it: a runtime's `state_writers` names writers of its durable state, so it needs
-/// `durable_state: true` (R109); a store of scope `part` is kept for the part its `per` names;
+/// it: a runtime's `state_writers` and `state_readers` name writers and readers of its durable
+/// state, so they need `durable_state: true` (R109, R158); a store of scope `part` is kept for the part its `per` names;
 /// only a semantic store makes or is given vectors; an open-ended grant names no expiry, as the
 /// block's grant without `expires_at` is the one that stands until revoked.
 fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
@@ -739,6 +739,9 @@ fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
         ("runtime", crate::deploy::binding::STATE_WRITERS) => (*value(&p["durable_state"])
             != Value::Bool(true))
         .then_some("writers of durable state, on a part with `durable_state: true`"),
+        ("runtime", crate::deploy::binding::STATE_READERS) => (*value(&p["durable_state"])
+            != Value::Bool(true))
+        .then_some("readers of durable state, on a part with `durable_state: true`"),
         ("store", "scope") => (s(v) == Some("part") && value(&p["per"]).is_null())
             .then_some("`part` on a store with `per` naming the part it is kept for"),
         ("store", "vectors") => (s(value(&p["kind"])) != Some("semantic"))

@@ -300,6 +300,72 @@ fn a_runtime_part_with_durable_state_may_name_the_outside_writers_of_it() {
     );
 }
 
+/// R158: the programs outside a runtime that read its durable state, by name, only beside
+/// `durable_state: true`, as its outside writers are.
+#[test]
+fn a_runtime_part_with_durable_state_may_name_the_outside_readers_of_it() {
+    let s = settings::table()
+        .setting("runtime", "state_readers")
+        .unwrap();
+    assert_eq!(s.ty.kind, Kind::String { list: true });
+    assert_eq!(s.ty.describe(), "a non-empty list of texts");
+    assert_eq!(s.ty.name(), "string list");
+    assert_eq!(s.default, None);
+    assert_eq!(s.narrows, Narrows::None);
+    assert!(!s.summary.is_empty());
+
+    let path = repo_root().join(
+        "crates/agenticspec-sim/tests/cases/deploy/durable_state_unplaceable.architecture.yaml",
+    );
+    let mut a = agenticspec_sim::doc::load_yaml(&path).unwrap();
+    a["parts"]["flow"]["state_readers"] = json!(["chat-follower", "post-guard"]);
+    assert_eq!(check(&a), Vec::<Refusal>::new());
+    a["parts"]["flow"]["state_writers"] = json!(["backup"]);
+    assert_eq!(check(&a), Vec::<Refusal>::new());
+    a["parts"]["flow"]
+        .as_object_mut()
+        .unwrap()
+        .remove("state_writers");
+    for bad in [json!([]), json!("x"), json!([""]), json!(["x", 1])] {
+        a["parts"]["flow"]["state_readers"] = bad.clone();
+        let r = check(&a);
+        assert_eq!(
+            refused(&a),
+            vec![("setting_invalid".to_string(), "flow".to_string())],
+            "{bad}"
+        );
+        assert!(
+            r[0].to_string().contains(&format!(
+                "setting `state_readers` is {bad}, expected a non-empty list of texts"
+            )),
+            "{}",
+            r[0]
+        );
+    }
+    // Readers of a state the part does not keep are refused: `durable_state` absent or false.
+    a["parts"]["flow"]["state_readers"] = json!(["chat-follower"]);
+    for durable in [None, Some(json!(false))] {
+        let flow = a["parts"]["flow"].as_object_mut().unwrap();
+        match &durable {
+            None => flow.remove("durable_state"),
+            Some(d) => flow.insert("durable_state".into(), d.clone()),
+        };
+        let r = check(&a);
+        assert_eq!(
+            refused(&a),
+            vec![("setting_invalid".to_string(), "flow".to_string())],
+            "durable_state {durable:?}"
+        );
+        assert!(
+            r[0].to_string().contains(
+                "setting `state_readers` is [\"chat-follower\"], expected readers of durable state, on a part with `durable_state: true`"
+            ),
+            "{}",
+            r[0]
+        );
+    }
+}
+
 #[test]
 fn a_string_list_setting_takes_a_non_empty_list_of_texts() {
     let t = settings::parse(

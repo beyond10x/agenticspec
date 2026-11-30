@@ -1374,7 +1374,8 @@ fn access(
 
 /// The volumes a unit claims: one per workspace part and one per runtime part with durable
 /// state, `<part>-state`, which names the programs outside the runtime that also write it
-/// (`writers`, from `state_writers`) when the part names any. Per copy of its part when it is
+/// (`writers`, from `state_writers`) and read it (`readers`, from `state_readers`) when the part
+/// names any. Per copy of its part when it is
 /// `per` one; its access from who mounts it ([`access`]); its size is `parts.<p>.size` of the
 /// binding, its mount `parts.<p>.volumes[].mount` of a part of the unit that names it.
 fn volumes(inputs: &Inputs, plan: &Plan, u: &Unit) -> Vec<Value> {
@@ -1393,6 +1394,9 @@ fn volumes(inputs: &Inputs, plan: &Plan, u: &Unit) -> Vec<Value> {
             });
             if let Some(w) = binding_form::state_writers(part) {
                 v["writers"] = w.clone();
+            }
+            if let Some(r) = binding_form::state_readers(part) {
+                v["readers"] = r.clone();
             }
             if let Some(size) = inputs.binding.doc["parts"][p]["size"].as_str() {
                 v["size"] = json!(size);

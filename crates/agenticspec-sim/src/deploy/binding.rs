@@ -817,6 +817,17 @@ pub fn state_writers(part: &Value) -> Option<&Value> {
     (durable_state(part) && w.as_array().is_some_and(|xs| !xs.is_empty())).then_some(w)
 }
 
+/// The setting of a runtime part that names the programs outside the runtime that read its
+/// durable state (R158); only beside `durable_state: true`.
+pub const STATE_READERS: &str = "state_readers";
+
+/// The outside readers of a runtime part's durable state (`state_readers`, a marked place judged
+/// by its value), when it keeps durable state and names any.
+pub fn state_readers(part: &Value) -> Option<&Value> {
+    let r = crate::check::value(&part[STATE_READERS]);
+    (durable_state(part) && r.as_array().is_some_and(|xs| !xs.is_empty())).then_some(r)
+}
+
 /// The name of the volume that holds the durable state of runtime part `part`: `<part>-state`.
 pub fn state_volume(part: &str) -> String {
     format!("{part}-state")
