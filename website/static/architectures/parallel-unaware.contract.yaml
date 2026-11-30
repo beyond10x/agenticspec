@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: parallel-unaware
-ports_digest: 36d008b7e5f95b018108677bafd3ba4d91f092b751a5d0ec6c3715905bb5615a
+ports_digest: 2097db2b48fc3e695ea16631ffcea85893f750348e0f07a937292f55229458cc
 ports:
   - port: harness.session
     part: a

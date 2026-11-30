@@ -455,6 +455,58 @@ components:
       type: object
       x-ess-kind: view-row
       x-ess-name: agentic.channel.Channels
+    agentic.channel.ControlAct.State:
+      enum:
+      - Recorded
+      title: State
+      type: string
+      x-ess-kind: enum
+      x-ess-name: agentic.channel.ControlAct.State
+    agentic.channel.ControlActs.Response:
+      additionalProperties: false
+      description: The rows of `agentic.channel.ControlActs`.
+      properties:
+        rows:
+          description: Every row the projection holds, in the order it holds them.
+          items:
+            $ref: '#/components/schemas/agentic.channel.ControlActs.Row'
+          type: array
+      required:
+      - rows
+      type: object
+    agentic.channel.ControlActs.Row:
+      additionalProperties: false
+      properties:
+        acted_at:
+          format: date-time
+          type: string
+        asked_question:
+          type: boolean
+        control_act_id:
+          $ref: '#/components/schemas/agentic.shared.ControlActId'
+        decision_id:
+          $ref: '#/components/schemas/agentic.shared.DecisionId'
+        party:
+          $ref: '#/components/schemas/agentic.channel.PartyId'
+        post_id:
+          $ref: '#/components/schemas/agentic.shared.PostId'
+        run_id:
+          $ref: '#/components/schemas/agentic.shared.RunId'
+        state:
+          $ref: '#/components/schemas/agentic.channel.ControlAct.State'
+        task_id:
+          $ref: '#/components/schemas/agentic.shared.TaskId'
+      required:
+      - control_act_id
+      - post_id
+      - party
+      - asked_question
+      - acted_at
+      - state
+      title: Control acts row
+      type: object
+      x-ess-kind: view-row
+      x-ess-name: agentic.channel.ControlActs
     agentic.channel.Distribution:
       description: Direct joins two fixed parties. Topic delivers each post to every subscriber; Queue gives each post to the one subscriber that takes it; Board holds typed entries every subscriber reads, each entry kind with a length limit.
       enum:
@@ -1009,6 +1061,8 @@ components:
         last_beat_at:
           format: date-time
           type: string
+        online_for_seconds:
+          type: integer
         party:
           $ref: '#/components/schemas/agentic.channel.PartyId'
         party_kind:
@@ -1217,6 +1271,8 @@ components:
           type: array
         state:
           $ref: '#/components/schemas/agentic.harness.ModelPolicy.State'
+        sub_agent_route:
+          $ref: '#/components/schemas/agentic.shared.RouteId'
       required:
       - model_policy_id
       - name
@@ -2119,6 +2175,8 @@ components:
           $ref: '#/components/schemas/agentic.channel.PartyId'
         chosen:
           $ref: '#/components/schemas/agentic.question.OptionLetter'
+        control_act_id:
+          $ref: '#/components/schemas/agentic.shared.ControlActId'
         deadline:
           format: date-time
           type: string
@@ -2228,6 +2286,13 @@ components:
       - length >= 0
       x-ess-kind: struct
       x-ess-name: agentic.shared.Content
+    agentic.shared.ControlActId:
+      format: uuid
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      title: ControlActId
+      type: string
+      x-ess-kind: newtype
+      x-ess-name: agentic.shared.ControlActId
     agentic.shared.Decider:
       enum:
       - PermissionMode
@@ -2241,6 +2306,13 @@ components:
       type: string
       x-ess-kind: enum
       x-ess-name: agentic.shared.Decider
+    agentic.shared.DecisionId:
+      format: uuid
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      title: DecisionId
+      type: string
+      x-ess-kind: newtype
+      x-ess-name: agentic.shared.DecisionId
     agentic.shared.DecisionKindId:
       format: uuid
       pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
@@ -2393,6 +2465,13 @@ components:
       type: string
       x-ess-kind: newtype
       x-ess-name: agentic.shared.SubscriptionId
+    agentic.shared.TaskId:
+      format: uuid
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      title: TaskId
+      type: string
+      x-ess-kind: newtype
+      x-ess-name: agentic.shared.TaskId
     agentic.shared.ToolCallId:
       format: uuid
       pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
@@ -2470,7 +2549,7 @@ info:
     authenticated: true
     ingress: user
   x-ess-provenance:
-    contract_digest: slice-sha256/2:e5cb19f4451845ad1c6c8cbba3cf00fc874633dc3fea3e6e607c0a14a729e5f6
+    contract_digest: slice-sha256/2:fdcf38de1d55fe9681648b265d79e932ec3e1193051c4de48d3f2f3d7910bc55
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -2745,6 +2824,20 @@ paths:
                 $ref: '#/components/schemas/agentic.channel.Channels.Response'
           description: 'Every row of `agentic.channel.Channels`, a projection of `agentic.channel.Channel`. Contains every instance. Read-your-writes: a caller that has just issued a command sees its effect here.'
       summary: Channels
+      tags:
+      - channel
+      x-ess-consistency: read_your_writes
+  /channel/views/control-acts:
+    get:
+      operationId: agentic.channel.ControlActs
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentic.channel.ControlActs.Response'
+          description: 'Every row of `agentic.channel.ControlActs`, a projection of `agentic.channel.ControlAct`. Contains every instance. Read-your-writes: a caller that has just issued a command sees its effect here.'
+      summary: Control acts
       tags:
       - channel
       x-ess-consistency: read_your_writes
@@ -3087,9 +3180,9 @@ paths:
 tags:
 - description: 'The definition of an agent. An agent is a principal of kind Agent with a name. Its behaviour is fixed by an immutable revision: a role, instructions held as content, a model or route for each use, the tools it may call, the knowledge it is given and its budget limits. A change is a new revision, never an edit. A revision is published, may be retired, and a retired revision is refused wherever it would be used.'
   name: agent
-- description: 'How parties exchange messages. A direct channel joins exactly two parties, each a principal or a harness session, and carries messages from one to the other. A shared channel (a topic, a queue or a board) has the parties that subscribe to it, and carries posts. A channel says how it delivers: in order or not, and whether it may lose a message. Only a party sends, only while the channel is open, and every message and post says whether it requests an action or informs, how its sender is proven, and the delegation it is sent under when it is sent for another party. A subscription may relay a principal''s posts into a session and carries a heartbeat. An event channel, a topic or a queue, is a named bus: the runtime publishes the events of the blocks on it by their identity in its log, no party sends, and each subscription keeps a cursor; a resume from a cursor older than the channel''s retention is refused, never skipped. The message sequences over a channel are protocols of their own; this block is the contract they run on.'
+- description: 'How parties exchange messages. A direct channel joins exactly two parties, each a principal or a harness session, and carries messages from one to the other. A shared channel (a topic, a queue or a board) has the parties that subscribe to it, and carries posts. A channel says how it delivers: in order or not, and whether it may lose a message. Only a party sends, only while the channel is open, and every message and post says whether it requests an action or informs, how its sender is proven, and the delegation it is sent under when it is sent for another party. A subscription may relay a principal''s posts into a session, carries a heartbeat and may state how long after it its party counts as online. A control act joins a control post a party clicked to the task, run or decision the click produced, or says it asked a question. An event channel, a topic or a queue, is a named bus: the runtime publishes the events of the blocks on it by their identity in its log, no party sends, and each subscription keeps a cursor; a resume from a cursor older than the channel''s retention is refused, never skipped. The message sequences over a channel are protocols of their own; this block is the contract they run on.'
   name: channel
-- description: 'The loop that turns a model into an agent: it sends the context to a model, takes the answer, runs tools, compacts the context when it grows, and stops. A harness is of one kind: a vendor''s loop run as it ships, a loop driven from outside, or a loop native to this system. A harness session is one agent revision running in a harness for a principal. A sub-agent is a session whose parent is another session, so sessions form a tree with a depth that the harness bounds. Every model call of a session is a turn, with the inference it made and its usage. Every call of a tool by a session is a tool call: requested, decided by the authority (allowed or denied, with who decided), and then completed, failed, or recorded as could not read when its result could not be read; a call of a withdrawn tool, of a tool the agent revision does not list, or for a retired agent revision, is refused, and a call that was not allowed cannot complete. A session opens in a permission mode a field of work or a binding registered; the core names no mode. A mode may name the decider of every call, such as a classifier. A session may open under a named model policy, which ranks routes and names a ceiling: a route above it is refused. No two open sessions share a name. A session that restarts an ended one names it, and the chain of restarts is its lineage.'
+- description: 'The loop that turns a model into an agent: it sends the context to a model, takes the answer, runs tools, compacts the context when it grows, and stops. A harness is of one kind: a vendor''s loop run as it ships, a loop driven from outside, or a loop native to this system. A harness session is one agent revision running in a harness for a principal. A sub-agent is a session whose parent is another session, so sessions form a tree with a depth that the harness bounds. Every model call of a session is a turn, with the inference it made and its usage. Every call of a tool by a session is a tool call: requested, decided by the authority (allowed or denied, with who decided), and then completed, failed, or recorded as could not read when its result could not be read; a call of a withdrawn tool, of a tool the agent revision does not list, or for a retired agent revision, is refused, and a call that was not allowed cannot complete. A session opens in a permission mode a field of work or a binding registered; the core names no mode. A mode may name the decider of every call, such as a classifier. A session may open under a named model policy, which ranks routes and names a ceiling: a route above it is refused. The policy may name the route its sessions'' sub-agents take. No two open sessions share a name. A session that restarts an ended one names it, and the chain of restarts is its lineage.'
   name: harness
 - description: What a model is and how it is reached. A provider offers models; a model has capabilities, a context window and a price per token class; an endpoint is where one model is served; a route is a name that resolves to one endpoint and model, and says how it authenticates and how it is billed. An inference is one request on a route with its usage, latency and outcome. A retired route accepts no new inference.
   name: model

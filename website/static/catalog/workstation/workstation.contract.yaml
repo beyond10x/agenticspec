@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: workstation
-ports_digest: 36d008b7e5f95b018108677bafd3ba4d91f092b751a5d0ec6c3715905bb5615a
+ports_digest: 2097db2b48fc3e695ea16631ffcea85893f750348e0f07a937292f55229458cc
 ports:
   - port: sandbox.sandbox
     part: box
@@ -147,6 +147,7 @@ ingress:
       - {kind: view, name: agentic.channel.ChannelMessages}
       - {kind: view, name: agentic.channel.ChannelPosts}
       - {kind: view, name: agentic.channel.Channels}
+      - {kind: view, name: agentic.channel.ControlActs}
       - {kind: view, name: agentic.channel.EventPosts}
       - {kind: view, name: agentic.channel.Messages}
       - {kind: view, name: agentic.channel.Posts}
@@ -182,6 +183,7 @@ ingress:
       - {kind: feed, name: agentic.agent.AgentRevisionUsed}
       - {kind: feed, name: agentic.channel.ChannelClosed}
       - {kind: feed, name: agentic.channel.ChannelOpened}
+      - {kind: feed, name: agentic.channel.ControlActRecorded}
       - {kind: feed, name: agentic.channel.EventExpired}
       - {kind: feed, name: agentic.channel.EventPublished}
       - {kind: feed, name: agentic.channel.EventReceived}
