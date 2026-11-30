@@ -1,0 +1,13 @@
+format: agenticspec-architecture/1
+architecture: time-source-trigger
+summary: A clock of one second wired as the source of a trigger link, which would start a run on every tick.
+parts:
+  owner:    { block: principal, kind: human }
+  worker:   { block: agent, count: 2 }
+  notifier: { block: runtime, role: notify }
+  clock:    { block: time_source, resolution: 1s }
+  model:    { block: model, route: frontier }
+links:
+  - { from: owner,  to: worker,   carries: prompt }
+  - { from: clock,  to: notifier, carries: trigger }
+  - { from: worker, to: model,    carries: model_call }

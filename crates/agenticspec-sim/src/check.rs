@@ -117,8 +117,13 @@ pub enum Refusal {
     ReviewWithoutReviewer { link: usize, part: String },
     /// `border` names no part.
     BorderWithoutPart { part: String },
-    /// A `trigger` link starts at a part that is neither a trigger nor a schedule.
-    TriggerSourceNotTrigger { link: usize, part: String },
+    /// A `trigger` link starts at a part that is neither a trigger nor a schedule; `time_source`
+    /// when that part is a time source, which a runtime reads and which starts no run.
+    TriggerSourceNotTrigger {
+        link: usize,
+        part: String,
+        time_source: bool,
+    },
     /// A `trigger` link ends at a part that is not an agent, a runtime or a process.
     TriggerTargetNotAgent { link: usize, part: String },
     /// A trigger part names no source it can fire on.
@@ -351,6 +356,13 @@ impl fmt::Display for Refusal {
                 )
             }
             Refusal::BorderWithoutPart { .. } => "border names a part that does not exist".into(),
+            Refusal::TriggerSourceNotTrigger {
+                link,
+                part,
+                time_source: true,
+            } => format!(
+                "link {link} carries trigger from `{part}`: a time source is read over a read link, not a trigger source; use an `on_schedule` trigger for timed starts"
+            ),
             Refusal::TriggerSourceNotTrigger { link, .. } => {
                 format!("link {link} carries trigger from a part that is not a trigger or schedule")
             }
@@ -997,6 +1009,7 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
             out.push(Refusal::TriggerSourceNotTrigger {
                 link: i,
                 part: from.to_string(),
+                time_source: b == "time_source",
             });
         }
         if let Some(to) = s(&l["to"])

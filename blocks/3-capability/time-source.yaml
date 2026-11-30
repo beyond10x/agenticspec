@@ -1,0 +1,250 @@
+domain: agentic.time_source
+
+summary: >-
+  Where a runtime reads the current time. A time source gives the time of a run: the wall time of
+  the host, or the simulated time of a simulated run, at its resolution. It is read, never a
+  source of runs: a runtime reads it over a read link when a run of its own starts, and each read
+  is recorded with the time it gave. A start at a time of day is a schedule and its trigger
+  (`agentic.trigger`), not a time source; a time source wired as the source of a trigger would
+  start a run on every tick of its clock.
+
+naming:
+  wire: time-source
+  display: Time source
+
+types:
+  - name: agentic.time_source.TimeKind
+    kind: enum
+    variants: [Wall, Simulated]
+    naming:
+      summary: >-
+        What time a source gives. Wall is the time of the host's clock. Simulated is the time of a
+        simulated run, counted from its start, which the simulator advances.
+
+  - name: agentic.time_source.TimeReadingId
+    kind: newtype
+    of: Uuid
+    naming:
+      summary: The identity of one read of a time source.
+
+entities:
+  - name: agentic.time_source.TimeSource
+    naming:
+      summary: One clock a runtime reads, with the kind of time it gives and its resolution.
+    identity:
+      name: time_source_id
+      type: agentic.shared.TimeSourceId
+    fields:
+      - name: name
+        type: agentic.shared.Name
+      - name: kind
+        type: agentic.time_source.TimeKind
+      - name: resolution
+        type: Duration
+        summary: The smallest step of the time it gives; two reads closer than this may give the same time.
+    lifecycle:
+      initial: Available
+      states: [Available, Retired]
+      terminal: [Retired]
+      transitions:
+        - name: retire
+          from: [Available]
+          to: Retired
+
+  - name: agentic.time_source.TimeReading
+    naming:
+      summary: >-
+        One read of a time source: the time it gave. Kept apart from the source, which a read does
+        not change.
+    identity:
+      name: time_reading_id
+      type: agentic.time_source.TimeReadingId
+    fields:
+      - name: time_source_id
+        type: agentic.shared.TimeSourceId
+      - name: read_at
+        type: Timestamp
+        summary: The time the source gave.
+    relations:
+      - name: source
+        kind: references
+        target: agentic.time_source.TimeSource
+        cardinality: one
+        via: time_source_id
+    lifecycle:
+      initial: Recorded
+      states: [Recorded]
+      terminal: [Recorded]
+
+actors:
+  - name: agentic.time_source.Keeper
+    naming:
+      display: Keeper
+      summary: Who registers a time source and retires it.
+    may:
+      - agentic.time_source.RegisterTimeSource
+      - agentic.time_source.RetireTimeSource
+      - agentic.time_source.TimeSources
+
+  - name: agentic.time_source.Reader
+    naming:
+      display: Reader
+      summary: A runtime that reads the current time of its run from a time source.
+    may:
+      - agentic.time_source.ReadTime
+      - agentic.time_source.TimeSources
+      - agentic.time_source.TimeReadings
+
+errors:
+  - name: agentic.time_source.UnknownTimeSource
+    summary: No time source has this identity.
+    fields:
+      - {name: time_source_id, type: agentic.shared.TimeSourceId}
+
+  - name: agentic.time_source.RetiredTimeSource
+    summary: The time source is retired; it gives no time.
+    fields:
+      - {name: time_source_id, type: agentic.shared.TimeSourceId}
+
+  - name: agentic.time_source.TimeSourceStateConflict
+    summary: The time source is not in a state this command acts from.
+    fields:
+      - {name: state, type: agentic.time_source.TimeSource.State}
+
+commands:
+  - name: agentic.time_source.RegisterTimeSource
+    naming:
+      wire: register-time-source
+      display: Register a time source
+    input:
+      - {name: name, type: agentic.shared.Name}
+      - {name: kind, type: agentic.time_source.TimeKind}
+      - {name: resolution, type: Duration}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: registered
+        creates: agentic.time_source.TimeSource
+        instance: time_source_id
+        sets:
+          name: input.name
+          kind: input.kind
+          resolution: input.resolution
+        emits: [agentic.time_source.TimeSourceRegistered]
+        payload:
+          agentic.time_source.TimeSourceRegistered:
+            time_source_id: {generated: true}
+            name: input.name
+            kind: input.kind
+            resolution: input.resolution
+            at: input.at
+
+  - name: agentic.time_source.ReadTime
+    naming:
+      wire: read-time
+      display: Read the time
+      summary: >-
+        A runtime reads the current time of its run. The read is recorded with the time it gave;
+        the source does not change, and no run starts.
+    input:
+      - {name: time_source_id, type: agentic.shared.TimeSourceId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-source
+        when_related: {via: input.time_source_id, exists: false}
+        error: agentic.time_source.UnknownTimeSource
+        payload:
+          agentic.time_source.UnknownTimeSource: {time_source_id: input.time_source_id}
+      - name: retired
+        when_related: {via: input.time_source_id, predicate: state == Retired}
+        error: agentic.time_source.RetiredTimeSource
+        payload:
+          agentic.time_source.RetiredTimeSource: {time_source_id: input.time_source_id}
+      - name: read
+        creates: agentic.time_source.TimeReading
+        instance: time_reading_id
+        sets:
+          time_source_id: input.time_source_id
+          read_at: input.at
+        emits: [agentic.time_source.TimeRead]
+        payload:
+          agentic.time_source.TimeRead:
+            time_reading_id: {generated: true}
+            time_source_id: input.time_source_id
+            at: input.at
+        summary: The time is read and recorded; nothing else changes.
+
+  - name: agentic.time_source.RetireTimeSource
+    naming:
+      wire: retire-time-source
+      display: Retire a time source
+    input:
+      - {name: time_source_id, type: agentic.shared.TimeSourceId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-source
+        unknown_instance: true
+        error: agentic.time_source.UnknownTimeSource
+        payload:
+          agentic.time_source.UnknownTimeSource: {time_source_id: input.time_source_id}
+      - name: retired
+        moves: agentic.time_source.TimeSource.retire
+        instance: time_source_id
+        emits: [agentic.time_source.TimeSourceRetired]
+        payload:
+          agentic.time_source.TimeSourceRetired:
+            time_source_id: input.time_source_id
+            at: input.at
+        summary: The source gives no time from now on; a later read is refused.
+      - name: wrong-state
+        wrong_state: true
+        error: agentic.time_source.TimeSourceStateConflict
+        payload:
+          agentic.time_source.TimeSourceStateConflict: {state: {subject: state}}
+
+events:
+  - name: agentic.time_source.TimeSourceRegistered
+    fields:
+      - {name: time_source_id, type: agentic.shared.TimeSourceId}
+      - {name: name, type: agentic.shared.Name}
+      - {name: kind, type: agentic.time_source.TimeKind}
+      - {name: resolution, type: Duration}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.time_source.TimeRead
+    fields:
+      - {name: time_reading_id, type: agentic.time_source.TimeReadingId}
+      - {name: time_source_id, type: agentic.shared.TimeSourceId}
+      - name: at
+        type: Timestamp
+        summary: The time the source gave.
+
+  - name: agentic.time_source.TimeSourceRetired
+    fields:
+      - {name: time_source_id, type: agentic.shared.TimeSourceId}
+      - {name: at, type: Timestamp}
+
+views:
+  - name: agentic.time_source.TimeSources
+    source: agentic.time_source.TimeSource
+    consistency: read_your_writes
+    fields:
+      - {name: time_source_id, type: agentic.shared.TimeSourceId}
+      - {name: name, type: agentic.shared.Name}
+      - {name: kind, type: agentic.time_source.TimeKind}
+      - {name: resolution, type: Duration}
+      - {name: state, type: agentic.time_source.TimeSource.State}
+    naming:
+      wire: time-sources
+      display: Time sources
+
+  - name: agentic.time_source.TimeReadings
+    source: agentic.time_source.TimeReading
+    consistency: read_your_writes
+    fields:
+      - {name: time_reading_id, type: agentic.time_source.TimeReadingId}
+      - {name: time_source_id, type: agentic.shared.TimeSourceId}
+      - {name: read_at, type: Timestamp}
+      - {name: state, type: agentic.time_source.TimeReading.State}
+    naming:
+      wire: time-readings
+      display: Time readings

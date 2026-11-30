@@ -137,6 +137,7 @@ A part uses the ports of its block:
 | `trigger` | `trigger.firing` |
 | `authority` | `authority.decision`; with `kind: budget`, `authority.budget` |
 | `runtime` | `runtime.instance` |
+| `time_source` | none: the runtime that reads it over a `read` link holds its clock |
 | `principal`, `tool`, `knowledge`, `work`, `experiment`, `kpi` | none: the specification runs them |
 
 The table holds exactly the part kinds of the architecture block (`agentic.architecture.PartKind`).

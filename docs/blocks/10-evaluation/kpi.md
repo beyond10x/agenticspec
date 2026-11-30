@@ -215,7 +215,7 @@ Lifecycle: one state, `Set`; a recorded WorkModeDirection does not change.
 
 | type | is | values or fields |
 |---|---|---|
-| <Anchor id="type-block" />`Block` | one of | `Principal`, `Delegation`, `Model`, `Gateway`, `Tool`, `Knowledge`, `Store`, `Agent`, `Harness`, `Work`, `Process`, `Authority`, `Channel`, `Question`, `Trigger`, `Derivation`, `Workspace`, `Sandbox`, `Runtime`, `Resource`, `Architecture`, `Deployment`, `Run` |
+| <Anchor id="type-block" />`Block` | one of | `Principal`, `Delegation`, `Model`, `Gateway`, `Tool`, `Knowledge`, `Store`, `TimeSource`, `Agent`, `Harness`, `Work`, `Process`, `Authority`, `Channel`, `Question`, `Trigger`, `Derivation`, `Workspace`, `Sandbox`, `Runtime`, `Resource`, `Architecture`, `Deployment`, `Run` |
 | <Anchor id="type-direction" />`Direction` | one of | `Higher`, `Lower`, `Ignore` |
 | <Anchor id="type-directionid" />`DirectionId` | an identifier or value | `uuid` |
 | <Anchor id="type-eventname" />`EventName` | an identifier or value | `string` |

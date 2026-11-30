@@ -1,7 +1,7 @@
 7bb83761f9c6ad7a67c4b8ff109e3dd9dbe022d39c676e8900b5c027a997cd8c  experiments/shared-board-tuning.yaml
 b70807a8341d44d3cec3f862bdc46e7d57c610d6aa29f37f3199c2a0b167491b  architectures/shared-board.yaml
 f8f5d0007605f7d4b4da01c9996165d3a93e7e3e81ca23168412fc508bf83335  fields/coding/profiles/coding.yaml
-12eb4e7250a2f87623638d5222087957f3011a32b780419666d36c303bde6367  crates/agenticspec-sim/src/check.rs
+906e8ae74784cc553126f76c3d9d4385fb8e775f1361684b5224a451aedbaf4e  crates/agenticspec-sim/src/check.rs
 3e4c17a3a5ef932d9f716109790bd2d84f2bd8897dcb129874e23f3e9bba2ce0  crates/agenticspec-sim/src/corpus.rs
 150f8187ceed7d15b194b4e7b3104890114c6c36b6067a3c9f0e22162d9d9926  crates/agenticspec-sim/src/doc.rs
 09f7530b482761d9e25ca16d49652773fbe72c6ddac727476c6acc087e1373d3  crates/agenticspec-sim/src/events.rs
@@ -18,7 +18,7 @@ fdfa33b041b6de068a0f0d813b8698ab6e39736199e292c7632e7a63dbd2a489  crates/agentic
 df502150e5784e283b19d390cdd05739b94b96e24a6d2b16d0f8250be600dfba  crates/agenticspec-sim/src/sim/swarm.rs
 005b17144816df455ae6d2da6bb847f3a61e1c2585fb15e583d2ef4bcc058ed6  crates/agenticspec-sim/src/sim.rs
 7a57ecae2ce7cec45aa4c3a6269cf23fbc21a8152cd35af2220e64b43be6d264  crates/agenticspec-sim/src/whole.rs
-3956b9eabb887c625f95d1d80c084f354457e4493bebbaaf59e0c108fc840afd  blocks/9-composition/architecture.yaml (PartKind, Carries)
-92dfdbc1e60711621e8798a9b544d2cb2de62cb0176eda3d374a668fed4f2526  blocks/settings.yaml (names and types)
+90f5e185607b5aa51832f33fa9067c0626dab27c17eb84b09324949b296b68c0  blocks/9-composition/architecture.yaml (PartKind, Carries)
+c96465f7e760c15e9e52e7c98f4586f396a1935c00178d1068360d62c08fc97d  blocks/settings.yaml (names and types)
 8f92b89d4fb02010bfa05053b470b095867e9bf85a02c6a6417a31d4e32e9b07  Cargo.lock (rayon 1.12.0, serde_json 1.0.154, serde_yaml_ng 0.10.0)
 5e7517b95a2b4e810124f84091dd4a6e3f2192523fcac7b6d52abc7fc6aff91d  rust-toolchain.toml

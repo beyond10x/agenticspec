@@ -1782,6 +1782,31 @@ kpis:
     status: planned
     source: design
 
+  - id: runs_started_by_time_source
+    block: time_source
+    kind: correctness
+    unit: count
+    additive: true
+    summary: Runs a time source started.
+    how: RunStarted events whose firing came over a trigger link from a time source. A time source is read, never a trigger source; a clock of one second would start 86,400 runs a day. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.trigger.FiringStarted, agentic.work.RunStarted]
+    status: planned
+    source: design
+
+  - id: time_reads_per_run
+    block: time_source
+    kind: quality
+    unit: ratio
+    summary: Reads of a time source per run of the runtimes that read it.
+    how: TimeRead events divided by RunStarted events of the runtimes with a read link to the time source, per time source. A run reads the time once as it starts; more reads cost calls and give it nothing new.
+    direction: lower
+    gate: false
+    reads: [agentic.time_source.TimeRead, agentic.work.RunStarted]
+    status: planned
+    source: design
+
   - id: evidence_unresolved
     block: work
     kind: correctness

@@ -74,6 +74,7 @@ components:
         - agentic.store.PutRecord
         - agentic.store.QueryStore
         - agentic.store.ReviseRecord
+        - agentic.time_source.RegisterTimeSource
         - agentic.tool.WithdrawTool
         - agentic.trigger.DisableSchedule
         - agentic.trigger.DisableTrigger
@@ -99,6 +100,7 @@ components:
         - agentic.tool
         - agentic.knowledge
         - agentic.store
+        - agentic.time_source
         - agentic.agent
         - agentic.harness
         - agentic.work

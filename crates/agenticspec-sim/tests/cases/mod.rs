@@ -50,6 +50,7 @@ mod store_and_bus;
 mod suite;
 mod swarm;
 mod table_refusals;
+mod time_source;
 mod trace;
 mod triggers;
 mod unavailable;

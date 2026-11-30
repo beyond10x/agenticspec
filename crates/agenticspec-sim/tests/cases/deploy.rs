@@ -1340,7 +1340,7 @@ fn declared_part_kinds() -> BTreeSet<String> {
         .as_array()
         .unwrap()
         .iter()
-        .map(|v| v.as_str().unwrap().to_lowercase())
+        .map(|v| agenticspec_sim::settings::snake(v.as_str().unwrap()))
         .collect()
 }
 

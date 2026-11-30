@@ -119,7 +119,14 @@ fn every_event_written_is_declared_in_the_blocks() {
             let payload = v["payload"].as_object().unwrap();
             for (field, value) in payload {
                 assert!(fields.contains(field), "`{name}` has no field `{field}`");
-                assert_eq!(value, &v["subject_key"], "{line}");
+                // `time_read` is the time a run read from its time source, the line's time;
+                // every other field is the key field.
+                let want = if field == "time_read" {
+                    &v["t_seconds"]
+                } else {
+                    &v["subject_key"]
+                };
+                assert_eq!(value, want, "{line}");
             }
             assert!(
                 v["part"].is_string() && v["architecture"].is_string(),

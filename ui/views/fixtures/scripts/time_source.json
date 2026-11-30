@@ -1,0 +1,8 @@
+{
+  "channel": "time_source",
+  "events": [
+    {"at": "1s", "event": "agentic.time_source.TimeRead", "payload": {"time_reading_id": "00000000-0000-4000-8000-7e2430820000", "time_source_id": "00000000-0000-4000-8000-13fa84e10000", "at": "2026-11-20T09:02:00Z"}},
+    {"at": "2s", "event": "agentic.time_source.TimeSourceRegistered", "payload": {"time_source_id": "00000000-0000-4000-8000-13fa84e10000", "name": "name 1", "kind": "Wall", "resolution": "PT5M", "at": "2026-11-20T09:04:00Z"}},
+    {"at": "3s", "event": "agentic.time_source.TimeSourceRetired", "payload": {"time_source_id": "00000000-0000-4000-8000-13fa84e10000", "at": "2026-11-20T09:01:00Z"}}
+  ]
+}

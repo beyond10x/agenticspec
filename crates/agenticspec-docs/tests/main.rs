@@ -42,6 +42,11 @@ fn domains() -> Vec<String> {
         .collect()
 }
 
+/// The page of a block, named as its file: `time-source` for the block `time_source`.
+fn page_of(block: &str) -> String {
+    block.replace('_', "-")
+}
+
 /// A fresh generation in this process and the shared one of the test run, made by another
 /// generation (in another process when the cache was warm).
 #[test]
@@ -62,13 +67,15 @@ fn every_domain_has_a_page_linked_from_the_layer_map() {
     let g = generated_with_fixture();
     let index = &g.files["docs/blocks/index.md"];
     let ds = domains();
-    assert_eq!(ds.len(), 25, "the blocks system has 25 domains");
+    assert_eq!(ds.len(), 26, "the blocks system has 26 domains");
     for domain in &ds {
         let block = domain.strip_prefix("agentic.").expect("agentic prefix");
         let page = g
             .files
             .keys()
-            .find(|p| p.starts_with("docs/blocks/") && p.ends_with(&format!("/{block}.md")))
+            .find(|p| {
+                p.starts_with("docs/blocks/") && p.ends_with(&format!("/{}.md", page_of(block)))
+            })
             .unwrap_or_else(|| panic!("{domain} has a page"));
         let rel = page.strip_prefix("docs/blocks/").unwrap();
         assert!(
@@ -81,6 +88,23 @@ fn every_domain_has_a_page_linked_from_the_layer_map() {
             "{page} is titled"
         );
     }
+}
+
+#[test]
+fn the_time_source_block_has_its_page_with_its_kpis() {
+    let own = std::fs::read_to_string(root().join("kpis/catalogue.yaml")).expect("catalogue");
+    let g = cache::generated(&root(), Some(&own));
+    let page = &g.files["docs/blocks/3-capability/time-source.md"];
+    assert!(page.contains("title: time_source\n"), "{page}");
+    let kpis = &page[page.find("\n## KPIs\n").expect("a KPIs section")..];
+    for id in ["runs_started_by_time_source", "time_reads_per_run"] {
+        assert!(kpis.contains(&format!("`{id}`")), "{id}");
+    }
+    let index = &g.files["docs/blocks/index.md"];
+    assert!(
+        index.contains("(3-capability/time-source.md)"),
+        "the layer map links it"
+    );
 }
 
 #[test]
@@ -101,7 +125,8 @@ fn every_kpi_of_the_catalogue_is_on_its_block_page_and_in_the_catalogue_page() {
                 .files
                 .iter()
                 .find(|(p, _)| {
-                    p.starts_with("docs/blocks/") && p.ends_with(&format!("/{}.md", kpi.block))
+                    p.starts_with("docs/blocks/")
+                        && p.ends_with(&format!("/{}.md", page_of(&kpi.block)))
                 })
                 .map(|(_, t)| t.as_str())
                 .unwrap_or_else(|| {

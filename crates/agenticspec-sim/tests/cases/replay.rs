@@ -65,6 +65,7 @@ fn event(seq: u64, name: &'static str, part: &str, copy: Option<usize>, subject:
         instance: copy,
         key: "item_id",
         subject_key: subject.into(),
+        time_read: None,
     }
 }
 
@@ -148,6 +149,7 @@ fn every_event_the_simulator_writes_lands_in_a_view_of_the_blocks() {
             instance: None,
             key: e.key,
             subject_key: format!("{}-{i}", e.key),
+            time_read: None,
         })
         .collect();
     let r = replay(&log).unwrap();
