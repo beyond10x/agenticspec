@@ -761,6 +761,8 @@ A part `architecture`:
 |---|---|---|---|---|---|
 | `ref` | string |  |  |  | The path of the nested architecture document, relative to this one. |
 | `digest` | string |  |  |  | The digest of the nested document's bytes, `sha256:<hex>`. |
+| `active` | windows |  |  |  | When the nested architecture works: one window of the run, `{from: 0s, until: 4h}`, or a list of them, `[{until: 4h}, {from: 8h}]`. Outside its windows it is off: its parts take no task, and what they hold or have queued, and each task sent to them, goes to `handback`. Without it, it works the whole run. |
+| `handback` | part |  |  |  | Where the tasks of the nested architecture go while it is off, beside `active`: a part of the architecture that nests it, outside the nested one, or a border part of another nested architecture, `<part>.<border part>`. A shared channel gets them as posts, an agent that takes tasks over an `order` link as handed tasks, any other part through the backlog. |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |
 | `notes` | notes |  |  |  | Free notes on the part, a map with keys and values of any kind: what no setting of its block types. The check takes any map; the simulator, the search and the contract never read it. |

@@ -46,6 +46,9 @@ pub enum Kind {
     Shares,
     /// A map with keys and values of any kind, never typed further and never read.
     Notes,
+    /// A window of the run, `{from, until}` (durations from its start, either left out), or a
+    /// non-empty list of them.
+    Windows,
 }
 
 /// The type of a setting.
@@ -253,6 +256,7 @@ fn setting(at: &str, v: &Value) -> Result<Setting, String> {
         },
         Some("shares") => Kind::Shares,
         Some("notes") => Kind::Notes,
+        Some("windows") => Kind::Windows,
         Some("part") => Kind::Part {
             list: v["list"] == true,
         },
@@ -426,6 +430,7 @@ impl Type {
             Kind::Part { list: true } => "a list of names of parts".to_string(),
             Kind::Shares => "a map from model parts to shares of at least 0".to_string(),
             Kind::Notes => "a map of free keys and values, never read".to_string(),
+            Kind::Windows => "a window of the run `{from, until}`, durations from its start, either left out and `until` after `from`, or a non-empty list of them".to_string(),
         };
         if let Some(u) = &self.unit {
             let _ = write!(s, " ({u})");
@@ -447,6 +452,7 @@ impl Type {
             Kind::Part { list: true } => "part list",
             Kind::Shares => "shares",
             Kind::Notes => "notes",
+            Kind::Windows => "windows",
         }
     }
 
@@ -488,8 +494,33 @@ impl Type {
                     .all(|x| num(crate::check::value(x)).is_some_and(|x| x >= 0.0))
             }),
             Kind::Notes => v.is_object(),
+            Kind::Windows => windows(v).is_some(),
         };
         if ok { Ok(()) } else { Err(self.describe()) }
+    }
+}
+
+/// The windows `(from, until)` in seconds of a value of type windows, in the order written: one
+/// window `{from, until}` or a non-empty list of them, `from` 0 and `until` infinite when left
+/// out; `None` for any other value, a key other than the two, a negative bound or a window that
+/// does not run forward.
+pub fn windows(v: &Value) -> Option<Vec<(f64, f64)>> {
+    let one = |w: &Value| -> Option<(f64, f64)> {
+        let o = w.as_object()?;
+        if o.keys().any(|k| k != "from" && k != "until") {
+            return None;
+        }
+        let bound = |k: &str, none: f64| match o.get(k) {
+            None => Some(none),
+            Some(x) => num(x).filter(|x| *x >= 0.0),
+        };
+        let (from, until) = (bound("from", 0.0)?, bound("until", f64::INFINITY)?);
+        (until > from).then_some((from, until))
+    };
+    match v {
+        Value::Array(xs) if !xs.is_empty() => xs.iter().map(one).collect(),
+        Value::Object(_) => one(v).map(|w| vec![w]),
+        _ => None,
     }
 }
 

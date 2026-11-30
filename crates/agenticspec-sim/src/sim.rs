@@ -14,7 +14,7 @@ use crate::profile::{
 use crate::rng::Rng;
 use serde_json::Value;
 use std::cmp::Ordering;
-use std::collections::{BTreeMap, BinaryHeap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, BinaryHeap, VecDeque};
 
 mod record;
 mod script;
@@ -228,6 +228,127 @@ struct WorkerKind {
     runtime: bool,
 }
 
+/// Where a nested architecture's tasks go while it is off.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Dest {
+    /// A post on a shared channel.
+    Post(usize),
+    /// A task handed to a worker kind that takes them over an `order` link.
+    Handed(usize),
+    /// The scope of its owner, for the worker kind whose scope partition routes the arrivals.
+    Own(usize),
+    /// The backlog, for any other part.
+    Backlog,
+}
+
+/// A time a nested architecture is off (`active`, outside its windows): its worker and reviewer
+/// kinds and its shared channels take no task in `[from, until)`, and what they hold or have
+/// queued goes to `handback`.
+#[derive(Debug, Clone)]
+struct Off {
+    from: f64,
+    until: f64,
+    handback: String,
+    to: Dest,
+    workers: Vec<usize>,
+    reviewers: Vec<usize>,
+    channels: Vec<usize>,
+}
+
+impl Off {
+    fn covers(&self, t: f64) -> bool {
+        self.from <= t && t < self.until
+    }
+}
+
+/// The times each nested architecture of the flattened `arch` is off, from the `active` and
+/// `handback` its entry of `nested` keeps (`crate::nest::WINDOW`): outside the windows of
+/// `active`, merged where they overlap.
+fn offs(
+    arch: &Value,
+    workers: &[WorkerKind],
+    reviewers: &[String],
+    channels: &[String],
+    distribution: &[Distribution],
+    triggers: &[Trigger],
+    partition: Option<usize>,
+) -> Result<Vec<Off>, String> {
+    let mut out = Vec::new();
+    for e in arch["nested"].as_array().into_iter().flatten() {
+        let module = e["part"].as_str().unwrap_or("");
+        let active = crate::check::value(&e["active"]);
+        if active.is_null() {
+            continue;
+        }
+        let mut windows = crate::settings::windows(active).ok_or_else(|| {
+            format!("nested architecture `{module}`: active {active} is not a window of the run or a list of them")
+        })?;
+        let handback = crate::check::value(&e["handback"])
+            .as_str()
+            .ok_or_else(|| {
+                format!("nested architecture `{module}`: active needs a handback, the part its tasks go to while it is off")
+            })?
+            .to_string();
+        let shared = |c: usize| distribution[c] != Distribution::Direct;
+        let to = match (
+            position(channels, &handback).filter(|c| shared(*c)),
+            workers.iter().position(|w| w.exec.part == handback),
+        ) {
+            (Some(c), _) => Dest::Post(c),
+            (None, Some(k)) => match workers[k].input {
+                Input::Handed => Dest::Handed(k),
+                Input::Backlog if partition == Some(k) => Dest::Own(k),
+                Input::Backlog => Dest::Backlog,
+                // A woken kind takes what its first trigger on a shared channel offers.
+                Input::Woken => workers[k]
+                    .triggers
+                    .iter()
+                    .find_map(|tr| match triggers[*tr].source {
+                        swarm::Source::Channel(c) => Some(Dest::Post(c)),
+                        _ => None,
+                    })
+                    .unwrap_or(Dest::Backlog),
+            },
+            (None, None) => Dest::Backlog,
+        };
+        let inside = |n: &str| n.starts_with(&format!("{module}."));
+        let pick = |names: &mut dyn Iterator<Item = &str>| -> Vec<usize> {
+            names
+                .enumerate()
+                .filter(|(_, n)| inside(n))
+                .map(|(i, _)| i)
+                .collect()
+        };
+        let kinds = pick(&mut workers.iter().map(|w| w.exec.part.as_str()));
+        let checkers = pick(&mut reviewers.iter().map(String::as_str));
+        let own_channels = pick(&mut channels.iter().map(String::as_str));
+        windows.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut at = 0.0f64;
+        let mut gaps = Vec::new();
+        for (from, until) in windows {
+            if from > at {
+                gaps.push((at, from));
+            }
+            at = at.max(until);
+        }
+        if at.is_finite() {
+            gaps.push((at, f64::INFINITY));
+        }
+        for (from, until) in gaps {
+            out.push(Off {
+                from,
+                until,
+                handback: handback.clone(),
+                to,
+                workers: kinds.clone(),
+                reviewers: checkers.clone(),
+                channels: own_channels.clone(),
+            });
+        }
+    }
+    Ok(out)
+}
+
 #[derive(Debug, Clone)]
 struct ReviewerKind {
     exec: Exec,
@@ -273,6 +394,12 @@ pub struct Model {
     corpus: Vec<(f64, Class)>,
     /// Inputs and fixtures of a scripted run, with parts resolved.
     script: Option<Resolved>,
+    /// The times nested architectures are off; empty when none names `active`.
+    offs: Vec<Off>,
+    /// The entries of `offs` that hold each worker kind, reviewer kind and channel.
+    worker_offs: Vec<Vec<usize>>,
+    reviewer_offs: Vec<Vec<usize>>,
+    channel_offs: Vec<Vec<usize>>,
 }
 
 /// A [`Script`] with its parts resolved to worker kinds and principals.
@@ -766,6 +893,27 @@ impl Model {
                     .sum::<f64>()
             }
         };
+        let offs = offs(
+            arch,
+            &workers,
+            &reviewer_names,
+            &channels,
+            &distribution,
+            &triggers,
+            partition,
+        )?;
+        let held = |n: usize, of: fn(&Off) -> &Vec<usize>| -> Vec<Vec<usize>> {
+            (0..n)
+                .map(|x| {
+                    (0..offs.len())
+                        .filter(|o| of(&offs[*o]).contains(&x))
+                        .collect()
+                })
+                .collect()
+        };
+        let worker_offs = held(workers.len(), |o| &o.workers);
+        let reviewer_offs = held(reviewers.len(), |o| &o.reviewers);
+        let channel_offs = held(channels.len(), |o| &o.channels);
         let policies = &arch["policies"];
         Ok(Model {
             horizon,
@@ -795,6 +943,10 @@ impl Model {
             agent_hour_usd: profile.agent_hour_usd,
             corpus: profile.corpus.clone(),
             script: None,
+            offs,
+            worker_offs,
+            reviewer_offs,
+            channel_offs,
         })
     }
 
@@ -875,6 +1027,10 @@ enum Ev {
     Fire(usize),
     /// A task of the script arrives.
     Scripted(usize),
+    /// A nested architecture goes off (an entry of `Model::offs`) and hands its tasks back.
+    Off(usize),
+    /// It works again.
+    On,
 }
 
 struct Item {
@@ -960,6 +1116,9 @@ struct Inst {
     claim: usize,
     /// The number of the firing whose run it works.
     firing: usize,
+    /// The sequence number of its event waiting in the heap (the end of a step, a build, a board
+    /// read or an empty run), 0 for none: what a hand-back cancels.
+    event: u64,
 }
 
 /// The next number of each simulated entity that has no index of its own.
@@ -1141,6 +1300,13 @@ struct Sim<'a> {
     /// Build times of the script taken so far.
     builds_taken: usize,
     uses: Vec<PortUse>,
+    /// The tasks each entry of `Model::offs` handed back.
+    handed_back: Vec<f64>,
+    /// The events of instances whose work was handed back, skipped when they come due.
+    cancelled: BTreeSet<u64>,
+    /// The tasks held anywhere at the horizon whose origin did not ship, counted only when a
+    /// nested architecture is off at some time.
+    open: f64,
 }
 
 /// The part of `[a, b)` inside the horizon `[0, h)`.
@@ -1166,7 +1332,8 @@ fn whole(d: &Dist, rng: &mut Rng, least: f64) -> usize {
 
 impl<'a> Sim<'a> {
     fn at(&mut self, t: f64, ev: Ev) {
-        if t.is_finite() && t < self.m.horizon {
+        let pushed = t.is_finite() && t < self.m.horizon;
+        if pushed {
             self.seq += 1;
             self.heap.push(Item {
                 t,
@@ -1174,6 +1341,189 @@ impl<'a> Sim<'a> {
                 ev,
             });
         }
+        if let Ev::StepDone(i) | Ev::BuildDone(i) | Ev::Begin(i) | Ev::EmptyDone(i) = ev {
+            self.insts[i].event = if pushed { self.seq } else { 0 };
+        }
+    }
+
+    /// The entry of `Model::offs` that keeps worker or reviewer kind `who` off at `now`.
+    fn off(&self, who: Who, now: f64) -> Option<usize> {
+        let m = self.m;
+        let held = match who {
+            Who::Worker(k) => &m.worker_offs[k],
+            Who::Reviewer(r) => &m.reviewer_offs[r],
+        };
+        held.iter().copied().find(|o| m.offs[*o].covers(now))
+    }
+
+    /// The entry of `Model::offs` that keeps channel `c` off at `now`.
+    fn channel_off(&self, c: usize, now: f64) -> Option<usize> {
+        let m = self.m;
+        m.channel_offs[c]
+            .iter()
+            .copied()
+            .find(|o| m.offs[*o].covers(now))
+    }
+
+    /// Task `id` goes to the hand-back part of entry `o` of `Model::offs`: a post on its shared
+    /// channel, a task handed to its kind, a task of its scope, or the backlog. A channel that
+    /// is off itself passes it to the backlog, so two architectures off at once that hand back
+    /// to each other end there.
+    fn hand_back(&mut self, o: usize, id: usize, now: f64) {
+        let m = self.m;
+        let off = &m.offs[o];
+        self.handed_back[o] += 1.0;
+        let to = match off.to {
+            Dest::Post(c) if self.channel_off(c, now).is_some() => Dest::Backlog,
+            Dest::Own(k) if m.workers[k].exec.count == 0 => Dest::Backlog,
+            to => to,
+        };
+        match to {
+            Dest::Post(c) => return self.post(c, id, now, None),
+            Dest::Handed(k) => self.handed[k].push_back(id),
+            Dest::Own(k) => {
+                let n = m.workers[k].exec.count;
+                let scope = match self.tasks[id].scope {
+                    Some(s) if s.0 < n => s,
+                    _ => self.draw_scopes(id, n, None),
+                };
+                self.tasks[id].scope = Some(scope);
+                let i = self.copies[k][scope.0];
+                self.insts[i].own.push_back(id);
+            }
+            Dest::Backlog => self.backlog.push_back(id),
+        }
+        self.rec_task(now, &off.handback, "task_handed", Some(id), None, None);
+    }
+
+    /// Instance `i` of an architecture that goes off gives up its work: the task it holds or the
+    /// board entry it claimed, and the tasks of its own scope. Its waiting event is cancelled, it
+    /// leaves a pool's queue, and the run it works ends.
+    fn recall(&mut self, i: usize) -> Vec<usize> {
+        let x = &mut self.insts[i];
+        let mut out: Vec<usize> = x.own.drain(..).collect();
+        if x.task.is_none() && !x.hold {
+            return out;
+        }
+        if x.event != 0 {
+            self.cancelled.insert(x.event);
+            x.event = 0;
+        }
+        out.extend(x.task.take());
+        out.extend(x.begin.take());
+        x.hold = false;
+        x.pending = None;
+        x.steps.clear();
+        x.at = 0;
+        x.killed = false;
+        x.run_failed = false;
+        if let Some(tr) = x.run.take() {
+            let a = &mut self.trig[tr];
+            a.running -= 1;
+            if let Some(q) = a.queued.pop_front() {
+                a.waiting.push_back(q);
+            }
+        }
+        for p in &mut self.pools {
+            p.queue.retain(|(j, _)| *j != i);
+        }
+        out
+    }
+
+    /// Entry `o` of `Model::offs` begins: every task its kinds and channels hold or have queued
+    /// goes to its hand-back part, and the parts outside it take up what they can.
+    fn go_off(&mut self, o: usize, now: f64) {
+        let m = self.m;
+        let off = &m.offs[o];
+        let mut back = Vec::new();
+        for &k in &off.workers {
+            back.extend(self.returned[k].drain(..));
+            back.extend(self.handed[k].drain(..));
+            for n in 0..self.copies[k].len() {
+                let i = self.copies[k][n];
+                back.extend(self.recall(i));
+            }
+        }
+        for &r in &off.reviewers {
+            back.extend(self.reviewers[r].queue.drain(..).map(|(id, _)| id));
+            for i in 0..self.insts.len() {
+                if self.insts[i].who == Who::Reviewer(r) {
+                    back.extend(self.recall(i));
+                }
+            }
+        }
+        for &c in &off.channels {
+            back.extend(self.posts[c].drain(..));
+        }
+        // The topic copies waiting for a trigger that wakes only kinds inside it.
+        for (tr, t) in m.triggers.iter().enumerate() {
+            if t.wakes.is_empty() || !t.wakes.iter().all(|k| off.workers.contains(k)) {
+                continue;
+            }
+            let a = &mut self.trig[tr];
+            for list in [&mut a.waiting, &mut a.queued] {
+                back.extend(list.iter().filter_map(|(_, item, _)| *item));
+                list.retain(|(_, item, _)| item.is_none());
+            }
+        }
+        for id in back {
+            self.hand_back(o, id, now);
+        }
+        self.wake(now);
+    }
+
+    /// Every idle copy takes what waits for it: after an architecture went off or on again.
+    fn wake(&mut self, now: f64) {
+        self.assign(now);
+        for r in 0..self.m.reviewers.len() {
+            self.dispatch_reviews(r, now);
+        }
+        for tr in 0..self.m.triggers.len() {
+            self.dispatch_firings(tr, now);
+        }
+    }
+
+    /// A cancelled event came due: a cancelled build still frees its slot.
+    fn cancelled_event(&mut self, ev: Ev, now: f64) {
+        if let Ev::BuildDone(i) = ev
+            && let Who::Worker(kind) = self.insts[i].who
+            && let Some(p) = self.m.workers[kind].pool
+        {
+            self.pools[p].running -= 1;
+            self.dispatch(p, now);
+        }
+    }
+
+    /// The tasks held anywhere whose origin did not ship: in a queue, a channel, a firing that
+    /// waits, a pool's queue (by its instance) or an instance's hands.
+    fn count_open(&self) -> f64 {
+        let held = self
+            .backlog
+            .iter()
+            .chain(self.returned.iter().flatten())
+            .chain(self.handed.iter().flatten())
+            .chain(self.posts.iter().flatten())
+            .chain(
+                self.reviewers
+                    .iter()
+                    .flat_map(|r| r.queue.iter().map(|(id, _)| id)),
+            )
+            .chain(
+                self.trig
+                    .iter()
+                    .flat_map(|a| a.waiting.iter().chain(a.queued.iter()))
+                    .filter_map(|(_, item, _)| item.as_ref()),
+            )
+            .chain(
+                self.insts
+                    .iter()
+                    .flat_map(|x| x.own.iter().chain(x.task.as_ref()).chain(x.begin.as_ref())),
+            );
+        let origins: BTreeSet<usize> = held
+            .map(|id| self.tasks[*id].origin)
+            .filter(|o| !self.shipped[*o])
+            .collect();
+        origins.len() as f64
     }
 
     /// Records an event of the simulation, and fires the `on_event` triggers that wait for it
@@ -1374,7 +1724,7 @@ impl<'a> Sim<'a> {
     /// Whether instance `i` has started and holds no work.
     fn idle(&self, i: usize, now: f64) -> bool {
         let x = &self.insts[i];
-        x.task.is_none() && !x.hold && x.start_at <= now
+        x.task.is_none() && !x.hold && x.start_at <= now && self.off(x.who, now).is_none()
     }
 
     /// Gives each free worker its next work: a task a reviewer sent back to its kind, else what
@@ -1718,6 +2068,7 @@ impl<'a> Sim<'a> {
         self.insts[i].task = None;
         self.end_run(i, Some(id), now);
         match w.review {
+            Some(r) if let Some(o) = self.off(Who::Reviewer(r), now) => self.hand_back(o, id, now),
             Some(r) => {
                 let d = next(&mut self.ids.deliverable);
                 self.tasks[id].deliverable = d;
@@ -1742,6 +2093,10 @@ impl<'a> Sim<'a> {
     fn release(&mut self, id: usize, now: f64) {
         match self.m.workers[self.tasks[id].kind].output {
             Output::Ship => self.ship(id, now),
+            Output::Hand(k) if let Some(o) = self.off(Who::Worker(k), now) => {
+                self.hand_back(o, id, now);
+                self.assign(now);
+            }
             Output::Hand(k) => {
                 self.handed[k].push_back(id);
                 self.rec_task(
@@ -1846,7 +2201,10 @@ impl<'a> Sim<'a> {
                 Some(self.insts[i].copy),
             );
             let kind = self.tasks[id].kind;
-            self.returned[kind].push_back(id);
+            match self.off(Who::Worker(kind), now) {
+                Some(o) => self.hand_back(o, id, now),
+                None => self.returned[kind].push_back(id),
+            }
         }
         self.dispatch_reviews(r, now);
         if !accept {
@@ -2116,6 +2474,7 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
                 own: VecDeque::new(),
                 claim: 0,
                 firing: 0,
+                event: 0,
             });
         }
     }
@@ -2163,6 +2522,9 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
         replies_left: vec![VecDeque::new(); m.principals.len()],
         builds_taken: 0,
         uses: Vec::new(),
+        handed_back: vec![0.0; m.offs.len()],
+        cancelled: BTreeSet::new(),
+        open: 0.0,
     };
     if let Some(sc) = &m.script {
         for (f, (kind, _)) in sc.runs.iter().enumerate() {
@@ -2210,9 +2572,19 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
             s.rec(until, &p.part, "principal_back", None, None);
         }
     }
+    for (o, off) in m.offs.iter().enumerate() {
+        s.at(off.from, Ev::Off(o));
+        s.at(off.until, Ev::On);
+    }
 
-    while let Some(Item { t, ev, .. }) = s.heap.pop() {
+    while let Some(Item { t, seq, ev }) = s.heap.pop() {
+        if s.cancelled.remove(&seq) {
+            s.cancelled_event(ev, t);
+            continue;
+        }
         match ev {
+            Ev::Off(o) => s.go_off(o, t),
+            Ev::On => s.wake(t),
             Ev::Arrive => {
                 s.arrive(t);
                 let next = t + s.arrivals.exponential(m.load_per_second);
@@ -2313,6 +2685,9 @@ pub fn simulate(m: &Model, seed: u64, record: bool) -> RunOut {
     for r in &mut s.reviewers {
         let left: Vec<f64> = r.queue.iter().map(|(_, q)| h - q).collect();
         r.waits.extend(left);
+    }
+    if !m.offs.is_empty() {
+        s.open = s.count_open();
     }
     finish(s)
 }
@@ -2571,6 +2946,19 @@ fn finish(s: Sim<'_>) -> RunOut {
     set("coordination_messages", sum.coordination_messages);
     set("merge_conflicts", sum.merge_conflicts);
     set("duplicate_runs", s.duplicates);
+    // Only a run with a nested architecture that is off at some time counts hand-backs, so the
+    // result of any other run keeps its bytes.
+    if !m.offs.is_empty() {
+        set("handed_back", s.handed_back.iter().sum());
+        set("tasks_open", s.open);
+        for (off, n) in m.offs.iter().zip(&s.handed_back) {
+            *per_part
+                .entry(off.handback.clone())
+                .or_default()
+                .entry("handed_back".to_string())
+                .or_default() += n;
+        }
+    }
     let mut timeline = s.timeline;
     timeline.sort_by(|a, b| a.t.total_cmp(&b.t));
     let tasks = if s.record && m.script.is_some() {
@@ -2648,6 +3036,8 @@ pub const RUN_KPIS: &[&str] = &[
     "coordination_messages",
     "merge_conflicts",
     "duplicate_runs",
+    "handed_back",
+    "tasks_open",
 ];
 
 /// Slot-seconds a pool offers over the horizon, its drops included.

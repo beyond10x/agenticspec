@@ -28,6 +28,7 @@ mod fractional_rate;
 mod ingress;
 mod ladder;
 mod marked;
+mod module_window;
 mod nest;
 mod place_settings;
 mod ports;
