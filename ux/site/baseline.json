@@ -39,8 +39,9 @@
         "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
-        "value": 322,
-        "tolerance": 16.1
+        "value": 374,
+        "tolerance": 18.7,
+        "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
       },
       "layout_shift.score": {
         "value": 0,
@@ -80,9 +81,9 @@
         "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
-        "value": 322,
-        "tolerance": 16.1,
-        "decision": "integration of the 2026-11-28 work: new blocks and pages; story harness-tools-guard: RequestToolCall gains the refusal tool-not-listed and its error ToolNotListed, so the harness page is longer; open decision for the owner, default A: take the longer page"
+        "value": 364,
+        "tolerance": 18.2,
+        "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
       },
       "layout_shift.score": {
         "value": 0,
@@ -435,9 +436,9 @@
         "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
-        "value": 320,
-        "tolerance": 16,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator; story field-packs: the harness block gains the registered PermissionMode entity, its two commands, two errors, two events and a view, so its page is longer; open decision for the owner, default A: take the longer page"
+        "value": 373,
+        "tolerance": 18.65,
+        "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
       },
       "layout_shift.score": {
         "value": 0,
@@ -517,9 +518,9 @@
         "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
-        "value": 224.5,
-        "tolerance": 11.23,
-        "decision": "S-03 trade-off of the change set (SUF-015, SUF-017): one scroll fewer to the Firing lifecycle (actions 6 to 5, looks 7 to 6) drops a sparse look mid-scroll, so the median of the six looks that remain is 15.5 words higher; reading_load.max is unchanged; open for the owner, default: keep"
+        "value": 241,
+        "tolerance": 12.05,
+        "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
       },
       "layout_shift.score": {
         "value": 0,
@@ -557,9 +558,9 @@
         "decision": "batch m (R130, R131, R162): the question page gains ReviseAnswer, the trigger page its dry run, and the new derivation block adds a sidebar entry; decision D-m2, 2026-11-30: taken on default A, take the longer pages"
       },
       "reading_load.median": {
-        "value": 192,
-        "tolerance": 9.6,
-        "decision": "consumer gaps M29, M30, M32, M33, M35, M36, M42 (run and runtime lifecycle): the new block deployment adds a sidebar entry and a layer-map card to every look, and the harness and trigger pages grow by the commands of M36, M42 and M35; decision D1, 2026-11-28: taken (A), relayed by the coordinator"
+        "value": 207,
+        "tolerance": 10.35,
+        "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
       },
       "layout_shift.score": {
         "value": 0,
@@ -568,23 +569,26 @@
     },
     "price-type-of-model@1440x900": {
       "screen_only.actions": {
-        "value": 8,
-        "tolerance": 0
+        "value": 9,
+        "tolerance": 0,
+        "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
       },
       "screen_only.looks": {
-        "value": 9,
-        "tolerance": 0
+        "value": 10,
+        "tolerance": 0,
+        "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
       },
       "screen_only.steers": {
         "value": 0,
         "tolerance": 0
       },
       "screen_only.time_to_act_steps.max": {
-        "value": 4,
-        "tolerance": 0.2
+        "value": 5,
+        "tolerance": 0.25,
+        "decision": "batch p (M23, M27, M28): the harness page gains model policies, RequestRoute and NameSession, the trigger page its grammar refusals and the Refuse policy, the model page route auth and billing; decision D-p2, 2026-11-30: taken on default, take the longer pages"
       },
       "glance_cost.median": {
-        "value": 3,
+        "value": 2.5,
         "tolerance": 0
       },
       "glance_cost.p95": {
@@ -697,9 +701,9 @@
           "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 4235638,
-          "tolerance": 21178,
-          "decision": "batch o (R136-R139): the governance block pages gain decision kinds, standing grants, approver rules and delegated session control; decision D-o5, 2026-11-30: taken on default"
+          "value": 4314250,
+          "tolerance": 21571,
+          "decision": "batch p (R145-R147, M20-M28): the block pages gain model policies, run and claim fields and the trigger grammar; decision D-p2, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {

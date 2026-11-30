@@ -52,6 +52,10 @@ scenarios:
   - scenarios/architecture/implied-audience-ingress.yaml
   - scenarios/principal/deployer-registers-and-retires.yaml
   - scenarios/model/route-model-not-served.yaml
+  - scenarios/model/route-auth-and-billing.yaml
+  - scenarios/runtime/start-joins-running-instance.yaml
+  - scenarios/runtime/instance-runs-and-exits.yaml
+  - scenarios/runtime/instance-fails-and-stops.yaml
   - scenarios/channel/queue-post-taken-once.yaml
   - scenarios/channel/close-channel-refusals.yaml
   - scenarios/delegation/onward-refusal-order.yaml
@@ -69,6 +73,11 @@ scenarios:
   - scenarios/deployment/promotion-keeps-revision-and-contract.yaml
   - scenarios/deployment/record-unit-replicas.yaml
   - scenarios/deployment/observe-unit-by-host.yaml
+  - scenarios/deployment/no-install-while-runs-open.yaml
+  - scenarios/deployment/drain-then-orphan.yaml
+  - scenarios/deployment/serial-key-waits.yaml
+  - scenarios/deployment/run-names-its-origin.yaml
+  - scenarios/deployment/keyless-run-starts.yaml
   - scenarios/question/answer-after-deadline.yaml
   - scenarios/question/unreadable-after-deadline.yaml
   - scenarios/question/withdraw-after-deadline.yaml
@@ -86,6 +95,9 @@ scenarios:
   - scenarios/resource/priority-first.yaml
   - scenarios/resource/priority-ties-in-queue-order.yaml
   - scenarios/resource/fifo-takes-no-priority.yaml
+  - scenarios/resource/claim-names-its-run.yaml
+  - scenarios/resource/claim-without-run.yaml
+  - scenarios/resource/claim-names-its-step.yaml
   - scenarios/trigger/schedule-queue-and-skip.yaml
   - scenarios/trigger/fire-after-schedule-disabled.yaml
   - scenarios/trigger/subject-one-run.yaml
@@ -95,7 +107,11 @@ scenarios:
   - scenarios/trigger/reaction-target-missing.yaml
   - scenarios/trigger/dry-run-two-subjects.yaml
   - scenarios/trigger/dry-run-no-subject.yaml
+  - scenarios/trigger/grammar-refused.yaml
+  - scenarios/trigger/subject-firing-open.yaml
   - scenarios/work/run-records-steps.yaml
+  - scenarios/work/person-step-needs-a-person.yaml
+  - scenarios/work/run-ends-with-declared-outcome.yaml
   - scenarios/workspace/exclusive-and-shared-leases.yaml
   - scenarios/workspace/propose-by-another-party.yaml
   - scenarios/workspace/supersede-by-itself.yaml
@@ -103,18 +119,26 @@ scenarios:
   - scenarios/workspace/proposal-merged-rejected-superseded.yaml
   - scenarios/workspace/supersede-by-ended-proposal.yaml
   - scenarios/workspace/write-read-only-precedence.yaml
+  - scenarios/workspace/remove-workspace.yaml
+  - scenarios/workspace/remove-shared-workspace.yaml
   - scenarios/authority/tool-call-decided-by-authority.yaml
   - scenarios/authority/allow-under-approval-grant.yaml
   - scenarios/authority/allow-under-foreign-grant.yaml
   - scenarios/authority/deny-by-delegate-without-delegation.yaml
   - scenarios/authority/record-spend-refusals.yaml
   - scenarios/authority/record-spend-stores-total.yaml
+  - scenarios/authority/budget-window-reset.yaml
+  - scenarios/authority/budget-reset-refusals.yaml
+  - scenarios/authority/model-call-budget.yaml
   - scenarios/authority/open-ended-grant.yaml
   - scenarios/authority/grant-act-and-excludes.yaml
   - scenarios/agent/max-cost-refuses-further-spend.yaml
   - scenarios/work/run-capped-by-budget.yaml
   - scenarios/harness/tool-call-for-retired-revision.yaml
   - scenarios/harness/tool-call-must-be-listed.yaml
+  - scenarios/harness/model-policy-ceiling.yaml
+  - scenarios/harness/session-name-in-use.yaml
+  - scenarios/harness/classifier-mode-decides.yaml
   - scenarios/agent/publish-invalid-number-without-model.yaml
   - scenarios/work/complete-offered-assignment.yaml
   - scenarios/work/offer-to-retired-revision.yaml

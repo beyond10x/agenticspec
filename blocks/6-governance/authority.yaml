@@ -3,9 +3,9 @@ domain: agentic.authority
 summary: >-
   What may happen. A grant lets a principal or an agent revision perform an action class on a scope
   until it expires, as a standing permission, a standing approval requirement or a standing
-  prohibition, with its conditions and exclusions; a budget caps tokens, money, wall time or tool
-  calls of a principal, an agent revision, a run or a route, for its whole life or per call, day or
-  month; a decision answers one request with a verdict, who decided, under which delegation and
+  prohibition, with its conditions and exclusions; a budget caps tokens, money, wall time, tool
+  calls or model calls of a principal, an agent revision, a run or a route, for its whole life or
+  per call, day or month, and a reset opens its next window; a decision answers one request with a verdict, who decided, under which delegation and
   on which grant. Default deny: a request no grant
   covers is refused with a named error, never allowed by silence.
 
@@ -37,9 +37,10 @@ types:
     naming:
       summary: >-
         The period a budget's limit holds for: the whole life of its owner, one call, one
-        calendar day or one calendar month. UNMAPPED: a windowed budget is read as one budget per
-        window, opened by the meter when the window starts; no command resets what was spent, and
-        the timezone of a day is not stated (consumer gap G3).
+        calendar day or one calendar month. A budget names the start of its current window
+        (`window_start`); the meter resets a Call, Day or Month budget when its next window opens
+        (ResetBudget), which starts a new spent count of 0. A Total budget has one window and is
+        never reset. UNMAPPED: the timezone of a day is not stated (consumer gap G3).
 
   - name: agentic.authority.Act
     kind: enum
@@ -52,11 +53,12 @@ types:
 
   - name: agentic.authority.BudgetResource
     kind: enum
-    variants: [Tokens, Money, WallTime, ToolCalls]
+    variants: [Tokens, Money, WallTime, ToolCalls, ModelCalls]
     naming:
       summary: >-
         What a budget counts. Tokens in tokens, Money in micro-USD (agentic.shared.Money), WallTime
-        in milliseconds, ToolCalls in calls. UNMAPPED: the unit per resource is a convention of this
+        in milliseconds, ToolCalls in tool calls, ModelCalls in model calls (inferences of
+        agentic.model, one per request). UNMAPPED: the unit per resource is a convention of this
         description; no type carries it.
 
   - name: agentic.authority.ApproverRule
@@ -160,8 +162,9 @@ entities:
   - name: agentic.authority.Budget
     naming:
       summary: >-
-        A limit on one resource for one owner, and what was spent against it. Spent never passes
-        the limit; a budget at its limit is Exhausted.
+        A limit on one resource for one owner, and what was spent against it in the current
+        window. Spent never passes the limit; a budget at its limit is Exhausted, which a Total
+        budget stays and a windowed budget leaves when a reset opens its next window.
     identity:
       name: budget_id
       type: agentic.shared.BudgetId
@@ -174,6 +177,11 @@ entities:
         type: agentic.authority.BudgetResource
       - name: window
         type: agentic.authority.BudgetWindow
+      - name: window_start
+        type: Timestamp
+        summary: >-
+          When the current window started: the instant the budget opened, then the start each
+          reset names. Spent counts from here.
       - name: limit
         type: Integer
       - name: spent
@@ -193,6 +201,9 @@ entities:
         - name: exhaust
           from: [Open]
           to: Exhausted
+        - name: reset
+          from: [Open, Exhausted]
+          to: Open
 
   - name: agentic.authority.Decision
     naming:
@@ -336,6 +347,7 @@ actors:
       summary: What observes consumption and reports it against a budget.
     may:
       - agentic.authority.RecordSpend
+      - agentic.authority.ResetBudget
       - agentic.authority.Budgets
 
 errors:
@@ -385,6 +397,20 @@ errors:
         type: agentic.shared.BudgetId
       - name: spent_total
         type: Integer
+
+  - name: agentic.authority.BudgetNotWindowed
+    summary: A Total budget has one window for its owner's whole life; it is never reset.
+    fields:
+      - name: budget_id
+        type: agentic.shared.BudgetId
+
+  - name: agentic.authority.WindowNotAfter
+    summary: The window a reset names does not start after the budget's current window.
+    fields:
+      - name: budget_id
+        type: agentic.shared.BudgetId
+      - name: window_start
+        type: Timestamp
 
   - name: agentic.authority.NoGrantCovers
     summary: >-
@@ -638,6 +664,7 @@ commands:
           owner_id: input.owner_id
           resource: input.resource
           window: input.window
+          window_start: input.at
           limit: input.limit
           spent: 0
         emits:
@@ -649,6 +676,7 @@ commands:
             owner_id: input.owner_id
             resource: input.resource
             window: input.window
+            window_start: input.at
             limit: input.limit
             at: input.at
 
@@ -725,6 +753,55 @@ commands:
         payload:
           agentic.authority.BudgetStateConflict:
             state: {subject: state}
+
+  - name: agentic.authority.ResetBudget
+    naming:
+      wire: reset-budget
+      display: Reset a budget
+      summary: >-
+        The meter opens the next window of a Call, Day or Month budget: the budget names the new
+        window's start, its spent count is 0, and an Exhausted budget is Open again. Which instant
+        a window opens at is the meter's (the timezone of a day is not stated).
+    input:
+      - name: budget_id
+        type: agentic.shared.BudgetId
+      - name: window_start
+        type: Timestamp
+      - name: at
+        type: Timestamp
+    outcomes:
+      - name: no-such-budget
+        unknown_instance: true
+        error: agentic.authority.BudgetNotFound
+        payload:
+          agentic.authority.BudgetNotFound:
+            budget_id: input.budget_id
+      - name: not-windowed
+        when_subject: {predicate: window == Total}
+        error: agentic.authority.BudgetNotWindowed
+        payload:
+          agentic.authority.BudgetNotWindowed:
+            budget_id: input.budget_id
+      - name: window-not-after
+        when_subject: {predicate: input.window_start <= window_start}
+        error: agentic.authority.WindowNotAfter
+        payload:
+          agentic.authority.WindowNotAfter:
+            budget_id: input.budget_id
+            window_start: input.window_start
+      - name: reset
+        moves: agentic.authority.Budget.reset
+        instance: budget_id
+        sets:
+          window_start: input.window_start
+          spent: 0
+        emits:
+          - agentic.authority.BudgetReset
+        payload:
+          agentic.authority.BudgetReset:
+            budget_id: input.budget_id
+            window_start: input.window_start
+            at: input.at
 
   - name: agentic.authority.DecideRequest
     naming:
@@ -1202,7 +1279,14 @@ events:
       - {name: owner_id, type: Uuid}
       - {name: resource, type: agentic.authority.BudgetResource}
       - {name: window, type: agentic.authority.BudgetWindow}
+      - {name: window_start, type: Timestamp}
       - {name: limit, type: Integer}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.authority.BudgetReset
+    fields:
+      - {name: budget_id, type: agentic.shared.BudgetId}
+      - {name: window_start, type: Timestamp}
       - {name: at, type: Timestamp}
 
   - name: agentic.authority.SpendRecorded
@@ -1286,6 +1370,7 @@ views:
       - {name: owner_id, type: Uuid}
       - {name: resource, type: agentic.authority.BudgetResource}
       - {name: window, type: agentic.authority.BudgetWindow}
+      - {name: window_start, type: Timestamp}
       - {name: limit, type: Integer}
       - {name: spent, type: Integer}
       - {name: state, type: agentic.authority.Budget.State}

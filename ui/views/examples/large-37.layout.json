@@ -340,6 +340,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "harness_model_policies",
+                  "part": "architect",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "harness_permission_modes",
                   "part": "architect",
                   "row_actions": [],
@@ -881,6 +891,16 @@
                   "row_actions": [],
                   "title": "Harnesses",
                   "widget": "agentic.harness.Harnesses"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "harness_model_policies",
+                  "part": "builders",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
                 },
                 {
                   "args": {
@@ -1837,6 +1857,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "harness_model_policies",
+                  "part": "harness",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "harness_permission_modes",
                   "part": "harness",
                   "row_actions": [],
@@ -2254,6 +2284,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "harness_model_policies",
+                  "part": "night",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "harness_permission_modes",
                   "part": "night",
                   "row_actions": [],
@@ -2579,6 +2619,16 @@
                   "row_actions": [],
                   "title": "Harnesses",
                   "widget": "agentic.harness.Harnesses"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "harness_model_policies",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
                 },
                 {
                   "args": {
@@ -2951,6 +3001,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "harness_model_policies",
+                  "part": "planner",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "harness_permission_modes",
                   "part": "planner",
                   "row_actions": [],
@@ -3208,6 +3268,16 @@
                   "row_actions": [],
                   "title": "Harnesses",
                   "widget": "agentic.harness.Harnesses"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "harness_model_policies",
+                  "part": "release",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
                 },
                 {
                   "args": {
@@ -3551,6 +3621,16 @@
                   "row_actions": [],
                   "title": "Harnesses",
                   "widget": "agentic.harness.Harnesses"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "harness_model_policies",
+                  "part": "reviewers",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
                 },
                 {
                   "args": {
@@ -4104,6 +4184,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "harness_model_policies",
+                  "part": "testers",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "harness_permission_modes",
                   "part": "testers",
                   "row_actions": [],
@@ -4547,6 +4637,16 @@
                   "args": {
                     "channel": "level"
                   },
+                  "name": "harness_model_policies",
+                  "part": "triage",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
                   "name": "harness_permission_modes",
                   "part": "triage",
                   "row_actions": [],
@@ -4768,6 +4868,16 @@
                   "row_actions": [],
                   "title": "Harnesses",
                   "widget": "agentic.harness.Harnesses"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "harness_model_policies",
+                  "part": "writer",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
                 },
                 {
                   "args": {

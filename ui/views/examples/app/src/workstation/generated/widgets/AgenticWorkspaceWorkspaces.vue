@@ -8,12 +8,13 @@ import { useRead, useWidget } from '../runtime';
 /** Rows of the view agentic.workspace.Workspaces over Workspace, keyed by workspace_id. */
 const args = defineProps<{ architecture?: string; channel: string; instance?: number; part?: string; source?: string }>();
 const client = useWidget(args);
-const r_rows = useRead('agentic.workspace.Workspaces', () => ({}), { channel: args['channel'], on: ['agentic.workspace.WorkspaceCreated'], coalesce: 1000 }, client);
+const r_rows = useRead('agentic.workspace.Workspaces', () => ({}), { channel: args['channel'], on: ['agentic.workspace.WorkspaceCreated', 'agentic.workspace.WorkspaceRemoved'], coalesce: 1000 }, client);
 const fields_rows: FieldDef[] = [
   { field: 'workspace_id', label: 'Workspace id', as: 'text' },
   { field: 'kind', label: 'Kind', as: 'badge' },
   { field: 'sharing', label: 'Sharing', as: 'badge' },
   { field: 'base_revision', label: 'Base revision', as: 'text' },
+  { field: 'archive', label: 'Archive', as: 'text' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

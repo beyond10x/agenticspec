@@ -1,0 +1,53 @@
+# A push moves the head of an armed change request and leaves it armed: the merge stays armed for
+# the checks of the new head.
+type: ess-scenario/7
+domain: agentic.scm.change
+scenario: push-keeps-armed
+summary: A push to an armed change request moves its head and keeps the merge armed.
+
+timeline:
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c01, kind: Human, name: owner, at: 2026-12-01T09:00:00Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c02, kind: Agent, name: merger, at: 2026-12-01T09:00:01Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-000000000c03, kind: Human, name: reviewer, at: 2026-12-01T09:00:02Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.scm.forge.RegisterForge
+    actor: agentic.scm.forge.ForgeAdministrator
+    input: {forge_id: 00000000-0000-4000-8000-000000000c10, name: forge, registered_by: 00000000-0000-4000-8000-000000000c01, at: 2026-12-01T09:00:03Z}
+    outcome: registered
+  - at: 2026-12-01T09:00:04Z
+    command: agentic.scm.repository.CreateRepository
+    actor: agentic.scm.repository.RepositoryManager
+    input: {repository_id: 00000000-0000-4000-8000-000000000c20, forge_id: 00000000-0000-4000-8000-000000000c10, name: service, default_reference: main, created_by: 00000000-0000-4000-8000-000000000c01, at: 2026-12-01T09:00:04Z}
+    outcome: created
+
+  - at: 2026-12-01T09:00:05Z
+    command: agentic.scm.change.OpenChangeRequest
+    actor: agentic.scm.change.Contributor
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c80, repository_id: 00000000-0000-4000-8000-000000000c20, source_reference: agent/fix-42, target_reference: main, head: rev-1, title: {digest: sha256-title-1, length: 13, class: title}, opened_by: 00000000-0000-4000-8000-000000000c02, at: 2026-12-01T09:00:05Z}
+    outcome: opened
+  - at: 2026-12-01T09:00:06Z
+    command: agentic.scm.change.ArmMerge
+    actor: agentic.scm.change.Merger
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c80, armed_by: 00000000-0000-4000-8000-000000000c02, at: 2026-12-01T09:00:06Z}
+    outcome: armed
+  - at: 2026-12-01T09:00:07Z
+    command: agentic.scm.change.PushHead
+    actor: agentic.scm.change.Contributor
+    input: {change_request_id: 00000000-0000-4000-8000-000000000c80, head: rev-2, at: 2026-12-01T09:00:07Z}
+    outcome: pushed
+
+assert:
+  - view: agentic.scm.change.ChangeRequests
+    contains:
+      change_request_id: 00000000-0000-4000-8000-000000000c80
+      armed: true
+      head: rev-2

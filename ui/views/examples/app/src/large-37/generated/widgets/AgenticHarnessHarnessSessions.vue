@@ -8,7 +8,7 @@ import { useRead, useWidget } from '../runtime';
 /** Rows of the view agentic.harness.HarnessSessions over HarnessSession, keyed by harness_session_id. */
 const args = defineProps<{ architecture?: string; channel: string; instance?: number; part?: string; source?: string }>();
 const client = useWidget(args);
-const r_rows = useRead('agentic.harness.HarnessSessions', () => ({}), { channel: args['channel'], on: ['agentic.harness.SessionEnded', 'agentic.harness.SessionOpened', 'agentic.harness.SessionRestarted', 'agentic.harness.SubAgentSpawned'], coalesce: 1000 }, client);
+const r_rows = useRead('agentic.harness.HarnessSessions', () => ({}), { channel: args['channel'], on: ['agentic.harness.RouteRequested', 'agentic.harness.SessionEnded', 'agentic.harness.SessionNamed', 'agentic.harness.SessionOpened', 'agentic.harness.SessionRestarted', 'agentic.harness.SubAgentSpawned'], coalesce: 1000 }, client);
 const fields_rows: FieldDef[] = [
   { field: 'harness_session_id', label: 'Harness session id', as: 'text' },
   { field: 'harness_id', label: 'Harness id', as: 'text' },
@@ -23,6 +23,8 @@ const fields_rows: FieldDef[] = [
   { field: 'opened_at', label: 'Opened at', as: 'timestamp' },
   { field: 'name', label: 'Name', as: 'text' },
   { field: 'requested_route', label: 'Requested route', as: 'text' },
+  { field: 'model_policy_id', label: 'Model policy id', as: 'text' },
+  { field: 'decider', label: 'Decider', as: 'badge' },
   { field: 'replaces', label: 'Replaces', as: 'text' },
   { field: 'lineage', label: 'Lineage', as: 'text' },
   { field: 'brief', label: 'Brief', as: 'json' },

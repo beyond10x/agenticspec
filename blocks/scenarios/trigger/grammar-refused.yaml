@@ -1,0 +1,152 @@
+# The condition and the intake of a trigger follow the grammar the trigger block writes (M28). A
+# field is a path of names joined by `.`, each name one or more characters with no `.` and no
+# space; an intake input is one name, named once; a comparison has a value exactly when its
+# operator takes one, and a condition names at least one comparison. A trigger that breaks one of
+# these rules is refused and not created; the trigger that keeps them all is created.
+type: ess-scenario/7
+domain: agentic.trigger
+scenario: grammar-refused
+summary: CreateTrigger refuses a condition or an intake outside the trigger grammar and creates the trigger that follows it.
+
+timeline:
+  # a condition field with an empty name between two dots
+  - at: 2026-11-30T09:00:00Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Command
+      command: agentic.store.PutRecord
+      condition:
+        all:
+          - {field: deliverable..id, op: Defined}
+        any: []
+      policy: Parallel
+      max_parallel: 2
+    outcome: condition-invalid
+    error:
+      name: agentic.trigger.InvalidCondition
+    no_events: [agentic.trigger.TriggerCreated]
+  # Equal without a value
+  - at: 2026-11-30T09:00:01Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Command
+      command: agentic.store.PutRecord
+      condition:
+        all: []
+        any:
+          - {field: accepted_by, op: Equal}
+      policy: Parallel
+      max_parallel: 2
+    outcome: condition-invalid
+    error:
+      name: agentic.trigger.InvalidCondition
+    no_events: [agentic.trigger.TriggerCreated]
+  # Defined with a value
+  - at: 2026-11-30T09:00:02Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Command
+      command: agentic.store.PutRecord
+      condition:
+        all:
+          - {field: accepted_by, op: Defined, value: someone}
+        any: []
+      policy: Parallel
+      max_parallel: 2
+    outcome: condition-invalid
+    error:
+      name: agentic.trigger.InvalidCondition
+    no_events: [agentic.trigger.TriggerCreated]
+  # a condition with no comparison
+  - at: 2026-11-30T09:00:03Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Command
+      command: agentic.store.PutRecord
+      condition: {all: [], any: []}
+      policy: Parallel
+      max_parallel: 2
+    outcome: condition-invalid
+    error:
+      name: agentic.trigger.InvalidCondition
+    no_events: [agentic.trigger.TriggerCreated]
+  # an intake input that is a path, not a name
+  - at: 2026-11-30T09:00:04Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Command
+      command: agentic.store.PutRecord
+      intake:
+        - {input: record.key, field: deliverable_id}
+      policy: Parallel
+      max_parallel: 2
+    outcome: intake-invalid
+    error:
+      name: agentic.trigger.InvalidIntake
+    no_events: [agentic.trigger.TriggerCreated]
+  # an intake field that starts with a dot
+  - at: 2026-11-30T09:00:05Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Command
+      command: agentic.store.PutRecord
+      intake:
+        - {input: key, field: .deliverable_id}
+      policy: Parallel
+      max_parallel: 2
+    outcome: intake-invalid
+    error:
+      name: agentic.trigger.InvalidIntake
+    no_events: [agentic.trigger.TriggerCreated]
+  # one input named twice
+  - at: 2026-11-30T09:00:06Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Command
+      command: agentic.store.PutRecord
+      intake:
+        - {input: key, field: deliverable_id}
+        - {input: key, field: accepted_by}
+      policy: Parallel
+      max_parallel: 2
+    outcome: intake-invalid
+    error:
+      name: agentic.trigger.InvalidIntake
+    no_events: [agentic.trigger.TriggerCreated]
+
+  # the same trigger within the grammar is created
+  - at: 2026-11-30T09:00:07Z
+    command: agentic.trigger.CreateTrigger
+    input:
+      kind: OnEvent
+      event_name: agentic.work.DeliverableAccepted
+      reaction: Command
+      command: agentic.store.PutRecord
+      intake:
+        - {input: key, field: deliverable_id}
+        - {input: recorded_by, field: accepted_by}
+      condition:
+        all:
+          - {field: deliverable_id, op: Defined}
+        any:
+          - {field: usage.output_tokens, op: Greater, value: "0"}
+      policy: Parallel
+      max_parallel: 2
+    outcome: created
+    events:
+      - event: agentic.trigger.TriggerCreated
+        payload: {kind: OnEvent, reaction: Command, command: agentic.store.PutRecord}

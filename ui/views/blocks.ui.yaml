@@ -153,9 +153,12 @@ channels:
       events:
         - agentic.harness.HarnessRegistered
         - agentic.harness.HarnessRetired
+        - agentic.harness.ModelPolicyRegistered
         - agentic.harness.PermissionModeRegistered
         - agentic.harness.PermissionModeRetired
+        - agentic.harness.RouteRequested
         - agentic.harness.SessionEnded
+        - agentic.harness.SessionNamed
         - agentic.harness.SessionOpened
         - agentic.harness.SessionRestarted
         - agentic.harness.SubAgentSpawned
@@ -205,6 +208,7 @@ channels:
         - agentic.authority.ApprovalRejected
         - agentic.authority.BudgetExhausted
         - agentic.authority.BudgetOpened
+        - agentic.authority.BudgetReset
         - agentic.authority.DecisionRecorded
         - agentic.authority.GrantIssued
         - agentic.authority.GrantRevoked
@@ -332,6 +336,7 @@ channels:
         - agentic.workspace.ProposalRejected
         - agentic.workspace.ProposalSuperseded
         - agentic.workspace.WorkspaceCreated
+        - agentic.workspace.WorkspaceRemoved
     direction: server_to_client
     delivery: every_event
     resume: from_last_seen
@@ -697,6 +702,8 @@ widgets:
           - name
           - endpoint_id
           - model_id
+          - {field: auth, as: badge}
+          - {field: billing, as: badge}
           - {field: state, as: badge}
   agentic.knowledge.Knowledge:
     summary: "Rows of the view agentic.knowledge.Knowledge over KnowledgeItem, keyed by knowledge_id."
@@ -1149,7 +1156,9 @@ widgets:
         live:
           channel: args.channel
           on:
+            - agentic.harness.RouteRequested
             - agentic.harness.SessionEnded
+            - agentic.harness.SessionNamed
             - agentic.harness.SessionOpened
             - agentic.harness.SessionRestarted
             - agentic.harness.SubAgentSpawned
@@ -1169,6 +1178,8 @@ widgets:
           - {field: opened_at, as: timestamp}
           - name
           - requested_route
+          - model_policy_id
+          - {field: decider, as: badge}
           - replaces
           - lineage
           - {field: brief, as: json}
@@ -1203,6 +1214,32 @@ widgets:
           - {field: max_depth, as: number}
           - {field: registered_at, as: timestamp}
           - {field: state, as: badge}
+  agentic.harness.ModelPolicies:
+    summary: "Rows of the view agentic.harness.ModelPolicies over ModelPolicy, keyed by model_policy_id."
+    params:
+      source: {type: {optional: string}, note: "the base URL of the runtime adapter that answers this scope; absent, the renderer's own"}
+      architecture: {type: {optional: ArchitectureId}, note: "the architecture the rows are scoped to; the runtime narrows the rows, not this document"}
+      part: {type: {optional: string}, note: "the path of the part within the architecture, such as team.lead"}
+      instance: {type: {optional: integer}, note: the copy of a part that runs more than one}
+      channel: {type: {ref: channel}, required: true, note: "the channel of the page; it carries the events the panel takes"}
+    body:
+      - name: rows
+        component: collection
+        style: table
+        reads: {view: agentic.harness.ModelPolicies, key: model_policy_id}
+        live:
+          channel: args.channel
+          on:
+            - agentic.harness.ModelPolicyRegistered
+          effect: refetch
+          coalesce: 1s
+        columns:
+          - model_policy_id
+          - name
+          - {field: routes, as: json}
+          - ceiling_route
+          - {field: registered_at, as: timestamp}
+          - {field: state, as: badge}
   agentic.harness.PermissionModes:
     summary: "Rows of the view agentic.harness.PermissionModes over PermissionMode, keyed by permission_mode_id."
     params:
@@ -1227,6 +1264,7 @@ widgets:
           - permission_mode_id
           - name
           - summary
+          - {field: decider, as: badge}
           - {field: registered_at, as: timestamp}
           - {field: state, as: badge}
   agentic.harness.ToolCalls:
@@ -1258,6 +1296,7 @@ widgets:
           - {field: input, as: json}
           - {field: verdict, as: badge}
           - {field: decider, as: badge}
+          - {field: mode_decider, as: badge}
           - {field: attribution, as: badge}
           - {field: output, as: json}
           - read_failure
@@ -1313,6 +1352,7 @@ widgets:
           - name
           - {field: version, as: number}
           - source_digest
+          - {field: outcome_names, as: list}
           - {field: state, as: badge}
   agentic.work.Assignments:
     summary: "Rows of the view agentic.work.Assignments over Assignment, keyed by assignment_id."
@@ -1401,6 +1441,8 @@ widgets:
           - {field: outcome, as: badge}
           - {field: ended_at, as: timestamp}
           - route_id
+          - process_id
+          - outcome_name
           - {field: state, as: badge}
   agentic.work.Steps:
     summary: "Rows of the view agentic.work.Steps over Step, keyed by step_id."
@@ -1429,6 +1471,8 @@ widgets:
           - harness_session_id
           - {field: result, as: badge}
           - {field: recorded_at, as: timestamp}
+          - person_required
+          - decided_by
           - {field: state, as: badge}
   agentic.work.Tasks:
     summary: "Rows of the view agentic.work.Tasks over Task, keyed by task_id."
@@ -1477,6 +1521,7 @@ widgets:
           on:
             - agentic.authority.BudgetExhausted
             - agentic.authority.BudgetOpened
+            - agentic.authority.BudgetReset
             - agentic.authority.SpendRecorded
           effect: refetch
           coalesce: 1s
@@ -1486,6 +1531,7 @@ widgets:
           - owner_id
           - {field: resource, as: badge}
           - {field: window, as: badge}
+          - {field: window_start, as: timestamp}
           - {field: limit, as: number}
           - {field: spent, as: number}
           - {field: state, as: badge}
@@ -2113,6 +2159,7 @@ widgets:
           - failure
           - subject_key
           - command
+          - {field: subject_policy, as: badge}
           - {field: state, as: badge}
   agentic.trigger.RecentFirings:
     summary: "Rows of the view agentic.trigger.RecentFirings over Firing, keyed by firing_id."
@@ -2277,6 +2324,8 @@ widgets:
           - {field: time_limit_seconds, as: number}
           - {field: held_until, as: timestamp}
           - {field: queued_at, as: timestamp}
+          - run_id
+          - step_id
           - {field: state, as: badge}
   agentic.resource.Pools:
     summary: "Rows of the view agentic.resource.Pools over Pool, keyed by pool_id."
@@ -2528,6 +2577,7 @@ widgets:
           channel: args.channel
           on:
             - agentic.workspace.WorkspaceCreated
+            - agentic.workspace.WorkspaceRemoved
           effect: refetch
           coalesce: 1s
         columns:
@@ -2535,6 +2585,7 @@ widgets:
           - {field: kind, as: badge}
           - {field: sharing, as: badge}
           - base_revision
+          - archive
           - {field: state, as: badge}
   agentic.architecture.Architectures:
     summary: "Rows of the view agentic.architecture.Architectures over Architecture, keyed by architecture_id."
@@ -2850,10 +2901,16 @@ widgets:
         columns:
           - run_id
           - installation_id
+          - runtime_id
           - revision_id
           - binding
           - subject_key
           - task_id
+          - requested_by
+          - process_id
+          - workspace_id
+          - firing_id
+          - serial_key
           - {field: queued_at, as: timestamp}
           - failure
           - {field: cancelled_for, as: badge}
@@ -3384,6 +3441,10 @@ pages:
       - name: harnesses
         title: Harnesses
         component: agentic.harness.Harnesses
+        args: {channel: harness}
+      - name: model_policies
+        title: Model policies
+        component: agentic.harness.ModelPolicies
         args: {channel: harness}
       - name: permission_modes
         title: Permission modes

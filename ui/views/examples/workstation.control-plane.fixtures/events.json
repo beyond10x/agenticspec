@@ -258,6 +258,11 @@
     {
       "architecture": "workstation",
       "channel": "level",
+      "event": "agentic.harness.ModelPolicyRegistered"
+    },
+    {
+      "architecture": "workstation",
+      "channel": "level",
       "event": "agentic.harness.PermissionModeRegistered"
     },
     {
@@ -268,7 +273,17 @@
     {
       "architecture": "workstation",
       "channel": "level",
+      "event": "agentic.harness.RouteRequested"
+    },
+    {
+      "architecture": "workstation",
+      "channel": "level",
       "event": "agentic.harness.SessionEnded"
+    },
+    {
+      "architecture": "workstation",
+      "channel": "level",
+      "event": "agentic.harness.SessionNamed"
     },
     {
       "architecture": "workstation",
@@ -489,6 +504,11 @@
       "architecture": "workstation",
       "channel": "level",
       "event": "agentic.workspace.WorkspaceCreated"
+    },
+    {
+      "architecture": "workstation",
+      "channel": "level",
+      "event": "agentic.workspace.WorkspaceRemoved"
     }
   ],
   "view": "agentic.architecture.ControlEvents"

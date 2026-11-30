@@ -673,6 +673,22 @@
         "display": "Reject a pending decision"
       }
     },
+    "agentic.authority.ResetBudget": {
+      "input": [
+        {
+          "name": "budget_id"
+        },
+        {
+          "name": "window_start"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Reset a budget"
+      }
+    },
     "agentic.authority.RevokeGrant": {
       "input": [
         {
@@ -1248,6 +1264,21 @@
         },
         {
           "name": "task_id"
+        },
+        {
+          "name": "requested_by"
+        },
+        {
+          "name": "process_id"
+        },
+        {
+          "name": "workspace_id"
+        },
+        {
+          "name": "firing_id"
+        },
+        {
+          "name": "serial_key"
         }
       ],
       "naming": {
@@ -1813,6 +1844,19 @@
         "display": "End a session"
       }
     },
+    "agentic.harness.NameSession": {
+      "input": [
+        {
+          "name": "harness_session_id"
+        },
+        {
+          "name": "name"
+        }
+      ],
+      "naming": {
+        "display": "Name a session"
+      }
+    },
     "agentic.harness.OpenSession": {
       "input": [
         {
@@ -1837,7 +1881,7 @@
           "name": "max_depth"
         },
         {
-          "name": "name"
+          "name": "model_policy_id"
         },
         {
           "name": "at"
@@ -1932,6 +1976,28 @@
         "display": "Register a harness"
       }
     },
+    "agentic.harness.RegisterModelPolicy": {
+      "input": [
+        {
+          "name": "model_policy_id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "routes"
+        },
+        {
+          "name": "ceiling_route"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Register a model policy"
+      }
+    },
     "agentic.harness.RegisterPermissionMode": {
       "input": [
         {
@@ -1944,11 +2010,27 @@
           "name": "summary"
         },
         {
+          "name": "decider"
+        },
+        {
           "name": "at"
         }
       ],
       "naming": {
         "display": "Register a permission mode"
+      }
+    },
+    "agentic.harness.RequestRoute": {
+      "input": [
+        {
+          "name": "harness_session_id"
+        },
+        {
+          "name": "route_id"
+        }
+      ],
+      "naming": {
+        "display": "Request a route"
       }
     },
     "agentic.harness.RequestToolCall": {
@@ -1967,6 +2049,9 @@
         },
         {
           "name": "input"
+        },
+        {
+          "name": "mode_decider"
         }
       ],
       "naming": {
@@ -2012,9 +2097,6 @@
         },
         {
           "name": "depth"
-        },
-        {
-          "name": "name"
         },
         {
           "name": "requested_route"
@@ -2212,6 +2294,12 @@
         },
         {
           "name": "model_id"
+        },
+        {
+          "name": "auth"
+        },
+        {
+          "name": "billing"
         }
       ],
       "naming": {
@@ -2356,6 +2444,9 @@
         },
         {
           "name": "source_digest"
+        },
+        {
+          "name": "outcome_names"
         },
         {
           "name": "at"
@@ -2592,6 +2683,12 @@
         },
         {
           "name": "priority"
+        },
+        {
+          "name": "run_id"
+        },
+        {
+          "name": "step_id"
         }
       ],
       "naming": {
@@ -3477,6 +3574,9 @@
           "name": "outcome"
         },
         {
+          "name": "outcome_name"
+        },
+        {
           "name": "at"
         }
       ],
@@ -3527,6 +3627,12 @@
           "name": "result"
         },
         {
+          "name": "person_required"
+        },
+        {
+          "name": "decided_by"
+        },
+        {
           "name": "at"
         }
       ],
@@ -3573,6 +3679,9 @@
         },
         {
           "name": "route_id"
+        },
+        {
+          "name": "process_id"
         },
         {
           "name": "at"
@@ -3734,6 +3843,22 @@
       ],
       "naming": {
         "display": "Release a lease"
+      }
+    },
+    "agentic.workspace.RemoveWorkspace": {
+      "input": [
+        {
+          "name": "workspace_id"
+        },
+        {
+          "name": "archive"
+        },
+        {
+          "name": "at"
+        }
+      ],
+      "naming": {
+        "display": "Remove a workspace"
       }
     },
     "agentic.workspace.RequestLease": {
@@ -3932,6 +4057,7 @@
     "agentic.harness.Compaction": {},
     "agentic.harness.Harness": {},
     "agentic.harness.HarnessSession": {},
+    "agentic.harness.ModelPolicy": {},
     "agentic.harness.PermissionMode": {},
     "agentic.harness.ToolCall": {},
     "agentic.harness.Turn": {},
@@ -4277,7 +4403,8 @@
           "Tokens",
           "Money",
           "WallTime",
-          "ToolCalls"
+          "ToolCalls",
+          "ModelCalls"
         ]
       }
     },
@@ -4470,7 +4597,7 @@
           },
           {
             "name": "Queued",
-            "summary": "Taken by its installation, not started."
+            "summary": "Taken by its installation, not started; a run whose serial key another run holds stays here (KeyHeld)."
           },
           {
             "name": "Running",
@@ -4488,7 +4615,8 @@
         "variants": [
           "Requested",
           "Replaced",
-          "RolledBack"
+          "RolledBack",
+          "Orphaned"
         ]
       }
     },
@@ -4729,6 +4857,13 @@
         ]
       }
     },
+    "agentic.harness.ModelPolicy.State": {
+      "body": {
+        "variants": [
+          "Registered"
+        ]
+      }
+    },
     "agentic.harness.PermissionMode.State": {
       "body": {
         "variants": [
@@ -4955,6 +5090,26 @@
         "variants": [
           "Active",
           "Retired"
+        ]
+      }
+    },
+    "agentic.model.RouteAuth": {
+      "body": {
+        "variants": [
+          "None",
+          "ApiKey",
+          "OAuthToken",
+          "CloudIdentity"
+        ]
+      }
+    },
+    "agentic.model.RouteBilling": {
+      "body": {
+        "variants": [
+          "PerToken",
+          "Subscription",
+          "ComputeTime",
+          "Free"
         ]
       }
     },
@@ -5387,7 +5542,8 @@
           "Another",
           "Skip",
           "Queue",
-          "Replace"
+          "Replace",
+          "Refuse"
         ]
       }
     },
@@ -5539,7 +5695,8 @@
       "body": {
         "variants": [
           "Held",
-          "Ready"
+          "Ready",
+          "Removed"
         ]
       }
     },
@@ -5688,6 +5845,9 @@
     },
     "agentic.harness.Harnesses": {
       "source": "agentic.harness.Harness"
+    },
+    "agentic.harness.ModelPolicies": {
+      "source": "agentic.harness.ModelPolicy"
     },
     "agentic.harness.PermissionModes": {
       "source": "agentic.harness.PermissionMode"

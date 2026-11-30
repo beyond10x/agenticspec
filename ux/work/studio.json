@@ -37,9 +37,9 @@
           "tolerance": 0
         },
         "bytes": {
-          "value": 359527,
-          "tolerance": 1797,
-          "decision": "batch o adds the generated panels of decision kinds (R138), standing grants (R137), approver rules (R139) and delegated session control (R136), which the studio bundles; decision D-o4, 2026-11-30: taken on default"
+          "value": 365488,
+          "tolerance": 1827,
+          "decision": "batch p adds the generated panels of reservations, model policies and the new run, claim and workspace fields (R145-R147, M20-M28), which the studio bundles; decision D-p2, 2026-11-30: taken on default"
         }
       },
       "stylesheet": {

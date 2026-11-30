@@ -95,6 +95,15 @@ timeline:
     input: {trigger_id: {$instance: skip}}
     outcome: enabled
 
+  # a firing of a schedule trigger that names no tick is refused, and records nothing
+  - at: 2026-11-28T00:59:59Z
+    command: agentic.trigger.FireTrigger
+    input: {firing_id: 00000000-0000-4000-8000-0000000003d9, trigger_id: {$instance: queue}}
+    outcome: cause-missing
+    error:
+      name: agentic.trigger.FiringCauseMissing
+    no_events: [agentic.trigger.TriggerFired]
+
   # Queue: fire, start, fire again while the run goes (queued), end, start the queued firing
   - at: 2026-11-28T01:00:00Z
     command: agentic.trigger.FireTrigger

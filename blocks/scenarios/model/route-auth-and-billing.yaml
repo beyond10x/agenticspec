@@ -1,0 +1,95 @@
+# A route names how it authenticates and how it is billed. A route defined without its
+# authentication kind is refused, and one without its billing kind; neither defines anything. A
+# route naming both is defined and its record names them.
+type: ess-scenario/7
+domain: agentic.model
+scenario: route-auth-and-billing
+summary: A route without its authentication or billing kind is refused; a route naming both records them.
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: agentic.model.RegisterProvider
+    actor: agentic.model.Operator
+    input: {provider_id: 00000000-0000-4000-8000-0000000003a1, name: provider-a}
+    outcome: registered
+
+  - at: 2026-11-29T09:00:01Z
+    command: agentic.model.DeclareModel
+    actor: agentic.model.Operator
+    input:
+      model_id: 00000000-0000-4000-8000-0000000003c1
+      provider_id: 00000000-0000-4000-8000-0000000003a1
+      name: model-a
+      capabilities: [Text]
+      context_window: 200000
+      price: {input: {micro_usd: 3}, cache_read: {micro_usd: 1}, cache_write: {micro_usd: 4}, output: {micro_usd: 15}}
+    outcome: declared
+
+  - at: 2026-11-29T09:00:02Z
+    command: agentic.model.OpenEndpoint
+    actor: agentic.model.Operator
+    input:
+      endpoint_id: 00000000-0000-4000-8000-0000000003e1
+      model_id: 00000000-0000-4000-8000-0000000003c1
+      address: https://models.example/v1
+      wire: Messages
+      hosting: Vendor
+    outcome: opened
+
+  - at: 2026-11-29T09:00:03Z
+    command: agentic.model.DefineRoute
+    actor: agentic.model.Operator
+    input:
+      route_id: 00000000-0000-4000-8000-0000000003f2
+      name: route-no-auth
+      endpoint_id: 00000000-0000-4000-8000-0000000003e1
+      model_id: 00000000-0000-4000-8000-0000000003c1
+      billing: PerToken
+    outcome: auth-missing
+    error:
+      name: agentic.model.RouteAuthMissing
+    no_events: [agentic.model.RouteDefined]
+
+  - at: 2026-11-29T09:00:04Z
+    command: agentic.model.DefineRoute
+    actor: agentic.model.Operator
+    input:
+      route_id: 00000000-0000-4000-8000-0000000003f3
+      name: route-no-billing
+      endpoint_id: 00000000-0000-4000-8000-0000000003e1
+      model_id: 00000000-0000-4000-8000-0000000003c1
+      auth: ApiKey
+    outcome: billing-missing
+    error:
+      name: agentic.model.RouteBillingMissing
+    no_events: [agentic.model.RouteDefined]
+
+  - at: 2026-11-29T09:00:05Z
+    command: agentic.model.DefineRoute
+    actor: agentic.model.Operator
+    input:
+      route_id: 00000000-0000-4000-8000-0000000003f1
+      name: route-subscription
+      endpoint_id: 00000000-0000-4000-8000-0000000003e1
+      model_id: 00000000-0000-4000-8000-0000000003c1
+      auth: OAuthToken
+      billing: Subscription
+    outcome: defined
+    events:
+      - event: agentic.model.RouteDefined
+        payload:
+          route_id: 00000000-0000-4000-8000-0000000003f1
+          auth: OAuthToken
+          billing: Subscription
+
+assert:
+  - view: agentic.model.Routes
+    counts:
+      at_least: 1
+      at_most: 1
+  - view: agentic.model.Routes
+    contains:
+      route_id: 00000000-0000-4000-8000-0000000003f1
+      auth: OAuthToken
+      billing: Subscription
+      state: Active

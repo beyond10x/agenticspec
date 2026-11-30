@@ -14,7 +14,7 @@ mdx:
 
 <BlockHeader name={"process"} family={"work"} layer={5} layerName={"work"} counts={{"commands":2,"entities":1,"events":2,"kpis":2,"refusals":4,"views":1}} />
 
-The procedure a task follows, held by identifier only. A process has a name, a version and the digest of its source; it is published or withdrawn. Whether a step of a task is legitimate under the process is decided by an external evaluator, never here.
+The procedure a task follows, held by identifier only. A process has a name, a version and the digest of its source; it is published or withdrawn. It may declare the named outcomes a run of it ends with (`merged`, `abandoned`). Whether a step of a task is legitimate under the process is decided by an external evaluator, never here.
 
 ## Depends on
 
@@ -22,8 +22,9 @@ The procedure a task follows, held by identifier only. A process has a name, a v
 
 ## Used by
 
-- [work](work.md) · layer 5 · 7 references
+- [work](work.md) · layer 5 · 12 references
 - [trigger](../7-collaboration/trigger.md) · layer 7 · 4 references
+- [deployment](../9-composition/deployment.md) · layer 9 · 4 references
 
 ## Entities
 
@@ -38,6 +39,7 @@ Identified by `process_id` ([`ProcessId`](../0-foundation/shared.md#type-process
 | `name` | [`Name`](../0-foundation/shared.md#type-name) |  |
 | `version` | `integer` |  |
 | `source_digest` | `string` | sha256 of the process source, lower-case hex. |
+| `outcome_names` | `optional` `list of` [`Name`](../0-foundation/shared.md#type-name) | The outcomes the process declares for a run of it, such as `merged` and `abandoned`. A run of the process that ends with a named outcome names one of these (agentic.work EndRun); a process that declares none takes no named outcome. |
 
 <Lifecycle entity={"Process"} initial={"Published"} states={["Published","Withdrawn"]} terminal={["Withdrawn"]} transitions={[{"from":["Published"],"name":"withdraw","to":"Withdrawn"}]} />
 
@@ -53,6 +55,7 @@ Identified by `process_id` ([`ProcessId`](../0-foundation/shared.md#type-process
 | `name` | [`Name`](../0-foundation/shared.md#type-name) |
 | `version` | `integer` |
 | `source_digest` | `string` |
+| `outcome_names` | `optional` `list of` [`Name`](../0-foundation/shared.md#type-name) |
 | `at` | `timestamp` |
 
 | outcome | when | result |
@@ -80,14 +83,14 @@ Identified by `process_id` ([`ProcessId`](../0-foundation/shared.md#type-process
 
 | event | fields | emitted by |
 |---|---|---|
-| `ProcessPublished` | `process_id` [ProcessId](../0-foundation/shared.md#type-processid), `name` [Name](../0-foundation/shared.md#type-name), `version` integer, `source_digest` string, `at` timestamp | `PublishProcess` |
+| `ProcessPublished` | `process_id` [ProcessId](../0-foundation/shared.md#type-processid), `name` [Name](../0-foundation/shared.md#type-name), `version` integer, `source_digest` string, `outcome_names` optional list of [Name](../0-foundation/shared.md#type-name), `at` timestamp | `PublishProcess` |
 | `ProcessWithdrawn` | `process_id` [ProcessId](../0-foundation/shared.md#type-processid), `at` timestamp | `WithdrawProcess` |
 
 ## Views
 
 | view | rows | fields |
 |---|---|---|
-| `Processes`<br/>Processes | each **Process** | `process_id` [ProcessId](../0-foundation/shared.md#type-processid), `name` [Name](../0-foundation/shared.md#type-name), `version` integer, `source_digest` string, `state` State |
+| `Processes`<br/>Processes | each **Process** | `process_id` [ProcessId](../0-foundation/shared.md#type-processid), `name` [Name](../0-foundation/shared.md#type-name), `version` integer, `source_digest` string, `outcome_names` optional list of [Name](../0-foundation/shared.md#type-name), `state` State |
 
 ## KPIs
 

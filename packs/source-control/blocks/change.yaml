@@ -6,8 +6,11 @@ summary: >-
   revision; every push moves the head. Checks and reviews are about one head: a check verdict or a
   review for an older head is refused, and an approval stays bound to the head it was given for. A
   merge names the head it saw and the authority grant it acts under, and is refused unless that is
-  still the head, the head is approved, its checks passed and the grant is active. A change request
-  may carry a proposal of a workspace (`agentic.workspace`) and deliver a task (`agentic.work`).
+  still the head, it is not a draft, the head is approved, its checks passed and the grant is
+  active. A merge may be armed to happen when the checks pass; the passed verdict then makes it due.
+  A change request carries the forge's own reference, whether a review was requested and the
+  change requests it depends on. It may carry a proposal of a workspace (`agentic.workspace`) and
+  deliver a task (`agentic.work`).
 
 naming:
   wire: change
@@ -19,11 +22,12 @@ types:
 
   - name: agentic.scm.change.ChecksVerdict
     kind: enum
-    variants: [Pending, Passed, Failed]
+    variants: [Pending, Running, Passed, Failed]
     naming:
       summary: >-
-        The combined verdict of the checks a merge requires, for the current head. Pending until
-        they all completed; a push makes it Pending again.
+        The combined verdict of the checks a merge requires, for the current head. Pending while
+        no pipeline has started, Running while one runs and has not completed; a push makes it
+        Pending again. A merge needs Passed.
 
   - name: agentic.scm.change.ReviewVerdict
     kind: enum
@@ -77,6 +81,24 @@ entities:
         type: Optional<agentic.shared.PrincipalId>
       - name: merged_under
         type: Optional<agentic.shared.GrantId>
+      - name: review_ref
+        type: Optional<String>
+        summary: The forge's own reference of the change request, such as `!42`.
+      - name: draft
+        type: Boolean
+        summary: A draft is not merged and no merge is armed for it until it is marked ready.
+      - name: review_requested
+        type: Boolean
+        summary: A review of the change request was requested.
+      - name: depends_on
+        type: Optional<List<agentic.scm.change.ChangeRequestId>>
+        summary: The change requests that must merge first; recorded and shown, a merge does not read them.
+      - name: armed
+        type: Boolean
+        summary: A merge is armed to happen when the checks of the head pass.
+      - name: armed_by
+        type: Optional<agentic.shared.PrincipalId>
+        summary: Who armed the merge, while it is armed.
     relations:
       - name: repository
         kind: references
@@ -98,6 +120,11 @@ entities:
         target: agentic.principal.Principal
         cardinality: one
         via: merged_by
+      - name: armer
+        kind: references
+        target: agentic.principal.Principal
+        cardinality: one
+        via: armed_by
       - name: proposal
         kind: references
         target: agentic.workspace.Proposal
@@ -174,6 +201,8 @@ actors:
     may:
       - agentic.scm.change.OpenChangeRequest
       - agentic.scm.change.PushHead
+      - agentic.scm.change.SetDraft
+      - agentic.scm.change.RequestReview
       - agentic.scm.change.CloseChangeRequest
       - agentic.scm.change.ReopenChangeRequest
       - agentic.scm.change.ChangeRequests
@@ -195,6 +224,8 @@ actors:
       summary: A principal that merges change requests under a grant, a human or an auto-merger.
     may:
       - agentic.scm.change.MergeChangeRequest
+      - agentic.scm.change.ArmMerge
+      - agentic.scm.change.DisarmMerge
       - agentic.scm.change.CloseChangeRequest
       - agentic.scm.change.ChangeRequests
       - agentic.scm.change.Reviews
@@ -274,8 +305,13 @@ errors:
       - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
       - {name: approved_head, type: Optional<agentic.workspace.Revision>}
 
+  - name: agentic.scm.change.ChangeRequestIsDraft
+    summary: The change request is a draft; it is neither merged nor armed for a merge until marked ready.
+    fields:
+      - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
+
   - name: agentic.scm.change.ChecksNotPassed
-    summary: The checks of the current head are pending or failed.
+    summary: The checks of the current head are pending, running or failed.
     fields:
       - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
       - {name: checks, type: agentic.scm.change.ChecksVerdict}
@@ -320,6 +356,9 @@ commands:
       - {name: opened_by, type: agentic.shared.PrincipalId}
       - {name: proposal_id, type: Optional<agentic.shared.ProposalId>}
       - {name: task_id, type: Optional<agentic.shared.TaskId>}
+      - {name: review_ref, type: Optional<String>}
+      - {name: draft, type: Optional<Boolean>}
+      - {name: depends_on, type: Optional<List<agentic.scm.change.ChangeRequestId>>}
       - {name: at, type: Timestamp}
     outcomes:
       - name: already-open
@@ -370,6 +409,12 @@ commands:
           approved_by: {cleared: true}
           proposal_id: input.proposal_id
           task_id: input.task_id
+          review_ref: input.review_ref
+          draft: {input: draft, else: false}
+          review_requested: false
+          depends_on: input.depends_on
+          armed: false
+          armed_by: {cleared: true}
         emits: [agentic.scm.change.ChangeRequestOpened]
         payload:
           agentic.scm.change.ChangeRequestOpened:
@@ -382,7 +427,9 @@ commands:
             proposal_id: input.proposal_id
             task_id: input.task_id
             at: input.at
-        summary: The change request is Open at its head, with checks Pending and no approval.
+        summary: >-
+          The change request is Open at its head, with checks Pending, no approval, no review
+          requested and no merge armed; it is a draft only when the input says so.
 
   - name: agentic.scm.change.PushHead
     naming:
@@ -419,7 +466,143 @@ commands:
             at: input.at
         summary: >-
           The head moves and its checks are Pending again. An approval stays where it was, on the
-          older head, so it no longer allows a merge.
+          older head, so it no longer allows a merge. An armed merge stays armed, for the checks
+          of the new head.
+
+  - name: agentic.scm.change.SetDraft
+    naming:
+      wire: set-draft
+      display: Mark a change request as a draft or as ready
+    input:
+      - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
+      - {name: draft, type: Boolean}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-change-request
+        unknown_instance: true
+        error: agentic.scm.change.ChangeRequestNotFound
+        payload:
+          agentic.scm.change.ChangeRequestNotFound: {change_request_id: input.change_request_id}
+      - name: not-open
+        when_subject:
+          predicate: state != Open
+        error: agentic.scm.change.ChangeRequestNotOpen
+        payload:
+          agentic.scm.change.ChangeRequestNotOpen: {state: {subject: state}}
+      - name: draft-set
+        updates: agentic.scm.change.ChangeRequest
+        instance: change_request_id
+        sets:
+          draft: input.draft
+        emits: [agentic.scm.change.DraftSet]
+        payload:
+          agentic.scm.change.DraftSet:
+            change_request_id: input.change_request_id
+            draft: input.draft
+            at: input.at
+
+  - name: agentic.scm.change.RequestReview
+    naming:
+      wire: request-review
+      display: Request a review of a change request
+    input:
+      - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-change-request
+        unknown_instance: true
+        error: agentic.scm.change.ChangeRequestNotFound
+        payload:
+          agentic.scm.change.ChangeRequestNotFound: {change_request_id: input.change_request_id}
+      - name: not-open
+        when_subject:
+          predicate: state != Open
+        error: agentic.scm.change.ChangeRequestNotOpen
+        payload:
+          agentic.scm.change.ChangeRequestNotOpen: {state: {subject: state}}
+      - name: review-requested
+        updates: agentic.scm.change.ChangeRequest
+        instance: change_request_id
+        sets:
+          review_requested: true
+        emits: [agentic.scm.change.ReviewRequested]
+        payload:
+          agentic.scm.change.ReviewRequested:
+            change_request_id: input.change_request_id
+            at: input.at
+
+  - name: agentic.scm.change.ArmMerge
+    naming:
+      wire: arm-merge
+      display: Arm a merge for when the checks pass
+      summary: >-
+        Arms the change request to be merged when the checks of its head pass: RecordChecks then
+        answers merge-due and emits MergeDue. A draft is not armed.
+    input:
+      - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
+      - {name: armed_by, type: agentic.shared.PrincipalId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-change-request
+        unknown_instance: true
+        error: agentic.scm.change.ChangeRequestNotFound
+        payload:
+          agentic.scm.change.ChangeRequestNotFound: {change_request_id: input.change_request_id}
+      - name: not-open
+        when_subject:
+          predicate: state != Open
+        error: agentic.scm.change.ChangeRequestNotOpen
+        payload:
+          agentic.scm.change.ChangeRequestNotOpen: {state: {subject: state}}
+      - name: draft
+        when_subject:
+          predicate: draft == true
+        error: agentic.scm.change.ChangeRequestIsDraft
+        payload:
+          agentic.scm.change.ChangeRequestIsDraft: {change_request_id: input.change_request_id}
+      - name: armed
+        updates: agentic.scm.change.ChangeRequest
+        instance: change_request_id
+        sets:
+          armed: true
+          armed_by: input.armed_by
+        emits: [agentic.scm.change.MergeArmed]
+        payload:
+          agentic.scm.change.MergeArmed:
+            change_request_id: input.change_request_id
+            armed_by: input.armed_by
+            at: input.at
+
+  - name: agentic.scm.change.DisarmMerge
+    naming:
+      wire: disarm-merge
+      display: Disarm an armed merge
+    input:
+      - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-change-request
+        unknown_instance: true
+        error: agentic.scm.change.ChangeRequestNotFound
+        payload:
+          agentic.scm.change.ChangeRequestNotFound: {change_request_id: input.change_request_id}
+      - name: not-open
+        when_subject:
+          predicate: state != Open
+        error: agentic.scm.change.ChangeRequestNotOpen
+        payload:
+          agentic.scm.change.ChangeRequestNotOpen: {state: {subject: state}}
+      - name: disarmed
+        updates: agentic.scm.change.ChangeRequest
+        instance: change_request_id
+        sets:
+          armed: false
+          armed_by: {cleared: true}
+        emits: [agentic.scm.change.MergeDisarmed]
+        payload:
+          agentic.scm.change.MergeDisarmed:
+            change_request_id: input.change_request_id
+            at: input.at
 
   - name: agentic.scm.change.RecordChecks
     naming:
@@ -450,6 +633,30 @@ commands:
           agentic.scm.change.StaleHead:
             change_request_id: input.change_request_id
             head: {subject: head}
+      - name: merge-due
+        when_subject:
+          predicate: {all: [armed == true, input.verdict == Passed]}
+        updates: agentic.scm.change.ChangeRequest
+        instance: change_request_id
+        sets:
+          checks: input.verdict
+        emits:
+          - agentic.scm.change.ChecksRecorded
+          - agentic.scm.change.MergeDue
+        payload:
+          agentic.scm.change.ChecksRecorded:
+            change_request_id: input.change_request_id
+            head: input.head
+            verdict: input.verdict
+            at: input.at
+          agentic.scm.change.MergeDue:
+            change_request_id: input.change_request_id
+            head: input.head
+            armed_by: {subject: armed_by}
+            at: input.at
+        summary: >-
+          The checks of the head of an armed change request passed: the verdict is recorded and
+          the armed merge is due. The merge itself is MergeChangeRequest, with its own refusals.
       - name: recorded
         updates: agentic.scm.change.ChangeRequest
         instance: change_request_id
@@ -598,8 +805,8 @@ commands:
       display: Merge a change request
       summary: >-
         Brings the head into the target reference. Refused unless the named head is still the head,
-        an approval was given for exactly that head, its checks passed, and the grant the merger acts
-        under is active.
+        the change request is not a draft, an approval was given for exactly that head, its checks
+        passed, and the grant the merger acts under is active.
     input:
       - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
       - {name: head, type: agentic.workspace.Revision}
@@ -627,6 +834,12 @@ commands:
           agentic.scm.change.StaleHead:
             change_request_id: input.change_request_id
             head: {subject: head}
+      - name: draft
+        when_subject:
+          predicate: draft == true
+        error: agentic.scm.change.ChangeRequestIsDraft
+        payload:
+          agentic.scm.change.ChangeRequestIsDraft: {change_request_id: input.change_request_id}
       - name: not-approved
         when_subject:
           predicate: not defined(approved_head)
@@ -662,6 +875,9 @@ commands:
         error: agentic.scm.change.GrantNotActive
         payload:
           agentic.scm.change.GrantNotActive: {grant_id: input.merged_under}
+      # UNMAPPED: a merge is not refused while a change request in `depends_on` is not merged. ESS
+      # limit (0.99.22): the grant above is the one related row this command reads, and ESS refuses
+      # a second (ESS-COMMAND-004). `depends_on` is recorded and shown; a checker reads it.
       # UNMAPPED: that the grant is the merger's own (its grantee is `merged_by`, or the agent
       # revision acting for it) and covers this repository (its scope) is decided by the authority
       # evaluator; the draft only requires an active grant. Open question for the owner.
@@ -768,6 +984,37 @@ events:
       - {name: verdict, type: agentic.scm.change.ChecksVerdict}
       - {name: at, type: Timestamp}
 
+  - name: agentic.scm.change.DraftSet
+    fields:
+      - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
+      - {name: draft, type: Boolean}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.scm.change.ReviewRequested
+    fields:
+      - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.scm.change.MergeArmed
+    fields:
+      - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
+      - {name: armed_by, type: agentic.shared.PrincipalId}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.scm.change.MergeDisarmed
+    fields:
+      - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
+      - {name: at, type: Timestamp}
+
+  - name: agentic.scm.change.MergeDue
+    naming:
+      summary: The checks of an armed change request's head passed; the armed merge may now be made.
+    fields:
+      - {name: change_request_id, type: agentic.scm.change.ChangeRequestId}
+      - {name: head, type: agentic.workspace.Revision}
+      - {name: armed_by, type: Optional<agentic.shared.PrincipalId>}
+      - {name: at, type: Timestamp}
+
   - name: agentic.scm.change.ReviewSubmitted
     fields:
       - {name: review_id, type: agentic.scm.change.ReviewId}
@@ -827,6 +1074,12 @@ views:
       - {name: merged_revision, type: Optional<agentic.workspace.Revision>}
       - {name: merged_by, type: Optional<agentic.shared.PrincipalId>}
       - {name: merged_under, type: Optional<agentic.shared.GrantId>}
+      - {name: review_ref, type: Optional<String>}
+      - {name: draft, type: Boolean}
+      - {name: review_requested, type: Boolean}
+      - {name: depends_on, type: Optional<List<agentic.scm.change.ChangeRequestId>>}
+      - {name: armed, type: Boolean}
+      - {name: armed_by, type: Optional<agentic.shared.PrincipalId>}
       - {name: state, type: agentic.scm.change.ChangeRequest.State}
     naming:
       wire: change-requests

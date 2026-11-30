@@ -14,6 +14,7 @@ const fields_rows: FieldDef[] = [
   { field: 'name', label: 'Name', as: 'text' },
   { field: 'version', label: 'Version', as: 'number' },
   { field: 'source_digest', label: 'Source digest', as: 'text' },
+  { field: 'outcome_names', label: 'Outcome names', as: 'list' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

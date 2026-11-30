@@ -3,7 +3,8 @@ domain: agentic.model
 summary: >-
   What a model is and how it is reached. A provider offers models; a model has capabilities, a
   context window and a price per token class; an endpoint is where one model is served; a route is
-  a name that resolves to one endpoint and model. An inference is one request on a route with its
+  a name that resolves to one endpoint and model, and says how it authenticates and how it is
+  billed. An inference is one request on a route with its
   usage, latency and outcome. A retired route accepts no new inference.
 
 naming:
@@ -32,6 +33,25 @@ types:
         server the owner starts and stops on rented compute, so a call may wait for it to start and
         its start costs money before any token (agentic.runtime holds its instances and their
         phase). Local is a server on the owner's own machine.
+
+  - name: agentic.model.RouteAuth
+    kind: enum
+    variants: [None, ApiKey, OAuthToken, CloudIdentity]
+    naming:
+      summary: >-
+        How a route authenticates to its endpoint: not at all (a local server), with a provider's
+        API key, with an OAuth token of a person's subscription login, or with the identity of a
+        cloud workload (a role or service account, no stored secret). The secret itself is the
+        sandbox's or the gateway's, never the route's.
+
+  - name: agentic.model.RouteBilling
+    kind: enum
+    variants: [PerToken, Subscription, ComputeTime, Free]
+    naming:
+      summary: >-
+        How a call on a route is paid for: per token at the model's price, under a flat
+        subscription with limits of its own, by the time of a rented server (Managed hosting,
+        agentic.runtime), or not at all (a server on the owner's own machine).
 
   - name: agentic.model.InferenceOutcome
     kind: enum
@@ -160,6 +180,12 @@ entities:
         type: agentic.shared.EndpointId
       - name: model_id
         type: agentic.shared.ModelId
+      - name: auth
+        type: agentic.model.RouteAuth
+        summary: How the route authenticates to its endpoint.
+      - name: billing
+        type: agentic.model.RouteBilling
+        summary: How a call on the route is paid for.
     relations:
       - name: endpoint
         kind: references
@@ -298,6 +324,16 @@ errors:
     summary: The route is not in a state this command acts from.
     fields:
       - {name: state, type: agentic.model.Route.State}
+
+  - name: agentic.model.RouteAuthMissing
+    summary: A route names how it authenticates; a route without it is not defined.
+    fields:
+      - {name: route_id, type: agentic.shared.RouteId}
+
+  - name: agentic.model.RouteBillingMissing
+    summary: A route names how it is billed; a route without it is not defined.
+    fields:
+      - {name: route_id, type: agentic.shared.RouteId}
 
   - name: agentic.model.InferenceStateConflict
     summary: The inference is not in a state this command acts from.
@@ -463,7 +499,23 @@ commands:
       - {name: name, type: agentic.shared.Name}
       - {name: endpoint_id, type: agentic.shared.EndpointId}
       - {name: model_id, type: agentic.shared.ModelId}
+      - {name: auth, type: Optional<agentic.model.RouteAuth>}
+      - {name: billing, type: Optional<agentic.model.RouteBilling>}
     outcomes:
+      - name: auth-missing
+        when: not defined(auth)
+        error: agentic.model.RouteAuthMissing
+        payload:
+          agentic.model.RouteAuthMissing:
+            route_id: input.route_id
+        summary: The route names no authentication kind; no default is taken.
+      - name: billing-missing
+        when: not defined(billing)
+        error: agentic.model.RouteBillingMissing
+        payload:
+          agentic.model.RouteBillingMissing:
+            route_id: input.route_id
+        summary: The route names no billing kind; no default is taken.
       - name: unknown-endpoint
         when_related: {via: input.endpoint_id, exists: false}
         error: agentic.model.UnknownEndpoint
@@ -507,6 +559,8 @@ commands:
           name: input.name
           endpoint_id: input.endpoint_id
           model_id: input.model_id
+          auth: input.auth
+          billing: input.billing
         emits: [agentic.model.RouteDefined]
         payload:
           agentic.model.RouteDefined:
@@ -514,7 +568,9 @@ commands:
             name: input.name
             endpoint_id: input.endpoint_id
             model_id: input.model_id
-        summary: The route is Active and resolves to the endpoint and model.
+            auth: input.auth
+            billing: input.billing
+        summary: The route is Active and resolves to the endpoint and model, with how it authenticates and is billed.
 
   - name: agentic.model.RetireRoute
     naming:
@@ -638,6 +694,8 @@ events:
       - {name: name, type: agentic.shared.Name}
       - {name: endpoint_id, type: agentic.shared.EndpointId}
       - {name: model_id, type: agentic.shared.ModelId}
+      - {name: auth, type: agentic.model.RouteAuth}
+      - {name: billing, type: agentic.model.RouteBilling}
 
   - name: agentic.model.RouteRetired
     fields:
@@ -680,6 +738,8 @@ views:
       - {name: name, type: agentic.shared.Name}
       - {name: endpoint_id, type: agentic.shared.EndpointId}
       - {name: model_id, type: agentic.shared.ModelId}
+      - {name: auth, type: agentic.model.RouteAuth}
+      - {name: billing, type: agentic.model.RouteBilling}
       - {name: state, type: agentic.model.Route.State}
     naming:
       wire: routes

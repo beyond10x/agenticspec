@@ -1,0 +1,50 @@
+# A step that held a claim is named by the claim (consumer gap M22). The work block (layer 5) may
+# not name a claim of the resource block (layer 8), so the edge is turned around: the claim names
+# the run and the step it was held for, and the Claims view publishes both.
+type: ess-scenario/7
+domain: agentic.resource
+scenario: claim-names-its-step
+summary: A claim requested for a step of a run names the step and the run.
+
+arrange:
+  - instance: pool
+    entity: agentic.resource.Pool
+  - instance: claim
+    entity: agentic.resource.Claim
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.resource.CreatePool
+    actor: agentic.resource.Scheduler
+    input: {name: build-slots, kind: BuildSlots, capacity: 2}
+    outcome: created
+    capture: {instance: pool, event: agentic.resource.PoolCreated, field: pool_id}
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.resource.RequestClaim
+    actor: agentic.resource.Claimant
+    caller: {party: 00000000-0000-4000-8000-0000000000a1}
+    input:
+      pool_id: {$instance: pool}
+      time_limit_seconds: 600
+      run_id: 00000000-0000-4000-8000-0000000000c1
+      step_id: 00000000-0000-4000-8000-0000000000c2
+    outcome: queued
+    capture: {instance: claim, event: agentic.resource.ClaimQueued, field: claim_id}
+
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.resource.GrantClaim
+    actor: agentic.resource.Scheduler
+    input:
+      pool_id: {$instance: pool}
+      claim_id: {$instance: claim}
+      held_until: 2026-11-27T09:10:02Z
+    outcome: granted
+
+assert:
+  - view: agentic.resource.Claims
+    contains:
+      claim_id: {$instance: claim}
+      run_id: 00000000-0000-4000-8000-0000000000c1
+      step_id: 00000000-0000-4000-8000-0000000000c2
+      state: Held

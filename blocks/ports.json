@@ -44,7 +44,8 @@
       "agentic.authority.DenyRequest"
     ],
     "agentic.authority.Meter": [
-      "agentic.authority.RecordSpend"
+      "agentic.authority.RecordSpend",
+      "agentic.authority.ResetBudget"
     ],
     "agentic.authority.Steward": [
       "agentic.authority.ApproveDecision",
@@ -287,6 +288,7 @@
       "agentic.workspace.GrantLease",
       "agentic.workspace.MergeProposal",
       "agentic.workspace.RejectProposal",
+      "agentic.workspace.RemoveWorkspace",
       "agentic.workspace.SupersedeProposal"
     ],
     "agentic.workspace.Worker": [
@@ -391,6 +393,7 @@
         "agentic.authority.OpenBudget": "intent",
         "agentic.authority.RecordSpend": "report",
         "agentic.authority.RejectDecision": "report",
+        "agentic.authority.ResetBudget": "report",
         "agentic.authority.RevokeGrant": "administration"
       },
       "events": [
@@ -398,6 +401,7 @@
         "agentic.authority.ApprovalRejected",
         "agentic.authority.BudgetExhausted",
         "agentic.authority.BudgetOpened",
+        "agentic.authority.BudgetReset",
         "agentic.authority.DecisionRecorded",
         "agentic.authority.GrantIssued",
         "agentic.authority.GrantRevoked",
@@ -616,12 +620,15 @@
         "agentic.harness.CompleteToolCall": "report",
         "agentic.harness.DecideToolCall": "internal",
         "agentic.harness.EndSession": "report",
+        "agentic.harness.NameSession": "report",
         "agentic.harness.OpenSession": "intent",
         "agentic.harness.RecordRestart": "report",
         "agentic.harness.RecordTurn": "report",
         "agentic.harness.RecordUnreadableResult": "report",
         "agentic.harness.RegisterHarness": "configuration",
+        "agentic.harness.RegisterModelPolicy": "configuration",
         "agentic.harness.RegisterPermissionMode": "intent",
+        "agentic.harness.RequestRoute": "report",
         "agentic.harness.RequestToolCall": "intent",
         "agentic.harness.RetireHarness": "administration",
         "agentic.harness.RetirePermissionMode": "report",
@@ -631,9 +638,12 @@
         "agentic.harness.ContextCompacted",
         "agentic.harness.HarnessRegistered",
         "agentic.harness.HarnessRetired",
+        "agentic.harness.ModelPolicyRegistered",
         "agentic.harness.PermissionModeRegistered",
         "agentic.harness.PermissionModeRetired",
+        "agentic.harness.RouteRequested",
         "agentic.harness.SessionEnded",
+        "agentic.harness.SessionNamed",
         "agentic.harness.SessionOpened",
         "agentic.harness.SessionRestarted",
         "agentic.harness.SubAgentSpawned",
@@ -646,6 +656,7 @@
       "views": [
         "agentic.harness.HarnessSessions",
         "agentic.harness.Harnesses",
+        "agentic.harness.ModelPolicies",
         "agentic.harness.PermissionModes",
         "agentic.harness.ToolCalls",
         "agentic.harness.Turns"
@@ -807,6 +818,7 @@
       "events": [
         "agentic.runtime.InstanceExited",
         "agentic.runtime.InstanceFailed",
+        "agentic.runtime.InstanceJoined",
         "agentic.runtime.InstanceRunning",
         "agentic.runtime.InstanceStarted",
         "agentic.runtime.InstanceStopped",
@@ -998,7 +1010,7 @@
     },
     "agentic.workspace": {
       "commands": {
-        "agentic.workspace.CreateWorkspace": "configuration",
+        "agentic.workspace.CreateWorkspace": "intent",
         "agentic.workspace.ExpireLease": "report",
         "agentic.workspace.GrantLease": "report",
         "agentic.workspace.MergeProposal": "report",
@@ -1006,6 +1018,7 @@
         "agentic.workspace.RecordWrite": "report",
         "agentic.workspace.RejectProposal": "report",
         "agentic.workspace.ReleaseLease": "report",
+        "agentic.workspace.RemoveWorkspace": "report",
         "agentic.workspace.RequestLease": "intent",
         "agentic.workspace.SupersedeProposal": "report"
       },
@@ -1019,7 +1032,8 @@
         "agentic.workspace.ProposalMerged",
         "agentic.workspace.ProposalRejected",
         "agentic.workspace.ProposalSuperseded",
-        "agentic.workspace.WorkspaceCreated"
+        "agentic.workspace.WorkspaceCreated",
+        "agentic.workspace.WorkspaceRemoved"
       ],
       "views": [
         "agentic.workspace.Leases",
@@ -1116,9 +1130,10 @@
       "intent_event": "agentic.authority.BudgetOpened",
       "kind": "Outbound",
       "name": "authority.budget",
-      "protocol": "OpenBudget RecordSpend* RecordSpend",
+      "protocol": "OpenBudget (RecordSpend | RecordSpend ResetBudget | ResetBudget)* RecordSpend",
       "reports": [
-        "agentic.authority.RecordSpend"
+        "agentic.authority.RecordSpend",
+        "agentic.authority.ResetBudget"
       ],
       "waiting_state": "agentic.authority.Budget.Open"
     },
@@ -1307,12 +1322,14 @@
       "intent_event": "agentic.harness.SessionOpened",
       "kind": "Outbound",
       "name": "harness.session",
-      "protocol": "(OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession",
+      "protocol": "(OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession",
       "reports": [
         "agentic.harness.CompactContext",
         "agentic.harness.EndSession",
+        "agentic.harness.NameSession",
         "agentic.harness.RecordRestart",
-        "agentic.harness.RecordTurn"
+        "agentic.harness.RecordTurn",
+        "agentic.harness.RequestRoute"
       ],
       "waiting_state": "agentic.harness.HarnessSession.Open"
     },
@@ -1570,7 +1587,18 @@
         "agentic.workspace.SupersedeProposal"
       ],
       "waiting_state": "agentic.workspace.Proposal.Proposed"
+    },
+    {
+      "block": "workspace",
+      "intent_event": "agentic.workspace.WorkspaceCreated",
+      "kind": "Outbound",
+      "name": "workspace.workspace",
+      "protocol": "CreateWorkspace RemoveWorkspace",
+      "reports": [
+        "agentic.workspace.RemoveWorkspace"
+      ],
+      "waiting_state": "agentic.workspace.Workspace.Ready"
     }
   ],
-  "sources_sha256": "79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a"
+  "sources_sha256": "9c4622e9427660bebfa55c511300e40d4e27de9d940d6b4bb94bf6ac2f07c4c4"
 }

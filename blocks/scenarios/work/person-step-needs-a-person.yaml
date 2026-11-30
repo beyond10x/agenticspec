@@ -1,0 +1,145 @@
+# A step the process marks as requiring a person ends only with a person's record (consumer gap
+# M22). The step carries the flag `person_required`; RecordStep refuses a step with the flag set and
+# no `decided_by`, the person whose answer or approval ended it. The refusal reads the input
+# alone, so it answers ahead of every read of the run.
+type: ess-scenario/7
+domain: agentic.work
+scenario: person-step-needs-a-person
+summary: A step that requires a person is refused without a person's record and recorded with one.
+
+arrange:
+  - instance: task
+    entity: agentic.work.Task
+  - instance: run
+    entity: agentic.work.Run
+
+timeline:
+  - at: 2026-11-27T08:59:57Z
+    command: agentic.principal.RegisterPrincipal
+    input: {principal_id: 00000000-0000-4000-8000-00000000e0a1, kind: Agent, name: coder, at: 2026-11-27T08:59:57Z}
+    outcome: registered
+  - at: 2026-11-27T08:59:58Z
+    command: agentic.agent.DefineAgent
+    input: {agent_id: 00000000-0000-4000-8000-00000000e0a2, principal_id: 00000000-0000-4000-8000-00000000e0a1, name: coder, at: 2026-11-27T08:59:58Z}
+    outcome: defined
+  - at: 2026-11-27T08:59:59Z
+    command: agentic.agent.PublishRevision
+    input:
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      agent_id: 00000000-0000-4000-8000-00000000e0a2
+      number: 1
+      role: coder
+      instructions: {digest: sha256-instructions, length: 400, class: prompt}
+      models: [{use: Primary, target: {kind: Model, value: 00000000-0000-4000-8000-00000000e0a4}}]
+      tools: []
+      knowledge: []
+      budget: {}
+      at: 2026-11-27T08:59:59Z
+    outcome: published
+
+  - at: 2026-11-27T09:00:00Z
+    command: agentic.process.PublishProcess
+    input:
+      process_id: 00000000-0000-4000-8000-00000000c001
+      name: release-notes
+      version: 1
+      source_digest: sha256-process-1
+      at: 2026-11-27T09:00:00Z
+    outcome: published
+
+  - at: 2026-11-27T09:00:01Z
+    command: agentic.work.CreateTask
+    actor: agentic.work.Requester
+    input:
+      goal: {digest: sha256-goal-1, length: 80, class: goal}
+      requested_by: 00000000-0000-4000-8000-0000000000a1
+      process_id: 00000000-0000-4000-8000-00000000c001
+      at: 2026-11-27T09:00:01Z
+    outcome: created
+    capture: {instance: task, event: agentic.work.TaskCreated, field: task_id}
+
+  - at: 2026-11-27T09:00:02Z
+    command: agentic.work.OfferAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      task_id: {$instance: task}
+      agent_revision_id: 00000000-0000-4000-8000-00000000e001
+      on_behalf_of: 00000000-0000-4000-8000-0000000000a1
+      at: 2026-11-27T09:00:02Z
+    outcome: offered
+
+  - at: 2026-11-27T09:00:03Z
+    command: agentic.work.ActivateAssignment
+    actor: agentic.work.Requester
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      at: 2026-11-27T09:00:03Z
+    outcome: activated
+
+  - at: 2026-11-27T09:00:04Z
+    command: agentic.work.StartRun
+    actor: agentic.work.Worker
+    input:
+      assignment_id: 00000000-0000-4000-8000-00000000d001
+      harness_session_id: 00000000-0000-4000-8000-00000000f001
+      at: 2026-11-27T09:00:04Z
+    outcome: started
+    capture: {instance: run, event: agentic.work.RunStarted, field: run_id}
+
+  - at: 2026-11-27T09:00:05Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-00000000a701
+      run_id: {$instance: run}
+      action: approve-release
+      kind: Person
+      result: Passed
+      person_required: true
+      at: 2026-11-27T09:00:05Z
+    outcome: person-missing
+    error:
+      name: agentic.work.PersonRecordMissing
+    no_events: [agentic.work.StepRecorded]
+
+  - at: 2026-11-27T09:00:06Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-00000000a702
+      run_id: {$instance: run}
+      action: approve-release
+      kind: Person
+      result: Passed
+      person_required: true
+      decided_by: 00000000-0000-4000-8000-0000000000a1
+      at: 2026-11-27T09:00:06Z
+    outcome: recorded
+
+  - at: 2026-11-27T09:00:07Z
+    command: agentic.work.RecordStep
+    actor: agentic.work.Worker
+    input:
+      step_id: 00000000-0000-4000-8000-00000000a703
+      run_id: {$instance: run}
+      action: draft
+      kind: Agent
+      harness_session_id: 00000000-0000-4000-8000-00000000f001
+      result: Passed
+      at: 2026-11-27T09:00:07Z
+    outcome: recorded
+
+assert:
+  - view: agentic.work.Steps
+    contains:
+      step_id: 00000000-0000-4000-8000-00000000a702
+      person_required: true
+      decided_by: 00000000-0000-4000-8000-0000000000a1
+  - view: agentic.work.Steps
+    excludes:
+      step_id: 00000000-0000-4000-8000-00000000a701
+  - view: agentic.work.Steps
+    counts:
+      at_least: 2
+      at_most: 2

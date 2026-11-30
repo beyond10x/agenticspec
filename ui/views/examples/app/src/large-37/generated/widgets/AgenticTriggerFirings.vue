@@ -22,6 +22,7 @@ const fields_rows: FieldDef[] = [
   { field: 'failure', label: 'Failure', as: 'text' },
   { field: 'subject_key', label: 'Subject key', as: 'text' },
   { field: 'command', label: 'Command', as: 'text' },
+  { field: 'subject_policy', label: 'Subject policy', as: 'badge' },
   { field: 'state', label: 'State', as: 'badge' },
 ];
 </script>

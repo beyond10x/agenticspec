@@ -54,9 +54,12 @@
       "agentic.gateway.UpstreamSaturated",
       "agentic.harness.HarnessRegistered",
       "agentic.harness.HarnessRetired",
+      "agentic.harness.ModelPolicyRegistered",
       "agentic.harness.PermissionModeRegistered",
       "agentic.harness.PermissionModeRetired",
+      "agentic.harness.RouteRequested",
       "agentic.harness.SessionEnded",
+      "agentic.harness.SessionNamed",
       "agentic.harness.SessionOpened",
       "agentic.harness.SessionRestarted",
       "agentic.harness.SubAgentSpawned",
@@ -100,7 +103,8 @@
       "agentic.workspace.ProposalMerged",
       "agentic.workspace.ProposalRejected",
       "agentic.workspace.ProposalSuperseded",
-      "agentic.workspace.WorkspaceCreated"
+      "agentic.workspace.WorkspaceCreated",
+      "agentic.workspace.WorkspaceRemoved"
     ],
     "metrics": [
       {
@@ -523,6 +527,16 @@
                   },
                   {
                     "as": "text",
+                    "field": "model_policy_id",
+                    "label": "Model policy id"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "decider",
+                    "label": "Decider"
+                  },
+                  {
+                    "as": "text",
                     "field": "replaces",
                     "label": "Replaces"
                   },
@@ -735,6 +749,16 @@
                     "as": "timestamp",
                     "field": "queued_at",
                     "label": "Queued at"
+                  },
+                  {
+                    "as": "text",
+                    "field": "run_id",
+                    "label": "Run id"
+                  },
+                  {
+                    "as": "text",
+                    "field": "step_id",
+                    "label": "Step id"
                   },
                   {
                     "as": "badge",
@@ -1109,6 +1133,50 @@
                 "row_actions": [],
                 "title": "Harnesses of operator",
                 "widget": "agentic.harness.Harnesses"
+              },
+              {
+                "args": {
+                  "channel": "level"
+                },
+                "columns": [
+                  {
+                    "as": "text",
+                    "field": "model_policy_id",
+                    "label": "Model policy id"
+                  },
+                  {
+                    "as": "text",
+                    "field": "name",
+                    "label": "Name"
+                  },
+                  {
+                    "as": "json",
+                    "field": "routes",
+                    "label": "Routes"
+                  },
+                  {
+                    "as": "text",
+                    "field": "ceiling_route",
+                    "label": "Ceiling route"
+                  },
+                  {
+                    "as": "timestamp",
+                    "field": "registered_at",
+                    "label": "Registered at"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "state",
+                    "label": "State"
+                  }
+                ],
+                "key": "model_policy_id",
+                "name": "ops_operator_harness_model_policies",
+                "order": null,
+                "part": "operator",
+                "row_actions": [],
+                "title": "Model policies of operator",
+                "widget": "agentic.harness.ModelPolicies"
               }
             ],
             "title": "operator"
@@ -1203,6 +1271,50 @@
                 "row_actions": [],
                 "title": "Harnesses of worker",
                 "widget": "agentic.harness.Harnesses"
+              },
+              {
+                "args": {
+                  "channel": "level"
+                },
+                "columns": [
+                  {
+                    "as": "text",
+                    "field": "model_policy_id",
+                    "label": "Model policy id"
+                  },
+                  {
+                    "as": "text",
+                    "field": "name",
+                    "label": "Name"
+                  },
+                  {
+                    "as": "json",
+                    "field": "routes",
+                    "label": "Routes"
+                  },
+                  {
+                    "as": "text",
+                    "field": "ceiling_route",
+                    "label": "Ceiling route"
+                  },
+                  {
+                    "as": "timestamp",
+                    "field": "registered_at",
+                    "label": "Registered at"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "state",
+                    "label": "State"
+                  }
+                ],
+                "key": "model_policy_id",
+                "name": "ops_worker_harness_model_policies",
+                "order": null,
+                "part": "worker",
+                "row_actions": [],
+                "title": "Model policies of worker",
+                "widget": "agentic.harness.ModelPolicies"
               }
             ],
             "title": "worker"
@@ -1378,6 +1490,16 @@
                     "as": "text",
                     "field": "model_id",
                     "label": "Model id"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "auth",
+                    "label": "Auth"
+                  },
+                  {
+                    "as": "badge",
+                    "field": "billing",
+                    "label": "Billing"
                   },
                   {
                     "as": "badge",
@@ -2301,6 +2423,56 @@
       {
         "count": "states",
         "field": "state",
+        "label": "Model policies of operator",
+        "page": "control.operations",
+        "section": {
+          "args": {
+            "channel": "level"
+          },
+          "columns": [
+            {
+              "as": "text",
+              "field": "model_policy_id",
+              "label": "Model policy id"
+            },
+            {
+              "as": "text",
+              "field": "name",
+              "label": "Name"
+            },
+            {
+              "as": "json",
+              "field": "routes",
+              "label": "Routes"
+            },
+            {
+              "as": "text",
+              "field": "ceiling_route",
+              "label": "Ceiling route"
+            },
+            {
+              "as": "timestamp",
+              "field": "registered_at",
+              "label": "Registered at"
+            },
+            {
+              "as": "badge",
+              "field": "state",
+              "label": "State"
+            }
+          ],
+          "key": "model_policy_id",
+          "name": "ops_operator_harness_model_policies",
+          "order": null,
+          "part": "operator",
+          "row_actions": [],
+          "title": "Model policies of operator",
+          "widget": "agentic.harness.ModelPolicies"
+        }
+      },
+      {
+        "count": "states",
+        "field": "state",
         "label": "Agents of worker",
         "page": "control.operations",
         "section": {
@@ -2396,6 +2568,56 @@
           "row_actions": [],
           "title": "Harnesses of worker",
           "widget": "agentic.harness.Harnesses"
+        }
+      },
+      {
+        "count": "states",
+        "field": "state",
+        "label": "Model policies of worker",
+        "page": "control.operations",
+        "section": {
+          "args": {
+            "channel": "level"
+          },
+          "columns": [
+            {
+              "as": "text",
+              "field": "model_policy_id",
+              "label": "Model policy id"
+            },
+            {
+              "as": "text",
+              "field": "name",
+              "label": "Name"
+            },
+            {
+              "as": "json",
+              "field": "routes",
+              "label": "Routes"
+            },
+            {
+              "as": "text",
+              "field": "ceiling_route",
+              "label": "Ceiling route"
+            },
+            {
+              "as": "timestamp",
+              "field": "registered_at",
+              "label": "Registered at"
+            },
+            {
+              "as": "badge",
+              "field": "state",
+              "label": "State"
+            }
+          ],
+          "key": "model_policy_id",
+          "name": "ops_worker_harness_model_policies",
+          "order": null,
+          "part": "worker",
+          "row_actions": [],
+          "title": "Model policies of worker",
+          "widget": "agentic.harness.ModelPolicies"
         }
       },
       {
@@ -2583,6 +2805,16 @@
               "as": "text",
               "field": "model_id",
               "label": "Model id"
+            },
+            {
+              "as": "badge",
+              "field": "auth",
+              "label": "Auth"
+            },
+            {
+              "as": "badge",
+              "field": "billing",
+              "label": "Billing"
             },
             {
               "as": "badge",
@@ -3083,6 +3315,16 @@
                   "row_actions": [],
                   "title": "Harnesses",
                   "widget": "agentic.harness.Harnesses"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "harness_model_policies",
+                  "part": "operator",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
                 },
                 {
                   "args": {
@@ -3599,6 +3841,16 @@
                   "row_actions": [],
                   "title": "Harnesses",
                   "widget": "agentic.harness.Harnesses"
+                },
+                {
+                  "args": {
+                    "channel": "level"
+                  },
+                  "name": "harness_model_policies",
+                  "part": "worker",
+                  "row_actions": [],
+                  "title": "Model policies",
+                  "widget": "agentic.harness.ModelPolicies"
                 },
                 {
                   "args": {

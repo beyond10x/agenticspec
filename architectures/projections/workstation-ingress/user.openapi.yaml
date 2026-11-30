@@ -1092,6 +1092,8 @@ components:
           $ref: '#/components/schemas/agentic.shared.Content'
         context_window:
           type: integer
+        decider:
+          $ref: '#/components/schemas/agentic.shared.Decider'
         depth:
           type: integer
         harness_id:
@@ -1102,6 +1104,8 @@ components:
           $ref: '#/components/schemas/agentic.shared.HarnessSessionId'
         max_depth:
           type: integer
+        model_policy_id:
+          $ref: '#/components/schemas/agentic.shared.ModelPolicyId'
         name:
           $ref: '#/components/schemas/agentic.shared.Name'
         opened_at:
@@ -1183,6 +1187,54 @@ components:
       type: object
       x-ess-kind: view-row
       x-ess-name: agentic.harness.Harnesses
+    agentic.harness.ModelPolicies.Response:
+      additionalProperties: false
+      description: The rows of `agentic.harness.ModelPolicies`.
+      properties:
+        rows:
+          description: Every row the projection holds, in the order it holds them.
+          items:
+            $ref: '#/components/schemas/agentic.harness.ModelPolicies.Row'
+          type: array
+      required:
+      - rows
+      type: object
+    agentic.harness.ModelPolicies.Row:
+      additionalProperties: false
+      properties:
+        ceiling_route:
+          $ref: '#/components/schemas/agentic.shared.RouteId'
+        model_policy_id:
+          $ref: '#/components/schemas/agentic.shared.ModelPolicyId'
+        name:
+          $ref: '#/components/schemas/agentic.shared.Name'
+        registered_at:
+          format: date-time
+          type: string
+        routes:
+          items:
+            $ref: '#/components/schemas/agentic.harness.RankedRoute'
+          type: array
+        state:
+          $ref: '#/components/schemas/agentic.harness.ModelPolicy.State'
+      required:
+      - model_policy_id
+      - name
+      - routes
+      - ceiling_route
+      - registered_at
+      - state
+      title: Model policies row
+      type: object
+      x-ess-kind: view-row
+      x-ess-name: agentic.harness.ModelPolicies
+    agentic.harness.ModelPolicy.State:
+      enum:
+      - Registered
+      title: State
+      type: string
+      x-ess-kind: enum
+      x-ess-name: agentic.harness.ModelPolicy.State
     agentic.harness.PermissionMode.State:
       enum:
       - Registered
@@ -1206,6 +1258,8 @@ components:
     agentic.harness.PermissionModes.Row:
       additionalProperties: false
       properties:
+        decider:
+          $ref: '#/components/schemas/agentic.shared.Decider'
         name:
           $ref: '#/components/schemas/agentic.shared.Name'
         permission_mode_id:
@@ -1227,6 +1281,20 @@ components:
       type: object
       x-ess-kind: view-row
       x-ess-name: agentic.harness.PermissionModes
+    agentic.harness.RankedRoute:
+      additionalProperties: false
+      properties:
+        rank:
+          type: integer
+        route_id:
+          $ref: '#/components/schemas/agentic.shared.RouteId'
+      required:
+      - route_id
+      - rank
+      title: RankedRoute
+      type: object
+      x-ess-kind: struct
+      x-ess-name: agentic.harness.RankedRoute
     agentic.harness.SessionRole:
       description: Main is a session opened for a principal; SubAgent is one a session spawned.
       enum:
@@ -1271,6 +1339,8 @@ components:
           $ref: '#/components/schemas/agentic.shared.HarnessSessionId'
         input:
           $ref: '#/components/schemas/agentic.shared.Content'
+        mode_decider:
+          $ref: '#/components/schemas/agentic.shared.Decider'
         output:
           $ref: '#/components/schemas/agentic.shared.Content'
         read_failure:
@@ -1536,6 +1606,28 @@ components:
       type: string
       x-ess-kind: enum
       x-ess-name: agentic.model.Route.State
+    agentic.model.RouteAuth:
+      description: 'How a route authenticates to its endpoint: not at all (a local server), with a provider''s API key, with an OAuth token of a person''s subscription login, or with the identity of a cloud workload (a role or service account, no stored secret). The secret itself is the sandbox''s or the gateway''s, never the route''s.'
+      enum:
+      - None
+      - ApiKey
+      - OAuthToken
+      - CloudIdentity
+      title: RouteAuth
+      type: string
+      x-ess-kind: enum
+      x-ess-name: agentic.model.RouteAuth
+    agentic.model.RouteBilling:
+      description: 'How a call on a route is paid for: per token at the model''s price, under a flat subscription with limits of its own, by the time of a rented server (Managed hosting, agentic.runtime), or not at all (a server on the owner''s own machine).'
+      enum:
+      - PerToken
+      - Subscription
+      - ComputeTime
+      - Free
+      title: RouteBilling
+      type: string
+      x-ess-kind: enum
+      x-ess-name: agentic.model.RouteBilling
     agentic.model.Routes.Response:
       additionalProperties: false
       description: The rows of `agentic.model.Routes`.
@@ -1551,6 +1643,10 @@ components:
     agentic.model.Routes.Row:
       additionalProperties: false
       properties:
+        auth:
+          $ref: '#/components/schemas/agentic.model.RouteAuth'
+        billing:
+          $ref: '#/components/schemas/agentic.model.RouteBilling'
         endpoint_id:
           $ref: '#/components/schemas/agentic.shared.EndpointId'
         model_id:
@@ -1566,6 +1662,8 @@ components:
       - name
       - endpoint_id
       - model_id
+      - auth
+      - billing
       - state
       title: Routes row
       type: object
@@ -2213,6 +2311,13 @@ components:
       type: string
       x-ess-kind: newtype
       x-ess-name: agentic.shared.ModelId
+    agentic.shared.ModelPolicyId:
+      format: uuid
+      pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+      title: ModelPolicyId
+      type: string
+      x-ess-kind: newtype
+      x-ess-name: agentic.shared.ModelPolicyId
     agentic.shared.Money:
       additionalProperties: false
       properties:
@@ -2365,7 +2470,7 @@ info:
     authenticated: true
     ingress: user
   x-ess-provenance:
-    contract_digest: slice-sha256/2:013e82348c532f7be9e5dff31e3cb2cc40660109bc3f2e02ed28fcdbcc6ea4aa
+    contract_digest: slice-sha256/2:78166b4030a9abce42084d2aec2405fa8d6409eae3c690526d5a62118f56cc90
     specification_version: v1
     system: agentic
   x-ess-reached-by: network
@@ -2727,6 +2832,20 @@ paths:
       tags:
       - harness
       x-ess-consistency: read_your_writes
+  /harness/views/model-policies:
+    get:
+      operationId: agentic.harness.ModelPolicies
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/agentic.harness.ModelPolicies.Response'
+          description: 'Every row of `agentic.harness.ModelPolicies`, a projection of `agentic.harness.ModelPolicy`. Contains every instance. Read-your-writes: a caller that has just issued a command sees its effect here.'
+      summary: Model policies
+      tags:
+      - harness
+      x-ess-consistency: read_your_writes
   /harness/views/permission-modes:
     get:
       operationId: agentic.harness.PermissionModes
@@ -2970,9 +3089,9 @@ tags:
   name: agent
 - description: 'How parties exchange messages. A direct channel joins exactly two parties, each a principal or a harness session, and carries messages from one to the other. A shared channel (a topic, a queue or a board) has the parties that subscribe to it, and carries posts. A channel says how it delivers: in order or not, and whether it may lose a message. Only a party sends, only while the channel is open, and every message and post says whether it requests an action or informs, how its sender is proven, and the delegation it is sent under when it is sent for another party. A subscription may relay a principal''s posts into a session and carries a heartbeat. An event channel, a topic or a queue, is a named bus: the runtime publishes the events of the blocks on it by their identity in its log, no party sends, and each subscription keeps a cursor; a resume from a cursor older than the channel''s retention is refused, never skipped. The message sequences over a channel are protocols of their own; this block is the contract they run on.'
   name: channel
-- description: 'The loop that turns a model into an agent: it sends the context to a model, takes the answer, runs tools, compacts the context when it grows, and stops. A harness is of one kind: a vendor''s loop run as it ships, a loop driven from outside, or a loop native to this system. A harness session is one agent revision running in a harness for a principal. A sub-agent is a session whose parent is another session, so sessions form a tree with a depth that the harness bounds. Every model call of a session is a turn, with the inference it made and its usage. Every call of a tool by a session is a tool call: requested, decided by the authority (allowed or denied, with who decided), and then completed, failed, or recorded as could not read when its result could not be read; a call of a withdrawn tool, of a tool the agent revision does not list, or for a retired agent revision, is refused, and a call that was not allowed cannot complete. A session opens in a permission mode a field of work or a binding registered; the core names no mode. A session that restarts an ended one names it, and the chain of restarts is its lineage.'
+- description: 'The loop that turns a model into an agent: it sends the context to a model, takes the answer, runs tools, compacts the context when it grows, and stops. A harness is of one kind: a vendor''s loop run as it ships, a loop driven from outside, or a loop native to this system. A harness session is one agent revision running in a harness for a principal. A sub-agent is a session whose parent is another session, so sessions form a tree with a depth that the harness bounds. Every model call of a session is a turn, with the inference it made and its usage. Every call of a tool by a session is a tool call: requested, decided by the authority (allowed or denied, with who decided), and then completed, failed, or recorded as could not read when its result could not be read; a call of a withdrawn tool, of a tool the agent revision does not list, or for a retired agent revision, is refused, and a call that was not allowed cannot complete. A session opens in a permission mode a field of work or a binding registered; the core names no mode. A mode may name the decider of every call, such as a classifier. A session may open under a named model policy, which ranks routes and names a ceiling: a route above it is refused. No two open sessions share a name. A session that restarts an ended one names it, and the chain of restarts is its lineage.'
   name: harness
-- description: What a model is and how it is reached. A provider offers models; a model has capabilities, a context window and a price per token class; an endpoint is where one model is served; a route is a name that resolves to one endpoint and model. An inference is one request on a route with its usage, latency and outcome. A retired route accepts no new inference.
+- description: What a model is and how it is reached. A provider offers models; a model has capabilities, a context window and a price per token class; an endpoint is where one model is served; a route is a name that resolves to one endpoint and model, and says how it authenticates and how it is billed. An inference is one request on a route with its usage, latency and outcome. A retired route accepts no new inference.
   name: model
 - description: 'A message that needs an answer. A question offers lettered options and names either the option it takes by default and a deadline, past which the default is taken, or neither: a question without a default never takes one and waits until it is answered. Only the addressee, or a delegate acting for it, answers. A reply that could not be read is recorded as could not read, and the default is not taken in its place. An approval is a question whose two options are approve and reject. A decision taken is changed by revising the answer to another offered option. Which decisions never take a default is set by policy, not by the asker: the policy registers decision kinds, a question names its kind, and a kind that never defaults refuses a default when asked and when the clock comes; a kind may take an answer after the deadline while no default was taken.'
   name: question

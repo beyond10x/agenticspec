@@ -93,7 +93,7 @@ nested:
     - console
     sha256: sha256:330bd69675b94a9461baed62f67557b88ecf6c349f975fbea5fff5f0daa59623
 contract:
-  digest: sha256:b8b6ce7322bf613f248f145ac24e64eb546cb85506b9ce01d8939c34790523a6
+  digest: sha256:22d6b9b3f3c7186eae20ae456bb3d976de8699df18fdc36d69a3fcd47da30aea
   document:
     architecture: team-with-console
     border:
@@ -158,6 +158,8 @@ contract:
       - kind: view
         name: agentic.harness.Harnesses
       - kind: view
+        name: agentic.harness.ModelPolicies
+      - kind: view
         name: agentic.harness.PermissionModes
       - kind: view
         name: agentic.harness.ToolCalls
@@ -214,11 +216,17 @@ contract:
       - kind: feed
         name: agentic.harness.HarnessRetired
       - kind: feed
+        name: agentic.harness.ModelPolicyRegistered
+      - kind: feed
         name: agentic.harness.PermissionModeRegistered
       - kind: feed
         name: agentic.harness.PermissionModeRetired
       - kind: feed
+        name: agentic.harness.RouteRequested
+      - kind: feed
         name: agentic.harness.SessionEnded
+      - kind: feed
+        name: agentic.harness.SessionNamed
       - kind: feed
         name: agentic.harness.SessionOpened
       - kind: feed
@@ -309,7 +317,7 @@ contract:
     - instances: 1
       part: console.helper
       port: harness.session
-      protocol: (OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession
+      protocol: (OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession
       settings:
         harness: coding
     - instances: 1
@@ -331,7 +339,7 @@ contract:
     - instances: 1
       part: console.steward
       port: harness.session
-      protocol: (OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession
+      protocol: (OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession
       settings:
         harness: coding
         role: orchestrator
@@ -366,7 +374,7 @@ contract:
     - instances: 3
       part: worker
       port: harness.session
-      protocol: (OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession
+      protocol: (OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession
       settings:
         harness: coding
     - instances: 3
@@ -379,7 +387,7 @@ contract:
       port: question.question
       protocol: Ask (Answer | RecordUnreadableAnswer | TakeDefault ReviseAnswer? | Withdraw)
       settings: {}
-    ports_digest: 79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a
+    ports_digest: 9c4622e9427660bebfa55c511300e40d4e27de9d940d6b4bb94bf6ac2f07c4c4
 binding:
   digest: sha256:d3819f7191d1374252e4ea0cbe8fea51618292b4de4f1aed452b0c5ff7433c84
   document:
@@ -610,4 +618,4 @@ runtimes:
     image: agenticspec-core
     name: core
     tag: dev
-digest: sha256:46650612beb1b720ccb3cef8e07ef4a44ec3e061a9132532f7878a717dc4e949
+digest: sha256:b9b727f82a5832e4c85c9c521da3c8b2c7bbd3c0318a4f1a5b398693d2f02393

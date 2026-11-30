@@ -1,0 +1,85 @@
+# A run without a serial key serialises nothing, walked by hand (R145): synthesis cannot reach a
+# committed architecture revision. A run holds a key and runs; a run queued without a key starts
+# beside it.
+type: ess-scenario/7
+domain: agentic.deployment
+scenario: keyless-run-starts
+summary: A run without a serial key starts while a run with a key is running.
+
+arrange:
+  - instance: arch
+    entity: agentic.architecture.Architecture
+  - instance: rev1
+    entity: agentic.architecture.ArchitectureRevision
+  - instance: rev2
+    entity: agentic.architecture.ArchitectureRevision
+  - instance: rt
+    entity: agentic.runtime.Runtime
+  - instance: inst1
+    entity: agentic.deployment.Installation
+
+timeline:
+  # an architecture with one part, committed twice: revisions 1 and 2
+  - at: 2026-12-01T09:00:00Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: review-desk}
+    outcome: created
+    capture: {instance: arch, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+  - at: 2026-12-01T09:00:01Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000008a6
+      architecture_id: {$instance: arch}
+      name: owner
+      kind: Principal
+      count: 1
+      settings: [{name: principal_kind, value: human}]
+    outcome: added
+  - at: 2026-12-01T09:00:02Z
+    command: agentic.architecture.CommitRevision
+    input: {architecture_id: {$instance: arch}}
+    outcome: committed
+    capture: {instance: rev1, event: agentic.architecture.RevisionCommitted, field: revision_id}
+  - at: 2026-12-01T09:00:03Z
+    command: agentic.architecture.CommitRevision
+    input: {architecture_id: {$instance: arch}}
+    outcome: committed
+    capture: {instance: rev2, event: agentic.architecture.RevisionCommitted, field: revision_id}
+
+  # the runtime installs revision 1
+  - at: 2026-12-01T09:01:00Z
+    command: agentic.runtime.RegisterRuntime
+    input: {name: desk-runtime, kinds: [Agent], min_isolation: Container}
+    outcome: registered
+    capture: {instance: rt, event: agentic.runtime.RuntimeRegistered, field: runtime_id}
+  - at: 2026-12-01T09:01:01Z
+    command: agentic.deployment.InstallRevision
+    input: {runtime_id: {$instance: rt}, revision_id: {$instance: rev1}, binding: sha256-binding-1}
+    outcome: installed
+    capture: {instance: inst1, event: agentic.deployment.RevisionInstalled, field: installation_id}
+
+  # run a2 holds a key and runs
+  - at: 2026-12-01T10:00:00Z
+    command: agentic.deployment.QueueRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a4, installation_id: {$instance: inst1}, serial_key: "merge:change-c:head-h"}
+    outcome: queued
+  - at: 2026-12-01T10:00:01Z
+    command: agentic.deployment.StartRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a4}
+    outcome: started
+
+  # run d has no key: it starts beside a2
+  - at: 2026-12-01T10:00:02Z
+    command: agentic.deployment.QueueRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a5, installation_id: {$instance: inst1}}
+    outcome: queued
+  - at: 2026-12-01T10:00:03Z
+    command: agentic.deployment.StartRun
+    input: {run_id: 00000000-0000-4000-8000-0000000008a5}
+    outcome: started
+
+assert:
+  - view: agentic.deployment.ArchitectureRuns
+    contains:
+      run_id: 00000000-0000-4000-8000-0000000008a5
+      state: Running

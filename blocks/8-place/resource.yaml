@@ -88,6 +88,16 @@ entities:
           waits behind every claim with one. A pool of order Fifo takes none.
       - name: held_until
         type: Optional<Timestamp>
+      - name: run_id
+        type: Optional<agentic.shared.RunId>
+        summary: The run the claim was made for; absent for a claim of no run.
+      - name: step_id
+        type: Optional<agentic.shared.StepId>
+        summary: >-
+          The step of that run that holds the claim. A step (agentic.work, a lower layer) names no
+          claim, so the claim names the step it was held for.
+      # UNMAPPED: that `run_id` names a run and `step_id` a step of that run is not checked;
+      # RequestClaim reads the pool, and a command reads one related row.
     invariants:
       - time_limit_seconds > 0
     relations:
@@ -96,6 +106,16 @@ entities:
         target: agentic.resource.Pool
         cardinality: one
         via: pool_id
+      - name: run
+        kind: references
+        target: agentic.work.Run
+        cardinality: one
+        via: run_id
+      - name: step
+        kind: references
+        target: agentic.work.Step
+        cardinality: one
+        via: step_id
     # UNMAPPED: Expired and Killed are read as: Expired, the pool ended a held claim at its time
     # limit (the design's KPI "jobs killed at their limit" counts these); Killed, the pool's
     # operator ended a held claim by force before its limit. Owner to confirm the two meanings.
@@ -230,11 +250,15 @@ commands:
     naming:
       wire: request-claim
       display: Request a claim
-      summary: The caller joins the queue of a pool for one unit, for at most the time limit, with a priority if it names one.
+      summary: >-
+        The caller joins the queue of a pool for one unit, for at most the time limit, with a
+        priority if it names one, and for the run and step it names, if any.
     input:
       - {name: pool_id, type: agentic.shared.PoolId}
       - {name: time_limit_seconds, type: Integer}
       - {name: priority, type: Optional<Integer>}
+      - {name: run_id, type: Optional<agentic.shared.RunId>, summary: The run the claim is made for.}
+      - {name: step_id, type: Optional<agentic.shared.StepId>, summary: The step of that run that will hold the claim.}
     outcomes:
       - name: no-time-limit
         when: time_limit_seconds <= 0
@@ -266,6 +290,8 @@ commands:
           time_limit_seconds: input.time_limit_seconds
           queued_at: {generated: true}
           priority: input.priority
+          run_id: input.run_id
+          step_id: input.step_id
         emits: [agentic.resource.ClaimQueued]
         payload:
           agentic.resource.ClaimQueued:
@@ -636,6 +662,8 @@ views:
       - {name: time_limit_seconds, type: Integer}
       - {name: held_until, type: Optional<Timestamp>}
       - {name: queued_at, type: Timestamp}
+      - {name: run_id, type: Optional<agentic.shared.RunId>}
+      - {name: step_id, type: Optional<agentic.shared.StepId>}
       - {name: state, type: agentic.resource.Claim.State}
     naming:
       wire: claims

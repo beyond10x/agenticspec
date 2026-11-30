@@ -46,7 +46,7 @@ The ports a runtime implements to run this architecture: each port's protocol, t
 | port | kind | block | protocol | part | settings | instances |
 |---|---|---|---|---|---|---|
 | `resource.claim` | `Outbound` | `resource` | `RequestClaim (GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `builds` | `capacity: 16`, `job_limit: 10m`, `kind: build_slots` | 1 |
-| `harness.session` | `Outbound` | `harness` | `(OpenSession \| SpawnSubAgent) (CompactContext \| RecordRestart \| RecordTurn)* EndSession` | `executor` | `harness: coding`, `role: executor` | 8 |
+| `harness.session` | `Outbound` | `harness` | `(OpenSession \| SpawnSubAgent) (CompactContext \| NameSession \| RecordRestart \| RecordTurn \| RequestRoute)* EndSession` | `executor` | `harness: coding`, `role: executor` | 8 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `executor` | none | 8 |
 | `question.question` | `Principal` | `question` | `Ask (Answer \| RecordUnreadableAnswer \| TakeDefault ReviseAnswer? \| Withdraw)` | `executor` | none | 8 |
 | `resource.claim` | `Outbound` | `resource` | `RequestClaim (GrantClaim (ExpireClaim \| KillClaim \| ReleaseClaim) \| WithdrawClaim)` | `executor` | none | 8 |
@@ -55,7 +55,7 @@ The ports a runtime implements to run this architecture: each port's protocol, t
 | `trigger.firing` | `Outbound` | `trigger` | `FireTrigger (RecordFailure \| RecordStart (RecordEnd \| RecordReplaced) \| SkipFiring)` | `on_plan` | `channel: plans`, `kind: on_message`, `max_parallel: 8`, `policy: parallel` | 1 |
 | `question.question` | `Principal` | `question` | `Ask (Answer \| RecordUnreadableAnswer \| TakeDefault ReviseAnswer? \| Withdraw)` | `owner` | `kind: human` | 1 |
 | `channel.post` | `Outbound` | `channel` | `PostMessage TakePost?` | `planner` | none | 1 |
-| `harness.session` | `Outbound` | `harness` | `(OpenSession \| SpawnSubAgent) (CompactContext \| RecordRestart \| RecordTurn)* EndSession` | `planner` | `harness: coding`, `role: planner` | 1 |
+| `harness.session` | `Outbound` | `harness` | `(OpenSession \| SpawnSubAgent) (CompactContext \| NameSession \| RecordRestart \| RecordTurn \| RequestRoute)* EndSession` | `planner` | `harness: coding`, `role: planner` | 1 |
 | `model.inference` | `Outbound` | `model` | `StartInference FinishInference` | `planner` | none | 1 |
 | `channel.post` | `Outbound` | `channel` | `PostMessage TakePost?` | `plans` | `distribution: queue`, `kind: agent_message` | 1 |
 | `channel.subscription` | `Outbound` | `channel` | `Subscribe (Beat \| ReceiveEvent \| ResumeSubscription)* EndSubscription` | `plans` | `distribution: queue`, `kind: agent_message` | 1 |
@@ -79,7 +79,7 @@ Ingresses: who reaches the architecture from outside, what each audience may use
 | ingress | audience | authenticated | exports | commands | views | feeds | metrics |
 |---|---|---|---|---|---|---|---|
 | **metrics** | `control.monitor` | no | `metrics_scrape` | 0 | 0 | 0 | 9 |
-| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 8 | 39 | 96 | 0 |
+| **operator** | `control.operator` | yes | `http`, `event_stream`, `ui`, `tool` | 8 | 40 | 100 | 0 |
 
 - **metrics**: `cache_bust_count`, `cache_hit_share`, `context_size_p90_tokens`, `cost_usd`, `human_prompt_share`, `owner_wait_share`, `priced_message_share`, `sub_agents_started`, `subagent_cost_share`
 - **operator**: `agentic.gateway.DetachUpstream`, `agentic.gateway.DrainGateway`, `agentic.gateway.StopGateway`, `agentic.question.Answer`, `agentic.trigger.DisableSchedule`, `agentic.trigger.DisableTrigger`, `agentic.trigger.EnableTrigger`, `agentic.trigger.PassScheduleChecks`

@@ -15,6 +15,7 @@ import AgenticGatewayGateways from '../widgets/AgenticGatewayGateways.vue';
 import AgenticGatewayUpstreams from '../widgets/AgenticGatewayUpstreams.vue';
 import AgenticHarnessHarnessSessions from '../widgets/AgenticHarnessHarnessSessions.vue';
 import AgenticHarnessHarnesses from '../widgets/AgenticHarnessHarnesses.vue';
+import AgenticHarnessModelPolicies from '../widgets/AgenticHarnessModelPolicies.vue';
 import AgenticHarnessPermissionModes from '../widgets/AgenticHarnessPermissionModes.vue';
 import AgenticHarnessToolCalls from '../widgets/AgenticHarnessToolCalls.vue';
 import AgenticHarnessTurns from '../widgets/AgenticHarnessTurns.vue';
@@ -77,6 +78,9 @@ const shell = useShell();
           </KitPanel>
           <KitPanel name="harness_harnesses" title="Harnesses" collapsible>
             <AgenticHarnessHarnesses :architecture="'large-37'" :channel="'level'" :part="'builders'" />
+          </KitPanel>
+          <KitPanel name="harness_model_policies" title="Model policies" collapsible>
+            <AgenticHarnessModelPolicies :architecture="'large-37'" :channel="'level'" :part="'builders'" />
           </KitPanel>
           <KitPanel name="harness_permission_modes" title="Permission modes" collapsible>
             <AgenticHarnessPermissionModes :architecture="'large-37'" :channel="'level'" :part="'builders'" />

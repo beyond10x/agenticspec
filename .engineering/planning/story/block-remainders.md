@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:block-remainders
 kind: story
-status: active
+status: implemented
 title: 'Block remainders from a consumer review: budgets, work, routes, claims, harness, triggers'
 summary: Budget windows and model-call budgets, joined starts, person steps, step claims, process outcomes, route auth and billing, claim runs, queue order, model policy, unique session names, classifier mode, trigger grammar and duplicate firings (consumer gaps M20, M22, M23, M26, M27, M28)
 relations:
@@ -34,10 +34,11 @@ scope:
   path: kpis/catalogue.yaml
 - confidence: inferred
   path: website/src/generated
-revision: 20
+revision: 21
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-27T23:44:08Z", actor: "human:operator", revision: 15}
 - {from: "proposed", to: "active", at: "2026-11-27T23:44:08Z", actor: "human:operator", revision: 16}
+- {from: "active", to: "implemented", at: "2026-11-30T09:24:29Z", actor: "human:operator", revision: 21, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 

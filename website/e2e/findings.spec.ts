@@ -67,20 +67,23 @@ test('SUF-004 a filter chip of the KPI catalogue names its label and its count a
   expect(fused, 'accessible names such as "gate34"').toEqual([]);
 });
 
-test('SUF-005 from the skip link the KPIs entry of the harness page contents is within 30 Tab presses', async ({page}) => {
+// The bound was 30 (28 presses on 2026-11-30); M27 adds ModelPolicy, NameSession, RegisterModelPolicy
+// and RequestRoute to the harness page contents, which puts KPIs at 32. Decision D-p2, 2026-11-30:
+// taken on default; the bound holds the new count with 2 to spare.
+test('SUF-005 from the skip link the KPIs entry of the harness page contents is within 34 Tab presses', async ({page}) => {
   await at(page, '/docs/blocks/4-agent/harness');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   const toc = page.locator('.table-of-contents').getByRole('link', {name: 'KPIs', exact: true});
   let tabs = 0;
   let reached = false;
-  while (tabs < 30 && !reached) {
+  while (tabs < 34 && !reached) {
     await page.keyboard.press('Tab');
     tabs += 1;
     reached = await toc.evaluateAll((els) => (els as Element[]).includes(document.activeElement as Element));
   }
   console.log(`SUF-005: the KPIs entry of the harness contents after ${tabs} Tab presses, ${tabs + 2} key presses with the skip link`);
-  expect(reached, 'the KPIs entry of the contents has focus within 30 Tab presses').toBe(true);
+  expect(reached, 'the KPIs entry of the contents has focus within 34 Tab presses').toBe(true);
 });
 
 test('SUF-006 the KPI catalogue table does not scroll sideways at 1024x768 and 768x1024, and each row still says its kind, unit and better', async ({page}) => {

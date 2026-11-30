@@ -1,6 +1,6 @@
 format: agenticspec-contract/1
 architecture: orchestrator-workers
-ports_digest: 79b804d1f170925a2470475bf1b454bbffcda984354c01443cfa1d64fa101e2a
+ports_digest: 9c4622e9427660bebfa55c511300e40d4e27de9d940d6b4bb94bf6ac2f07c4c4
 ports:
   - port: resource.claim
     part: builds
@@ -19,7 +19,7 @@ ports:
     settings: {route: frontier}
   - port: harness.session
     part: orchestrator
-    protocol: "(OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession"
+    protocol: "(OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession"
     instances: 1
     settings: {harness: coding, role: orchestrator}
   - port: model.inference
@@ -44,7 +44,7 @@ ports:
     settings: {sharing: exclusive}
   - port: harness.session
     part: workers
-    protocol: "(OpenSession | SpawnSubAgent) (CompactContext | RecordRestart | RecordTurn)* EndSession"
+    protocol: "(OpenSession | SpawnSubAgent) (CompactContext | NameSession | RecordRestart | RecordTurn | RequestRoute)* EndSession"
     instances: 8
     settings: {harness: coding}
   - port: model.inference
@@ -113,6 +113,7 @@ ingress:
       - {kind: view, name: agentic.gateway.Upstreams}
       - {kind: view, name: agentic.harness.HarnessSessions}
       - {kind: view, name: agentic.harness.Harnesses}
+      - {kind: view, name: agentic.harness.ModelPolicies}
       - {kind: view, name: agentic.harness.PermissionModes}
       - {kind: view, name: agentic.harness.ToolCalls}
       - {kind: view, name: agentic.harness.Turns}
@@ -147,9 +148,12 @@ ingress:
       - {kind: feed, name: agentic.harness.ContextCompacted}
       - {kind: feed, name: agentic.harness.HarnessRegistered}
       - {kind: feed, name: agentic.harness.HarnessRetired}
+      - {kind: feed, name: agentic.harness.ModelPolicyRegistered}
       - {kind: feed, name: agentic.harness.PermissionModeRegistered}
       - {kind: feed, name: agentic.harness.PermissionModeRetired}
+      - {kind: feed, name: agentic.harness.RouteRequested}
       - {kind: feed, name: agentic.harness.SessionEnded}
+      - {kind: feed, name: agentic.harness.SessionNamed}
       - {kind: feed, name: agentic.harness.SessionOpened}
       - {kind: feed, name: agentic.harness.SessionRestarted}
       - {kind: feed, name: agentic.harness.SubAgentSpawned}
@@ -193,3 +197,4 @@ ingress:
       - {kind: feed, name: agentic.workspace.ProposalRejected}
       - {kind: feed, name: agentic.workspace.ProposalSuperseded}
       - {kind: feed, name: agentic.workspace.WorkspaceCreated}
+      - {kind: feed, name: agentic.workspace.WorkspaceRemoved}
