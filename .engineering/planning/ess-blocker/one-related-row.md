@@ -6,7 +6,8 @@ status: open
 title: ESS reads one related row in a command that addresses a subject
 relations:
 - blocks: story:proposal-terms
-revision: 1
+- blocks: story:route-needs-and-model-rank
+revision: 2
 ---
 ## What is blocked
 
@@ -21,6 +22,12 @@ Stories it stops, in part:
 - `story:proposal-terms` (R147): refusing `MergeChangeRequest` while a change request named in
   `depends_on` is not merged. The merge already reads its one related row, the grant
   (`merged_under`); `depends_on` is recorded and shown, and a checker reads it.
+- `story:route-needs-and-model-rank` (R148), two parts of `SpawnSubAgent`, each a second hop
+  through the parent session's `model_policy_id` to its `ModelPolicy`:
+  - holding a sub-agent's requested route to its policy's ceiling at the spawn; `RequestRoute`
+    holds it once the sub-agent is open;
+  - setting `requested_route` from the policy's `sub_agent_route` when the spawn names none; the
+    harness applies the default.
 
 Clears when an ESS release accepts a second related row in a command that addresses a subject;
 routed to ESS by the owner's operator.
