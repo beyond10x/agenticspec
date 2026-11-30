@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:sweep-items
 kind: story
-status: active
+status: implemented
 title: 'A firing''s plan and a skip''s reason: the firings of one tick are a sweep'
 relations:
 - decomposes: epic:building-blocks
@@ -27,10 +27,11 @@ scope:
   path: docs/blocks/7-collaboration/trigger.md
 - confidence: inferred
   path: ui/views
-revision: 12
+revision: 13
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:42Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T10:30:48Z", actor: "human:operator", revision: 12}
+- {from: "active", to: "implemented", at: "2026-11-30T14:19:43Z", actor: "human:operator", revision: 13, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

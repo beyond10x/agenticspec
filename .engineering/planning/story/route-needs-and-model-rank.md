@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:route-needs-and-model-rank
 kind: story
-status: active
+status: implemented
 title: A model policy's sub-agent route and a process's route need
 relations:
 - decomposes: epic:building-blocks
@@ -30,10 +30,11 @@ scope:
   path: docs/blocks/5-work/work.md
 - confidence: inferred
   path: ui/views
-revision: 10
+revision: 11
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:40Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T10:26:23Z", actor: "human:operator", revision: 10}
+- {from: "active", to: "implemented", at: "2026-11-30T14:19:42Z", actor: "human:operator", revision: 11, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

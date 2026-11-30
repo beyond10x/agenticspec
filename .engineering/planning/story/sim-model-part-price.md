@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:sim-model-part-price
 kind: story
-status: active
+status: implemented
 title: The simulator prices a call by its model part's price
 relations:
 - decomposes: epic:simulator-and-search
@@ -36,10 +36,11 @@ scope:
   path: docs/blocks/2-intelligence/model.md
 - confidence: inferred
   path: website/static/catalog
-revision: 15
+revision: 16
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:43Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T11:05:00Z", actor: "human:operator", revision: 15}
+- {from: "active", to: "implemented", at: "2026-11-30T14:19:44Z", actor: "human:operator", revision: 16, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

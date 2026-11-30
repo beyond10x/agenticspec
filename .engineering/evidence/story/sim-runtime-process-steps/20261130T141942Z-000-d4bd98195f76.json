@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-30T14:19:42Z",
+  "actor": "human:operator",
+  "artifact": "story:sim-runtime-process-steps",
+  "kind": "story",
+  "revision": 12,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "task check (integration/2026-11-30-r): check:blocks 1286 passed, test 1075 passed, every step green",
+    "reference": "8a11b69c877c5cd298eefed5ce0b21bdd5cf50ec"
+  }
+}

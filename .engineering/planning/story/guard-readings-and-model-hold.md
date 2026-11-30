@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:guard-readings-and-model-hold
 kind: story
-status: active
+status: implemented
 title: A guard reading of another system refuses an install; a model hold leaves agent steps skipped
 relations:
 - decomposes: epic:building-blocks
@@ -33,10 +33,11 @@ scope:
   path: docs/blocks/9-composition/deployment.md
 - confidence: inferred
   path: ui/views
-revision: 10
+revision: 11
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:41Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T10:26:24Z", actor: "human:operator", revision: 10}
+- {from: "active", to: "implemented", at: "2026-11-30T14:19:43Z", actor: "human:operator", revision: 11, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

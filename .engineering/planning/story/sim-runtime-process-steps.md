@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:sim-runtime-process-steps
 kind: story
-status: active
+status: implemented
 title: The simulator takes a runtime's steps and their kinds from the process it follows
 relations:
 - decomposes: epic:simulator-and-search
@@ -32,10 +32,11 @@ scope:
   path: docs/blocks/8-place/runtime.md
 - confidence: inferred
   path: website/static/catalog
-revision: 12
+revision: 13
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:43Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T11:04:59Z", actor: "human:operator", revision: 12}
+- {from: "active", to: "implemented", at: "2026-11-30T14:19:44Z", actor: "human:operator", revision: 13, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:presence-and-control-acts
 kind: story
-status: active
+status: implemented
 title: A subscription's online window, stored, and a control act joined to what it produced
 relations:
 - decomposes: epic:building-blocks
@@ -25,10 +25,11 @@ scope:
   path: docs/blocks/7-collaboration/question.md
 - confidence: inferred
   path: ui/views
-revision: 13
+revision: 14
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:41Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-30T10:30:47Z", actor: "human:operator", revision: 13}
+- {from: "active", to: "implemented", at: "2026-11-30T14:19:43Z", actor: "human:operator", revision: 14, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 
