@@ -1,7 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
+import { counted } from '../../../app/e2e/network.ts';
+
+const test = counted(base);
 
 // The gallery of the block panels: a page per block, a panel per view, each over its fixture.
 const fixtures = path.resolve(import.meta.dirname, '../../fixtures');

@@ -3,7 +3,8 @@
 # tests of ui/studio (generated pages, host slots, hooks), a build into target/studio/www, then the
 # browser test of crates/agenticstudio/e2e against one `agenticstudio serve` of that build, started
 # once for the run on a free port. SCREENS=1 also writes the studio's screenshots into
-# target/screens. Playwright ends a test at 60 s and the run at 120 s.
+# target/screens. Playwright ends a test at 60 s and, on the forge, the run at 120 s; locally the
+# work of the run is held against ux/work/studio.json (scripts/work-count.sh).
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
@@ -31,4 +32,6 @@ cargo build --quiet --locked -p agenticstudio
 cd crates/agenticstudio/e2e
 [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --no-audit --no-fund --loglevel=error
 npx playwright install --only-shell chromium >/dev/null
-npx playwright test
+# Locally the step is bounded by its work, not its wall time (scripts/work-count.sh,
+# ux/work/studio.json); on the forge Playwright ends it at 120 s.
+sh "$root/scripts/work-count.sh" studio "$root/ux/work/studio.json" -- npx playwright test

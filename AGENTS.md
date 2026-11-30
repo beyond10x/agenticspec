@@ -387,11 +387,12 @@ Beside the crates, `ui/` holds:
   that cache first, as the forge starts without one, and each state is scanned by one worker. The
   gate runs one Playwright worker per CPU of the forge's runner (`website/e2e/forge.json`, 4) and,
   on a host with more, on that many threads of whole cores (`taskset`), so its 120 s holds at about
-  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. The
-  step ends at 120 s of wall time, locally and on the forge. Locally its Playwright step is a slot
-  job of its own holding one slot per worker (`reserve` in `scripts/pool.sh`), also inside
-  `slot task check`, where a nested `slot --tokens` holds nothing more; it prints its wall time
-  and the load average of the host that ran it. The specs of 712f434 run over the 120 s. A
+  the forge's speed; on the forge it fails when the runner's CPU count differs from the file. On
+  the forge the step ends at 120 s of wall time; locally it is bounded by its work (§ "The local
+  browser steps count their work"), against the `work` key of `ux/site/baseline.json`. Locally
+  its Playwright step is a slot job of its own holding one slot per worker (`reserve` in
+  `scripts/pool.sh`), also inside `slot task check`, where a nested `slot --tokens` holds nothing
+  more; the counter runs inside that job. The specs of 712f434 run over the 120 s. A
   gate test plays one card at one gating viewport in both themes. A round's page
   sweep runs every axe-core rule once per page and theme and only the rules that depend on the
   width (`LAYOUT_RULES` in `website/e2e/layout.ts`) at the other viewports; `report.spec.ts` fails
@@ -425,6 +426,43 @@ Beside the crates, `ui/` holds:
   collapsed regions of the render model page `crates/agenticspec-render/tests/fixtures/collapsed-regions.json`,
   rendered the same way into `target/site-ux/collapsed-regions.html`.
 
+## The local browser steps count their work
+
+The wall time of a browser step on a shared host moves with the host's load: one change set took
+102 to 132 s on `check:site`, and `check:app` stopped at 120 s with 90 of 98 tests passed at load
+16 to 21 and passed on a rerun. The work a step does does not move. So the browser steps
+`check:site`, `check:app`, `check:studio` and `check:views` are bounded by their work locally and
+by their wall time on the forge.
+
+- Each runs its Playwright command through `scripts/work-count.sh <step> <baseline> -- <command>`.
+  On the forge (`GITHUB_ACTIONS=true`) the script runs the command as it is, and Playwright's
+  `globalTimeout` ends the run at 120 s. Locally `globalTimeout` is 0 and the script bounds the
+  run; each test is still ended at 60 s.
+- The script runs the command under `perf stat -e instructions:u`: the instructions retired in user
+  space by the command and every process it starts (the runner, the server, the browsers). The
+  tests record what their pages load: each suite's `test` is `counted(base)` of
+  `ui/app/e2e/network.ts`, which writes every resource once per address with its type and bytes,
+  and the requests of each page. Then `ui/app/e2e/work.ts` writes `target/work/<step>/work.json`
+  and holds the instructions and, per type of resource, the resources and their bytes against the
+  `work` key of the step's baseline: `ux/site/baseline.json`, `ux/baseline.json`,
+  `ux/work/studio.json`, `ux/work/views.json`. Its unit tests are `ui/app/e2e/work.test.ts`.
+- Tolerances: 5 % for instructions, 0 for the count of resources of a type, 0.5 % (at least
+  1024) for their bytes. A worse value fails the step. A better one fails it too until it is
+  taken into the baseline in the same change: run the step with `WORK_RATCHET=write`, which keeps
+  an entry whose value is within its tolerance. A baseline value worse than on `main` needs a
+  `decision` beside it.
+- The requests per page are written into `work.json` for reading and are not held: on the docs
+  site which page a lazy frame or a route's code is loaded under depends on how fast the test
+  moves on (two runs with the same totals moved 8 requests and 520 KB between architecture pages).
+  A `<link rel="prefetch">` is not counted, for the same reason.
+- A host without a counter of retired instructions (no `perf`, or a virtual machine that exposes
+  no hardware counters) holds the network only and prints `instructions not counted`. The build
+  node this repository's jobs run on has none, so there the steps hold the network ratchet and the
+  hang guard, and instructions are counted only where a counter exists (the owner's decision of
+  2026-11-30; no `slot --here` run to reach one).
+- A hang guard ends the command after `WORK_HANG_S` seconds of wall time (480 by default).
+- The script prints the wall time and the load average at the start and the end, for reading.
+
 ## Repository files
 
 | path | what |
@@ -439,6 +477,7 @@ Beside the crates, `ui/` holds:
 | `ui/operator/built/`, `ui/operator/built.sources.sha256` | the committed build of the app (`index.html`, `app.js`, `app.css`, fixed names), which the binary embeds, and the digest of its sources (the app without `e2e/`, `ui/kit/src`, `ui/views/src`, the generated panels, `ui/package.json`, `ui/package-lock.json`) and of the built files. Never edited: `task operator:build` (`scripts/operator-app.sh --write`) rebuilds both after a change of those sources; `task check:operator` compares the digest without node, `task slow:operator` builds afresh and compares bytes |
 | `scripts/operator-app.sh`, `scripts/check-operator.sh` | the digest check, `--write` and `--slow` of the operator app; `task check:operator`: the digest, the app's types, `agenticspec ui build` of the workstation into `target/operator/workstation` and its browser test over one static server and fixture adapter |
 | `scripts/check-app.sh` | `task check:app`: types of the app and of `app/e2e` (`app/e2e/tsconfig.json`), vitest, the build, and the Playwright gates and ratchet of `ux/` |
+| `scripts/work-count.sh`, `ui/app/e2e/network.ts`, `ui/app/e2e/work.ts`, `ux/work/` | the work counter of the local browser steps and the baselines of `check:studio` and `check:views` (§ "The local browser steps count their work") |
 | `scripts/check-ui-kit.sh`, `scripts/check-studio.sh` | `task check:ui-kit` and `task check:studio` (`ui/kit`, `ui/studio`, `crates/agenticstudio/e2e`); `SCREENS=1` writes screenshots into `target/screens` |
 | `studio/studio.ui.yaml` | the studio app as an `ess-ui/1` document over the `studio` model (`studio/components.yaml` serves it); its `unmapped` entries name what the document cannot say yet |
 | `ux/` | the ui-iteration-loop: adapter, scenarios, `baseline.json`, `round.sh`, rounds and findings |
