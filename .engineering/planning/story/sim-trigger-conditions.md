@@ -3,11 +3,12 @@ format: aep.planning-md/3
 id: story:sim-trigger-conditions
 kind: story
 status: proposed
-title: The simulator evaluates a trigger's condition, and an on_event trigger names a declared event
+title: The simulator evaluates an on_event trigger's condition, or a declared share of it
 relations:
 - decomposes: epic:simulator-and-search
 - informed_by: story:sim-bus-events
 - informed_by: story:simulator-fidelity
+- depends_on: story:time-source-block
 scope:
 - confidence: cited
   path: CHANGELOG.md
@@ -23,59 +24,82 @@ scope:
   path: crates/agenticspec-sim/src/sim/swarm.rs
 - confidence: cited
   path: crates/agenticspec-sim/tests
-revision: 4
+revision: 6
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T23:00:42Z", actor: "human:operator", revision: 2}
 ---
 ## Problem
 
-R153 (adopter's R18, G15 remainder, G20): an adopter modelling an operations setup, read against
-main 658f9d7. The typed trigger condition must be evaluated by something a scenario can check, and
-an `on_event` trigger must name an event the format declares. Example: "entities of kind K in
-state S where field F = v start protocol P"; a misspelt `event_name` is refused at check time.
+R153 (adopter's R18, G15 remainder, G20): an adopter modelling an operations setup. The typed
+trigger condition (`agentic.trigger.Condition`, `blocks/7-collaboration/trigger.yaml:88-95`) is
+evaluated by nothing a scenario can check.
 
-- Nothing in `crates/agenticspec-sim/src/sim.rs`, `src/sim/swarm.rs` or `src/check.rs` reads a
-  condition.
-- `event_name` is a free string (`blocks/settings.yaml:125`; `blocks/10-evaluation/kpi.yaml:37-38`).
+Adopter request, 2026-11-30: the simulator ignores an `on_event` trigger's condition, so a rule
+fires on every new task and the run-spend figure is only an upper bound (218 vs 190 USD/day over
+4 seeds). The simulator must read the condition, or take a declared share of the events it matches.
 
-`story:sim-bus-events` delivers events over a bus to `on_event` triggers; this story makes a
-firing depend on the trigger's condition over the event's fields and checks the event's name.
-
-## Adopter request, 2026-11-30
-
-An adopter: the simulator ignores an `on_event` trigger's condition, so a rule fires on every
-new task and the run-spend figure is only an upper bound (218 vs 190 USD/day over 4 seeds).
-Simulated tasks carry few of the fields a real condition reads, so the trigger can also declare
-the share of matched events its condition holds for (setting `condition_share`, 0 to 1), drawn
-from the run's seeded stream.
+What is there:
+- `fires_on(kind, part)` (`crates/agenticspec-sim/src/sim/swarm.rs:113`) sees only the timeline
+  kind and the part; a timeline `Stamp` (`sim/script.rs:65-79`) holds t, part, kind, task, reply,
+  subject and copy, no field values.
+- The trigger kind in `blocks/settings.yaml:125-136` has no `condition` setting, and
+  `settings.rs` has no setting type that holds a struct.
+- An `event_name` the simulation does not emit is already refused when the swarm is built
+  (`swarm.rs:269-285`, against `events::TABLE`), not by `sim check`. `emits:` is dropped from
+  this story: the simulator emits only the kinds of `events::TABLE`.
 
 ## Outcome
 
-- A part declares the events it emits (setting `emits: [Name]`).
-- `sim check` refuses an `event_name` no reachable part emits (`event_unknown`).
-- The simulator fires a trigger only when its `condition` holds over the event's fields; one test
-  per condition form (all, any).
-- Where the condition reads a field the simulated event does not carry, the trigger fires on the
-  declared `condition_share` of matched events; `sim check` refuses such a trigger without a share
-  (`condition_unmodelled`) and a share outside 0 to 1 (`share_invalid`).
+- The trigger kind gains two settings in `blocks/settings.yaml`:
+  - `condition`: a value of `agentic.trigger.Condition` (`all:` or `any:` of comparisons
+    `{field, op, value}`), parsed by a new setting type `condition` in `settings.rs`.
+  - `condition_share`: a number from 0 to 1, a simulator parameter beside `model_share`.
+- Carried fields: a table `CARRIED` in `events.rs`, beside the trigger rows, names the fields a
+  simulated event carries and where each value comes from: `part` (the stamp's part path) and
+  `kind` (the task kind of the stamp's task). Every other field is uncarried.
+- Evaluation, in a new module `sim/condition.rs` so the change to `fires_on` is one call:
+  - comparisons on carried fields are evaluated on the event;
+  - `all:` with uncarried comparisons fires when the carried ones hold and a draw under
+    `condition_share` succeeds;
+  - `any:` fires when a carried comparison holds; otherwise, if it has an uncarried comparison,
+    when a draw under `condition_share` succeeds.
+- The draw uses a stream of its own (`Rng::stream(seed, <trigger index>)`), taken only for a
+  trigger with `condition_share`, so a run without one draws the same numbers as before.
+- `sim check` refuses:
+  - an `event_name` outside `events::TABLE`: `event_unknown` (the build-time refusal moves here);
+  - a condition with an uncarried comparison and no `condition_share`: `condition_unmodelled`;
+  - a `condition_share` outside 0 to 1: `share_invalid`;
+  - a `condition_share` on a trigger with no uncarried comparison: `share_unused`.
+
+## Scope
+
+- `blocks/settings.yaml`, `crates/agenticspec-sim/src/settings.rs`, `src/events.rs`,
+  `src/sim/swarm.rs` (`fires_on`), `src/sim/condition.rs` (new), `src/check.rs`,
+  `crates/agenticspec-sim/tests`, docs generated from the settings, `CHANGELOG.md`.
 
 ## Acceptance
 
-1. Given a trigger on `agentic.x.NotEmitted`, when `sim check` runs, it refuses with
-   `event_unknown`.
-2. Test `condition-false-no-firing`: an event with F = w and a condition F = v gives no firing; an
-   event with F = v gives one firing.
-3. Test `condition-any`: a condition `any: [F = v, G = u]` fires on an event with G = u only.
-4. Given a condition over a field the simulated event does not carry and no `condition_share`,
-   `sim check` refuses with `condition_unmodelled`.
+1. Given a trigger with `event_name: agentic.x.NotEmitted`, `sim check` refuses with
+   `event_unknown`; the committed experiments and `tests/cases` triggers on
+   `agentic.work.TaskCompleted` still pass `sim check`.
+2. Test `condition-false-no-firing`: condition `all: [{field: kind, op: eq, value: review}]`;
+   a matched event of task kind `build` gives no firing, one of kind `review` gives one.
+3. Test `condition-any`: `any: [{field: kind, op: eq, value: review}, {field: part, op: eq,
+   value: lane-b}]` fires on an event of kind `build` at part `lane-b`.
+4. Given a condition with a comparison on `customer_tier` and no `condition_share`, `sim check`
+   refuses with `condition_unmodelled`.
 5. Given `condition_share: 1.5`, `sim check` refuses with `share_invalid`.
-6. Test `condition-share`: 1,000 matched events and `condition_share: 0.25` give between 220 and
-   280 firings; the same seed gives the same count twice.
-7. Test `condition-share-spend`: a run with `condition_share: 0.5` books less `cost_usd` on the
-   trigger's target part than the same run with no condition.
-8. Given every committed experiment whose triggers declare no condition, its `result.json` is the
-   same bytes as before.
-9. Given the test step, each new test runs under 5 s, no test runs over 60 s and the step ends
-   within 120 s.
-
-Builds and tests through `slot`; a pool job over 10 minutes is killed.
+6. Given `condition_share: 0.5` on a trigger whose condition reads only `kind`, `sim check`
+   refuses with `share_unused`.
+7. Test `condition-share`: seed 7, 1,000 matched events, a condition on an uncarried field and
+   `condition_share: 0.25` give between 220 and 280 firings; the same seed gives the same count.
+8. Test `condition-share-mixed`: `all: [{field: kind, op: eq, value: review}, {field:
+   customer_tier, op: eq, value: gold}]` with `condition_share: 1` fires on every `review` event
+   and on no `build` event.
+9. Test `condition-share-spend`: seed 7, policy `parallel` with `max_parallel` above the arrivals,
+   `condition_share: 0.5`: the firings are between 45 % and 55 % of the run with no condition, and
+   the trigger's target part books between 40 % and 60 % of its `cost_usd` there.
+10. Given every committed experiment, whose triggers declare no condition, its `result.json` is the
+    same bytes as before.
+11. Given the test step, each new test runs under 5 s, no test runs over 60 s and the step ends
+    within 120 s. Builds and tests through `slot`; a pool job over 10 minutes is killed.
