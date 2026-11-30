@@ -31,7 +31,7 @@ fn an_unmapped_rule_reads_not_specified_yet_in_its_cell() {
         .find(|l| l.starts_with("| `condition` |"))
         .expect("the condition row of the authority page");
     assert!(
-        row.contains("**Not specified yet:** its grammar and who evaluates it are not stated;"),
+        row.contains("**Not specified yet:** DecideRequest does not evaluate it,"),
         "{row}"
     );
 }
