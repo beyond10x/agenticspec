@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:ess-pin-and-synthesis-time
 kind: story
-status: active
+status: implemented
 title: Move the ess pin to 0.99.26 and measure block synthesis against the step budget
 scope:
 - confidence: cited
@@ -63,10 +63,11 @@ scope:
   path: website/static/catalog
 - confidence: cited
   path: website/static/fields/coding/auto-merger.contract.yaml
-revision: 12
+revision: 13
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-30T21:04:19Z", actor: "human:operator", revision: 11}
 - {from: "proposed", to: "active", at: "2026-11-30T21:04:19Z", actor: "human:operator", revision: 12}
+- {from: "active", to: "implemented", at: "2026-12-01T15:47:07Z", actor: "human:operator", revision: 13, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 
