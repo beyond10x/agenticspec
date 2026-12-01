@@ -37,7 +37,8 @@ case_ "$nobin:/usr/bin:/bin" "a" --tokens 4 echo a
 case_ "$nobin:/usr/bin:/bin" "a" --tokens=4 echo a
 
 # Inside a slot job (SLOT_JOB set) a nested `slot --tokens` holds nothing more; reserve submits a
-# job of its own, so the fake slot sees no SLOT_JOB.
+# job of its own on this host (--here: the work counter holds a baseline of this host, and the
+# browsers and the built site are here), so the fake slot sees no SLOT_JOB.
 reserve_() {
   path=$1
   want=$2
@@ -49,7 +50,7 @@ reserve_() {
   fi
 }
 
-reserve_ "$bin:/usr/bin:/bin" "slot --tokens 4 echo a" 4 echo a
+reserve_ "$bin:/usr/bin:/bin" "slot --here --tokens 4 echo a" 4 echo a
 reserve_ "$nobin:/usr/bin:/bin" "a" 4 echo a
 
 if [ "$fail" -ne 0 ]; then exit 1; fi
