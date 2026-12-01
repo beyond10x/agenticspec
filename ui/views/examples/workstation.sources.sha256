@@ -3,4 +3,4 @@
 7ce0e7f889e92bcf15b1740f908db1d4ac01769f3fd494442c80fc89e61dd8d2  ui/views/blocks.sources.sha256
 2a6e36add35a2089d036779f50fc0192a77598f0f77afee336815354461d4f7b  ui/views/examples/ports.json
 17d135aea185fbf4498115e03ce79e32b342e9a6d997bce2ded1769b3de12b33  ui/views/examples/workstation.contract.yaml
-2a690f493846fdd7fae361361e5a891c66300f7b097c5197fa0bb384f344807c  agenticspec ui derive 0.7.0
+9719358da16216f7a7fd997927d20debba8c243e25af1e6c4496a18dc5660c8f  agenticspec ui derive 0.8.0
