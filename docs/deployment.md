@@ -81,7 +81,9 @@ parts:
   worker:
     secrets: [bridge-token]
     egress: [{to: model-gateway, address: "gateway.example:443"}]
-``` A binding that names no architecture declares no egress, so it
+```
+
+A binding that names no architecture declares no egress, so it
 fits only an architecture whose links stay inside one unit; give each architecture a binding that
 `refines:` it and declares the egress.
 
