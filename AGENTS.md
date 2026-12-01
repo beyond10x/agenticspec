@@ -179,7 +179,7 @@ change.
   binding, never a block. `scripts/check-packs.sh` greps for them.
 - `task check:fields` validates the whole system, checks the manifests, runs its conformance suite
   (`scripts/check-blocks-conform.sh --path .`, cached in `target/system-conform/`, on the forge in
-  its cache keyed by the sources; synthesis 249 s on the forge with ess 0.99.22 on a change of its
+  its cache keyed by the sources; the step 538 s on the forge with ess 0.99.27 on a change of its
   sources, a run on the cached suite seconds) and runs `agenticspec sim check` on every
   architecture a field lists. `packs/known-synthesis-defects.txt` lists the synthesized scenarios
   the pinned ESS release's interpreter fails because synthesis arranged them wrong; each names the authored scenario that walks its path. The run passes only
