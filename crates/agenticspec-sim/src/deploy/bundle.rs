@@ -1524,6 +1524,11 @@ fn unit(
         if !holds(from) || holds(to) {
             continue;
         }
+        // A part reached through an endpoint is reached at the endpoint: its declared egress
+        // (below) is the rule, and one reached over an ingress has none.
+        if crate::check::via(arch, to).is_some() {
+            continue;
+        }
         let name = link_name(l);
         let mut e = json!({ "link": name, "from": from, "to": to, "carries": text(&l["carries"]), "name": to });
         if plan.external.iter().any(|x| x == to) {

@@ -44,6 +44,30 @@ pub struct Invariant {
     pub predicate: String,
 }
 
+/// One rule of a grant: a call link under the authority, which allows `from` to call `to`, every
+/// act of `action_class`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct GrantRule {
+    pub from: String,
+    pub to: String,
+    pub action_class: String,
+    /// The tool's `inputs` as written, when it names them.
+    pub inputs: Option<Value>,
+}
+
+/// The standing grants of one authority part: one rule per call link under it, in link order;
+/// a call no rule allows is denied.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Grants {
+    pub authority: String,
+    /// What a call no rule allows gets: `deny`.
+    pub default: String,
+    pub rules: Vec<GrantRule>,
+}
+
+/// What a call no rule of a grant allows gets.
+pub const GRANT_DEFAULT: &str = "deny";
+
 /// The contract of one architecture document.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Contract {
@@ -52,6 +76,9 @@ pub struct Contract {
     pub ports_digest: String,
     pub ports: Vec<ContractPort>,
     pub invariants: Vec<Invariant>,
+    /// The grants of the links under an authority, by authority in the order of their first
+    /// link; empty, and then not written, when no link is under one.
+    pub grants: Vec<Grants>,
     pub border: Vec<String>,
     /// The document's ingresses and the default ingresses in effect, each interface resolved
     /// into operations; empty only when the document opts out of all of them, and then not
@@ -198,12 +225,26 @@ fn sending_port(channel: &Value) -> &'static str {
 }
 
 /// What one link makes its parts use: the port of `from` the carried value travels in (the
-/// invariant's port), with the part of `to` it lies inside when there is one, and the ports
-/// `from` and `to` use because of it.
+/// invariant's port), with the port it lies inside when there is one and the part of that port
+/// (the link's `to`, or for a call under an authority the authority), and the ports `from` and
+/// `to` use because of it.
 struct LinkUse {
     port: Option<&'static str>,
     within: Option<&'static str>,
+    within_part: Option<String>,
     uses: Vec<(&'static str, String)>,
+}
+
+/// The authority part a link is under, when it is a call from an agent part to a tool part:
+/// each such call lies inside a decision of the authority.
+fn governed_by<'a>(doc: &Value, link: &'a Value) -> Option<&'a str> {
+    let parts = &doc["parts"];
+    let under = link["under"].as_str()?;
+    (text(&link["carries"]) == "call"
+        && parts[text(&link["from"])]["block"] == "agent"
+        && parts[text(&link["to"])]["block"] == "tool"
+        && parts[under]["block"] == "authority")
+        .then_some(under)
 }
 
 fn link_uses(doc: &Value, link: &Value) -> LinkUse {
@@ -261,7 +302,59 @@ fn link_uses(doc: &Value, link: &Value) -> LinkUse {
     if let Some(p) = port {
         uses.push((p, from.to_owned()));
     }
-    LinkUse { port, within, uses }
+    // A call under an authority lies inside a decision of the authority.
+    if let Some(authority) = governed_by(doc, link) {
+        uses.push(("authority.decision", authority.to_owned()));
+        return LinkUse {
+            port,
+            within: Some("authority.decision"),
+            within_part: Some(authority.to_owned()),
+            uses,
+        };
+    }
+    LinkUse {
+        port,
+        within,
+        within_part: within.map(|_| to.to_owned()),
+        uses,
+    }
+}
+
+/// The grants of a document (flattened): one per authority some call link is under, in the order
+/// of its first such link, each with one rule per such link, in link order. The action class is
+/// the link's, else the tool's `category`; the inputs are the tool's when it names them.
+pub fn grants(doc: &Value) -> Vec<Grants> {
+    let mut out: Vec<Grants> = Vec::new();
+    for link in doc["links"].as_array().into_iter().flatten() {
+        let Some(authority) = governed_by(doc, link) else {
+            continue;
+        };
+        let to = text(&link["to"]);
+        let tool = &doc["parts"][to];
+        let action_class = link["action_class"]
+            .as_str()
+            .or_else(|| value(&tool["category"]).as_str())
+            .unwrap_or("")
+            .to_owned();
+        let inputs = Some(value(&tool["inputs"]))
+            .filter(|v| !v.is_null())
+            .cloned();
+        let rule = GrantRule {
+            from: text(&link["from"]).to_owned(),
+            to: to.to_owned(),
+            action_class,
+            inputs,
+        };
+        match out.iter_mut().find(|g| g.authority == authority) {
+            Some(g) => g.rules.push(rule),
+            None => out.push(Grants {
+                authority: authority.to_owned(),
+                default: GRANT_DEFAULT.to_owned(),
+                rules: vec![rule],
+            }),
+        }
+    }
+    out
 }
 
 /// The port of the link's `from` part its carried value travels in, when there is one.
@@ -331,7 +424,7 @@ pub fn derive(doc: &Value, ports: &PortsFile) -> Result<Contract, Vec<String>> {
                 every,
                 within: Use {
                     port: w.to_owned(),
-                    part: to,
+                    part: lu.within_part.clone().unwrap_or(to),
                 },
             },
             None => Clause::To {
@@ -383,6 +476,7 @@ pub fn derive(doc: &Value, ports: &PortsFile) -> Result<Contract, Vec<String>> {
         ports_digest: ports.sources_sha256.clone(),
         ports: out,
         invariants,
+        grants: grants(doc),
         border: doc["border"]
             .as_array()
             .map(|b| b.iter().map(|x| text(x).to_owned()).collect())
@@ -467,6 +561,33 @@ pub fn check(contract: &Contract, doc: &Value, ports: &PortsFile) -> Vec<String>
             }
         }
     }
+    let expected = grants(doc);
+    for g in &contract.grants {
+        match expected.iter().find(|e| e.authority == g.authority) {
+            None => out.push(format!(
+                "grants of authority {}: no call link of the document is under it",
+                g.authority
+            )),
+            Some(e) if e != g => out.push(format!(
+                "grants of authority {} are not the document's: the document's links under it give {}",
+                g.authority,
+                e.rules
+                    .iter()
+                    .map(GrantRule::text)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )),
+            Some(_) => {}
+        }
+    }
+    for e in &expected {
+        if !contract.grants.iter().any(|g| g.authority == e.authority) {
+            out.push(format!(
+                "grants of authority {}: the document has call links under it, and the contract no grants of it",
+                e.authority
+            ));
+        }
+    }
     for b in &contract.border {
         if !parts.contains_key(b) {
             out.push(format!("border part {b} is not in the document"));
@@ -547,6 +668,24 @@ pub fn flow(v: &Value) -> String {
     }
 }
 
+impl GrantRule {
+    /// The rule as one flow mapping: `{from, to, action_class, inputs}`, `inputs` only when the
+    /// tool names them.
+    pub fn text(&self) -> String {
+        let mut s = format!(
+            "{{from: {}, to: {}, action_class: {}",
+            scalar(&self.from),
+            scalar(&self.to),
+            scalar(&self.action_class)
+        );
+        if let Some(i) = &self.inputs {
+            s.push_str(&format!(", inputs: {}", flow(i)));
+        }
+        s.push('}');
+        s
+    }
+}
+
 impl Contract {
     /// The contract as data, read back from its text.
     pub fn to_value(&self) -> Value {
@@ -588,6 +727,17 @@ impl Contract {
                 s.push_str(&format!("    within: {}\n", scalar(w)));
             }
             s.push_str(&format!("    predicate: {}\n", scalar(&i.predicate)));
+        }
+        if !self.grants.is_empty() {
+            s.push_str("grants:\n");
+        }
+        for g in &self.grants {
+            s.push_str(&format!("  - authority: {}\n", scalar(&g.authority)));
+            s.push_str(&format!("    default: {}\n", scalar(&g.default)));
+            s.push_str("    rules:\n");
+            for r in &g.rules {
+                s.push_str(&format!("      - {}\n", r.text()));
+            }
         }
         let border: Vec<Value> = self
             .border
@@ -661,6 +811,32 @@ impl Contract {
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
+        let grants = v["grants"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|g| {
+                let authority = field(g, "authority")?;
+                let rules = g["rules"]
+                    .as_array()
+                    .ok_or_else(|| format!("grants of {authority}: no `rules`"))?
+                    .iter()
+                    .map(|r| {
+                        Ok(GrantRule {
+                            from: field(r, "from")?,
+                            to: field(r, "to")?,
+                            action_class: field(r, "action_class")?,
+                            inputs: Some(r["inputs"].clone()).filter(|x| !x.is_null()),
+                        })
+                    })
+                    .collect::<Result<Vec<_>, String>>()?;
+                Ok(Grants {
+                    default: field(g, "default")?,
+                    authority,
+                    rules,
+                })
+            })
+            .collect::<Result<Vec<_>, String>>()?;
         let ingress = v["ingress"]
             .as_array()
             .into_iter()
@@ -702,6 +878,7 @@ impl Contract {
             ports_digest: field(&v, "ports_digest")?,
             ports,
             invariants,
+            grants,
             border: v["border"]
                 .as_array()
                 .map(|b| b.iter().map(|x| text(x).to_owned()).collect())

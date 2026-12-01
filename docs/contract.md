@@ -151,7 +151,7 @@ A link adds the port its carried value travels in to its `from` part:
 | `model_call` from an agent or a runtime | `model.inference` |
 | `model_call` from a gateway | `gateway.call` (its own) |
 | `question` | `question.question`; a principal it reaches uses it too and answers |
-| `call` from an agent to a tool | `harness.tool-call` |
+| `call` from an agent to a tool | `harness.tool-call`; under an authority (`under`), the authority uses `authority.decision` |
 | `claim` to a pool | `resource.claim` |
 | `message` | `channel.message` |
 | any value sent to a channel part | the channel's sending port (`channel.post` on a topic, queue or board, else `channel.message`); `read` from a shared channel: `channel.subscription` |
@@ -174,7 +174,7 @@ Every other value (`order` to an agent, `review`, `result`, `handoff`, `report`,
   `distribution`; principal (question port) `kind`; trigger (firing port) `kind`, `schedule`,
   `channel`, `policy`, `max_parallel`, `event_name`, `source`; schedule `every` (firing and
   schedule port) and `next_fire_at` (schedule port); workspace `kind`, `sharing`; sandbox
-  `isolation`, `egress`; harness, authority and runtime `kind`. A port used through a link takes
+  `isolation`, `egress` (parts and endpoints), `secrets`; harness, authority and runtime `kind`. A port used through a link takes
   no setting of its part (an agent's `model_share` among them), except a principal's `kind`.
 - **Instances.** The part's `count` (1 when absent) times the count of the part it is `per`,
   along that chain: in `architectures/workstation.yaml`, `tree: { per: worker }` with 12 workers
@@ -185,16 +185,37 @@ Every other value (`order` to an agent, `review`, `result`, `handoff`, `report`,
 
 A link whose value travels in a port of its `from` part has one invariant on that port, written in
 the predicate language below. A `model_call` from an agent or a runtime to a gateway nests the
-inference in the gateway's call; every other such link restricts the counterparty, and names the
+inference in the gateway's call, and a `call` from an agent to a tool under an authority (`under`)
+nests the tool call in a decision of that authority; every other such link restricts the
+counterparty, and names the
 channel it is carried over:
 
 ```text
 worker -> gateway carries model_call            every model.inference@worker inside gateway.call@gateway
 operator -> owner carries question over chat    every question.question@operator to owner over chat
 worker -> builds carries claim                  every resource.claim@worker to builds
+worker -> read carries call (under guard)       every harness.tool-call@worker inside authority.decision@guard
 ```
 
 A link whose value travels in no port has no invariant.
+
+### Grants
+
+Each authority part that a `call` link is under holds one standing grant per such link: the
+link's `from` may call its `to` tool, every act of the link's `action_class` (or else of the
+tool's `category`), with no expiry. A call no rule allows is denied. The contract writes them in
+the section `grants`, one entry per authority in the order of its first link, its rules in link
+order, the tool's `inputs` when it names them:
+
+```yaml
+grants:
+  - authority: guard
+    default: deny
+    rules:
+      - {from: worker, to: read, action_class: read, inputs: {change_set_id: string, path: string}}
+```
+
+A document with no link under an authority has no `grants` section.
 
 ### The predicate language
 
@@ -231,6 +252,11 @@ invariants:
     port: model.inference
     within: gateway.call
     predicate: "every model.inference@worker inside gateway.call@gateway"
+grants:
+  - authority: guard
+    default: deny
+    rules:
+      - {from: worker, to: read, action_class: read}
 border: [operator]
 ingress:
   - name: metrics
@@ -241,7 +267,8 @@ ingress:
       - {kind: metric, name: cost_usd}
 ```
 
-Ports are ordered by part, then port; invariants follow the document's links; ingresses by name,
+Ports are ordered by part, then port; invariants follow the document's links; grants follow
+the document's links under an authority; ingresses by name,
 their operations by kind (command, view, feed, metric), then name. `ingress` lists the document's
 ingresses and the default ingresses it has; it is left out only for a document that opts out of
 every ingress. The same document, ports file and KPI catalogue give the same bytes.
@@ -252,7 +279,8 @@ The contract is the content of `agentic.architecture.Contract` in the building b
 A contract passes when its `ports_digest` is the ports file's digest, every port it names is in
 the ports file with the same protocol, every part, link and border part is in the document, and
 every invariant names a port its link's `from` part uses and has a predicate that parses and
-starts with that use. Its ingresses are the document's and the defaults it has, with the same
+starts with that use. Its grants are the document's: the same authorities, rules, action classes
+and inputs. Its ingresses are the document's and the defaults it has, with the same
 audience, `authenticated` and exports. `sim contract` checks every contract it derives before
 printing it.
 
@@ -543,6 +571,12 @@ each: `held`, `violated` or `not_checked`, the link, and the number of uses it r
   `c` as its channel when the clause names one.
 - An invariant whose predicate names a port the trace does not record is `not_checked`, never
   `held`: absent uses prove nothing.
+- The grants of each authority are checked as one more line, its link written
+  `grants <authority>`: each begin of `harness.tool-call` by a part a rule names goes to a tool a
+  rule of that part names. The first that does not is `violated`
+  (`harness.tool-call@worker: event 5 to shell, which no rule of guard allows`); a trace that does
+  not record `harness.tool-call` leaves it `not_checked`. The simulator records no tool calls, so
+  its own traces leave every grant `not_checked`; a runtime's trace is checked.
 
 A violated invariant names its link, the use and the index of the first event that breaks it,
 and the command exits 1; otherwise it exits 0. A trace of another architecture is refused. The

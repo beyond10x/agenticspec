@@ -1,0 +1,12 @@
+{
+  "format": "agenticspec-trace/1",
+  "architecture": "launched-worker",
+  "source": {"written_by": "hand"},
+  "records": ["authority.decision", "harness.tool-call"],
+  "events": [
+    {"index": 0, "time": 0, "part": "guard", "instance": 0, "port": "authority.decision", "phase": "begin", "to": "worker"},
+    {"index": 1, "time": 1, "part": "worker", "instance": 0, "port": "harness.tool-call", "phase": "begin", "within": 0, "to": "read"},
+    {"index": 2, "time": 2, "part": "worker", "instance": 0, "port": "harness.tool-call", "phase": "end", "begin": 1},
+    {"index": 3, "time": 2, "part": "guard", "instance": 0, "port": "authority.decision", "phase": "end", "begin": 0}
+  ]
+}

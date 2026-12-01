@@ -1,0 +1,10 @@
+{
+  "format": "agenticspec-trace/1",
+  "architecture": "launched-worker",
+  "source": {"written_by": "hand"},
+  "records": ["authority.decision"],
+  "events": [
+    {"index": 0, "time": 0, "part": "guard", "instance": 0, "port": "authority.decision", "phase": "begin", "to": "worker"},
+    {"index": 1, "time": 2, "part": "guard", "instance": 0, "port": "authority.decision", "phase": "end", "begin": 0}
+  ]
+}

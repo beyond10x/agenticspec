@@ -363,6 +363,12 @@ entities:
       - name: as_part_id
         type: Optional<agentic.shared.PartId>
         summary: The principal part the link posts for, in whose name what it carries is sent.
+      - name: under_part_id
+        type: Optional<agentic.shared.PartId>
+        summary: The authority part that decides each call the link carries; the link is one standing grant of it, and a call no such link allows is denied.
+      - name: action_class
+        type: Optional<agentic.shared.ToolCategory>
+        summary: The class of actions the link's grant allows; without it, the category of the tool it calls.
       - {name: from_kind, type: agentic.architecture.PartKind}
       - {name: to_kind, type: agentic.architecture.PartKind}
     relations:
@@ -370,6 +376,7 @@ entities:
       - {name: to, kind: references, target: agentic.architecture.Part, cardinality: one, via: to_part_id}
       - {name: over, kind: references, target: agentic.architecture.Part, cardinality: one, via: over_part_id}
       - {name: as, kind: references, target: agentic.architecture.Part, cardinality: one, via: as_part_id}
+      - {name: under, kind: references, target: agentic.architecture.Part, cardinality: one, via: under_part_id}
     lifecycle:
       initial: Declared
       states: [Declared]
@@ -728,6 +735,10 @@ errors:
     summary: A link travels over a channel part, and the part named is not one; nothing was added.
   - name: agentic.architecture.AsNotPrincipal
     summary: A link posts as a principal part, and the part named is not one; nothing was added.
+  - name: agentic.architecture.UnderNotAuthority
+    summary: A link's calls are decided by an authority part, and the part named is not one; nothing was added.
+  - name: agentic.architecture.GrantNeedsAuthority
+    summary: A link names the action class its grant allows, and no authority part it is under; nothing was added.
   - name: agentic.architecture.TargetCannotAnswer
     summary: A link carrying questions ends at a principal or an agent part, the only parts that answer; nothing was added.
   - name: agentic.architecture.LinkExists
@@ -808,6 +819,8 @@ events:
       - {name: from_part_id, type: agentic.shared.PartId}
       - {name: to_part_id, type: agentic.shared.PartId}
       - {name: carries, type: agentic.architecture.Carries}
+      - {name: under_part_id, type: Optional<agentic.shared.PartId>}
+      - {name: action_class, type: Optional<agentic.shared.ToolCategory>}
   - name: agentic.architecture.PartPerSet
     fields:
       - {name: part_id, type: agentic.shared.PartId}
@@ -1059,7 +1072,13 @@ commands:
 
   # Allow one part to call or message another. Both ends, and the channel a link travels over,
   # are parts of this architecture. A link carrying questions ends at a part that answers. A link
-  # that posts as a principal (`as`, R141) names a principal part of this architecture.
+  # that posts as a principal (`as`, R141) names a principal part of this architecture. A link
+  # whose calls an authority decides (`under`) names an authority part of this architecture, and
+  # only such a link names the action class its grant allows. UNMAPPED: that `under` stands only
+  # on a Call link from an agent part to a tool part, that the authority is no budget, and that
+  # the action class matches the tool's category are checked by `agenticspec sim check`
+  # (`link_grant_invalid`, `under_not_authority`): the kind of an authority and the category of a
+  # tool are Setting rows, which a predicate over the part does not read.
   - name: agentic.architecture.AddLink
     naming:
       display: Allow a link
@@ -1072,10 +1091,19 @@ commands:
       - name: as_part_id
         type: Optional<agentic.shared.PartId>
         summary: The principal part the link posts for.
+      - name: under_part_id
+        type: Optional<agentic.shared.PartId>
+        summary: The authority part that decides each call the link carries.
+      - name: action_class
+        type: Optional<agentic.shared.ToolCategory>
+        summary: The class of actions the link's grant allows, only beside under_part_id.
     outcomes:
       - name: self-link
         when: from_part_id == to_part_id
         error: agentic.architecture.SelfReference
+      - name: grant-without-authority
+        when: {all: [defined(action_class), not defined(under_part_id)]}
+        error: agentic.architecture.GrantNeedsAuthority
       - name: no-such-architecture
         when_related: {via: input.architecture_id, exists: false}
         error: agentic.architecture.NoSuchArchitecture
@@ -1090,6 +1118,9 @@ commands:
         error: agentic.architecture.NoSuchPart
       - name: no-such-as-part
         when_related: {via: input.as_part_id, exists: false}
+        error: agentic.architecture.NoSuchPart
+      - name: no-such-under-part
+        when_related: {via: input.under_part_id, exists: false}
         error: agentic.architecture.NoSuchPart
       - name: retired
         when_related: {via: input.architecture_id, predicate: state == Retired}
@@ -1106,12 +1137,18 @@ commands:
       - name: foreign-as-part
         when_related: {via: input.as_part_id, predicate: architecture_id != input.architecture_id}
         error: agentic.architecture.ForeignPart
+      - name: foreign-under-part
+        when_related: {via: input.under_part_id, predicate: architecture_id != input.architecture_id}
+        error: agentic.architecture.ForeignPart
       - name: not-a-channel
         when_related: {via: input.over_part_id, predicate: kind != Channel}
         error: agentic.architecture.NotAChannel
       - name: as-not-principal
         when_related: {via: input.as_part_id, predicate: kind != Principal}
         error: agentic.architecture.AsNotPrincipal
+      - name: under-not-authority
+        when_related: {via: input.under_part_id, predicate: kind != Authority}
+        error: agentic.architecture.UnderNotAuthority
       - name: trigger-source-not-trigger
         when_related:
           via: input.from_part_id
@@ -1161,6 +1198,8 @@ commands:
           carries: input.carries
           over_part_id: input.over_part_id
           as_part_id: input.as_part_id
+          under_part_id: input.under_part_id
+          action_class: input.action_class
           from_kind: {related: {via: input.from_part_id, field: kind}}
           to_kind: {related: {via: input.to_part_id, field: kind}}
         emits: [agentic.architecture.LinkAdded]
@@ -1171,6 +1210,8 @@ commands:
             from_part_id: input.from_part_id
             to_part_id: input.to_part_id
             carries: input.carries
+            under_part_id: input.under_part_id
+            action_class: input.action_class
 
   # Make an agent part a swarm: how its copies coordinate (an orchestrator, a shared board, a
   # mesh, or not at all) and the time between the starts of two copies. Only an agent part runs

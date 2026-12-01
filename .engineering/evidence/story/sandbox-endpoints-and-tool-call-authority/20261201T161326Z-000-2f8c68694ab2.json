@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-01T16:13:26Z",
+  "actor": "human:operator",
+  "artifact": "story:sandbox-endpoints-and-tool-call-authority",
+  "kind": "story",
+  "revision": 7,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "local gate: test 1109 passed, check:blocks 1320, check:fields 1223, check:site 121 passed, every step green but the host's instruction counters",
+    "reference": "dc8f753a4a0d33e8998cd151591f8686e42ca0d8"
+  }
+}

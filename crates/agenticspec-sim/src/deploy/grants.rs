@@ -333,9 +333,10 @@ pub fn without_values(binding: &Value) -> Value {
 /// Every finding of secrets and egress for an architecture packed under a binding:
 /// `secret_value` ([`values`]); `secret_undeclared`, an egress entry's secret that no part of
 /// its unit declares, or that an `env:` value or a `secret_files:` entry of the unit refers to;
-/// `egress_undeclared`, a link
-/// from a part of a unit to an external part or a part of another unit whose destination that
-/// part does not declare.
+/// `egress_undeclared`, a link from a part of a unit to an external part or a part of another
+/// unit whose destination that part does not declare (for a part reached through an endpoint
+/// without an ingress, `via`, the endpoint; none for one with an ingress); and the findings of
+/// each sandbox part's `egress` and `secrets` ([`sandbox_grants`]).
 pub fn check(arch: &Value, binding: &Value, packing: &Packing) -> Vec<Finding> {
     let mut out = values(binding);
     for u in &packing.units {
@@ -397,15 +398,101 @@ pub fn check(arch: &Value, binding: &Value, packing: &Packing) -> Vec<Finding> {
                 _ => continue,
             }
         };
-        if !declared_egress(binding, from).iter().any(|e| e.to == to) {
+        // A part reached through an endpoint is egress to the endpoint; one reached over an
+        // ingress is dialled in from outside and asks for none.
+        let via = crate::check::via(arch, to);
+        if via.is_some_and(|e| crate::check::endpoint_ingress(arch, e).is_some()) {
+            continue;
+        }
+        let dest = via.unwrap_or(to);
+        if !declared_egress(binding, from).iter().any(|e| e.to == dest) {
+            let through = via.map_or_else(String::new, |e| format!(" through endpoint {e}"));
             out.push(finding(
                 "egress_undeclared",
                 format!(
-                    "link `{}` leaves unit {} for part {to} ({where_to}), and part {from} declares no egress to {to}",
+                    "link `{}` leaves unit {} for part {to} ({where_to}){through}, and part {from} declares no egress to {dest}",
                     link_name(l),
                     a.name
                 ),
             ));
+        }
+    }
+    out.extend(sandbox_grants(arch, binding, packing));
+    out
+}
+
+/// The parts whose unit a sandbox part's grants are asked of: the part its `per` names, else
+/// the parts of the sandbox's own unit.
+fn sandbox_holders<'a>(arch: &'a Value, packing: &'a Packing, sandbox: &'a str) -> Vec<&'a str> {
+    match arch["parts"][sandbox]["per"].as_str() {
+        Some(per) => vec![per],
+        None => packing
+            .unit_of(sandbox)
+            .map(|u| u.parts.iter().map(String::as_str).collect())
+            .unwrap_or_default(),
+    }
+}
+
+/// The findings of a sandbox part's `egress` and `secrets` under the binding: an endpoint
+/// without an ingress it names, which the part its `per` names (without `per`, no part of its
+/// unit) declares no egress to (`egress_undeclared`); a secret it names, which no part of the
+/// unit of that part declares (`secret_undeclared`).
+fn sandbox_grants(arch: &Value, binding: &Value, packing: &Packing) -> Vec<Finding> {
+    let mut out = Vec::new();
+    for (sandbox, p) in arch["parts"].as_object().into_iter().flatten() {
+        if p["block"] != "sandbox" {
+            continue;
+        }
+        let holders = sandbox_holders(arch, packing, sandbox);
+        let names = |v: &Value| -> Vec<String> {
+            match crate::check::value(v) {
+                Value::String(s) => vec![s.clone()],
+                Value::Array(xs) => xs
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_owned)
+                    .collect(),
+                _ => Vec::new(),
+            }
+        };
+        for e in names(&p["egress"]) {
+            if crate::check::endpoint(arch, &e).is_none()
+                || crate::check::endpoint_ingress(arch, &e).is_some()
+            {
+                continue;
+            }
+            if !holders
+                .iter()
+                .any(|h| declared_egress(binding, h).iter().any(|d| d.to == e))
+            {
+                let who = match arch["parts"][sandbox.as_str()]["per"].as_str() {
+                    Some(per) => format!("part {per} declares no egress"),
+                    None => "no part of its unit declares an egress".to_owned(),
+                };
+                out.push(finding(
+                    "egress_undeclared",
+                    format!("sandbox {sandbox}: its egress names endpoint {e}, and {who} to {e}"),
+                ));
+            }
+        }
+        let held: BTreeSet<String> = holders
+            .iter()
+            .filter_map(|h| packing.unit_of(h))
+            .flat_map(|u| u.parts.iter().flat_map(|q| declared_secrets(binding, q)))
+            .collect();
+        for s in names(&p["secrets"]) {
+            if !held.contains(&s) {
+                let unit = holders
+                    .first()
+                    .and_then(|h| packing.unit_of(h))
+                    .map_or_else(|| "none".to_owned(), |u| u.name.clone());
+                out.push(finding(
+                    "secret_undeclared",
+                    format!(
+                        "sandbox {sandbox}: its secrets name {s}, and no part of unit {unit} declares it"
+                    ),
+                ));
+            }
         }
     }
     out

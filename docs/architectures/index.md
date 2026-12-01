@@ -157,9 +157,57 @@ links:
 
 `agenticspec sim check` refuses an `as` that names no part (`unknown_link_parts`) and one that names a part that is not a principal (`as_not_principal`), as the architecture block's `AddLink` refuses it (`AsNotPrincipal`). An `audience` outside the four values is `setting_invalid`. What a post on the channel needs at run time (a pick of the exact text, posts only in one principal's name) is the channel's posting rule, which the channel policy sets (`agentic.channel.SetPostingRule`).
 
+## Endpoints and the secrets of a sandbox
+
+A sandbox may reach destinations outside the architecture that are no parts of it. The top-level key `endpoints:` names each, with an optional `summary` and an optional `ingress`:
+
+- without `ingress`, an endpoint is a destination the deployment's binding gives an address: an egress entry `{to: <endpoint>, address: ...}` of the part the sandbox holds;
+- with `ingress`, it is reached over that ingress of the architecture, dialled in from outside, as a launcher dials a worker's stream: it has no address and takes no egress.
+
+A sandbox's `egress` names parts and endpoints, its `secrets` the secrets what runs in it may read, by name. A tool or model part names with `via` the endpoint it is reached through: a deployment runs such a tool in no unit, and a call to it is egress to the endpoint.
+
+```yaml
+endpoints:
+  bridge:        { ingress: launch, summary: "Dialled in by the launcher; tool calls return on its stream." }
+  model-gateway: {}
+parts:
+  launcher: { block: principal, kind: service }
+  worker:   { block: agent, harness: coding }
+  model:    { block: model, route: frontier, via: model-gateway }
+  box:      { block: sandbox, isolation: process, per: worker, egress: [bridge, model-gateway], secrets: [bridge-token] }
+  read:     { block: tool, category: read, via: bridge }
+```
+
+An endpoint's name is a destination name (`^[a-z][a-z0-9-]*$`, at most 63 characters): `model-gateway`, never `model_gateway`. `agenticspec sim check` refuses:
+
+| rule | refused |
+|---|---|
+| `endpoint_invalid` | an endpoint whose name is no destination name or a part's, with a key other than `summary` and `ingress` (an `address` among them: an address is the binding's), or whose `ingress` names no ingress of the architecture; a nested architecture that names an endpoint with another entry than the architecture that nests it |
+| `egress_without_part` | a name in a sandbox's `egress` that is neither a part nor an endpoint |
+| `via_without_endpoint` | a `via` that names no endpoint |
+| `via_not_in_egress` | an endpoint without `ingress` that a part reaches through a tool or model part's `via`, when the `egress` of that part's sandbox (the sandbox part `per` it) does not name it; it names the sandbox, the endpoint, the part and the part it reaches |
+
+A secret name that is no destination name is `setting_invalid`. `agenticspec deploy bundle` asks the binding for an egress entry to each endpoint without `ingress` that a sandbox names, declared by the part its `per` names, and for each of its secrets, declared by a part of that part's unit (`egress_undeclared`, `secret_undeclared`); an egress entry to an endpoint with `ingress` is refused (`binding_invalid`).
+
+## Tool calls under an authority
+
+A `call` link from an agent part to a tool part names with `under` the authority part that decides each call, and with `action_class` the class of actions it allows when the tool names no `category` (the link's class and the tool's category are one when both are named). Such a link is one standing grant of the authority, with every act of the class and no expiry; a call no such link allows is denied. A tool part names the shape of its calls' arguments with `inputs`: a map from an input name to `string`, `integer`, `number` or `boolean`, a trailing `?` for an optional one.
+
+```yaml
+parts:
+  guard:        { block: authority, kind: tool_calls }
+  edit:         { block: tool, via: bridge, inputs: { path: string, patch: string } }
+  draft-commit: { block: tool, category: plan, via: bridge, inputs: { message: string, sign: "boolean?" } }
+links:
+  - { from: worker, to: edit,         carries: call, under: guard, action_class: edit }
+  - { from: worker, to: draft-commit, carries: call, under: guard }
+```
+
+`agenticspec sim check` refuses an `under` that names no part (`unknown_link_parts`), one that names a part that is no authority or an authority of kind `budget`, which decides spend (`under_not_authority`), a grant that cannot stand (`link_grant_invalid`: an `action_class` without `under`, `under` on a link that is not a call from an agent to a tool, no action class from the link or the tool, an `action_class` that is no tool category or differs from the tool's) and a call link to a tool under no authority from a part whose other calls are under one (`ungoverned_tool_call`). An `inputs` of another form is `setting_invalid`. The contract writes each authority's grants, its rules in link order (`grants`, [the contract](../contract.md)).
+
 ## Top-level keys
 
-An architecture document has the keys `format`, `architecture`, `summary`, `parts`, `links`, `border`, `ingress` (who reaches it from outside, [the contract](../contract.md)), `requirements` (below), `policies`, `decision_kinds` (below) and `view` (how its operator UI looks, below).
+An architecture document has the keys `format`, `architecture`, `summary`, `parts`, `links`, `border`, `ingress` (who reaches it from outside, [the contract](../contract.md)), `requirements` (below), `policies`, `decision_kinds` (below), `endpoints` (the destinations outside it a sandbox reaches, above) and `view` (how its operator UI looks, below).
 
 ## Decision kinds
 

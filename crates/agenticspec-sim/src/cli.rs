@@ -238,6 +238,9 @@ fn link_of(r: &ArchRefusal) -> Option<usize> {
         | ArchRefusal::TriggerTargetNotAgent { link, .. }
         | ArchRefusal::NotAChannel { link, .. }
         | ArchRefusal::LinkExists { link, .. }
+        | ArchRefusal::UnderNotAuthority { link, .. }
+        | ArchRefusal::LinkGrantInvalid { link, .. }
+        | ArchRefusal::UngovernedToolCall { link, .. }
         | ArchRefusal::StoreReachNotRecordOrRead { link, .. }
         | ArchRefusal::BusReachNotEvent { link, .. } => Some(*link),
         ArchRefusal::SelfReference { link, .. } => *link,

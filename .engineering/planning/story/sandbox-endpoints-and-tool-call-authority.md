@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:sandbox-endpoints-and-tool-call-authority
 kind: story
-status: active
+status: implemented
 title: Sandbox egress to named endpoints, its secret, and an authority over each tool call
 relations:
 - decomposes: epic:architecture-deployment
@@ -84,10 +84,11 @@ scope:
   path: website/src/generated
 - confidence: inferred
   path: website/static
-revision: 7
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-12-01T14:18:34Z", actor: "human:operator", revision: 6}
 - {from: "proposed", to: "active", at: "2026-12-01T14:18:35Z", actor: "human:operator", revision: 7}
+- {from: "active", to: "implemented", at: "2026-12-01T16:13:26Z", actor: "human:operator", revision: 8, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Problem
 

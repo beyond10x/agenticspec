@@ -50,6 +50,33 @@ fn a_link_as_a_part_that_is_no_principal_is_refused() {
 }
 
 #[test]
+fn a_link_under_a_part_that_is_no_authority_is_refused() {
+    // AddLink under-not-authority, UnderNotAuthority.
+    let mut a = base();
+    a["parts"]["tests"] = json!({"block": "tool", "category": "execute"});
+    push_link(
+        &mut a,
+        json!({"from": "worker", "to": "tests", "carries": "call", "under": "operator"}),
+    );
+    only(&a, "under_not_authority", "operator");
+    a["parts"]["guard"] = json!({"block": "authority", "kind": "tool_calls"});
+    a["links"][8]["under"] = json!("guard");
+    assert_eq!(refused(&a), Vec::<(String, String)>::new());
+}
+
+#[test]
+fn an_action_class_on_a_link_under_no_authority_is_refused() {
+    // AddLink grant-without-authority, GrantNeedsAuthority.
+    let mut a = base();
+    a["parts"]["tests"] = json!({"block": "tool", "category": "execute"});
+    push_link(
+        &mut a,
+        json!({"from": "worker", "to": "tests", "carries": "call", "action_class": "execute"}),
+    );
+    only(&a, "link_grant_invalid", "worker");
+}
+
+#[test]
 fn acts_for_a_part_that_is_no_principal_is_refused() {
     // SetActsFor not-a-principal, ActsForNotPrincipal.
     let mut a = base();

@@ -10,7 +10,7 @@ summary: >-
   takes a non-empty list of texts), part (the name
   of another part; `list: true` takes a list of names), shares (a map from the name of a part
   to a number of at least 0), price (a map with exactly the token classes input, cache_read,
-  cache_write and output, each a number of at least 0, in USD per million tokens) and windows (a
+  cache_write and output, each a number of at least 0, in USD per million tokens), inputs (a map from an input name, `^[a-z][a-z0-9_]*$`, to `string`, `integer`, `number` or `boolean`, a trailing `?` for an optional one) and windows (a
   window of the run, `{from, until}`, durations from
   its start, either left out, or a non-empty list of them). `default` is the value a part takes without the setting; `required:
   true` marks a setting its block cannot do without, which a part must name (the check refuses a
@@ -58,6 +58,7 @@ blocks:
     domain: agentic.model
     settings:
       - {name: route, type: string, narrows: [model.inference], summary: "The route of the model, priced by the behaviour profile; a part that sets price is priced by it instead."}
+      - {name: via, type: string, summary: "The endpoint of the architecture (`endpoints:`) the model is reached through, a gateway the binding addresses: a deployment asks egress to the endpoint, not to the model."}
       - {name: hosting, type: enum, enum: agentic.model.Hosting, default: vendor, summary: "Who runs what serves the model: a provider's API (vendor), a server the owner runs on rented compute (managed) or on its own machine (local). With billing, where the model's price comes from."}
       - {name: billing, type: enum, values: [subscription, metered, none], default: metered, summary: "How the model is paid for: a fixed subscription, metered per token at the part's price or else the route's, or none (nothing per call, as a local model)."}
       - {name: price, type: price, summary: "The price of the model's tokens, USD per million tokens of each class (input, cache_read, cache_write, output), the classes of agentic.model.TokenPrice: a metered call to the part is priced by it, not by its route's price in the profile. The search keeps it fixed under optimize: all."}
@@ -72,6 +73,8 @@ blocks:
     settings:
       - {name: kind, type: string, summary: "What the tool is."}
       - {name: category, type: enum, enum: agentic.shared.ToolCategory, summary: "The category of the tool's calls, the one an authority decides on."}
+      - {name: via, type: string, summary: "The endpoint of the architecture (`endpoints:`) the tool is reached through: a tool behind it runs in no unit of a deployment, and a call to it is egress to the endpoint."}
+      - {name: inputs, type: inputs, summary: "The shape of a call's arguments: a map from an input name to `string`, `integer`, `number` or `boolean`, a trailing `?` for an optional one. The grants of a contract carry it; it narrows no port."}
 
   - kind: knowledge
     domain: agentic.knowledge
@@ -110,7 +113,8 @@ blocks:
     domain: agentic.sandbox
     settings:
       - {name: isolation, type: enum, enum: agentic.shared.IsolationLevel, narrows: all, summary: "How the sandbox isolates what runs in it."}
-      - {name: egress, type: part, list: true, narrows: all, summary: "The parts the sandbox may reach."}
+      - {name: egress, type: part, list: true, narrows: all, summary: "The parts and the endpoints of the architecture (`endpoints:`) the sandbox may reach."}
+      - {name: secrets, type: string, list: true, narrows: all, summary: "The secrets what runs in the sandbox may read, by name (`^[a-z][a-z0-9-]*$`): the sandbox block's secret grants. A deployment asks a part of the unit of the part its `per` names to declare each."}
 
   - kind: runtime
     domain: agentic.runtime

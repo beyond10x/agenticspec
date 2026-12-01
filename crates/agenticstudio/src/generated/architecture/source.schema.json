@@ -195,8 +195,8 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "x-ess-provenance": {
-    "contract_digest": "slice-sha256/2:e51faf1ac91c62a1b4310288ccd8a110248fba657499c57328ae341875fc73ec",
-    "source_digest": "37f49f8966fec73dae9238a9a968770f01b912e32ba53c939506dd7ffaf1c9ff",
+    "contract_digest": "slice-sha256/2:90d9b252e8b8b82c8f7522b967f3af7258c88b602fd024eda1a6a89b689f67c4",
+    "source_digest": "6f8f310421d8992e30cb88617f98bd8f2dbfc317e0d5c0a5089e38334e364a6a",
     "specification_version": "v1",
     "system": "agentic"
   }

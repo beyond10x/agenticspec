@@ -30,7 +30,7 @@ A marked place carries `vary`: the value as built and the values a search may tr
 
 ## KPIs that moved
 
-35 of 96 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
+35 of 102 KPIs differ between the architecture as built and its best variant; the others are equal. A weight is what the experiment scores a KPI by: above 0 more is better, below 0 less is better.
 
 | KPI | weight | as built | best variant | change |
 |---|---|---|---|---|
@@ -92,7 +92,7 @@ Read from the document alone, before any simulation: its size, autonomy, exposur
 | `ungated_model_calls` | 0 | Paths of model_call links from an agent to a model that pass no gateway part. |
 | `single_points` | 2 (`gateway`, `model`) | Parts whose removal leaves some agent with no model_call path to a model. |
 | `border_parts` | 0 | Parts named in the border, the parts that take input from outside. |
-| `egress_targets` | 0 | Distinct parts named in the egress of the sandbox parts. |
+| `egress_targets` | 0 | Distinct parts and endpoints named in the egress of the sandbox parts. |
 | `shared_workspaces` | 0 | Workspace parts whose sharing is not exclusive. |
 | `capacity_ratio` | 0.375 | Agent copies that claim a pool divided by its capacity, the largest over the pools. |
 
@@ -210,6 +210,7 @@ Every KPI of the architecture as built and of its best variant:
 | `egress_targets` | quality | 0 | 0 |
 | `egress_without_part` | correctness | 0 | 0 |
 | `empty_architecture` | correctness | 0 | 0 |
+| `endpoint_invalid` | correctness | 0 | 0 |
 | `external_store_not_in_egress` | correctness | 0 | 0 |
 | `false_completions_shipped` | correctness | 10.500 | 89 |
 | `firing_failure_share` | correctness | 0.667 | 0.875 |
@@ -227,6 +228,7 @@ Every KPI of the architecture as built and of its best variant:
 | `jobs` | quality | 87.500 | 638.5 |
 | `jobs_killed` | quality | 5.500 | 38.500 |
 | `link_exists` | correctness | 0 | 0 |
+| `link_grant_invalid` | correctness | 0 | 0 |
 | `merge_conflicts` | quality | 0 | 0 |
 | `model_call_paths` | completeness | 2 | 2 |
 | `module_link_cycles` | correctness | 0 | 0 |
@@ -276,11 +278,15 @@ Every KPI of the architecture as built and of its best variant:
 | `trigger_target_not_agent` | correctness | 0 | 0 |
 | `trigger_without_source` | correctness | 0 | 0 |
 | `turns` | quality | 2292 | 17813.5 |
+| `under_not_authority` | correctness | 0 | 0 |
 | `ungated_model_calls` | quality | 0 | 0 |
+| `ungoverned_tool_call` | correctness | 0 | 0 |
 | `unknown_blocks` | correctness | 0 | 0 |
 | `unknown_carries` | correctness | 0 | 0 |
 | `unknown_link_parts` | correctness | 0 | 0 |
 | `unreachable_parts` | correctness | 0 | 0 |
+| `via_not_in_egress` | correctness | 0 | 0 |
+| `via_without_endpoint` | correctness | 0 | 0 |
 | `worker_busy_share` | quality | 0.289 | 0.725 |
 | `wrong_assumptions` | quality | 4.500 | 15.500 |
 

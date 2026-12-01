@@ -451,5 +451,61 @@ pub fn check(contract: &Contract, trace: &Trace) -> Result<Vec<Check>, String> {
         }
         out.push(c);
     }
+    out.extend(contract.grants.iter().map(|g| grant_check(g, trace)));
     Ok(out)
+}
+
+/// The port a tool call is made in, the one a grant decides.
+pub const TOOL_CALL: &str = "harness.tool-call";
+
+/// The check of one authority's grants on a trace, as an invariant's (`grants <authority>`): each
+/// begin of a tool call of a part some rule names (its `from`) goes to a tool a rule of that part
+/// names; the first that does not violates it. Not checked when the trace does not record tool
+/// calls.
+fn grant_check(g: &super::derive::Grants, trace: &Trace) -> Check {
+    let rules: Vec<String> = g
+        .rules
+        .iter()
+        .map(|r| format!("{} -> {}", r.from, r.to))
+        .collect();
+    let mut c = Check {
+        link: format!("grants {}", g.authority),
+        predicate: format!(
+            "every {TOOL_CALL} of a governed part to a tool a rule names ({}), else {}",
+            rules.join(", "),
+            g.default
+        ),
+        status: Status::Held,
+        uses: 0,
+        event: None,
+        detail: None,
+    };
+    if !trace.records.iter().any(|r| r == TOOL_CALL) {
+        c.status = Status::NotChecked;
+        c.detail = Some(format!("the trace does not record {TOOL_CALL}"));
+        return c;
+    }
+    let governed: BTreeSet<&str> = g.rules.iter().map(|r| r.from.as_str()).collect();
+    for e in trace.events.iter().filter(|e| {
+        e.phase == Phase::Begin && e.port == TOOL_CALL && governed.contains(e.part.as_str())
+    }) {
+        c.uses += 1;
+        let to = e.to.as_deref();
+        let allowed = g
+            .rules
+            .iter()
+            .any(|r| r.from == e.part && Some(r.to.as_str()) == to);
+        if !allowed && c.status != Status::Violated {
+            c.status = Status::Violated;
+            c.event = Some(e.index);
+            c.detail = Some(format!(
+                "{TOOL_CALL}@{}: event {} to {}, which no rule of {} allows",
+                e.part,
+                e.index,
+                to.unwrap_or("no counterparty"),
+                g.authority
+            ));
+        }
+    }
+    c
 }

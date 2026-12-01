@@ -64,7 +64,26 @@ parts:
 
 Every link that leaves a unit needs its destination in the `egress` of the part it starts at, also
 under the default packing: a link from a part of the core to an external part, such as a gateway
-calling a hosted model, is egress. A binding that names no architecture declares no egress, so it
+calling a hosted model, is egress.
+
+An architecture may name destinations outside it as **endpoints** (`endpoints:`), which a sandbox
+part names in its `egress` and a tool or model part in its `via`. An endpoint without `ingress`
+is reached at the address its egress entry gives: the part a sandbox's `per` names declares an
+egress entry to each such endpoint the sandbox names, and a link to a part whose `via` names one is
+egress to the endpoint, not to the part. An endpoint with `ingress` is dialled in from outside over
+that ingress: it has no address, takes no egress entry (an entry to it is `binding_invalid`) and
+gets no egress rule in the bundle. A tool part with `via` runs in no unit unless the binding places
+it. A sandbox's `secrets` names the secrets what runs in it may read; a part of the unit of the
+part its `per` names declares each.
+
+```yaml
+parts:
+  worker:
+    secrets: [bridge-token]
+    egress: [{to: model-gateway, address: "gateway.example:443"}]
+```
+
+A binding that names no architecture declares no egress, so it
 fits only an architecture whose links stay inside one unit; give each architecture a binding that
 `refines:` it and declares the egress.
 
@@ -298,8 +317,8 @@ order of the table, and writes nothing.
 | `unit_scratch_invalid` | a `scratch` of the wrong form: not a list of `{mount, size}`, a `mount` that is missing or not an absolute path in normal form (a relative path among them), a `size` that is not text, another key, `scratch` on a part in no unit; in a written bundle, also a unit's `scratch` of the wrong form or not the one its binding resolves (see [scratch directories of a unit](#scratch-directories-of-a-unit)) |
 | `unit_mount_collision` | a scratch directory or a secret file of a unit is at the mount of another of the unit's mounts (a volume a part of it mounts, another scratch directory, another secret file), holds it or lies inside it; paths compare by segment |
 | `secret_value` | something that looks like a secret's value stands where a secret name belongs (see [secrets and egress](#secrets-and-egress)) |
-| `secret_undeclared` | an egress entry, an `env` reference or a secret file, or in a written bundle a unit, names a secret that no part of its unit declares |
-| `egress_undeclared` | a link leaves its unit, for an external part or a part of another unit, and the part it starts at does not declare that destination in its `egress` |
+| `secret_undeclared` | an egress entry, an `env` reference or a secret file, or in a written bundle a unit, names a secret that no part of its unit declares; or a sandbox's `secrets` names one that no part of the unit of the part its `per` names declares |
+| `egress_undeclared` | a link leaves its unit, for an external part or a part of another unit, and the part it starts at does not declare that destination in its `egress` (for a part with `via`, the endpoint it names unless that endpoint has an `ingress`); or a sandbox's `egress` names an endpoint without `ingress` and the part its `per` names (without `per`, no part of its unit) declares no egress to it |
 | `address_in_architecture` | the architecture names an address: a key `address`, `host`, `hostname` or `url` anywhere in it (see [the bundle](#the-bundle)) |
 | `ui_upstream_unknown` | the UI the binding asks for reads the adapter of a unit (`ui.<ui>.upstream.unit`) the packing does not have |
 | `ui_upstream_path_invalid` | the path a UI reads its upstream's adapter at (`ui.<ui>.upstream.path`) does not start with `/` |
