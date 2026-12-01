@@ -1712,7 +1712,7 @@
       "route": "/docs/blocks/9-composition/architecture#kpis",
       "source": "design",
       "status": "simulated",
-      "summary": "Links whose from, to, over or as names no part.",
+      "summary": "Links whose from, to, over, as or under names no part.",
       "unit": "count"
     },
     {
@@ -1762,7 +1762,7 @@
       "direction": "lower",
       "family": "composition",
       "gate": true,
-      "how": "Count of parts with an egress that names a part that does not exist. Must be 0.",
+      "how": "Count of parts with an egress that names neither a part nor an endpoint of the architecture's endpoints. Must be 0.",
       "id": "egress_without_part",
       "kind": "correctness",
       "layer": 9,
@@ -1774,7 +1774,27 @@
       "route": "/docs/blocks/9-composition/architecture#kpis",
       "source": "design",
       "status": "simulated",
-      "summary": "Parts whose egress names no part.",
+      "summary": "Parts whose egress names no part and no endpoint.",
+      "unit": "count"
+    },
+    {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
+      "how": "Count of tool and model parts whose via names no key of the architecture's endpoints. Must be 0.",
+      "id": "via_without_endpoint",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.PartAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Tool and model parts whose via names no endpoint.",
       "unit": "count"
     },
     {
@@ -2829,7 +2849,7 @@
       "direction": "lower",
       "family": "composition",
       "gate": false,
-      "how": "The union of the egress lists of every part with block sandbox, counting the names that are parts once. Fewer is a smaller exposure. Read by agenticspec sim check.",
+      "how": "The union of the egress lists of every part with block sandbox, counting the names that are parts or endpoints once. Fewer is a smaller exposure. Read by agenticspec sim check.",
       "id": "egress_targets",
       "kind": "quality",
       "layer": 9,
@@ -2841,7 +2861,7 @@
       "route": "/docs/blocks/9-composition/architecture#kpis",
       "source": "design",
       "status": "simulated",
-      "summary": "Distinct parts named in the egress of the sandbox parts.",
+      "summary": "Distinct parts and endpoints named in the egress of the sandbox parts.",
       "unit": "count"
     },
     {
@@ -3310,6 +3330,26 @@
       "direction": "lower",
       "family": "composition",
       "gate": true,
+      "how": "Count of entries of the architecture's endpoints whose name is no destination name or a part's name, with a key other than summary and ingress (an address among them), or whose ingress names no ingress in effect, and of names a nested architecture declares otherwise; one for an endpoints key that is no map. Must be 0.",
+      "id": "endpoint_invalid",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.PartAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Endpoints of the architecture that are no endpoint.",
+      "unit": "count"
+    },
+    {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
       "how": "Count of links that carry a review to a part that is not an agent of role reviewer. Must be 0.",
       "id": "review_without_reviewer",
       "kind": "correctness",
@@ -3580,6 +3620,66 @@
       "direction": "lower",
       "family": "composition",
       "gate": true,
+      "how": "Count of links in the architecture document whose under names a part whose block is not authority, or an authority whose kind is budget. Must be 0.",
+      "id": "under_not_authority",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.LinkAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Links under a part that is not an authority, or under a budget.",
+      "unit": "count"
+    },
+    {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
+      "how": "Count of links in the architecture document with an action_class and no under, with under on a link that is not a call from an agent part to a tool part, under with no action class from the link or the tool's category, or an action_class that is no tool category or differs from the tool's category. Must be 0.",
+      "id": "link_grant_invalid",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.LinkAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Links whose grant cannot stand.",
+      "unit": "count"
+    },
+    {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
+      "how": "Count of call links to a tool part without under, from a part that has a call link under an authority; the default deny would refuse every call on them. Must be 0.",
+      "id": "ungoverned_tool_call",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.LinkAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Call links to a tool under no authority from a part whose other calls are under one.",
+      "unit": "count"
+    },
+    {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
       "how": "Count of gateway parts that have no link carrying model_call to a model. Must be 0.",
       "id": "gateway_without_model",
       "kind": "correctness",
@@ -3678,6 +3778,27 @@
       "source": "design",
       "status": "simulated",
       "summary": "External stores a part reaches that the egress of its sandbox does not name.",
+      "unit": "count"
+    },
+    {
+      "block": "architecture",
+      "direction": "lower",
+      "family": "composition",
+      "gate": true,
+      "how": "Count of triples of a sandbox part, a tool or model part a part the sandbox is per links to, and the endpoint without an ingress that tool or model names as its via, where the sandbox's egress does not name the endpoint. Must be 0.",
+      "id": "via_not_in_egress",
+      "kind": "correctness",
+      "layer": 9,
+      "modes": [],
+      "planned": false,
+      "reads": [
+        "agentic.architecture.LinkAdded",
+        "agentic.architecture.PartAdded"
+      ],
+      "route": "/docs/blocks/9-composition/architecture#kpis",
+      "source": "design",
+      "status": "simulated",
+      "summary": "Endpoints a part reaches through via that the egress of its sandbox does not name.",
       "unit": "count"
     },
     {

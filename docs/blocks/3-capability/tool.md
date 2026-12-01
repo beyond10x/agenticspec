@@ -165,6 +165,8 @@ A part `tool`:
 |---|---|---|---|---|---|
 | `kind` | string |  |  |  | What the tool is. |
 | `category` | enum `ToolCategory`: `read`, `search`, `edit`, `execute`, `network`, `spawn`, `message`, `plan`, `delete`, `other` |  |  |  | The category of the tool's calls, the one an authority decides on. |
+| `via` | string |  |  |  | The endpoint of the architecture (`endpoints:`) the tool is reached through: a tool behind it runs in no unit of a deployment, and a call to it is egress to the endpoint. |
+| `inputs` | inputs |  |  |  | The shape of a call's arguments: a map from an input name to `string`, `integer`, `number` or `boolean`, a trailing `?` for an optional one. The grants of a contract carry it; it narrows no port. |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |
 | `notes` | notes |  |  |  | Free notes on the part, a map with keys and values of any kind: what no setting of its block types. The check takes any map; the simulator, the search and the contract never read it. |

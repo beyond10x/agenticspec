@@ -1,0 +1,152 @@
+# A call link may name the authority part that decides each call (`under`) and the action class
+# it allows (`action_class`; agentic.architecture, AddLink). The part named exists, belongs to the
+# same architecture and is an authority part: a part nobody declared, an authority part of
+# another architecture and an agent part are refused; an action class without an authority is
+# refused before any part is read; and the link is added under the guard.
+type: ess-scenario/7
+domain: agentic.architecture
+scenario: link-under-not-authority
+summary: A link's `under` names an authority part of its own architecture and an `action_class` needs one; a part nobody declared, a foreign part, an agent part and an action class alone are refused.
+
+arrange:
+  - instance: desk
+    entity: agentic.architecture.Architecture
+  - instance: other
+    entity: agentic.architecture.Architecture
+
+timeline:
+  - at: 2026-12-04T12:00:00Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: desk}
+    outcome: created
+    capture: {instance: desk, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+  - at: 2026-12-04T12:00:01Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000151e1
+      architecture_id: {$instance: desk}
+      name: worker
+      kind: Agent
+      count: 1
+      settings: [{name: harness, value: coding}]
+    outcome: added
+  - at: 2026-12-04T12:00:02Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000151e2
+      architecture_id: {$instance: desk}
+      name: draft-commit
+      kind: Tool
+      count: 1
+      settings: [{name: category, value: plan}, {name: via, value: bridge}]
+    outcome: added
+  - at: 2026-12-04T12:00:03Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000151e3
+      architecture_id: {$instance: desk}
+      name: guard
+      kind: Authority
+      count: 1
+      settings: [{name: kind, value: tool_calls}]
+    outcome: added
+  - at: 2026-12-04T12:00:04Z
+    command: agentic.architecture.CreateArchitecture
+    input: {name: other}
+    outcome: created
+    capture: {instance: other, event: agentic.architecture.ArchitectureCreated, field: architecture_id}
+  - at: 2026-12-04T12:00:05Z
+    command: agentic.architecture.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-0000000151e4
+      architecture_id: {$instance: other}
+      name: foreign-guard
+      kind: Authority
+      count: 1
+      settings: [{name: kind, value: tool_calls}]
+    outcome: added
+
+  # an action class without an authority: refused on the input alone
+  - at: 2026-12-04T12:00:06Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: desk}
+      from_part_id: 00000000-0000-4000-8000-0000000151e1
+      to_part_id: 00000000-0000-4000-8000-0000000151e2
+      carries: Call
+      action_class: Plan
+    outcome: grant-without-authority
+    error:
+      name: agentic.architecture.GrantNeedsAuthority
+    no_events: [agentic.architecture.LinkAdded]
+
+  # `under` names a part nobody declared
+  - at: 2026-12-04T12:00:07Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: desk}
+      from_part_id: 00000000-0000-4000-8000-0000000151e1
+      to_part_id: 00000000-0000-4000-8000-0000000151e2
+      carries: Call
+      under_part_id: 00000000-0000-4000-8000-0000000151ef
+    outcome: no-such-under-part
+    error:
+      name: agentic.architecture.NoSuchPart
+    no_events: [agentic.architecture.LinkAdded]
+
+  # `under` names an authority part of another architecture
+  - at: 2026-12-04T12:00:08Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: desk}
+      from_part_id: 00000000-0000-4000-8000-0000000151e1
+      to_part_id: 00000000-0000-4000-8000-0000000151e2
+      carries: Call
+      under_part_id: 00000000-0000-4000-8000-0000000151e4
+    outcome: foreign-under-part
+    error:
+      name: agentic.architecture.ForeignPart
+    no_events: [agentic.architecture.LinkAdded]
+
+  # `under` names an agent part
+  - at: 2026-12-04T12:00:09Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: desk}
+      from_part_id: 00000000-0000-4000-8000-0000000151e1
+      to_part_id: 00000000-0000-4000-8000-0000000151e2
+      carries: Call
+      under_part_id: 00000000-0000-4000-8000-0000000151e1
+    outcome: under-not-authority
+    error:
+      name: agentic.architecture.UnderNotAuthority
+    no_events: [agentic.architecture.LinkAdded]
+
+  # the call is under the guard, for the action class plan
+  - at: 2026-12-04T12:00:10Z
+    command: agentic.architecture.AddLink
+    input:
+      architecture_id: {$instance: desk}
+      from_part_id: 00000000-0000-4000-8000-0000000151e1
+      to_part_id: 00000000-0000-4000-8000-0000000151e2
+      carries: Call
+      under_part_id: 00000000-0000-4000-8000-0000000151e3
+      action_class: Plan
+    outcome: added
+    events:
+      - event: agentic.architecture.LinkAdded
+        payload:
+          architecture_id: {$instance: desk}
+          from_part_id: 00000000-0000-4000-8000-0000000151e1
+          to_part_id: 00000000-0000-4000-8000-0000000151e2
+          carries: Call
+          under_part_id: 00000000-0000-4000-8000-0000000151e3
+          action_class: Plan
+
+assert:
+  - view: agentic.architecture.Reach
+    params:
+      architecture_id: {$instance: desk}
+    counts:
+      at_least: 1
+      at_most: 1

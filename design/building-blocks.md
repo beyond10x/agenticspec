@@ -292,10 +292,13 @@ KPI, the count of its refusals:
 
 | rule | refused when |
 |---|---|
-| `unknown_link_parts` | a link's `from`, `to`, `over` or `as` names no part |
+| `unknown_link_parts` | a link's `from`, `to`, `over`, `as` or `under` names no part |
 | `unknown_blocks` | a part's `block` is not a variant of `agentic.architecture.PartKind` (the check reads the list from the block) |
 | `unknown_carries` | a link's `carries` is not a variant of `agentic.architecture.Carries` |
-| `per_without_part`, `acts_for_without_part`, `egress_without_part` | the field names no part |
+| `endpoint_invalid` | `endpoints` is no map; or an endpoint's name is no destination name (`^[a-z][a-z0-9-]*$`, at most 63 characters) or a part's name; or it has a key other than `summary` and `ingress` (an `address` among them: an address is the binding's); or its `ingress` names no ingress in effect; or a nested architecture names it with another entry |
+| `per_without_part`, `acts_for_without_part` | the field names no part |
+| `egress_without_part` | a sandbox's `egress` names no part and no endpoint |
+| `via_without_endpoint` | a tool or model part's `via` names no endpoint |
 | `agent_without_model_path` | an agent reaches no `model` part over `model_call` links (through a gateway or not) |
 | `question_without_answerer` | a `question` link ends at a part that is not a principal or an agent; or, in an architecture that has a principal part, at an agent that acts for no principal and has no `question` link to a principal part |
 | `review_without_reviewer` | a `review` link ends at a part that is not an agent with `role: reviewer` |
@@ -313,16 +316,25 @@ KPI, the count of its refusals:
 | `link_exists` | a link has the `from`, `to` and `carries` of an earlier link |
 | `acts_for_not_principal` | an agent's `acts_for` names a part that is not a principal |
 | `as_not_principal` | a link's `as` (the principal part it posts for) names a part that is not a principal |
+| `under_not_authority` | a link's `under` (the authority part that decides its calls) names a part that is not an authority, or an authority of kind `budget` |
+| `link_grant_invalid` | a link names `action_class` without `under`; or `under` on a link that is not a `call` from an agent part to a tool part; or `under` with no action class from the link or the tool's `category`; or an `action_class` that is no `agentic.shared.ToolCategory` value or differs from the tool's `category` |
+| `ungoverned_tool_call` | a part has a `call` link under an authority and a `call` link to a tool part under none: the default deny would refuse every call on it |
 | `not_reached_by_principal` | in an architecture that has a principal part, a `border` part that no principal part links to and no `grant` link reaches |
 | `gateway_without_model` | a gateway part has no `model_call` link to a model part |
 | `store_reach_not_record_or_read` | a link to a store part carries neither `record` nor `read` (design/events-and-storage.md E6) |
 | `bus_reach_not_event` | a link to, from or over a channel part of kind `event` does not carry `event` (E1) |
 | `semantic_store_without_model` | a store part of kind `semantic` with `vectors: made` has no `model_call` path to a model part (E4) |
 | `external_store_not_in_egress` | a part links to a store part of scope `external`, and the sandbox part `per` that part does not name the store in its `egress` (E6) |
+| `via_not_in_egress` | a part links to a tool or model part whose `via` names an endpoint without `ingress`, and the sandbox part `per` that part does not name the endpoint in its `egress` |
 | `module_link_cycles` | under `policies.module_link_cycles: refuse`, a strongly connected set of parts of the flattened document (links from `from` to `to`) holds a part inside and a part outside each of two or more nested architectures; one refusal per set, naming the nested architectures and the parts |
 
-The eight rules from `empty_architecture` to `gateway_without_model` are refusals of the architecture block
+The rules from `empty_architecture` to `gateway_without_model`, but for `link_grant_invalid` and
+`ungoverned_tool_call`, are refusals of the architecture block
 (`blocks/9-composition/architecture.yaml`) and carry the names of its errors.
+`link_grant_invalid` is its `GrantNeedsAuthority` for an `action_class` without `under`; its other
+cases, `ungoverned_tool_call` and `under_not_authority` on an authority of kind `budget` are the
+check's alone: an authority's kind and a tool's category are `Setting` rows, which the block's
+predicates over a part do not read.
 `question_without_answerer` is its `QuestionWithoutAnswerer` and its `TargetCannotAnswer`, and its
 `ActsForNeedsAgent` is `setting_unknown` (`blocks/settings.yaml` declares `acts_for` on agents
 only).

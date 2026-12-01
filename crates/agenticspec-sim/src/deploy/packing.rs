@@ -223,6 +223,10 @@ fn place(arch: &Value, name: &str, part: &Value, o: &Overrides) -> Place {
         "principal" => Place::External,
         "model" if o.external(name) == Some(false) => Place::Own("model"),
         "model" => Place::External,
+        // A tool reached through an endpoint (`via`) runs outside, unless the binding places it.
+        "tool" if crate::check::via(arch, name).is_some() && o.external(name) != Some(false) => {
+            Place::External
+        }
         "agent" if o.job(name) => {
             if o.cron(name).is_some() || woken_by_schedule(arch, name) {
                 Place::Own("scheduled")

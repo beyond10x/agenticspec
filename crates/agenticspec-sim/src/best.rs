@@ -85,6 +85,7 @@ const TOP: &[&str] = &[
     "requirements",
     "policies",
     "decision_kinds",
+    "endpoints",
     "view",
 ];
 

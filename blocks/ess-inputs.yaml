@@ -51,6 +51,7 @@ scenarios:
   - scenarios/architecture/trigger-to-runtime.yaml
   - scenarios/architecture/implied-audience-ingress.yaml
   - scenarios/architecture/link-as-not-principal.yaml
+  - scenarios/architecture/link-under-not-authority.yaml
   - scenarios/principal/deployer-registers-and-retires.yaml
   - scenarios/model/route-model-not-served.yaml
   - scenarios/model/route-auth-and-billing.yaml

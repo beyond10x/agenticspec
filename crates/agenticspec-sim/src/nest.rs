@@ -454,7 +454,7 @@ const TRIGGER_KEYS: [&str; 3] = ["schedule", "channel", "source"];
 fn names_written(doc: &Value) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for l in doc["links"].as_array().into_iter().flatten() {
-        for key in ["from", "to", "over", "as"] {
+        for key in check::LINK_PART_KEYS {
             out.extend(l[key].as_str().map(str::to_string));
         }
     }
@@ -517,15 +517,35 @@ fn prefix_names(prefix: &str, v: &Value) -> Value {
     }
 }
 
-fn prefix_part(prefix: &str, p: &Value) -> Value {
+/// `p`, a part of the nested document `inner`, with every name of a part in it prefixed. A name
+/// in `egress` that is an endpoint of `inner` stays as written: an endpoint is a name of the
+/// flattened document, unprefixed (and a part's `via` names one).
+fn prefix_part(prefix: &str, p: &Value, inner: &Value) -> Value {
     let mut p = p.clone();
     let trigger = p["block"] == "trigger";
     if let Some(o) = p.as_object_mut() {
-        for key in ["per", "acts_for", "egress"] {
+        for key in ["per", "acts_for"] {
             if let Some(v) = o.get(key) {
                 let v = prefix_names(prefix, v);
                 o.insert(key.into(), v);
             }
+        }
+        let is_endpoint = |n: &str| check::endpoint(inner, n).is_some();
+        let egress = match o.get("egress") {
+            Some(Value::String(n)) if is_endpoint(n) => Some(Value::from(n.as_str())),
+            Some(Value::Array(xs)) => Some(Value::Array(
+                xs.iter()
+                    .map(|x| match x.as_str() {
+                        Some(n) if is_endpoint(n) => x.clone(),
+                        _ => prefix_names(prefix, x),
+                    })
+                    .collect(),
+            )),
+            Some(v) => Some(prefix_names(prefix, v)),
+            None => None,
+        };
+        if let Some(v) = egress {
+            o.insert("egress".into(), v);
         }
         if let Some(Value::Object(shares)) = o.get("model_share") {
             let shares: Map<String, Value> = shares
@@ -549,7 +569,7 @@ fn prefix_part(prefix: &str, p: &Value) -> Value {
 fn prefix_link(prefix: &str, l: &Value) -> Value {
     let mut l = l.clone();
     if let Some(o) = l.as_object_mut() {
-        for key in ["from", "to", "over", "as"] {
+        for key in check::LINK_PART_KEYS {
             if let Some(v) = o.get(key) {
                 let v = prefix_names(prefix, v);
                 o.insert(key.into(), v);
@@ -586,7 +606,20 @@ fn merge(doc: &Value) -> Value {
         let raw = &p[INNER];
         let inner = merge(raw);
         for (n, ip) in inner["parts"].as_object().into_iter().flatten() {
-            parts.insert(prefixed(name, n), prefix_part(name, ip));
+            parts.insert(prefixed(name, n), prefix_part(name, ip, &inner));
+        }
+        // The endpoints are names of the flattened document: the union of the documents'. The
+        // outer entry of a name stays; one the nested document declares otherwise is refused by
+        // the check, which reads the nested entry kept in `nested`.
+        if let Some(own) = inner[check::ENDPOINTS].as_object() {
+            if !out[check::ENDPOINTS].is_object() {
+                out[check::ENDPOINTS] = Value::Object(Map::new());
+            }
+            if let Some(all) = out[check::ENDPOINTS].as_object_mut() {
+                for (n, e) in own {
+                    all.entry(n.clone()).or_insert_with(|| e.clone());
+                }
+            }
         }
         for l in inner["links"].as_array().into_iter().flatten() {
             links.push(prefix_link(name, l));
@@ -605,6 +638,9 @@ fn merge(doc: &Value) -> Value {
             if !p[key].is_null() {
                 entry[key] = value(&p[key]).clone();
             }
+        }
+        if raw[check::ENDPOINTS].is_object() {
+            entry[check::ENDPOINTS] = raw[check::ENDPOINTS].clone();
         }
         nested.push(entry);
         for e in inner["nested"].as_array().into_iter().flatten() {

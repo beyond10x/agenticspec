@@ -1,0 +1,9 @@
+format: agenticspec-binding/1
+binding: launched-local
+architecture: launched-worker
+summary: The worker holds the bridge's token and reaches the model gateway at its address; the bridge, dialled in over the ingress launch, takes no egress entry.
+parts:
+  worker:
+    secrets: [bridge-token]
+    egress:
+      - {to: model-gateway, address: "gateway.example:443"}

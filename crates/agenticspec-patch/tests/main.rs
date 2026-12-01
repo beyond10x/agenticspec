@@ -237,6 +237,64 @@ mod apply {
         assert_eq!(b.diff[0].path, "links.8.as");
     }
 
+    /// The worker of the sim's endpoint fixture: tools behind a bridge, each call under one
+    /// authority, one tool named with a hyphen.
+    fn launched() -> Value {
+        let path =
+            root().join("crates/agenticspec-sim/tests/cases/sandbox_endpoints/launched.yaml");
+        agenticspec_sim::doc::load_yaml(&path).unwrap()
+    }
+
+    #[test]
+    fn a_link_under_an_authority_is_added_and_a_null_removes_its_keys() {
+        let mut doc = launched();
+        let links = doc["links"].as_array_mut().unwrap();
+        let at = links.iter().position(|l| l["to"] == "edit").unwrap();
+        links.remove(at);
+        let a = applied(
+            &doc,
+            r#"add(link{from: "worker", to: "edit", carries: "call", under: "guard", action_class: "edit"})."#,
+        );
+        let links = a.document["links"].as_array().unwrap();
+        let last = links.len() - 1;
+        assert_eq!(links[last]["under"], "guard");
+        assert_eq!(links[last]["action_class"], "edit");
+        assert!(a.check.is_empty(), "{:?}", a.check);
+        // A null removes `under`; the action class it leaves behind is refused by the check,
+        // which names the patch's diff.
+        let b = refused(
+            &a.document,
+            r#"set(L, under, O) :- link{index: L, from: "worker", to: "edit", carries: "call", over: O}."#,
+        );
+        assert_eq!(b.diff.len(), 1, "{:?}", b.diff);
+        assert_eq!(b.diff[0].path, format!("links.{last}.under"));
+        assert!(b.message.contains("link_grant_invalid"), "{}", b.message);
+        // A null removes `action_class` too: without both, the call is under no authority
+        // beside the governed ones.
+        let c = refused(
+            &a.document,
+            r#"set(L, under, O) :- link{index: L, from: "worker", to: "edit", carries: "call", over: O}.
+               set(L, action_class, O) :- link{index: L, from: "worker", to: "edit", carries: "call", over: O}."#,
+        );
+        let paths: Vec<&str> = c.diff.iter().map(|d| d.path.as_str()).collect();
+        assert_eq!(
+            paths,
+            vec![
+                format!("links.{last}.action_class"),
+                format!("links.{last}.under")
+            ]
+        );
+        assert!(c.message.contains("ungoverned_tool_call"), "{}", c.message);
+    }
+
+    #[test]
+    fn a_part_named_with_a_hyphen_takes_a_set() {
+        let doc = launched();
+        let a = applied(&doc, r#"set("draft-commit", kind, "commit-draft")."#);
+        assert_eq!(a.document["parts"]["draft-commit"]["kind"], "commit-draft");
+        assert!(a.check.is_empty(), "{:?}", a.check);
+    }
+
     #[test]
     fn a_duration_is_written_as_a_duration() {
         let doc = architecture("workstation");

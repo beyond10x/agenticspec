@@ -53,7 +53,7 @@ Read from the document alone, before any simulation: its size, autonomy, exposur
 | `ungated_model_calls` | 0 | 0 | Paths of model_call links from an agent to a model that pass no gateway part. |
 | `single_points` | 2 (`gateway`, `model`) | 2 | Parts whose removal leaves some agent with no model_call path to a model. |
 | `border_parts` | 0 | 0 | Parts named in the border, the parts that take input from outside. |
-| `egress_targets` | 0 | 0 | Distinct parts named in the egress of the sandbox parts. |
+| `egress_targets` | 0 | 0 | Distinct parts and endpoints named in the egress of the sandbox parts. |
 | `shared_workspaces` | 0 | 0 | Workspace parts whose sharing is not exclusive. |
 | `capacity_ratio` | 0.5 | 0.75 | Agent copies that claim a pool divided by its capacity, the largest over the pools. |
 

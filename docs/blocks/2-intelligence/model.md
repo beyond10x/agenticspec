@@ -357,6 +357,7 @@ A part `model`:
 | setting | type | unit | default | contract | what |
 |---|---|---|---|---|---|
 | `route` | string |  |  | `model.inference` | The route of the model, priced by the behaviour profile; a part that sets price is priced by it instead. |
+| `via` | string |  |  |  | The endpoint of the architecture (`endpoints:`) the model is reached through, a gateway the binding addresses: a deployment asks egress to the endpoint, not to the model. |
 | `hosting` | enum `Hosting`: `vendor`, `managed`, `local` |  | `vendor` |  | Who runs what serves the model: a provider's API (vendor), a server the owner runs on rented compute (managed) or on its own machine (local). With billing, where the model's price comes from. |
 | `billing` | enum: `subscription`, `metered`, `none` |  | `metered` |  | How the model is paid for: a fixed subscription, metered per token at the part's price or else the route's, or none (nothing per call, as a local model). |
 | `price` | price |  |  |  | The price of the model's tokens, USD per million tokens of each class (input, cache_read, cache_write, output), the classes of agentic.model.TokenPrice: a metered call to the part is priced by it, not by its route's price in the profile. The search keeps it fixed under optimize: all. |

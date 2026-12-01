@@ -659,3 +659,78 @@ fn the_parts_of_a_module_are_its_flattened_parts() {
     assert_eq!(nest::module_parts(&flat, "console.steward"), None);
     assert_eq!(nest::module_parts(&flat, "nobody"), None);
 }
+
+/// A console whose helper runs in a sandbox that reaches an endpoint of its own, through which
+/// its tool is reached, and whose tool calls an authority decides.
+const INNER_ENDPOINTS: &str = r#"
+format: agenticspec-architecture/1
+architecture: console
+endpoints:
+  bridge: ENTRY
+parts:
+  steward: { block: agent, harness: coding }
+  helper:  { block: agent, harness: coding }
+  model:   { block: model, route: frontier }
+  box:     { block: sandbox, isolation: process, per: helper, egress: [bridge] }
+  guard:   { block: authority, kind: tool_calls }
+  read:    { block: tool, category: read, via: bridge }
+links:
+  - { from: steward, to: helper, carries: order }
+  - { from: helper, to: steward, carries: question }
+  - { from: steward, to: model, carries: model_call }
+  - { from: helper, to: model, carries: model_call }
+  - { from: helper, to: read, carries: call, under: guard }
+border: [steward]
+"#;
+
+fn with_endpoints(outer: &str) -> impl Fn(String) -> String + '_ {
+    move |o: String| o.replace("parts:\n", &format!("endpoints:\n{outer}parts:\n"))
+}
+
+fn checked(flat: &Value) -> Vec<(String, String)> {
+    agenticspec_sim::check::check(flat)
+        .iter()
+        .map(|r| (r.rule().to_string(), r.part().to_string()))
+        .collect()
+}
+
+#[test]
+fn flattening_keeps_endpoint_names_and_renames_the_authority_a_link_is_under() {
+    let inner = INNER_ENDPOINTS.replace("ENTRY", "{}");
+    let team = pair("endpoints", &inner, |o| o);
+    let flat = nest::flatten(&nest::load(&team).unwrap());
+    assert_eq!(flat["parts"]["console.box"]["egress"], json!(["bridge"]));
+    assert_eq!(flat["parts"]["console.read"]["via"], "bridge");
+    let call = flat["links"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|l| l["to"] == "console.read")
+        .unwrap();
+    assert_eq!(call["under"], "console.guard");
+    assert_eq!(call["from"], "console.helper");
+    assert_eq!(flat["endpoints"], json!({"bridge": {}}));
+    assert_eq!(checked(&flat), Vec::<(String, String)>::new());
+}
+
+#[test]
+fn flattening_unions_the_endpoints_and_refuses_one_name_with_two_entries() {
+    let inner = INNER_ENDPOINTS.replace("ENTRY", "{}");
+    // The outer document's endpoints and the nested ones together.
+    let team = pair("endpoints-union", &inner, with_endpoints("  gate: {}\n"));
+    let flat = nest::flatten(&nest::load(&team).unwrap());
+    assert_eq!(flat["endpoints"], json!({"bridge": {}, "gate": {}}));
+    // The same entry in both is one entry.
+    let team = pair("endpoints-same", &inner, with_endpoints("  bridge: {}\n"));
+    let flat = nest::flatten(&nest::load(&team).unwrap());
+    assert_eq!(flat["endpoints"], json!({"bridge": {}}));
+    assert_eq!(checked(&flat), Vec::<(String, String)>::new());
+    // One name with two different entries.
+    let inner = INNER_ENDPOINTS.replace("ENTRY", "{summary: x}");
+    let team = pair("endpoints-differ", &inner, with_endpoints("  bridge: {}\n"));
+    let flat = nest::flatten(&nest::load(&team).unwrap());
+    assert_eq!(
+        checked(&flat),
+        vec![("endpoint_invalid".to_string(), "bridge".to_string())]
+    );
+}

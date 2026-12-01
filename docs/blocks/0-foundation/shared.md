@@ -42,7 +42,7 @@ Nothing: this block is the foundation.
 - [runtime](../8-place/runtime.md) · layer 8 · 7 references
 - [sandbox](../8-place/sandbox.md) · layer 8 · 4 references
 - [workspace](../8-place/workspace.md) · layer 8 · 10 references
-- [architecture](../9-composition/architecture.md) · layer 9 · 24 references
+- [architecture](../9-composition/architecture.md) · layer 9 · 27 references
 - [deployment](../9-composition/deployment.md) · layer 9 · 9 references
 - [experiment](../10-evaluation/experiment.md) · layer 10 · 11 references
 - [kpi](../10-evaluation/kpi.md) · layer 10 · 7 references

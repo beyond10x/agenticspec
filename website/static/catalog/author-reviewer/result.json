@@ -229,6 +229,10 @@
         "kind": "Correctness",
         "value": 0.0
       },
+      "endpoint_invalid": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
       "external_store_not_in_egress": {
         "kind": "Correctness",
         "value": 0.0
@@ -294,6 +298,10 @@
         "value": 40.875
       },
       "link_exists": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
+      "link_grant_invalid": {
         "kind": "Correctness",
         "value": 0.0
       },
@@ -493,8 +501,16 @@
         "kind": "Quality",
         "value": 19066.375
       },
+      "under_not_authority": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
       "ungated_model_calls": {
         "kind": "Quality",
+        "value": 0.0
+      },
+      "ungoverned_tool_call": {
+        "kind": "Correctness",
         "value": 0.0
       },
       "unknown_blocks": {
@@ -510,6 +526,14 @@
         "value": 0.0
       },
       "unreachable_parts": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
+      "via_not_in_egress": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
+      "via_without_endpoint": {
         "kind": "Correctness",
         "value": 0.0
       },
@@ -859,6 +883,10 @@
         "kind": "Correctness",
         "value": 0.0
       },
+      "endpoint_invalid": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
       "external_store_not_in_egress": {
         "kind": "Correctness",
         "value": 0.0
@@ -924,6 +952,10 @@
         "value": 46.0
       },
       "link_exists": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
+      "link_grant_invalid": {
         "kind": "Correctness",
         "value": 0.0
       },
@@ -1123,8 +1155,16 @@
         "kind": "Quality",
         "value": 22634.625
       },
+      "under_not_authority": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
       "ungated_model_calls": {
         "kind": "Quality",
+        "value": 0.0
+      },
+      "ungoverned_tool_call": {
+        "kind": "Correctness",
         "value": 0.0
       },
       "unknown_blocks": {
@@ -1140,6 +1180,14 @@
         "value": 0.0
       },
       "unreachable_parts": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
+      "via_not_in_egress": {
+        "kind": "Correctness",
+        "value": 0.0
+      },
+      "via_without_endpoint": {
         "kind": "Correctness",
         "value": 0.0
       },
@@ -11966,6 +12014,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -12031,6 +12083,10 @@
           "value": 22.0
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -12230,8 +12286,16 @@
           "kind": "Quality",
           "value": 10077.375
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -12247,6 +12311,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -12361,6 +12433,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -12426,6 +12502,10 @@
           "value": 21.5
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -12625,8 +12705,16 @@
           "kind": "Quality",
           "value": 10149.375
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -12642,6 +12730,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -12756,6 +12852,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -12821,6 +12921,10 @@
           "value": 20.625
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -13020,8 +13124,16 @@
           "kind": "Quality",
           "value": 10269.875
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -13037,6 +13149,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -13151,6 +13271,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -13216,6 +13340,10 @@
           "value": 30.75
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -13415,8 +13543,16 @@
           "kind": "Quality",
           "value": 15009.25
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -13432,6 +13568,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -13546,6 +13690,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -13611,6 +13759,10 @@
           "value": 30.375
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -13810,8 +13962,16 @@
           "kind": "Quality",
           "value": 15097.375
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -13827,6 +13987,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -13941,6 +14109,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -14006,6 +14178,10 @@
           "value": 29.25
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -14205,8 +14381,16 @@
           "kind": "Quality",
           "value": 15279.875
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -14222,6 +14406,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -14336,6 +14528,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -14401,6 +14597,10 @@
           "value": 41.75
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -14600,8 +14800,16 @@
           "kind": "Quality",
           "value": 18791.5
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -14617,6 +14825,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -14731,6 +14947,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -14796,6 +15016,10 @@
           "value": 40.875
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -14995,8 +15219,16 @@
           "kind": "Quality",
           "value": 19066.375
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -15012,6 +15244,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -15126,6 +15366,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -15191,6 +15435,10 @@
           "value": 38.25
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -15390,8 +15638,16 @@
           "kind": "Quality",
           "value": 19545.25
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -15407,6 +15663,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -15521,6 +15785,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -15586,6 +15854,10 @@
           "value": 45.875
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -15785,8 +16057,16 @@
           "kind": "Quality",
           "value": 20511.875
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -15802,6 +16082,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -15916,6 +16204,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -15981,6 +16273,10 @@
           "value": 45.75
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -16180,8 +16476,16 @@
           "kind": "Quality",
           "value": 20956.75
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -16197,6 +16501,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -16311,6 +16623,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -16376,6 +16692,10 @@
           "value": 45.125
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -16575,8 +16895,16 @@
           "kind": "Quality",
           "value": 21964.625
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -16592,6 +16920,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -16706,6 +17042,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -16771,6 +17111,10 @@
           "value": 46.0
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -16970,8 +17314,16 @@
           "kind": "Quality",
           "value": 20778.0
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -16987,6 +17339,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -17101,6 +17461,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -17166,6 +17530,10 @@
           "value": 46.0
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -17365,8 +17733,16 @@
           "kind": "Quality",
           "value": 21313.125
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -17382,6 +17758,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -17496,6 +17880,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -17561,6 +17949,10 @@
           "value": 46.0
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -17760,8 +18152,16 @@
           "kind": "Quality",
           "value": 22531.875
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -17777,6 +18177,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -17891,6 +18299,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -17956,6 +18368,10 @@
           "value": 46.125
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -18155,8 +18571,16 @@
           "kind": "Quality",
           "value": 20853.625
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -18172,6 +18596,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -18286,6 +18718,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -18351,6 +18787,10 @@
           "value": 46.0
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -18550,8 +18990,16 @@
           "kind": "Quality",
           "value": 21407.875
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -18567,6 +19015,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -18681,6 +19137,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -18746,6 +19206,10 @@
           "value": 46.0
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -18945,8 +19409,16 @@
           "kind": "Quality",
           "value": 22634.625
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -18962,6 +19434,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -19076,6 +19556,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -19141,6 +19625,10 @@
           "value": 46.125
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -19340,8 +19828,16 @@
           "kind": "Quality",
           "value": 20878.0
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -19357,6 +19853,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -19471,6 +19975,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -19536,6 +20044,10 @@
           "value": 46.125
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -19735,8 +20247,16 @@
           "kind": "Quality",
           "value": 21445.75
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -19752,6 +20272,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -19866,6 +20394,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -19931,6 +20463,10 @@
           "value": 46.125
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -20130,8 +20666,16 @@
           "kind": "Quality",
           "value": 22677.125
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -20147,6 +20691,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -20261,6 +20813,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -20326,6 +20882,10 @@
           "value": 46.125
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -20525,8 +21085,16 @@
           "kind": "Quality",
           "value": 20878.375
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -20542,6 +21110,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -20656,6 +21232,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -20721,6 +21301,10 @@
           "value": 46.125
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -20920,8 +21504,16 @@
           "kind": "Quality",
           "value": 21453.0
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -20937,6 +21529,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -21051,6 +21651,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -21116,6 +21720,10 @@
           "value": 46.125
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -21315,8 +21923,16 @@
           "kind": "Quality",
           "value": 22693.25
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -21332,6 +21948,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -21446,6 +22070,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -21511,6 +22139,10 @@
           "value": 46.125
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -21710,8 +22342,16 @@
           "kind": "Quality",
           "value": 20878.375
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -21727,6 +22367,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -21841,6 +22489,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -21906,6 +22558,10 @@
           "value": 46.125
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -22105,8 +22761,16 @@
           "kind": "Quality",
           "value": 21453.375
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -22122,6 +22786,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -22236,6 +22908,10 @@
           "kind": "Correctness",
           "value": 0.0
         },
+        "endpoint_invalid": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "external_store_not_in_egress": {
           "kind": "Correctness",
           "value": 0.0
@@ -22301,6 +22977,10 @@
           "value": 46.125
         },
         "link_exists": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "link_grant_invalid": {
           "kind": "Correctness",
           "value": 0.0
         },
@@ -22500,8 +23180,16 @@
           "kind": "Quality",
           "value": 22691.75
         },
+        "under_not_authority": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
         "ungated_model_calls": {
           "kind": "Quality",
+          "value": 0.0
+        },
+        "ungoverned_tool_call": {
+          "kind": "Correctness",
           "value": 0.0
         },
         "unknown_blocks": {
@@ -22517,6 +23205,14 @@
           "value": 0.0
         },
         "unreachable_parts": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_not_in_egress": {
+          "kind": "Correctness",
+          "value": 0.0
+        },
+        "via_without_endpoint": {
           "kind": "Correctness",
           "value": 0.0
         },

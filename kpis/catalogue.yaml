@@ -951,7 +951,7 @@ kpis:
     block: architecture
     kind: correctness
     unit: count
-    summary: Links whose from, to, over or as names no part.
+    summary: Links whose from, to, over, as or under names no part.
     how: Count of links in the architecture document that name a part that does not exist. Must be 0.
     direction: lower
     gate: true
@@ -987,8 +987,20 @@ kpis:
     block: architecture
     kind: correctness
     unit: count
-    summary: Parts whose egress names no part.
-    how: Count of parts with an egress that names a part that does not exist. Must be 0.
+    summary: Parts whose egress names no part and no endpoint.
+    how: Count of parts with an egress that names neither a part nor an endpoint of the architecture's endpoints. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: via_without_endpoint
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Tool and model parts whose via names no endpoint.
+    how: Count of tool and model parts whose via names no key of the architecture's endpoints. Must be 0.
     direction: lower
     gate: true
     reads: [agentic.architecture.PartAdded]
@@ -1604,8 +1616,8 @@ kpis:
     block: architecture
     kind: quality
     unit: count
-    summary: Distinct parts named in the egress of the sandbox parts.
-    how: The union of the egress lists of every part with block sandbox, counting the names that are parts once. Fewer is a smaller exposure. Read by agenticspec sim check.
+    summary: Distinct parts and endpoints named in the egress of the sandbox parts.
+    how: The union of the egress lists of every part with block sandbox, counting the names that are parts or endpoints once. Fewer is a smaller exposure. Read by agenticspec sim check.
     direction: lower
     gate: false
     reads: [agentic.architecture.PartAdded]
@@ -1880,6 +1892,18 @@ kpis:
     status: simulated
     source: design
 
+  - id: endpoint_invalid
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Endpoints of the architecture that are no endpoint.
+    how: Count of entries of the architecture's endpoints whose name is no destination name or a part's name, with a key other than summary and ingress (an address among them), or whose ingress names no ingress in effect, and of names a nested architecture declares otherwise; one for an endpoints key that is no map. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
   - id: review_without_reviewer
     block: architecture
     kind: correctness
@@ -2036,6 +2060,42 @@ kpis:
     status: simulated
     source: design
 
+  - id: under_not_authority
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Links under a part that is not an authority, or under a budget.
+    how: Count of links in the architecture document whose under names a part whose block is not authority, or an authority whose kind is budget. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded]
+    status: simulated
+    source: design
+
+  - id: link_grant_invalid
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Links whose grant cannot stand.
+    how: Count of links in the architecture document with an action_class and no under, with under on a link that is not a call from an agent part to a tool part, under with no action class from the link or the tool's category, or an action_class that is no tool category or differs from the tool's category. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded]
+    status: simulated
+    source: design
+
+  - id: ungoverned_tool_call
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Call links to a tool under no authority from a part whose other calls are under one.
+    how: Count of call links to a tool part without under, from a part that has a call link under an authority; the default deny would refuse every call on them. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded]
+    status: simulated
+    source: design
+
   - id: gateway_without_model
     block: architecture
     kind: correctness
@@ -2090,6 +2150,18 @@ kpis:
     unit: count
     summary: External stores a part reaches that the egress of its sandbox does not name.
     how: Count of pairs of a sandbox part and an external store part (scope external) that a part the sandbox is per links to, where the sandbox's egress does not name the store. Must be 0.
+    direction: lower
+    gate: true
+    reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]
+    status: simulated
+    source: design
+
+  - id: via_not_in_egress
+    block: architecture
+    kind: correctness
+    unit: count
+    summary: Endpoints a part reaches through via that the egress of its sandbox does not name.
+    how: Count of triples of a sandbox part, a tool or model part a part the sandbox is per links to, and the endpoint without an ingress that tool or model names as its via, where the sandbox's egress does not name the endpoint. Must be 0.
     direction: lower
     gate: true
     reads: [agentic.architecture.LinkAdded, agentic.architecture.PartAdded]

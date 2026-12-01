@@ -182,7 +182,8 @@ A part `sandbox`:
 | setting | type | unit | default | contract | what |
 |---|---|---|---|---|---|
 | `isolation` | enum `IsolationLevel`: `none`, `process`, `container`, `user_kernel`, `micro_vm` |  |  | every port | How the sandbox isolates what runs in it. |
-| `egress` | part list |  |  | every port | The parts the sandbox may reach. |
+| `egress` | part list |  |  | every port | The parts and the endpoints of the architecture (`endpoints:`) the sandbox may reach. |
+| `secrets` | string list |  |  | every port | The secrets what runs in the sandbox may read, by name (`^[a-z][a-z0-9-]*$`): the sandbox block's secret grants. A deployment asks a part of the unit of the part its `per` names to declare each. |
 | `count` | integer of at least 1 |  | `1` |  | How many copies of the part run. |
 | `per` | part |  |  |  | One copy of the part for each copy of the named part. |
 | `notes` | notes |  |  |  | Free notes on the part, a map with keys and values of any kind: what no setting of its block types. The check takes any map; the simulator, the search and the contract never read it. |

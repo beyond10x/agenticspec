@@ -52,6 +52,9 @@ pub enum Kind {
     /// A window of the run, `{from, until}` (durations from its start, either left out), or a
     /// non-empty list of them.
     Windows,
+    /// The shape of a tool call's arguments: a map from an input name (`^[a-z][a-z0-9_]*$`) to
+    /// `string`, `integer`, `number` or `boolean`, a trailing `?` for an optional one ([`inputs`]).
+    Inputs,
     /// A condition, a trigger's or a grant's (`agentic.shared.Condition`): `all` and `any`, each
     /// a list of comparisons `{field, op, value}` ([`condition`]).
     Condition,
@@ -445,6 +448,7 @@ fn setting(at: &str, v: &Value) -> Result<Setting, String> {
         Some("notes") => Kind::Notes,
         Some("windows") => Kind::Windows,
         Some("condition") => Kind::Condition,
+        Some("inputs") => Kind::Inputs,
         Some("part") => Kind::Part {
             list: v["list"] == true,
         },
@@ -646,6 +650,7 @@ impl Type {
             ),
             Kind::Notes => "a map of free keys and values, never read".to_string(),
             Kind::Windows => "a window of the run `{from, until}`, durations from its start, either left out and `until` after `from`, or a non-empty list of them".to_string(),
+            Kind::Inputs => format!("a map from input names (^[a-z][a-z0-9_]*$) to {}, each with a trailing `?` when optional", INPUT_TYPES.join(", ")),
             Kind::Condition => format!("a condition `{{all, any}}`, each a list of comparisons `{{field, op, value}}`, op one of {}", OPS.iter().map(|(w, _)| *w).collect::<Vec<_>>().join(", ")),
         };
         if let Some(u) = &self.unit {
@@ -671,6 +676,7 @@ impl Type {
             Kind::Notes => "notes",
             Kind::Windows => "windows",
             Kind::Condition => "condition",
+            Kind::Inputs => "inputs",
         }
     }
 
@@ -714,6 +720,7 @@ impl Type {
             Kind::Price => price(v).is_some(),
             Kind::Notes => v.is_object(),
             Kind::Windows => windows(v).is_some(),
+            Kind::Inputs => inputs(v).is_some(),
             Kind::Condition => {
                 return condition(v)
                     .map(|_| ())
@@ -746,6 +753,43 @@ pub fn windows(v: &Value) -> Option<Vec<(f64, f64)>> {
         Value::Object(_) => one(v).map(|w| vec![w]),
         _ => None,
     }
+}
+
+/// The types an input of a tool call takes (type inputs).
+pub const INPUT_TYPES: &[&str] = &["string", "integer", "number", "boolean"];
+
+/// One input of a tool call: its type and whether a call may leave it out.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Input {
+    pub name: String,
+    pub ty: &'static str,
+    pub optional: bool,
+}
+
+/// The inputs of a value of type inputs, by name: a map from a name `^[a-z][a-z0-9_]*$` to one
+/// of [`INPUT_TYPES`], a trailing `?` for an optional one; `None` for any other value.
+pub fn inputs(v: &Value) -> Option<Vec<Input>> {
+    let name_ok = |n: &str| {
+        let mut chars = n.chars();
+        chars.next().is_some_and(|c| c.is_ascii_lowercase())
+            && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+    };
+    v.as_object()?
+        .iter()
+        .map(|(name, t)| {
+            let t = t.as_str()?;
+            let (base, optional) = match t.strip_suffix('?') {
+                Some(base) => (base, true),
+                None => (t, false),
+            };
+            let ty = INPUT_TYPES.iter().find(|x| **x == base)?;
+            name_ok(name).then(|| Input {
+                name: name.clone(),
+                ty,
+                optional,
+            })
+        })
+        .collect()
 }
 
 /// The token classes a price names, in words: `input, cache_read, cache_write and output`.

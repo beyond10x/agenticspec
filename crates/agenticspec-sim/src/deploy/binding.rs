@@ -225,7 +225,7 @@ pub fn problems(binding: &Value, arch: &Value) -> Vec<String> {
                     continue;
                 }
                 if k == "egress" {
-                    egress_problems(name, v, parts, &mut out);
+                    egress_problems(name, v, arch, &mut out);
                     continue;
                 }
                 if k == "volumes" {
@@ -717,8 +717,10 @@ fn address_problems(at: &str, v: &Value, out: &mut Vec<String>) {
 /// a name the target resolves ([`super::grants::is_name`]), written as the name or as
 /// `{to: <name>, secret: <secret name>, address: <address>}`, `address` only for a name outside
 /// the document ([`is_address`], or `{namespace, labels}`). Whether a secret is a name is checked
-/// by [`super::grants::values`].
-fn egress_problems(part: &str, v: &Value, parts: &Value, out: &mut Vec<String>) {
+/// by [`super::grants::values`]. An endpoint of the document reached over an ingress takes no
+/// egress: it is dialled in from outside and has no address.
+fn egress_problems(part: &str, v: &Value, arch: &Value, out: &mut Vec<String>) {
+    let parts = &arch["parts"];
     let Some(list) = v.as_array() else {
         out.push(format!("parts: {part}: egress is a list of destinations"));
         return;
@@ -748,6 +750,16 @@ fn egress_problems(part: &str, v: &Value, parts: &Value, out: &mut Vec<String>) 
             }
             _ => None,
         };
+        // An endpoint reached over an ingress is dialled in from outside: it has no address and
+        // takes no egress.
+        if let Some(to) = to
+            && let Some(ingress) = crate::check::endpoint_ingress(arch, to)
+        {
+            out.push(format!(
+                "parts: {part}: egress[{i}] names endpoint {to}, which is reached over ingress {ingress}: it is dialled in from outside and takes no egress"
+            ));
+            continue;
+        }
         match to {
             Some(to) if destination(to) => {}
             Some(_) => out.push(format!(

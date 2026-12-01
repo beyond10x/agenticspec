@@ -64,7 +64,7 @@ pub const ARCHITECTURE_KPIS: &[Measure] = &[
     Measure {
         id: "egress_targets",
         kind: "quality",
-        what: "Distinct parts named in the egress of the sandbox parts.",
+        what: "Distinct parts and endpoints named in the egress of the sandbox parts.",
     },
     Measure {
         id: "shared_workspaces",
@@ -275,7 +275,7 @@ pub fn measure(architecture: &Value) -> Vec<(&'static str, f64)> {
             Value::Array(ts) => ts.iter().filter_map(s).collect(),
             _ => Vec::new(),
         })
-        .filter(|t| d.block(t).is_some())
+        .filter(|t| d.block(t).is_some() || crate::check::endpoint(architecture, t).is_some())
         .collect();
     let shared = d
         .of_block("workspace")

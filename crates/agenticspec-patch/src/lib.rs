@@ -48,7 +48,18 @@ pub const VERBS: &[&str] = &[
 pub const APPLIED_VERBS: &[&str] = &["set", "add"];
 
 /// The fields of a link a patch may write.
-const LINK_FIELDS: &[&str] = &["from", "to", "carries", "over", "as"];
+const LINK_FIELDS: &[&str] = &[
+    "from",
+    "to",
+    "carries",
+    "over",
+    "as",
+    "under",
+    "action_class",
+];
+
+/// The fields of a link a null removes; the others a link needs.
+const OPTIONAL_LINK_FIELDS: &[&str] = &["over", "as", "under", "action_class"];
 
 /// The name of the error a patch is refused with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -642,7 +653,7 @@ fn set_link(
         return Err(refuse(at, ErrorName::NoSuchLink, format!("no link {i}")));
     };
     if *v == Lit::Val(Val::Null) {
-        if field != "over" && field != "as" {
+        if !OPTIONAL_LINK_FIELDS.contains(&field) {
             return Err(refuse(
                 at,
                 ErrorName::MissingField,

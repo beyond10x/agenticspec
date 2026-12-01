@@ -116,11 +116,13 @@
       "at": "13s",
       "event": "agentic.architecture.LinkAdded",
       "payload": {
+        "action_class": "Read",
         "architecture_id": "00000000-0000-4000-8000-463ec9280000",
         "carries": "Prompt",
         "from_part_id": "00000000-0000-4000-8000-7784d89c0000",
         "link_id": "00000000-0000-4000-8000-44bdfca50000",
-        "to_part_id": "00000000-0000-4000-8000-7784d89c0000"
+        "to_part_id": "00000000-0000-4000-8000-7784d89c0000",
+        "under_part_id": "00000000-0000-4000-8000-7784d89c0000"
       }
     },
     {

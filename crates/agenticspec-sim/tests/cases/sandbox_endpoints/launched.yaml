@@ -1,0 +1,42 @@
+format: agenticspec-architecture/1
+architecture: launched-worker
+summary: "A worker in a sandbox whose only egress is two endpoints: a bridge a launcher dials in over an ingress, on whose stream the tool calls return, and a model gateway the binding addresses. One authority decides every tool call."
+
+endpoints:
+  bridge: {ingress: launch, summary: "Dialled in by the launcher; tool calls return on its stream."}
+  model-gateway: {}
+
+parts:
+  launcher: {block: principal, kind: service}
+  worker:   {block: agent, harness: coding}
+  model:    {block: model, route: frontier, via: model-gateway}
+  box:      {block: sandbox, isolation: process, per: worker, egress: [bridge, model-gateway], secrets: [bridge-token]}
+  guard:    {block: authority, kind: tool_calls}
+  read:     {block: tool, category: read, via: bridge, inputs: {change_set_id: string, path: string}}
+  navigate: {block: tool, category: other, via: bridge, inputs: {change_set_id: string, symbol: string}}
+  edit:     {block: tool, via: bridge, inputs: {change_set_id: string, path: string, patch: string}}
+  observe:  {block: tool, category: read, via: bridge, inputs: {change_set_id: string, since: "integer?"}}
+  run:      {block: tool, category: execute, via: bridge, inputs: {change_set_id: string, command: string, timeout_seconds: "number?"}}
+  draft-commit: {block: tool, category: plan, via: bridge, inputs: {change_set_id: string, message: string, sign: "boolean?"}}
+
+links:
+  - {from: launcher, to: worker,       carries: prompt}
+  - {from: worker,   to: model,        carries: model_call}
+  - {from: worker,   to: read,         carries: call, under: guard}
+  - {from: worker,   to: navigate,     carries: call, under: guard}
+  - {from: worker,   to: edit,         carries: call, under: guard, action_class: edit}
+  - {from: worker,   to: observe,      carries: call, under: guard}
+  - {from: worker,   to: run,          carries: call, under: guard}
+  - {from: worker,   to: draft-commit, carries: call, under: guard}
+
+ingress:
+  launch:
+    audience: launcher
+    interface:
+      scope: linked
+      commands: [principal]
+      views: true
+      feeds: true
+    exports:
+      - {protocol: http}
+      - {protocol: event_stream}

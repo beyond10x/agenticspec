@@ -71,7 +71,7 @@ pub fn carries() -> &'static [String] {
 /// One refusal of an architecture, with the part it concerns.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refusal {
-    /// A link's `from`, `to`, `over` or `as` names no part.
+    /// A link's `from`, `to`, `over`, `as` or `under` names no part.
     UnknownLinkPart { link: usize, part: String },
     /// A part's `block` is not a part kind of the domain.
     UnknownBlock { part: String, block: String },
@@ -102,12 +102,23 @@ pub enum Refusal {
         kind: String,
         declared: Vec<String>,
     },
+    /// An entry of `endpoints` (or the key itself) that is no endpoint: a name that is no
+    /// destination name or that a part has, a key other than `summary` and `ingress`, an
+    /// `ingress` that names no ingress in effect, or one name a nested architecture declares
+    /// otherwise; `part` is the endpoint's name (`endpoints` for the key).
+    EndpointInvalid { part: String, detail: String },
     /// A part's `per` names no part.
     PerWithoutPart { part: String, names: String },
     /// A part's `acts_for` names no part.
     ActsForWithoutPart { part: String, names: String },
-    /// A part's `egress` names no part.
+    /// A part's `egress` names no part and no endpoint.
     EgressWithoutPart { part: String, names: String },
+    /// A tool or model part's `via` names no endpoint.
+    ViaWithoutEndpoint {
+        part: String,
+        names: String,
+        declared: Vec<String>,
+    },
     /// An agent part reaches no model part over `model_call` links.
     AgentWithoutModelPath { part: String },
     /// A `question` link ends at a part that cannot answer (only principals and agents answer).
@@ -156,6 +167,29 @@ pub enum Refusal {
     ActsForNotPrincipal { part: String, names: String },
     /// A link's `as` names a part that is not a principal; `part` is that part.
     AsNotPrincipal { link: usize, part: String },
+    /// A link's `under` names a part that is not an authority, or an authority of kind `budget`
+    /// (`budget`); `part` is that part.
+    UnderNotAuthority {
+        link: usize,
+        part: String,
+        budget: bool,
+    },
+    /// A link's grant cannot stand: an `action_class` without `under`, `under` on a link that is
+    /// not a `call` from an agent part to a tool part, no action class from the link or the
+    /// tool's `category`, an `action_class` that is no tool category or that differs from the
+    /// tool's; `part` is the link's `from`.
+    LinkGrantInvalid {
+        link: usize,
+        part: String,
+        detail: String,
+    },
+    /// A part has a call link under an authority and a call link to a tool under none; `part` is
+    /// the calling part, `tool` the tool the ungoverned link reaches.
+    UngovernedToolCall {
+        link: usize,
+        part: String,
+        tool: String,
+    },
     /// A gateway part has no `model_call` link to a model part.
     GatewayWithoutModel { part: String },
     /// A link to a store part carries neither `record` nor `read`; `part` is the link's `from`.
@@ -181,6 +215,14 @@ pub enum Refusal {
         part: String,
         store: String,
         reacher: String,
+    },
+    /// The sandbox of a part that reaches a tool or model part through an endpoint without an
+    /// ingress (`via`) does not name the endpoint in its `egress`; `part` is the sandbox.
+    ViaNotInEgress {
+        part: String,
+        endpoint: String,
+        caller: String,
+        reached: String,
     },
     /// Under the policy `module_link_cycles: refuse`, a cycle of links runs through the borders
     /// of two or more nested modules; `part` is the first of `modules`, `parts` the parts of the
@@ -212,9 +254,11 @@ pub const GATE_KPIS: &[&str] = &[
     "setting_unknown",
     "setting_invalid",
     "decision_kind_unknown",
+    "endpoint_invalid",
     "per_without_part",
     "acts_for_without_part",
     "egress_without_part",
+    "via_without_endpoint",
     "agent_without_model_path",
     "question_without_answerer",
     "review_without_reviewer",
@@ -232,12 +276,16 @@ pub const GATE_KPIS: &[&str] = &[
     "link_exists",
     "acts_for_not_principal",
     "as_not_principal",
+    "under_not_authority",
+    "link_grant_invalid",
+    "ungoverned_tool_call",
     "not_reached_by_principal",
     "gateway_without_model",
     "store_reach_not_record_or_read",
     "bus_reach_not_event",
     "semantic_store_without_model",
     "external_store_not_in_egress",
+    "via_not_in_egress",
     "module_link_cycles",
 ];
 
@@ -250,9 +298,11 @@ impl Refusal {
             Refusal::SettingUnknown { .. } => "setting_unknown",
             Refusal::SettingInvalid { .. } => "setting_invalid",
             Refusal::DecisionKindUnknown { .. } => "decision_kind_unknown",
+            Refusal::EndpointInvalid { .. } => "endpoint_invalid",
             Refusal::PerWithoutPart { .. } => "per_without_part",
             Refusal::ActsForWithoutPart { .. } => "acts_for_without_part",
             Refusal::EgressWithoutPart { .. } => "egress_without_part",
+            Refusal::ViaWithoutEndpoint { .. } => "via_without_endpoint",
             Refusal::AgentWithoutModelPath { .. } => "agent_without_model_path",
             Refusal::QuestionWithoutAnswerer { .. } | Refusal::QuestionNotForwarded { .. } => {
                 "question_without_answerer"
@@ -273,11 +323,15 @@ impl Refusal {
             Refusal::LinkExists { .. } => "link_exists",
             Refusal::ActsForNotPrincipal { .. } => "acts_for_not_principal",
             Refusal::AsNotPrincipal { .. } => "as_not_principal",
+            Refusal::UnderNotAuthority { .. } => "under_not_authority",
+            Refusal::LinkGrantInvalid { .. } => "link_grant_invalid",
+            Refusal::UngovernedToolCall { .. } => "ungoverned_tool_call",
             Refusal::GatewayWithoutModel { .. } => "gateway_without_model",
             Refusal::StoreReachNotRecordOrRead { .. } => "store_reach_not_record_or_read",
             Refusal::BusReachNotEvent { .. } => "bus_reach_not_event",
             Refusal::SemanticStoreWithoutModel { .. } => "semantic_store_without_model",
             Refusal::ExternalStoreNotInEgress { .. } => "external_store_not_in_egress",
+            Refusal::ViaNotInEgress { .. } => "via_not_in_egress",
             Refusal::ModuleLinkCycle { .. } => MODULE_LINK_CYCLES,
         }
     }
@@ -290,9 +344,11 @@ impl Refusal {
             | Refusal::SettingUnknown { part, .. }
             | Refusal::SettingInvalid { part, .. }
             | Refusal::DecisionKindUnknown { part, .. }
+            | Refusal::EndpointInvalid { part, .. }
             | Refusal::PerWithoutPart { part, .. }
             | Refusal::ActsForWithoutPart { part, .. }
             | Refusal::EgressWithoutPart { part, .. }
+            | Refusal::ViaWithoutEndpoint { part, .. }
             | Refusal::AgentWithoutModelPath { part }
             | Refusal::QuestionWithoutAnswerer { part, .. }
             | Refusal::QuestionNotForwarded { part, .. }
@@ -312,11 +368,15 @@ impl Refusal {
             | Refusal::LinkExists { part, .. }
             | Refusal::ActsForNotPrincipal { part, .. }
             | Refusal::AsNotPrincipal { part, .. }
+            | Refusal::UnderNotAuthority { part, .. }
+            | Refusal::LinkGrantInvalid { part, .. }
+            | Refusal::UngovernedToolCall { part, .. }
             | Refusal::GatewayWithoutModel { part }
             | Refusal::StoreReachNotRecordOrRead { part, .. }
             | Refusal::BusReachNotEvent { part, .. }
             | Refusal::SemanticStoreWithoutModel { part }
             | Refusal::ExternalStoreNotInEgress { part, .. }
+            | Refusal::ViaNotInEgress { part, .. }
             | Refusal::ModuleLinkCycle { part, .. } => part,
         }
     }
@@ -355,11 +415,24 @@ impl fmt::Display for Refusal {
                     format!("declared: {}", declared.join(", "))
                 }
             ),
+            Refusal::EndpointInvalid { detail, .. } => detail.clone(),
             Refusal::PerWithoutPart { names, .. } => format!("per `{names}` names no part"),
             Refusal::ActsForWithoutPart { names, .. } => {
                 format!("acts_for `{names}` names no part")
             }
-            Refusal::EgressWithoutPart { names, .. } => format!("egress `{names}` names no part"),
+            Refusal::EgressWithoutPart { names, .. } => {
+                format!("egress `{names}` names no part and no endpoint")
+            }
+            Refusal::ViaWithoutEndpoint {
+                names, declared, ..
+            } => format!(
+                "via `{names}` names no endpoint ({})",
+                if declared.is_empty() {
+                    "the architecture declares none under endpoints".to_string()
+                } else {
+                    format!("endpoints: {}", declared.join(", "))
+                }
+            ),
             Refusal::AgentWithoutModelPath { .. } => {
                 "an agent with no model_call path to a model".into()
             }
@@ -421,6 +494,18 @@ impl fmt::Display for Refusal {
             Refusal::AsNotPrincipal { link, part } => {
                 format!("link {link} posts as `{part}`, which is not a principal part")
             }
+            Refusal::UnderNotAuthority {
+                link,
+                part,
+                budget: false,
+            } => format!("link {link} is under `{part}`, which is not an authority part"),
+            Refusal::UnderNotAuthority { link, part, .. } => format!(
+                "link {link} is under `{part}`, an authority of kind budget, which decides spend, not calls"
+            ),
+            Refusal::LinkGrantInvalid { detail, .. } => detail.clone(),
+            Refusal::UngovernedToolCall { link, part, tool } => format!(
+                "link {link} calls tool `{tool}` under no authority, beside calls of `{part}` under one; name the authority that decides it with `under`"
+            ),
             Refusal::GatewayWithoutModel { .. } => {
                 "a gateway with no model_call link to a model".into()
             }
@@ -447,6 +532,14 @@ impl fmt::Display for Refusal {
             }
             Refusal::ExternalStoreNotInEgress { store, reacher, .. } => format!(
                 "the egress of the sandbox of `{reacher}` does not name external store `{store}`, which `{reacher}` reaches"
+            ),
+            Refusal::ViaNotInEgress {
+                endpoint,
+                caller,
+                reached,
+                ..
+            } => format!(
+                "the egress of the sandbox of `{caller}` does not name endpoint `{endpoint}`, through which `{caller}` reaches `{reached}`"
             ),
             Refusal::ModuleLinkCycle { modules, parts, .. } => format!(
                 "a cycle of links runs through the borders of modules {} over the parts {}; policies.module_link_cycles is refuse",
@@ -645,6 +738,283 @@ fn settings(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec
     out
 }
 
+/// The key of an architecture that names its endpoints: a map from an endpoint's name to
+/// `{summary?, ingress?}`. An endpoint without `ingress` is a destination outside the document
+/// whose address the binding gives; one with `ingress` is reached over that ingress, dialled in
+/// from outside, and has no address.
+pub const ENDPOINTS: &str = "endpoints";
+
+/// The keys of an endpoint.
+pub const ENDPOINT_KEYS: &[&str] = &["summary", "ingress"];
+
+/// The entry of endpoint `name`, if the document names it under `endpoints`.
+pub fn endpoint<'a>(architecture: &'a Value, name: &str) -> Option<&'a Value> {
+    architecture[ENDPOINTS].as_object()?.get(name)
+}
+
+/// The ingress endpoint `name` is reached over, if it is an endpoint that names one.
+pub fn endpoint_ingress<'a>(architecture: &'a Value, name: &str) -> Option<&'a str> {
+    endpoint(architecture, name)?["ingress"].as_str()
+}
+
+/// The endpoint a tool or model part is reached through (`via`), if it names one the document
+/// declares.
+pub fn via<'a>(architecture: &'a Value, part: &str) -> Option<&'a str> {
+    let p = &architecture["parts"][part];
+    if !matches!(p["block"].as_str(), Some("tool" | "model")) {
+        return None;
+    }
+    s(value(&p["via"])).filter(|e| endpoint(architecture, e).is_some())
+}
+
+/// The refusals of `endpoints`: the key that is no map; a name that is no destination name
+/// ([`crate::deploy::grants::is_name`]) or that a part has; an entry that is no map, a key other
+/// than [`ENDPOINT_KEYS`] (an address among them: it is the binding's), a `summary` that is no
+/// text, an `ingress` that names no ingress in effect; and a name a nested architecture declares
+/// with another entry than the document that nests it (`nested[].endpoints`, kept by
+/// `nest::flatten`).
+fn endpoint_rules(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec<Refusal> {
+    use crate::deploy::grants::{NAME_MAX, WORD_MAX, is_name};
+    let mut out = Vec::new();
+    let invalid = |part: &str, detail: String| Refusal::EndpointInvalid {
+        part: part.to_string(),
+        detail,
+    };
+    let map = match &architecture[ENDPOINTS] {
+        Value::Null => return out,
+        Value::Object(m) => m,
+        _ => {
+            out.push(invalid(
+                ENDPOINTS,
+                "`endpoints` maps the name of each endpoint to {summary, ingress}, both optional"
+                    .into(),
+            ));
+            return out;
+        }
+    };
+    let (in_effect, _) = crate::contract::ingress::effective(architecture);
+    for (name, e) in map {
+        if !is_name(name) {
+            out.push(invalid(
+                name,
+                format!(
+                    "the endpoint's name is no destination name (^[a-z][a-z0-9-]*$, at most {NAME_MAX} characters, words between hyphens of at most {WORD_MAX})"
+                ),
+            ));
+        }
+        if parts.contains_key(name) {
+            out.push(invalid(
+                name,
+                "a part has the endpoint's name; an endpoint is no part".into(),
+            ));
+        }
+        let Some(o) = e.as_object() else {
+            out.push(invalid(
+                name,
+                format!("the endpoint is {e}, expected a map {{summary, ingress}}, both optional"),
+            ));
+            continue;
+        };
+        for k in o.keys().filter(|k| !ENDPOINT_KEYS.contains(&k.as_str())) {
+            let why = if crate::deploy::bundle::ADDRESS_KEYS.contains(&k.as_str()) {
+                ": an address is the binding's, never the architecture's"
+            } else {
+                ""
+            };
+            out.push(invalid(
+                name,
+                format!("the endpoint has key `{k}`, which is neither summary nor ingress{why}"),
+            ));
+        }
+        if o.get("summary").is_some_and(|x| !x.is_string()) {
+            out.push(invalid(name, "the endpoint's `summary` is no text".into()));
+        }
+        match o.get("ingress") {
+            None => {}
+            Some(Value::String(i)) if in_effect.contains_key(i) => {}
+            Some(i) => {
+                let names: Vec<&str> = in_effect.keys().map(String::as_str).collect();
+                out.push(invalid(
+                    name,
+                    format!(
+                        "the endpoint's key `ingress` is `{}`, which names no ingress in effect ({})",
+                        i.as_str().map_or_else(|| i.to_string(), str::to_string),
+                        if names.is_empty() {
+                            "none is".to_string()
+                        } else {
+                            names.join(", ")
+                        }
+                    ),
+                ));
+            }
+        }
+    }
+    for e in architecture["nested"].as_array().into_iter().flatten() {
+        let module = s(&e["part"]).unwrap_or("");
+        for (name, entry) in e[ENDPOINTS].as_object().into_iter().flatten() {
+            if map.get(name) != Some(entry) {
+                out.push(invalid(
+                    name,
+                    format!(
+                        "the nested architecture `{module}` names the endpoint as {entry}, and the architecture that nests it as {}",
+                        map.get(name).unwrap_or(&Value::Null)
+                    ),
+                ));
+            }
+        }
+    }
+    out
+}
+
+/// A tool or model part's `via` names an endpoint the document declares.
+fn via_rules(architecture: &Value, parts: &serde_json::Map<String, Value>) -> Vec<Refusal> {
+    let declared: Vec<String> = architecture[ENDPOINTS]
+        .as_object()
+        .into_iter()
+        .flat_map(|m| m.keys().cloned())
+        .collect();
+    let mut out = Vec::new();
+    for (name, p) in parts {
+        if !matches!(s(&p["block"]), Some("tool" | "model")) {
+            continue;
+        }
+        if let Some(v) = s(value(&p["via"]))
+            && endpoint(architecture, v).is_none()
+        {
+            out.push(Refusal::ViaWithoutEndpoint {
+                part: name.clone(),
+                names: v.to_string(),
+                declared: declared.clone(),
+            });
+        }
+    }
+    out
+}
+
+/// The sandbox of each part that links to a tool or model part reached through an endpoint
+/// without an ingress (`via`) names that endpoint in its `egress`, as it names an external store
+/// ([`store_rules`]). A caller in no sandbox is not refused; an endpoint reached over an ingress
+/// need not be named.
+fn via_egress_rules(
+    architecture: &Value,
+    parts: &serde_json::Map<String, Value>,
+    links: &[Value],
+) -> Vec<Refusal> {
+    let mut reaches: BTreeSet<(&str, &str, &str)> = BTreeSet::new();
+    for l in links {
+        if let (Some(from), Some(to)) = (s(&l["from"]), s(&l["to"]))
+            && let Some(e) = via(architecture, to)
+            && endpoint_ingress(architecture, e).is_none()
+        {
+            reaches.insert((from, to, e));
+        }
+    }
+    let mut out = Vec::new();
+    for (sandbox, p) in parts {
+        if s(&p["block"]) != Some("sandbox") {
+            continue;
+        }
+        let egress = names(value(&p["egress"]));
+        for caller in names(&p["per"]) {
+            for (_, reached, e) in reaches.iter().filter(|(f, _, _)| *f == caller) {
+                if !egress.contains(e) {
+                    out.push(Refusal::ViaNotInEgress {
+                        part: sandbox.clone(),
+                        endpoint: (*e).to_string(),
+                        caller: caller.to_string(),
+                        reached: (*reached).to_string(),
+                    });
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The grants of the links under an authority: an `action_class` only beside `under`; `under`
+/// only on a `call` link from an agent part to a tool part; an action class from the link or the
+/// tool's `category`, a tool category, and the tool's when both name one
+/// (`link_grant_invalid`, at most one per link); and a part with a call link under an authority
+/// has every call link to a tool under one (`ungoverned_tool_call`), as the default deny would
+/// refuse every call on the other.
+fn grant_rules(architecture: &Value, links: &[Value]) -> Vec<Refusal> {
+    let classes: Vec<String> = match crate::settings::table()
+        .setting("tool", "category")
+        .map(|t| &t.ty.kind)
+    {
+        Some(crate::settings::Kind::Enum { values, .. }) => values.clone(),
+        _ => Vec::new(),
+    };
+    let mut out = Vec::new();
+    for (i, l) in links.iter().enumerate() {
+        let from = s(&l["from"]).unwrap_or("");
+        let to = s(&l["to"]).unwrap_or("");
+        let class = &l["action_class"];
+        let detail = match s(&l["under"]) {
+            None => (!class.is_null()).then(|| {
+                format!(
+                    "link {i} names action_class {class} and no authority under `under`; only a link under an authority grants an action class"
+                )
+            }),
+            Some(u) => {
+                let governed = s(&l["carries"]) == Some("call")
+                    && block(architecture, from) == Some("agent")
+                    && block(architecture, to) == Some("tool");
+                let category = s(value(&architecture["parts"][to]["category"]));
+                if !governed {
+                    Some(format!(
+                        "link {i} is under `{u}`, and only a call link from an agent part to a tool part is decided by an authority"
+                    ))
+                } else {
+                    match (s(class), category) {
+                        _ if !class.is_null() && !s(class).is_some_and(|c| classes.iter().any(|k| k == c)) => {
+                            Some(format!(
+                                "link {i} names action_class {}, which is no tool category ({})",
+                                s(class).map_or_else(|| class.to_string(), |c| format!("`{c}`")),
+                                classes.join(", ")
+                            ))
+                        }
+                        (None, None) => Some(format!(
+                            "link {i} is under `{u}` and names no action_class, and tool `{to}` names no category to take it from"
+                        )),
+                        (Some(c), Some(cat)) if c != cat => Some(format!(
+                            "link {i} names action_class `{c}`, and tool `{to}` has category `{cat}`"
+                        )),
+                        _ => None,
+                    }
+                }
+            }
+        };
+        if let Some(detail) = detail {
+            out.push(Refusal::LinkGrantInvalid {
+                link: i,
+                part: from.to_string(),
+                detail,
+            });
+        }
+    }
+    let governed: BTreeSet<&str> = links
+        .iter()
+        .filter(|l| s(&l["under"]).is_some() && s(&l["carries"]) == Some("call"))
+        .filter_map(|l| s(&l["from"]))
+        .collect();
+    for (i, l) in links.iter().enumerate() {
+        if let (Some(from), Some(to)) = (s(&l["from"]), s(&l["to"]))
+            && s(&l["carries"]) == Some("call")
+            && s(&l["under"]).is_none()
+            && governed.contains(from)
+            && block(architecture, to) == Some("tool")
+        {
+            out.push(Refusal::UngovernedToolCall {
+                link: i,
+                part: from.to_string(),
+                tool: to.to_string(),
+            });
+        }
+    }
+    out
+}
+
 /// The key of an architecture that declares its decision kinds: a map from a kind's name to its
 /// rules (`no_default`, `answer_until_default`, `recommended_separate`), as the question block's
 /// `DecisionKind` holds them.
@@ -803,6 +1173,15 @@ fn beside(b: &str, key: &str, v: &Value, p: &Value) -> Option<&'static str> {
             .then_some("`part` on a store with `per` naming the part it is kept for"),
         ("store", "vectors") => (s(value(&p["kind"])) != Some("semantic"))
             .then_some("supplied or made, on a store of kind semantic"),
+        ("sandbox", "secrets") => v
+            .as_array()
+            .is_some_and(|xs| {
+                !xs.iter()
+                    .all(|x| x.as_str().is_some_and(crate::deploy::grants::is_name))
+            })
+            .then_some(
+                "secret names (^[a-z][a-z0-9-]*$, at most 63 characters, words between hyphens of at most 20)",
+            ),
         ("authority", "open_ended") => {
             (*v == Value::Bool(true) && !value(&p["expires_after"]).is_null()).then_some(
                 "true on a grant that names no `expires_after`: an open-ended grant has no expiry",
@@ -1012,7 +1391,7 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
     let mut referenced: BTreeSet<&str> = BTreeSet::new();
 
     for (i, l) in links.iter().enumerate() {
-        for key in ["from", "to", "over", "as"] {
+        for key in LINK_PART_KEYS {
             if let Some(n) = s(&l[key]) {
                 referenced.insert(n);
                 if !known(n) {
@@ -1055,6 +1434,7 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
         }
     }
     out.extend(settings(architecture, parts));
+    out.extend(endpoint_rules(architecture, parts));
     out.extend(module_rules(architecture, parts));
     for (key, make) in [
         (
@@ -1074,12 +1454,15 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
         for (name, p) in parts {
             for n in names(&p[key]) {
                 referenced.insert(n);
-                if !known(n) {
+                // A sandbox's egress names an endpoint as well as a part.
+                let is_endpoint = key == "egress" && endpoint(architecture, n).is_some();
+                if !known(n) && !is_endpoint {
                     out.push(make(name.clone(), n.to_string()));
                 }
             }
         }
     }
+    out.extend(via_rules(architecture, parts));
     for (name, p) in parts {
         if s(&p["block"]) == Some("agent")
             && !reach(architecture, name, "model_call")
@@ -1218,9 +1601,13 @@ pub fn check(architecture: &Value) -> Vec<Refusal> {
     }
     out.extend(block_rules(architecture, parts, &links));
     out.extend(store_rules(architecture, parts, &links));
+    out.extend(via_egress_rules(architecture, parts, &links));
     out.extend(module_link_cycles(architecture, &links));
     out
 }
+
+/// The keys of a link that name a part.
+pub const LINK_PART_KEYS: [&str; 5] = ["from", "to", "over", "as", "under"];
 
 /// The refusals of the architecture block (blocks/9-composition/architecture.yaml) that a
 /// document can write and the rules above do not name: each carries the name of the block's
@@ -1241,6 +1628,7 @@ fn block_rules(
     }
     out.extend(acts_for_rules(architecture, parts));
     out.extend(link_rules(architecture, links));
+    out.extend(grant_rules(architecture, links));
     out.extend(principal_rules(architecture, parts, links));
     for (name, p) in parts {
         let to_model = links.iter().any(|l| {
@@ -1335,8 +1723,9 @@ fn acts_for_rules(architecture: &Value, parts: &serde_json::Map<String, Value>) 
 }
 
 /// `AddLink` of the block for each link: a link from a part to itself, over a part that is no
-/// channel, posting `as` a part that is no principal, or repeating the `from`, `to` and `carries`
-/// of an earlier link.
+/// channel, posting `as` a part that is no principal, `under` a part that is no authority (or an
+/// authority of kind `budget`, which decides spend and is `sim check`'s alone: an authority's kind
+/// is a setting), or repeating the `from`, `to` and `carries` of an earlier link.
 fn link_rules(architecture: &Value, links: &[Value]) -> Vec<Refusal> {
     let mut out = Vec::new();
     let end = |l: &Value, k: &str| s(&l[k]).map(str::to_string);
@@ -1363,6 +1752,19 @@ fn link_rules(architecture: &Value, links: &[Value]) -> Vec<Refusal> {
                 link: i,
                 part: r#as.to_string(),
             });
+        }
+        if let Some(under) = s(&l["under"])
+            && let Some(b) = block(architecture, under)
+        {
+            let budget = b == "authority"
+                && s(value(&architecture["parts"][under]["kind"])) == Some("budget");
+            if b != "authority" || budget {
+                out.push(Refusal::UnderNotAuthority {
+                    link: i,
+                    part: under.to_string(),
+                    budget,
+                });
+            }
         }
         let key = |l: &Value| (end(l, "from"), end(l, "to"), end(l, "carries"));
         if links[..i].iter().any(|e| key(e) == key(l)) {
