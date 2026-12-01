@@ -1327,11 +1327,12 @@ commands:
           via: input.channel_id
           predicate: state == Closed
         error: agentic.channel.ChannelIsClosed
-      # Since this guard, synthesis (ESS 0.99.22) arranges no sent message for the commands that
-      # read one: every MarkDelivered, MarkRead, MarkReadInTurn and MarkLost scenario is refused
-      # (ESS-SYNTH-004). With a presence test of `sender_principal` beside the comparison it
-      # arranges them on a delegation whose delegate is not the sender, and they fail. The
-      # authored scenario channel/message-lifecycle walks those paths.
+      # With this guard, synthesis on ESS 0.99.22 arranged no sent message for the commands that
+      # read one: every MarkDelivered, MarkRead, MarkReadInTurn and MarkLost scenario was refused
+      # (ESS-SYNTH-004). ESS 0.99.27 synthesizes them again, but for MarkReadInTurn `read`
+      # (ESS-SYNTH-003, walked by channel/read-in-another-turn) and MarkLost `unknown`
+      # (ESS-SYNTH-008). The authored scenario channel/message-lifecycle walks one message through
+      # them.
       - name: not-the-delegate
         when_related:
           via: input.delegation_id

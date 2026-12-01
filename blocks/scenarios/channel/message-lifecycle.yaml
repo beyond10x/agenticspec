@@ -1,6 +1,7 @@
-# The life of a message, walked by hand: since SendMessage checks the delegate (R140), synthesis
-# arranges no sent message for the commands that read one (ESS-SYNTH-004, see `not-the-delegate`
-# in agentic.channel). A principal sends a session three messages over a channel that may lose
+# The life of a message, walked by hand: one message through several commands, which a synthesized
+# scenario of one outcome does not walk. Written when synthesis on ESS 0.99.22 arranged no sent
+# message for the commands that read one (ESS-SYNTH-004, see `not-the-delegate` in
+# agentic.channel); ESS 0.99.27 synthesizes them again. A principal sends a session three messages over a channel that may lose
 # them and one that may not. The first is read too early, delivered, delivered again, lost after
 # delivery, read by the wrong caller and for the wrong reader, read, and then refused by every
 # command; the second is lost and then refused by every command; the third cannot be lost. A post

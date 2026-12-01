@@ -5,4 +5,4 @@
 # synthesized scenario again (then remove its line).
 #
 # <binding> <authored scenario that walks it>: <the ESS limit>
-delete-record-on-approval agentic.store/authored/delete-on-approval: ESS 0.99.22 refuses every scenario of the binding (ESS-SYNTH-010, condition defined(event.record_id), "agentic.authority.ApproveDecision may guard on record_id, which fills event.record_id"); the refusal names-other-record of ApproveDecision is synthesized since ESS 0.99.22
+delete-record-on-approval agentic.store/authored/delete-on-approval: ESS 0.99.27 refuses every scenario of the binding (ESS-SYNTH-010, condition defined(event.record_id), "agentic.authority.ApproveDecision may guard on record_id, which fills event.record_id"), as 0.99.22 did; the refusal names-other-record of ApproveDecision is synthesized since ESS 0.99.22
