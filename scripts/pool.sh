@@ -26,7 +26,7 @@ reserve() {
   n=$1
   shift
   if command -v slot >/dev/null 2>&1; then
-    env -u SLOT_JOB -u SLOT_WIDTH slot --tokens "$n" "$@"
+    env -u SLOT_JOB -u SLOT_WIDTH slot --here --tokens "$n" "$@"
     return
   fi
   "$@"

@@ -8,7 +8,7 @@
     "contract_digest": "slice-sha256/2:e891747d3299024fe4902062193546388d2c8c5ae2c0fd5b38cc892f73e87da2",
     "projection_digest": "6f0a33dff3240556c1eda7d47f726dfc73c024a26327bddd56bfa4a8941a19a1"
   },
-  "generator_version": "0.99.22",
+  "generator_version": "0.99.27",
   "target": "rust",
   "configuration": {
     "language": "rust",

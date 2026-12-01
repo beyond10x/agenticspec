@@ -36,7 +36,7 @@ change.
 
 ## Specification first (ESS)
 
-- One ESS release is pinned: `ESS_VERSION` of `.github/workflows/pages.yml` and `release.yml`, `0.99.22`.
+- One ESS release is pinned: `ESS_VERSION` of `.github/workflows/pages.yml` and `release.yml`, `0.99.27`.
   Every `requires: ess` of an `ess-inputs.yaml` (the root one must have it) names that exact version,
   no range; `scripts/check-ess-pin.sh` (cases in `scripts/check-ess-pin.test.sh`, run by
   `task check:scripts`) fails on a range and on a pin that differs from CI, on a release a workflow
@@ -168,7 +168,7 @@ change.
   (`scripts/check-packs.sh`); the catalog of the docs groups its entries by field.
 - The root `ess-inputs.yaml` is the whole system: `packs/system.yaml` (the core domains and the
   pack domains), every core file, every pack file and the packs' authored scenarios. It pins the
-  release CI installs (`ess 0.99.22`), so an `ess` run at the root is that release. A new block of
+  release CI installs (`ess 0.99.27`), so an `ess` run at the root is that release. A new block of
   a pack goes into its `pack.yaml`, the root `ess-inputs.yaml` and `packs/system.yaml` in one
   change; `scripts/check-packs.sh` holds the three together.
 - `scripts/check-layers.sh --path .` refuses a core block that depends on a pack or a field, a
@@ -179,7 +179,7 @@ change.
   binding, never a block. `scripts/check-packs.sh` greps for them.
 - `task check:fields` validates the whole system, checks the manifests, runs its conformance suite
   (`scripts/check-blocks-conform.sh --path .`, cached in `target/system-conform/`, on the forge in
-  its cache keyed by the sources; synthesis 249 s on the forge with ess 0.99.22 on a change of its
+  its cache keyed by the sources; the step 538 s on the forge with ess 0.99.27 on a change of its
   sources, a run on the cached suite seconds) and runs `agenticspec sim check` on every
   architecture a field lists. `packs/known-synthesis-defects.txt` lists the synthesized scenarios
   the pinned ESS release's interpreter fails because synthesis arranged them wrong; each names the authored scenario that walks its path. The run passes only

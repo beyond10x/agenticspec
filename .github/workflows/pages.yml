@@ -179,8 +179,8 @@ jobs:
       - name: Install ess
         if: steps.class.outputs.task == 'check'
         env:
-          ESS_VERSION: "0.99.22"
-          ESS_SHA256: a561a64e2a5651ffb31ca35442b09de15ae9920f8e0ab55b7d0b309ef9105cb5
+          ESS_VERSION: "0.99.27"
+          ESS_SHA256: d3e0ae4782009c1cbd446918e5803d6f07eefd03649af1feb0ea5c70cf6e1d85
         run: |
           set -euo pipefail
           name="ess-$ESS_VERSION-x86_64-unknown-linux-gnu"
@@ -207,13 +207,13 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: target/blocks-conform
-          key: blocks-conform-ess-0.99.22-${{ hashFiles('blocks/**', 'studio/**', 'scripts/check-blocks-conform.sh') }}
+          key: blocks-conform-ess-0.99.27-${{ hashFiles('blocks/**', 'studio/**', 'scripts/check-blocks-conform.sh') }}
       - name: Restore the synthesized system suite of these sources
         if: steps.class.outputs.task == 'check'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: target/system-conform
-          key: system-conform-ess-0.99.22-${{ hashFiles('ess-inputs.yaml', 'blocks/**', 'packs/**', 'scripts/check-blocks-conform.sh') }}
+          key: system-conform-ess-0.99.27-${{ hashFiles('ess-inputs.yaml', 'blocks/**', 'packs/**', 'scripts/check-blocks-conform.sh') }}
       - name: Restore the docs site built from these sources
         if: steps.class.outputs.task == 'check'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
