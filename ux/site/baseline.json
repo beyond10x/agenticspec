@@ -669,9 +669,9 @@
           "decision": "batch r (R148-R152, R154-R158): the block, deployment and architecture pages gain the new commands, settings and fields, and the site one more document; decision D-r8, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 27576515,
-          "tolerance": 137883,
-          "decision": "batch r (R148-R152, R154-R158): the block, deployment and architecture pages gain the new commands, settings and fields, and the site one more document; decision D-r8, 2026-11-30: taken on default"
+          "value": 28159978,
+          "tolerance": 140800,
+          "decision": "sandbox endpoints and tool-call authority: the architecture, contract and deployment pages and the KPI catalogue gain the endpoints, grants and six gate rules; decision D-sb8, 2026-12-01: taken on default"
         }
       },
       "font": {
@@ -702,9 +702,9 @@
           "decision": "batch n (R166): the new time-source block page is one more document and script; decision D-n1, 2026-11-30: taken on default"
         },
         "bytes": {
-          "value": 4505898,
-          "tolerance": 22529,
-          "decision": "batch s (R140, R141): the channel block gains the ProofChecks and PostPicks views and their widgets; decision D-s2, 2026-11-30: taken on default"
+          "value": 4547727,
+          "tolerance": 22739,
+          "decision": "sandbox endpoints and tool-call authority: the architecture, contract and deployment pages and the KPI catalogue gain the endpoints, grants and six gate rules; decision D-sb8, 2026-12-01: taken on default"
         }
       },
       "stylesheet": {
